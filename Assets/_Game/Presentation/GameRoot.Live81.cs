@@ -16,7 +16,8 @@ namespace ReverseSolver.Presentation
     {
         bool _started;      // StartGame has run (Update waits for it)
         bool _slSet;        // the set is a resolved live set (sl100)
-        bool _gen1Set;      // PM_117A: ?set=gen1, played like sl100 but without the guided level and the hints
+        bool _gen1Set;      // PM_117A: ?set=gen1, played like sl100 but without the guided level and the hints (PM_120: gen2 too)
+        bool _gen2Set;      // PM_120: ?set=gen2, Model v3's 41-100: its own save (PrefixHost), the boosters open and trained
         bool _adsAsked;     // the ad network was asked to start
         bool _r1Used;       // the R1 ad continue of this attempt
 
@@ -58,8 +59,9 @@ namespace ReverseSolver.Presentation
         LevelSet LiveSet()
         {
             string json = null;
-            _gen1Set = false;
+            _gen1Set = _gen2Set = false;
             if (Host.Current.Query("set") == "gen1" && gen1 != null && !string.IsNullOrEmpty(gen1.text)) { json = gen1.text; _gen1Set = true; }
+            else if (Gen2Link120 && gen2 != null && !string.IsNullOrEmpty(gen2.text)) { json = gen2.text; _gen1Set = _gen2Set = true; }
             else if (Live.Active) json = Live.Content?.LevelsJson;
             else if (Host.Current.Query("set") == "sl100" || DefaultSl82()) json = Resources.Load<TextAsset>("Live/levels")?.text;
             if (string.IsNullOrEmpty(json)) return null;
@@ -76,6 +78,24 @@ namespace ReverseSolver.Presentation
                 if (own == null) return null;
                 _slSet = true;
                 return LevelParser.Parse(own.text);
+            }
+        }
+
+        static bool Gen2Link120 => Host.Current.Query("set") == "gen2";
+
+        /* PM_120: the gen2 link plays on its own save ("gen2." keys, PrefixHost); a new gen2 save starts as a player
+           at level 41 would: every booster trained, 3 of each (no booster lesson; the levels unlock them all). */
+        void Gen2Save120()
+        {
+            if (!Gen2Link120 || gen2 == null || string.IsNullOrEmpty(gen2.text)) return;
+            Host.Current = new PrefixHost(Host.Current, "gen2.");
+            var store = Host.Current.Store;
+            if (store.Get(BoosterInventory.Key) == null)
+            {
+                var data = new BoosterInventory.Data { trained = new[] { true, true, true, true } };
+                for (int b = 0; b < 4; b++) data.stock[b] = BoosterInventory.BoosterStart;
+                store.Set(BoosterInventory.Key, JsonUtility.ToJson(data));
+                store.Save();
             }
         }
 

@@ -105,39 +105,45 @@ def write_csv(path, fields, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--no-unity', action='store_true')
+    parser.add_argument('--set', choices=('set40', 'gen2'), default='set40',
+                        help='gen2: Model v3 41-100 (PM_120), 60 bölüm, sıra = lv')
     args = parser.parse_args()
+    gen2 = args.set == 'gen2'
+    first, count = (41, 60) if gen2 else (1, 40)
+    name = 'SET40' if not gen2 else 'gen2 (41–100)'
+    steps = 'Logs/hikaye/steps_gen2.json' if gen2 else 'Logs/hikaye/steps.json'
     if not args.no_unity:
         result = subprocess.run(['bash', 'Tools/unity_batch.sh', 'method',
-                                 'ReverseSolver.LevelEditor.HikayeEgrisi.Run'],
+                                 'ReverseSolver.LevelEditor.HikayeEgrisi.' + ('RunGen2' if gen2 else 'Run')],
                                 cwd=ROOT, capture_output=True, text=True, errors='replace')
         if result.returncode:
             raise RuntimeError('Unity batch başarısız:\n' + result.stdout + result.stderr)
-    levels = json.loads((ROOT / 'Logs/hikaye/steps.json').read_text(encoding='utf-8-sig'))['levels']
+    levels = json.loads((ROOT / steps).read_text(encoding='utf-8-sig'))['levels']
     levels = sorted(levels, key=lambda level: level['index'])
-    if len(levels) != 40 or [l['index'] for l in levels] != list(range(1, 41)):
-        raise ValueError('SET40 için 1..40 sıra numaralı tam 40 bölüm gerekir.')
+    if len(levels) != count or [l['index'] for l in levels] != list(range(first, first + count)):
+        raise ValueError(f'{name} için {first}..{first + count - 1} sıra numaralı tam {count} bölüm gerekir.')
     if any(not level['solved'] for level in levels):
         raise ValueError('Çözülemeyen bölüm var; eksik yol ile rapor üretilmedi.')
     measured = [measure(level) for level in levels]
     out = ROOT / 'docs/analiz'
     out.mkdir(parents=True, exist_ok=True)
-    write_csv(out / 'hikaye_egrisi_set40.csv', FIELDS, [m[0] for m in measured])
+    write_csv(out / ('hikaye_egrisi_gen2.csv' if gen2 else 'hikaye_egrisi_set40.csv'), FIELDS, [m[0] for m in measured])
     checks = [m[1] for m in measured]
-    write_csv(out / 'hikaye_kontrol.csv', list(checks[0]), checks)
+    write_csv(out / ('hikaye_kontrol_gen2.csv' if gen2 else 'hikaye_kontrol.csv'), list(checks[0]), checks)
     cards = ''.join(chart(level, m[2], m[3]) for level, m in zip(levels, measured))
     page = ('<!doctype html><html lang="tr"><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>SET40 hikâye eğrisi</title><style>'
+            f'<title>{name} hikâye eğrisi</title><style>'
             'body{background:#f7f8fc;color:#202c3d;font:14px system-ui;margin:24px}'
             'main{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}'
             'figure{margin:0;background:white;border:1px solid #dde3ec;padding:10px;border-radius:8px}'
             'figcaption{font-weight:600}svg{width:100%;display:block}text{font-size:11px}'
-            '</style><h1>SET40 hikâye eğrisi</h1>'
+            f'</style><h1>{name} hikâye eğrisi</h1>'
             '<p>Kalın çizgi: seçenek · Kırmızı noktalar: tuzak sayısı (y). '
             'Yatay eksen: çözüm adımları. Dikey ölçek her kartta ayrıdır. '
             'Bütçesi tükenen adaylar seçenek sayısına dahildir (steps.json: unk). '
             'K5 yalnız vekildir; ZeydBot süresi yok.</p><main>' + cards + '</main></html>')
-    (out / 'hikaye_egrisi_set40.html').write_text(page, encoding='utf-8')
+    (out / ('hikaye_egrisi_gen2.html' if gen2 else 'hikaye_egrisi_set40.html')).write_text(page, encoding='utf-8')
     for rule in ('K2', 'K4', 'K5_vekil', 'bomba_D'):
         values = [c[rule] for c in checks]
         print(f"{rule}: {values.count('GEÇTİ')} geçti, {values.count('KALDI')} kaldı"

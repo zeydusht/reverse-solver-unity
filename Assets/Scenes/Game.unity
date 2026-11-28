@@ -153,6 +153,7 @@ MonoBehaviour:
   zeydbot: {fileID: 4900000, guid: 7a3e9c1b5d2f4e60a8b4c2d1e0f9a7b3, type: 3}
   redesign: {fileID: 4900000, guid: 236c4e5454b74f3ebf14bd41b77bbcd0, type: 3}
   gen1: {fileID: 4900000, guid: fe5e596640a9431cb69325248df8d3ec, type: 3}
+  gen2: {fileID: 4900000, guid: 7af5ad8dd0c2411faaa8e96328ef8ede, type: 3}
   pieceMaterial: {fileID: 2100000, guid: b4b7b3ebdb634894aa395f8927626cb0, type: 2}
   shapeMaterial: {fileID: 2100000, guid: 3a6e2c1c0c72b4b468650e2d604a4cd1, type: 2}
   solidMaterial: {fileID: 2100000, guid: 9cb4b819f0c043d40a999528d72ae881, type: 2}

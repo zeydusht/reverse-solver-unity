@@ -39,6 +39,45 @@ namespace ReverseSolver.Presentation
         event Action<bool> VisibilityChanged;
     }
 
+    /* PM_120: the gen2 preview (?set=gen2) keeps its own save: progress, coins, boosters, chests and the send queues
+       under "gen2." keys, so the sl100 save is never read or written by it. The player's name, the browser's id and
+       the settings (language, sound, haptics, avatar) stay shared. Telemetry goes out as usual. */
+    public sealed class PrefixHost : IHost
+    {
+        public readonly IHost Inner;
+        public PrefixHost(IHost inner, string prefix) { Inner = inner; Store = new PrefixStore(inner.Store, prefix); }
+        public string Query(string name) => Inner.Query(name);
+        public float PixelRatio => Inner.PixelRatio;
+        public Vector4 SafeInsets => Inner.SafeInsets;
+        public void ReportBoot(string message) => Inner.ReportBoot(message);
+        public IKeyValueStore Store { get; }
+        public ITelemetryTransport Transport => Inner.Transport;
+        public string SupabaseUrl => Inner.SupabaseUrl;
+        public string AnonKey => Inner.AnonKey;
+        public bool SendEnabled => Inner.SendEnabled;
+        public void AskName(Action<string> done) => Inner.AskName(done);
+        public void PlayIntro(string parts, string wake, string skip, string ending, bool sound, Action<string> events) =>
+            Inner.PlayIntro(parts, wake, skip, ending, sound, events);
+        public event Action<bool> VisibilityChanged { add => Inner.VisibilityChanged += value; remove => Inner.VisibilityChanged -= value; }
+
+        public sealed class PrefixStore : IKeyValueStore
+        {
+            public static readonly HashSet<string> Shared = new HashSet<string>
+            {
+                SaveData.Key("player"), SaveData.Key("install"),
+                "rs_lang", "rs_mute", "rs_music", "rs_haptics", "rs_haptics_jam", "rs_avatar", "rs_ad_test_device",
+            };
+            readonly IKeyValueStore _base;
+            readonly string _prefix;
+            public PrefixStore(IKeyValueStore inner, string prefix) { _base = inner; _prefix = prefix; }
+            string K(string key) => Shared.Contains(key) ? key : _prefix + key;
+            public string Get(string key) => _base.Get(K(key));
+            public void Set(string key, string value) => _base.Set(K(key), value);
+            public void Delete(string key) => _base.Delete(K(key));
+            public void Save() => _base.Save();
+        }
+    }
+
     /* PM_72: the &test=1 link. Reads the device's save (name, settings) but keeps every write in memory, so test
        progress never reaches the normal save, and sends nothing (no telemetry rows from test play). */
     public sealed class TestHost : IHost

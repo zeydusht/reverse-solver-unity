@@ -24,8 +24,8 @@ namespace ReverseSolver.Core
            PM_65: the internal cohort (ic, test links) plays the same game, so no old tutorial shows up there. */
         /* PM_74: p23 is the overnight polish preview, the same game. */
         /* PM_81: sl1 is the soft launch's store build (iOS), the same game. */
-        /* PM_117A: gen1 is the Model v3 trial preview (?set=gen1&c=gen1), the same game; its rows keep cohort gen1. */
-        public static bool P21Line(string c) => c == "p21" || c == "p22" || c == "p23" || c == "ic" || c == "sl1" || c == "gen1";
+        /* PM_117A: gen1 is the Model v3 trial preview (?set=gen1&c=gen1), the same game; its rows keep cohort gen1. PM_120: gen2 the same (41-100). */
+        public static bool P21Line(string c) => c == "p21" || c == "p22" || c == "p23" || c == "ic" || c == "sl1" || c == "gen1" || c == "gen2";
 
         internal static void Plays(JsonWriter w)
         {

@@ -34,6 +34,7 @@ namespace ReverseSolver.Presentation
         [SerializeField] TextAsset zeydbot;          // ZeydBot sessions (?set=zeydbot&lv=Z01), moves sent too
         [SerializeField] TextAsset redesign;         // Faz 4 set (R..); ?debug=1&set=redesign, default only with SetFlags.RedesignDefault
         [SerializeField] TextAsset gen1;             // PM_117A: Model v3's six trial levels (GEN01-06), only with ?set=gen1, played as the p23 game
+        [SerializeField] TextAsset gen2;             // PM_120: Model v3's 41-100 (G2S041-G2S100), only with ?set=gen2, played as the p23 game
         [SerializeField] Material pieceMaterial, shapeMaterial, solidMaterial, backgroundMaterial;
 
         enum Mode { Menu, Playing }
@@ -159,6 +160,10 @@ namespace ReverseSolver.Presentation
             Materials.Init(pieceMaterial, shapeMaterial, solidMaterial, backgroundMaterial);
             _images = LevelImages.Create();
             _cam = Camera.main;
+            // static: no domain reload between Play sessions
+            while (Host.Current is TestHost || Host.Current is PrefixHost)
+                Host.Current = Host.Current is TestHost t ? t.Inner : ((PrefixHost)Host.Current).Inner;
+            if (!PlayOverride.Active) Gen2Save120();
             _set = PlayOverride.Active ? PlayOverride.Set : ChooseSet();
             var authoredSet = _set;
             string launchCohort = TelemetryMeta.CleanCohort(Host.Current.Query("c")) ?? TelemetryMeta.CleanCohort(Host.Current.Store.Get("rs_cohort"));
@@ -523,7 +528,13 @@ namespace ReverseSolver.Presentation
         {
             index = 0;
             if (string.IsNullOrEmpty(lv)) return false;
-            if (int.TryParse(lv, out int n)) { index = Mathf.Clamp(n, 1, _set.Levels.Count) - 1; return true; }
+            if (int.TryParse(lv, out int n))
+            {
+                if (_gen2Set)   // PM_120: gen2's &lv=64 is level 64 (the set starts at 41)
+                    for (int i = 0; i < _set.Levels.Count; i++)
+                        if (_set.Levels[i].Number == n) { index = i; return true; }
+                index = Mathf.Clamp(n, 1, _set.Levels.Count) - 1; return true;
+            }
             for (int i = 0; i < _set.Levels.Count; i++)
                 if (_set.Levels[i].Id == lv) { index = i; return true; }
             return false;

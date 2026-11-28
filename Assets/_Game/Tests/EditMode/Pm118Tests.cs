@@ -31,11 +31,16 @@ namespace ReverseSolver.Core.Tests
         }
 
         List<string> _rows;
+        IHost _host;
 
+        /* The ad counters (daily limits) start fresh and are written to memory only: Ads.Save() goes to Host.Current's
+           store, which in the editor is the real PlayerPrefs (a second run the same day met R4's used daily limit). */
         [SetUp]
         public void SetUp()
         {
-            typeof(Ads).GetField("_state", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, null);
+            _host = Host.Current;
+            Host.Current = new TestHost(_host);
+            typeof(Ads).GetField("_state", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, AdState.Parse(null));
             Ads.ForgetOffers();
             Ads.Network = new TestNet();
             _rows = new List<string>();
@@ -50,6 +55,7 @@ namespace ReverseSolver.Core.Tests
             Ads.Network = null; Ads.Event = null; Ads.Where = null;
             Ads.ForgetOffers();
             typeof(Ads).GetField("_state", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, null);
+            Host.Current = _host;
         }
 
         [Test]

@@ -30,10 +30,10 @@
 8. **Seçim beyni sl1 hamleleriyle yeniden eğitilir** (`build_dataset.py` → … → `sim_cv.py`). Tahmini veri ~20 kat (1.000 kurulum × ~15 bölüm × ~30 karar). v4 adayları (beta 0,8, oyuncuya göre bot) yeniden sınanır; büyük veride küçük farklar görünür hale gelir.
 9. **Mağaza oyuncusu ayarı:** pt1 arkadaş grubuydu. sl1 oyuncularının beceri dağılımı (oyuncu modeli Elo'su) botlara aktarılır.
 10. **Tekrar denemeleri ve güçlendirici:** simülatör şimdilik ilk denemeyi ve güçlendiricisiz oyunu modelliyor. Kaç denemede geçildiği ve hangi bölümde güçlendirici alındığı eklenecek.
-11. **Keyif ödülü (ödül v4):** "devam etti mi" (oyuncu modeli bırakma tehlikesi) ile ödül ağırlıkları ayarlanır. Koridor sınırı (aha kandırması) ve ezber cezası eklenir. Keyif sorusu kapalı olduğu için tek doğrudan keyif ölçüsü bu.
+11. **Keyif ödülü:** ödül v4.1 yapıldı (28 Kasım): zorluk kapısı + evin kitabının kuralları (açılış, boğaz, çığ, az kala kayıp) + son saniye / az kalmıştı. Ağırlıklar hâlâ elle; "devam etti mi" (oyuncu modeli bırakma tehlikesi) gelince ayarlanacak. Keyif sorusu kapalı olduğu için tek doğrudan keyif ölçüsü bu.
 
 ### Sonra
-12. **Üretici gen2:** yeni ödülle, ada modeliyle, yeni tahta şekilleri.
+12. **Üretici gen2:** 41–100 için yapıldı (28 Kasım, `TASARIM_KITABI_41_100.md`, EGITIM_GUNLUGU §10). Oyunda değil: önizleme (PM_120), Zeyd'in denemesi, sonra sl100'e alınıp 021 yeniden üretilecek. Açık: yeni tahta şekilleri (üretici şimdilik mevcut tahtaları kullanıyor); zor bölümlerde "az kala kayıp" (K7) bomba kurallarıyla çatışıyor (EGITIM_GUNLUGU §10.5).
 13. **Seviye bazlı canlı ayar döngüsü:** zorluk ölçer → ayarlayıcı → yeni sürüm → yeni ön-kayıt → ölç.
 
 ## Karar kuralları (ne zaman neyi değiştiririz)

@@ -476,3 +476,92 @@ Bir bölümün ilk deneme oranını ±5 puanla ölçmek için yaklaşık 270 ilk
 
 **Mülakatta (24–30).** "Soft launch'tan önce tahminleri belirsizlik aralıklarıyla kilitledim. Aralıkların sınavda %87 tuttuğunu gösterdim. Tahmini gelen veriyle oyuncu sayısına göre birleştiren bir zorluk ölçer kurdum. Rolüyle çelişen 7 bölüm için tasarım niyetini koruyan en küçük düzeltmeleri çıkardım. Normal bölümleri ise önce ölçmeye karar verdim, çünkü 54 kişilik test grubu mağaza oyuncusunu temsil etmiyor."
 
+
+## Ders 31. Kazananın laneti, bu kez ölçerek
+
+gen1'in "%38–44" tahmini 400 oyunda tutmadı. Sebep: 60 oyunla ölçülen yüzlerce aday arasından en iyisini seçince, şansı yaver gitmiş adayı seçersin.
+
+gen2'de üç ayrı ölçüm var:
+1. **Evrim:** her aday 60 oyunla ölçülür; elitler her nesil yeniden ölçülüp ortalaması alınır.
+2. **Seçim:** son neslin en iyi 3 adayı 400 oyunla.
+3. **Rapor:** seçilen aday, seçimde hiç kullanılmamış bir tohumla 400 oyun daha.
+
+Sayılar: evrimin gözünde 60 bölümün 59'u hedef bandındaydı, hedefin ortasına ortalama 1,6 puan uzaktaydı. Ayrı ölçümde 55'i bantta, uzaklık 2,6 puan. Arada kalan fark şans. Bandı tutmayan 5 slot ve eğrisi kötü 1 slot, daha uzun ikinci bir evrimle banda girdi.
+
+**Ders:** Seçerken kullandığın sayıyı rapor etme. Seçimden bağımsız yeni bir ölçümle raporla. Sınav setini eğitimde kullanmamakla (Ders 3) aynı fikir.
+
+## Ders 32. Kimin için zor? (deneyim ayarı)
+
+gen1'in botları 30. bölümdeki bir oyuncu gibi oynadı, üstelik eski 12 özellikli beyinle. Bölümler ise 1–6. sıraya konacaktı; orada oyuncu deneyimsiz. Gerçek tahmin bu yüzden %0–6 çıktı.
+
+gen2'de her bölüm kendi slotunda ölçüldü (41 ve sonrası için deneyim tavanı 40), üretimdeki 17 özellikli beyinle.
+
+**Ders:** Model doğru olsa bile yanlış oyuncuyu taklit ediyorsa cevap yanlış olur. "Zor mu?" sorusu aslında "kimin için, ne zaman?" sorusudur.
+
+## Ders 33. Kapı kuralı: keyif zorluğun yerine geçmez
+
+Ödül v1 kolay bölümleri "heyecanlı" diye ödüllendirmişti (kazanma %61–96). v4'te keyif terimleri zorluğun tutmasıyla çarpılıyor. Hedef dışındaki bir bölüm keyif puanı toplayamıyor.
+
+**Ders:** Bir hedefi kapı yap, gerisini kapının arkasına koy. Yoksa optimizasyon kolay puanı toplar.
+
+## Ders 34. Vekil ile kural çelişirse kural kazanır
+
+v4 ödülü, ekibin kitabındaki kuralların benim uydurduğum vekillerini kullandı ("tek başına aha", "koridor sınırı"). Kitapta Zeyd'in sevdiği an tek bir an değil, **kısa bir boğaz**: 2–4 adım art arda tek seçenek (K3). Ben GEN04'teki uzun koridor kandırmasından korkup tek adımlık anları ödüllendirmiştim. Bu, kitabın istediğinin tersiydi.
+
+Eleştirmen ajanı v4'ün 60 bölümünden 39'unu reddetti. v4.1 kitabın kendi ölçüsünü kullandı; reddedilenler kendi adaylarından başlayarak yeniden evrildi.
+
+**Ders:** Bir şeyi dolaylı yoldan ölçmeden önce ekibin o şeyi nasıl tanımladığına bak. Vekil, asıl tanımı unutturabilir.
+
+## Ders 35. İkinci göz: eleştirmen
+
+Üretici kendi ödülünü en iyiler. Onu aynı ölçüyle sınamak, kendi ödevini kendin notlamak olur. Eleştirmen başka kurallarla baktı ve v4'ün açığını buldu.
+
+Kitabın kuralları artık ödülün içinde. Bu yüzden eleştirmen bağımsız sınav olmaktan çıktı. Yeni bağımsız gözler:
+- Unity'nin resmi ölçeri (PM_120): başka bir çözüm yolu, kesin hesap;
+- Zeyd'in denemesi;
+- soft launch.
+
+**Ders:** Bir ölçüyü optimize ettiğin an o ölçü bağımsız sınav olmaktan çıkar (Goodhart). Her optimizasyonun dışında, onun görmediği bir sınav bırak.
+
+## Ders 36. Her bölüm bir hikâye; kart ölçümden yazılır
+
+Kitabın §0 kuralı: her bölümün bir kartı olur (açılış, düğüm, kırılma, final, beklenen oyuncu). gen2'nin 60 kartının hepsi ölçümden yazıldı (`denemeler/gen2_kartlar.md`). Kimse elle doldurmadı; kartla bölüm arasında çelişki olamaz.
+
+Oyuncunun hikâyesi üç katmanda:
+- **Bölüm (dakikalar):** açılış hediyesi → düğüm (boğaz) → çığ.
+- **Salon (10 bölüm):** tanıt → geliştir → bük → kasa → nefes.
+- **Oyun (haftalar):** Jiggle'ları Kont'un şatosundan kurtarmak.
+
+## Ders 37. Ölçü anlamını yitirince kaldır (ezber)
+
+"Kayıplar hep aynı hamlede mi?" ölçüsü ezber merdivenini yakalamak içindi. Ama bombalı bölümde bomba her zaman fitilin bittiği hamlede patlar. Tek bombalı her bölüm bu yüzden "ezber" görünür. Ölçü yanlış şeyi cezalandırıyordu ve üreticiyi çok bombalı tasarımlara itiyordu. v4.1'de kaldırıldı.
+
+**Ders:** Bir ölçünün oyunun kurallarıyla nasıl etkileştiğini kontrol et. Anlamsız bir ceza, üreticiyi anlamsız bir yöne iter.
+
+## Ders 38. Süre gerilim yaratıyor mu? (veriyle kontrol)
+
+Kitabın K6 kuralına göre normal bir bölümde kazanan, sürenin %15–30'u kalmışken bitirmeli. pt1'de ilk denemede kazananlar 35 bölümün medyanında sürenin %42'si kalmışken bitirdi; yalnız 4 bölüm bu banttaydı. Botlar da aynı yerde (%45–54).
+
+Yani süre çoğu bölümde gerilim yaratmıyor; gerilim bombadan geliyor. Süreyi kısaltmak zorluğu değiştirir ve kaybı bombadan süreye kaydırır. Karar soft launch'ın gerçek kalan süre verisiyle verilecek.
+
+**Ders:** Bir kuralı uygulamadan önce verinin o kuralın ölçtüğü şeyi söyleyip söylemediğine bak. Burada kural doğru, ama süreler bugünkü oyuna göre değil.
+
+## Ders 39. Kuralın lafzı ve ruhu (sondaki boğaz)
+
+v4.1 "en az bir boğaz" kuralını 42 normal bölümün 42'sinde sağladı. Ama 38'inde boğaz bölümün **sonundaydı**: son 2–4 parça tırnakla birbirine kilitli, zorunlu sırayla çıkıyordu. Üretici bunu ucuzca yaptı (birkaç tırnağı çevirmek yetti).
+
+Kitap ise düğümü ortada istiyor: dar → genişle → dar (düğüm) → çığ. Sondaki zorunlu sıra düğüm değil. Üstelik sona konunca çığı bozuyor.
+
+Aynı açık evin ölçüsünde de vardı: korunan 1–40'ta boğazı olan 7 normal bölümün 5'inde ve eski 41–100'de 16 bölümün 11'inde boğaz yalnız sondaydı. Düzeltme: boğaz yalnız son %30'dan (çığ bölgesinden) önce sayılıyor. Hem eleştirmende hem üreticide.
+
+**Ders:** Optimizasyon kuralın lafzını yerine getirir, ruhunu değil. Kural yazarken "bu ölçüyü en ucuz nasıl tuttururum?" diye sor ve o kapıyı kapat.
+
+## Ders 40. Kapı sızdırınca (ceza toplamı hedefi geçerse)
+
+Düzeltilmiş ölçüyle onarım turu başladığında, çok zor bir bölüm (59) %74 kazanmalı bir bölüme dönüştü. Sebep: her kalan kural 1,2–2 puan ceza, zorluk hedefi ise en çok 4 puan. Üç kuralı tutturamayan bandın içindeki aday (−2 civarı), kuralları tutturup zorluğu tamamen bırakan adaydan (−0,9) kötü göründü. Üretici zorluğu feda etti.
+
+Düzeltme: zorluk gerçek bir kapı oldu. Bandın dışındaki aday (bant yarımının ~1,3 katından uzak) her zaman banttaki her adaydan 8 puan geride. Önce bant, sonra kurallar, sonra keyif.
+
+**Ders:** Ağırlıklı toplamda "en önemli" terim, diğerlerinin toplamından büyük değilse en önemli değildir. Vazgeçilmez bir şart varsa onu ağırlıkla değil sırayla (önce şart, sonra puan) koru.
+
+**Mülakatta (31–40).** "Bir bölüm üreticisi kurdum: zorluk hedefi kapı, ekibin tasarım kuralları ve keyif ödülün içinde, kazananın lanetine karşı üç ayrı ölçüm. Ekibin eleştirmen ajanı ilk sürümün 60 bölümünden 39'unu reddetti. Gece üreticiyi üç kez kendi ölçüsünü kandırırken yakaladım: vekil kuralla çelişiyordu; boğazı bölümün sonuna saklıyordu; ceza toplamı büyüyünce zorluğu feda ediyordu. Her birini ölçüyü değil kuralı düzelterek kapattım. Son karar insan denemesinde ve soft launch'ta."

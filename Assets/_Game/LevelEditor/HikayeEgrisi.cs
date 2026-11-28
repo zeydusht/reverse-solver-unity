@@ -17,7 +17,10 @@ namespace ReverseSolver.LevelEditor
         // ZeydBot set (Z01..Z40, contains Zeyd's favourite Z12).
         public static void RunZeyd() => Measure("Assets/_Game/Levels/zeydbot.json", "Logs/hikaye/steps_zeyd.json");
 
-        public static void Measure(string src, string dst)
+        // PM_120: Model v3's 41-100 (G2S041..G2S100); index = the level's slot (lv), not its place in the file.
+        public static void RunGen2() => Measure("Assets/_Game/Levels/gen2.json", "Logs/hikaye/steps_gen2.json", bySlot: true);
+
+        public static void Measure(string src, string dst, bool bySlot = false)
         {
             var watch = Stopwatch.StartNew();
             var levels = LevelParser.Parse(File.ReadAllText(src)).Levels;
@@ -25,7 +28,8 @@ namespace ReverseSolver.LevelEditor
             int index = 0, total = 0;
             foreach (var level in levels)
             {
-                total += WriteLevel(json, level, ++index);
+                ++index;
+                total += WriteLevel(json, level, bySlot ? level.Number : index);
             }
             json.EndArray().EndObject();
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(dst)));
@@ -37,11 +41,22 @@ namespace ReverseSolver.LevelEditor
         public static int WriteLevel(JsonWriter json, LevelData level, int index, string bots = null)
         {
             var path = SmartPlayer.Play(level);
+            // PM_120: where SmartPlayer runs out of its node budget (gen2's G2S079, G2S099), ten times the budget, then
+            // the file's own solution (checked to win by the game's rules); "path" says which one was walked
+            IReadOnlyList<Move> moves = path.Moves;
+            bool won = path.Verdict == SmartVerdict.Won;
+            string via = "smart";
+            if (!won)
+            {
+                var more = SmartPlayer.Play(level, SmartPlayer.DefaultNodeBudget * 10);
+                if (more.Verdict == SmartVerdict.Won) { moves = more.Moves; won = true; via = "smart10x"; }
+                else if (level.Solution != null && level.Solution.Count > 0 && WinsBy(level, level.Solution)) { moves = level.Solution; won = true; via = "solution"; }
+            }
             var state = new GameSession(level, 1, "hikaye", new Mulberry32(1));
             json.BeginObject().Field("id", level.Id).Field("index", index)
-                .Field("pieces", level.Pieces.Count).Key("solved").Value(path.Verdict == SmartVerdict.Won)
+                .Field("pieces", level.Pieces.Count).Key("solved").Value(won).Field("path", via)
                 .Key("steps").BeginArray();
-            foreach (var move in path.Moves)
+            foreach (var move in moves)
             {
                 var removable = new List<int>();
                 var ok = new List<int>();
@@ -76,12 +91,20 @@ namespace ReverseSolver.LevelEditor
                 if (state.TryExit(move.Piece, move.Dir) != CommandResult.Ok)
                     throw new InvalidOperationException(level.Id + ": SmartPlayer path refused");
             }
-            if ((path.Verdict == SmartVerdict.Won) != (state.Outcome == Outcome.Win))
+            if (won != (state.Outcome == Outcome.Win))
                 throw new InvalidOperationException(level.Id + ": replay verdict mismatch");
             json.EndArray();
             if (bots != null) json.Key("bots").Raw(bots);
             json.EndObject();
-            return path.Moves.Count;
+            if (via != "smart") UnityEngine.Debug.Log($"[hikaye] {level.Id}: yol {via}");
+            return moves.Count;
+        }
+
+        static bool WinsBy(LevelData level, IReadOnlyList<Move> moves)
+        {
+            var g = new GameSession(level, 1, "hikaye", new Mulberry32(1));
+            foreach (var m in moves) if (g.TryExit(m.Piece, m.Dir) != CommandResult.Ok) return false;
+            return g.Outcome == Outcome.Win;
         }
 
         static void Indices(JsonWriter json, string key, List<int> values)
