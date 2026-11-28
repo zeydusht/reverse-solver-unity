@@ -18,7 +18,8 @@ namespace ReverseSolver.Platform
          2. the ATT question (Plugins/iOS/RSAtt.mm), if not asked yet; its answer goes to the telemetry (att_status)
          3. the SDK, then the two ads load; each reloads after a show or a failure (2, 4 ... 64 s back-off)
        Ads are only requested when UMP allows it (CanRequestAds). The reward comes only from the rewarded ad's own
-       callback; a close alone gives nothing. Revenue: OnAdPaid (micros / 1e6, in the account's currency, USD). */
+       callback; a close alone gives nothing. Revenue: OnAdPaid (micros / 1e6, in the account's currency, USD) with its
+       precision (PM_118: AdValue.Precision, Precise / Estimated / PublisherProvided / Unknown; test ads: Unknown). */
     public sealed class AdMobAdNetwork : IAdNetwork
     {
         readonly AdKeys.Set _keys;
@@ -32,7 +33,7 @@ namespace ReverseSolver.Platform
 
         public string Name => "AdMob";
         public bool Initialized { get; private set; }
-        public event Action<string, string, double> Revenue;
+        public event Action<string, string, double, string> Revenue;
 
 #if UNITY_IOS && !UNITY_EDITOR
         [DllImport("__Internal")] static extern int RS_AttStatus();
@@ -166,11 +167,11 @@ namespace ReverseSolver.Platform
         {
             string source = null;
             try { source = info?.GetLoadedAdapterResponseInfo()?.AdSourceName; } catch (Exception) { }
-            Revenue?.Invoke(placement, string.IsNullOrEmpty(source) ? "AdMob" : source, Micros(v.Value));
+            Revenue?.Invoke(placement, string.IsNullOrEmpty(source) ? "AdMob" : source, Micros(v.Value), v.Precision.ToString());
             if (v.CurrencyCode != "USD") Debug.Log($"[ads] gelir {v.CurrencyCode} cinsinden (USD değil): {Micros(v.Value)}");
         }
 
-        public static double Micros(long micros) => micros / 1e6;
+        public static double Micros(long micros) => ReverseSolver.Core.AdRules.Usd(micros);
 
         static void Finish(ref Action<AdResult, string> slot, AdResult r, string error)
         {

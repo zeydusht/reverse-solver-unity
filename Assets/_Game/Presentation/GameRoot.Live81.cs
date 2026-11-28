@@ -35,6 +35,7 @@ namespace ReverseSolver.Presentation
         void AfterStart81()
         {
             if (!_testMode) _continueRules = new ContinueRules(Live.Config.ContinuePrices, Live.Config.ExtraSeconds);
+            Ads.Where = AdWhere118;   // PM_118: every ad row carries its level
             if (Host.Current.Query("reklam") == "sahte")
             {
                 // the fake network starts at once; the screens built before it (the menu, a preview) are built again
@@ -129,6 +130,16 @@ namespace ReverseSolver.Presentation
             else CloseCard();
         }
 
+        /* PM_118: the level an ad row belongs to: the one being played (or just won), on the menu the next one. */
+        AdWhere AdWhere118()
+        {
+            if (_mode == Mode.Playing && _session != null)
+                return new AdWhere(_session.Level.Number > 0 ? _session.Level.Number : _index + 1, _session.Level.Id);
+            if (_set == null || _set.Levels.Count == 0 || _progress == null) return default;
+            int i = Mathf.Clamp(MenuNext82(), 0, _set.Levels.Count - 1);
+            return new AdWhere(_set.Levels[i].Number > 0 ? _set.Levels[i].Number : i + 1, _set.Levels[i].Id);
+        }
+
         /* R1: the time-up offer shows "Watch an ad, +30 s" next to the gold button, once per attempt. */
         bool OfferAdContinue81() =>
             !_r1Used && _continueOffer != null && _continueOffer.Kind == ContinueKind.Time && Ads.CanOffer(AdPlacement.R1Continue, true);
@@ -144,7 +155,12 @@ namespace ReverseSolver.Presentation
         }
 
         /* R2: the win screen's "Watch an ad, 2x gold" (+50 -> +100). */
-        bool OfferDoubleGold81() => ContinueEnabled && Ads.CanOffer(AdPlacement.R2DoubleGold, true);
+        bool OfferDoubleGold81()
+        {
+            bool offer = ContinueEnabled && Ads.CanOffer(AdPlacement.R2DoubleGold, true);
+            if (offer) Ads.Offered(AdPlacement.R2DoubleGold, _session);   // PM_118: one offer per won attempt's win screen
+            return offer;
+        }
 
         void WatchDoubleGold81(System.Action<bool> done)
         {

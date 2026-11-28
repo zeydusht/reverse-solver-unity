@@ -29,7 +29,7 @@ namespace ReverseSolver.Presentation
             _player = player;
             _queue = new TelemetryQueue(host.Store, "sl");
             _sender = new TelemetrySender(_queue, send ? host.Transport : null, host.SupabaseUrl, host.AnonKey, send, "sl_events?on_conflict=row_id");
-            Ads.Event = (evt, placement, network, revenue, value) => Emit(evt, placement, network, revenue, value);
+            Ads.Event = (evt, placement, network, revenue, value, at) => Emit(evt, placement, network, revenue, value, level: at.Lv, levelId: at.LevelId);
             if (!_crashHooked) { _crashHooked = true; Application.logMessageReceived += OnLog; }
             bool first = host.Store.Get(FirstOpenKey) == null;
             NewSession();

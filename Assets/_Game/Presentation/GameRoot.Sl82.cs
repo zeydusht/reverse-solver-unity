@@ -120,7 +120,8 @@ namespace ReverseSolver.Presentation
             _r3Key = k;
             foreach (var b in BoosterExt.All)
             {
-                if (!OfferBooster82(b)) continue;
+                if (!OfferBooster82(b)) { Ads.Withdrawn(AdPlacement.R3Booster, b.ToString()); continue; }
+                Ads.Offered(AdPlacement.R3Booster, _session, b.ToString());   // PM_118: once per empty slot per attempt
                 var r = _bar.RectOf(b);
                 var root = new GameObject("R3 mark " + b).transform;
                 root.SetParent(_world, false);
@@ -158,12 +159,14 @@ namespace ReverseSolver.Presentation
         // ---- R4: the menu's gift ----
 
         Rect _gift82;
+        object _menuVisit118 = new object();
         Transform _giftView82;
 
         void BuildGift82()
         {
             _gift82 = default;
             if (_menu == null || !Ads.CanOffer(AdPlacement.R4Gift, true)) return;
+            Ads.Offered(AdPlacement.R4Gift, _menuVisit118);   // PM_118: the menu built again in one visit writes nothing
             var at = new Vector2(_screen.x - 44, _menu.Play.yMin - 52);
             _giftView82 = new GameObject("R4 gift").transform;
             _giftView82.SetParent(_menu.Root, false);

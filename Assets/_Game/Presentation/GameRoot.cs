@@ -598,6 +598,7 @@ namespace ReverseSolver.Presentation
             _session = null;
             if (PlayOverride.Exit != null) { PlayOverride.Exit(); return; }   // back to the level editor
             _mode = Mode.Menu;
+            _menuVisit118 = new object();   // PM_118: R4's offer counts once per menu visit
             Music.Play(Music.Scene.Lobby);   // PM_96: the level's music fades out, the lobby's comes back
             Layout();
             AskProfileIfDue();
@@ -1381,8 +1382,10 @@ namespace ReverseSolver.Presentation
         {
             CancelCardTap();
             _continuePanel?.Destroy();
+            bool adOffer = OfferAdContinue81();
+            if (adOffer) Ads.Offered(AdPlacement.R1Continue, _continueOffer);   // PM_118: once per time-up offer, not per redraw
             _continuePanel = new ContinuePanel(_world, _screen, _safe, CardOrder + 100,
-                _continueOffer, _save.Coins, Host.Current.Query("devamhayir") == "1", _continuePreview, OfferAdContinue81());
+                _continueOffer, _save.Coins, Host.Current.Query("devamhayir") == "1", _continuePreview, adOffer);
         }
 
         void CloseContinue()

@@ -77,6 +77,9 @@ namespace ReverseSolver.Core
 
     public static class AdRules
     {
+        /* PM_118 §2: AdMob's impression revenue (AdValue.Value) is in micros of the account's currency (USD): 5000 -> 0.005. */
+        public static double Usd(long micros) => micros / 1e6;
+
         /* I1 after a won level (wonLevel: its 1-based number), on Next, before the corridor. Never after a loss; from
            gecis_baslangic_bolum on; at least gecis_her_n_bolum wins and gecis_min_sn seconds since the last one; never in
            the first gecis_ilk_oturum_sessiz_dk minutes of the player's first session. */
