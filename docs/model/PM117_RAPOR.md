@@ -94,3 +94,6 @@ Not dosyasındaki "bot tahmini %38–44", 400 oyunla yeniden ölçünce tutmuyor
 
 ## Testler
 - EditMode 878/0 (2 atlanan, eskiden de). Yeni: BotV3ParityTests 3/3.
+
+## Commit
+- `Tools/model` kodu, girdileri ve model çıktıları commit edildi. `Tools/model/oyuncu/` (oyuncu verisi CSV, SQL testleri) ve `out/tahmin/` commit edilmedi: oyuncu verisi içeriyor, ön-commit kancası da test SQL'indeki bir Supabase rol adına takıldı (gizli anahtar değil). Diskte duruyorlar.
