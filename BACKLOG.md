@@ -1,6 +1,6 @@
 # Reverse Solver — BACKLOG
 
-Son güncelleme: 27 Kasım 2026 (Claude Code, PM_115 + PM_116)
+Son güncelleme: 28 Kasım 2026 (Claude Code, PM_115/116 yayını, PM_117A, PM_118, PM_117)
 
 Kurallar:
 - PM yalnız "PM" bölümünü, Claude Code yalnız "Mühendislik" bölümünü günceller.
@@ -171,6 +171,10 @@ Koridor zafer geçişi V2 süreklilik düzeltmesi (2026-10-30): dış cephe kald
 | Tüm A/B seçimlerini tek yerde göster (`docs/art/SECIM.html`) | ✅ | |
 
 ## Bitenler (son 3 gün)
+- ✅ PM_115 + PM_116 p23'te (pm108-onizleme → pm83), canlı verify 4/4 — 28 Kasım
+- ✅ PM_117A gen1 önizlemesi `gen1/?set=gen1&c=gen1`, canlı verify 4/4 (dal pm117a) — 28 Kasım
+- ✅ PM_118 ad_offer + ad_paid + reklam satırlarında bölüm, canlı yazma 4/4 201 (dal olcum-oyuncu, push yok; iPhone doğrulaması açık) — 28 Kasım
+- ✅ PM_117 BotV3 + Model v3 penceresi, Python ile eşleşme (dal model-v3, push yok); gen1 tahmin farkı PM'e — 28 Kasım
 - ✅ PM_45 videolar → `Level Design/kareler/` · PM_47 hikâye eğrisi (`docs/analiz/HIKAYE_EGRISI_RAPOR.md`) · PM_48/48B ajan döngüsü + p21 `?set=ajan1` (bomba yayı 6–7, `docs/analiz/AJAN_DILIM1_RAPOR.md`) — 8 Kasım
 - ✅ PM_49 ajan2: kare tahta, cömert süre, R20/R21; p21 `?set=ajan2` (06 GEÇTİ, 07 aday — PM kararı) — 8 Kasım
 - ✅ PM_50 açılış hikâye videosu: kurgu + ses + oyuna bağlama, p21 `?intro=1` (`docs/art/task26/video/KURGU_RAPOR.md`); `intro_events` SQL'i onay bekliyor — 9 Kasım
