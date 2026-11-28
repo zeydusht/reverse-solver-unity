@@ -16,6 +16,7 @@ namespace ReverseSolver.Presentation
     {
         bool _started;      // StartGame has run (Update waits for it)
         bool _slSet;        // the set is a resolved live set (sl100)
+        bool _gen1Set;      // PM_117A: ?set=gen1, played like sl100 but without the guided level and the hints
         bool _adsAsked;     // the ad network was asked to start
         bool _r1Used;       // the R1 ad continue of this attempt
 
@@ -56,7 +57,9 @@ namespace ReverseSolver.Presentation
         LevelSet LiveSet()
         {
             string json = null;
-            if (Live.Active) json = Live.Content?.LevelsJson;
+            _gen1Set = false;
+            if (Host.Current.Query("set") == "gen1" && gen1 != null && !string.IsNullOrEmpty(gen1.text)) { json = gen1.text; _gen1Set = true; }
+            else if (Live.Active) json = Live.Content?.LevelsJson;
             else if (Host.Current.Query("set") == "sl100" || DefaultSl82()) json = Resources.Load<TextAsset>("Live/levels")?.text;
             if (string.IsNullOrEmpty(json)) return null;
             try

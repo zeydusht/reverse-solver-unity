@@ -33,6 +33,7 @@ namespace ReverseSolver.Presentation
         [SerializeField] TextAsset designs;          // level editor output; only with ?debug=1&set=designs
         [SerializeField] TextAsset zeydbot;          // ZeydBot sessions (?set=zeydbot&lv=Z01), moves sent too
         [SerializeField] TextAsset redesign;         // Faz 4 set (R..); ?debug=1&set=redesign, default only with SetFlags.RedesignDefault
+        [SerializeField] TextAsset gen1;             // PM_117A: Model v3's six trial levels (GEN01-06), only with ?set=gen1, played as the p23 game
         [SerializeField] Material pieceMaterial, shapeMaterial, solidMaterial, backgroundMaterial;
 
         enum Mode { Menu, Playing }

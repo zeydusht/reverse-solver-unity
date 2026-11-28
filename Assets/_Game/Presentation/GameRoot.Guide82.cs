@@ -24,7 +24,7 @@ namespace ReverseSolver.Presentation
         GuideSpot83 _guideSpot83;    // PM_83: the dark with the lit way (steps 2–5)
         float GuideChatTop83 => Hud54.TopBottom(_screen, _safe.y);
 
-        bool Guide82Level => _slSet && _index == 0;
+        bool Guide82Level => _slSet && !_gen1Set && _index == 0;
         bool Guide82 => Guide82Level && !_guideFree82;
 
         (int Step, int Piece, Dir? Direction, bool Blocked) Guide82Slide => _p21Action switch
@@ -174,7 +174,7 @@ namespace ReverseSolver.Presentation
         public int Hint84Piece => _hint84 != null ? _hint84.Piece : -1;
         static string HintLine84 => Lang.T("You can move this one!", "Bu parçayı oynatabilirsin!");
 
-        bool HintLevel84 => _slSet && _index < Live.Config.HintLastLevel && (!Guide82Level || _guideFree82 && !_guideLast82);
+        bool HintLevel84 => _slSet && !_gen1Set && _index < Live.Config.HintLastLevel && (!Guide82Level || _guideFree82 && !_guideLast82);
 
         void ResetHint84()
         {
