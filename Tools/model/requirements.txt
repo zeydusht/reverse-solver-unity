@@ -1,0 +1,7 @@
+numpy
+pandas
+scipy
+openpyxl
+matplotlib
+torch  # yalniz choice_model.py (sinir agi deneyi) icin
+scikit-learn

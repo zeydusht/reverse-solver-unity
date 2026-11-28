@@ -1,0 +1,65 @@
+{
+ "basit": {
+  "cols": [
+   "bomba_sikiligi",
+   "erken_bomba",
+   "sure_bollugu"
+  ],
+  "lam": 0.3,
+  "b0": 0.4880923287512976,
+  "b": {
+   "bomba_sikiligi": -2.5236797398686526,
+   "erken_bomba": -2.0772998390257187,
+   "sure_bollugu": 1.3953299500942062
+  },
+  "learn": 0.03216703055578127
+ },
+ "engelli": {
+  "cols": [
+   "bomba_sikiligi",
+   "erken_bomba",
+   "sure_bollugu",
+   "kilit",
+   "zincir",
+   "duvar"
+  ],
+  "lam": 0.3,
+  "b0": 0.2866997341575367,
+  "b": {
+   "bomba_sikiligi": -3.8198381408013375,
+   "erken_bomba": -2.06850755706471,
+   "sure_bollugu": 1.441288922918821,
+   "kilit": 1.3490094918212927,
+   "zincir": -0.42231928844798905,
+   "duvar": 0.04580413293162927
+  },
+  "learn": 0.08761496982238713
+ },
+ "detayli": {
+  "cols": [
+   "bomba_sikiligi",
+   "erken_bomba",
+   "sure_bollugu",
+   "kilit",
+   "zincir",
+   "duvar",
+   "bomba_x_kilit",
+   "bomba_x_zincir",
+   "engel_x_sure"
+  ],
+  "lam": 10.0,
+  "b0": 0.5998571542050186,
+  "b": {
+   "bomba_sikiligi": -1.4867686453155906,
+   "erken_bomba": -2.0887999158206974,
+   "sure_bollugu": 1.1328949556169876,
+   "kilit": 0.8719723679315731,
+   "zincir": -0.4686947905822025,
+   "duvar": -0.03069681047678534,
+   "bomba_x_kilit": 0.6394622322091007,
+   "bomba_x_zincir": -1.7766578850067039,
+   "engel_x_sure": -0.03416575451040628
+  },
+  "learn": 0.04340975501430191
+ }
+}

@@ -1,0 +1,3 @@
+booster_rows.txt: booster kullanilan pt1 denemeleri (asli burada).
+Seviye dosyalari Assets/_Game/Levels/, pt1 tekrar oynatimlari docs/analiz/v2/ altinda; betikler oradan okur (kopya yok).
+choices.pkl ve steps.csv buyuk oldugu icin konmadi: "python build_dataset.py" 6 saniyede yeniden uretir.

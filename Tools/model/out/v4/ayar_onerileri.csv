@@ -1,0 +1,41 @@
+oncelik,slot,level_id,level_version,role,hedef,simdi,simdi_aralik,durum,sure_simdi,fitil_simdi,oneri,sonra,banda_girdi,sonra_bomba_kaybi,sonra_sure_kaybi
+1,29,S10,5,veryhard,%20-30,0.525,%30-74,kesin kolay,60,{15: 19},sure 60->33 sn,0.313,False,0.5,0.37
+1,59,S32,4,veryhard,%20-30,0.74,%46-90,kesin kolay,87,"{26: 26, 31: 32, 36: 25, 37: 24}",sure 87->48 sn,0.293,True,0.13,0.76
+1,62,S28,4,normal,%70-80,0.506,%23-77,kesin zor,92,"{18: 38, 24: 39, 30: 24}",butun fitiller +3,0.647,False,0.37,0.06
+1,64,S35,3,hard,%35-50,0.852,%63-95,kesin kolay,87,"{18: 36, 19: 36, 24: 35, 25: 32}",sure 87->48 sn,0.4,True,0.0,0.78
+1,69,Z23,3,veryhard,%20-30,0.588,%30-83,kesin kolay,87,"{19: 10, 31: 19}",butun fitiller -1,0.298,True,0.83,0.05
+1,74,SL074,1,hard,%35-50,0.814,%57-94,kesin kolay,106,"{12: 34, 14: 35, 26: 38, 51: 4}",sure 106->58 sn,0.502,False,0.13,0.52
+1,84,SL084,1,hard,%35-50,0.777,%51-92,kesin kolay,95,"{9: 36, 12: 34, 16: 37, 49: 4}",sure 95->52 sn,0.407,True,0.16,0.62
+2,27,SL027,1,normal,%74-84,0.922,%82-97,kesin kolay,70,{10: 34},sure 70->49 sn,0.798,True,0.02,0.17
+2,31,SL031,1,combo,%74-84,0.936,%85-97,kesin kolay,88,{1: 46},sure 88->62 sn,0.824,True,0.0,0.15
+2,32,SL032,1,normal,%74-84,0.912,%80-96,kesin kolay,61,"{13: 28, 25: 26}",sure 61->43 sn,0.838,False,0.01,0.12
+2,33,SL033,1,normal,%73-83,0.952,%88-98,kesin kolay,86,{5: 20},sure 86->60 sn,0.818,True,0.0,0.15
+2,35,SL035,1,normal,%73-83,0.945,%87-98,kesin kolay,74,{27: 18},sure 74->52 sn,0.815,True,0.0,0.15
+2,37,SL037,1,normal,%73-83,0.914,%80-97,kesin kolay,69,{23: 6},sure 69->48 sn,0.727,False,0.02,0.28
+2,38,SL038,1,normal,%73-83,0.949,%88-98,kesin kolay,96,{32: 15},sure 96->53 sn,0.712,False,0.0,0.32
+2,41,SL041,1,combo,%72-82,0.956,%87-99,kesin kolay,107,{18: 48},sure 107->59 sn,0.857,False,0.0,0.1
+2,42,SL042,1,normal,%72-82,0.942,%83-98,kesin kolay,77,"{0: 15, 6: 13}",sure 77->42 sn,0.694,False,0.0,0.35
+2,45,SL045,1,normal,%72-82,0.952,%86-99,kesin kolay,74,{20: 8},sure 74->41 sn,0.707,False,0.0,0.33
+2,46,SL046,1,normal,%72-82,0.956,%87-99,kesin kolay,100,{31: 44},sure 100->55 sn,0.747,True,0.0,0.26
+2,47,SL047,1,normal,%72-82,0.952,%86-99,kesin kolay,88,{17: 15},sure 88->48 sn,0.773,True,0.0,0.22
+2,48,SL048,1,normal,%72-82,0.93,%80-98,kesin kolay,116,{26: 29},sure 116->64 sn,0.818,False,0.0,0.15
+2,51,SL051,1,combo,%71-81,0.945,%84-98,kesin kolay,90,{25: 48},sure 90->50 sn,0.709,False,0.0,0.33
+2,56,SL056,1,normal,%70-80,0.904,%74-97,kesin kolay,118,{23: 38},sure 118->65 sn,0.857,False,0.05,0.05
+2,58,SL058,1,normal,%70-80,0.909,%75-97,kesin kolay,117,{11: 33},butun fitiller -4,0.861,False,0.1,0.0
+2,61,SL061,1,combo,%70-80,0.9,%73-97,kesin kolay,60,,sure 60->51 sn,0.824,False,0.0,0.15
+2,66,S31,3,normal,%69-79,0.919,%77-97,kesin kolay,120,"{23: 31, 30: 34, 35: 33}",sure 120->84 sn,0.75,True,0.0,0.25
+2,71,SL071,1,combo,%69-79,0.949,%85-98,kesin kolay,76,{30: 15},sure 76->42 sn,0.792,False,0.0,0.19
+2,72,S21,4,normal,%68-78,0.902,%73-97,kesin kolay,71,{3: 22},sure 71->50 sn,0.784,True,0.02,0.19
+2,73,SL073,1,normal,%68-78,0.927,%79-98,kesin kolay,60,{20: 27},sure 60->42 sn,0.755,True,0.0,0.25
+2,75,SL075,1,normal,%68-78,0.927,%79-98,kesin kolay,92,{28: 13},sure 92->51 sn,0.824,False,0.03,0.12
+2,77,SL077,1,normal,%68-78,0.93,%80-98,kesin kolay,74,{16: 23},sure 74->41 sn,0.75,True,0.03,0.23
+2,81,SL081,1,combo,%67-77,0.925,%79-98,kesin kolay,84,,sure 84->59 sn,0.755,True,0.0,0.25
+2,83,SL083,1,normal,%67-77,0.904,%74-97,kesin kolay,82,{4: 15},sure 82->57 sn,0.779,False,0.05,0.17
+2,87,SL087,1,normal,%67-77,0.884,%69-96,kesin kolay,60,{24: 15},sure 60->42 sn,0.684,True,0.02,0.35
+2,88,SL088,1,normal,%66-76,0.942,%83-98,kesin kolay,84,{19: 32},sure 84->46 sn,0.672,True,0.0,0.38
+2,91,SL091,1,combo,%66-76,0.927,%79-98,kesin kolay,85,{26: 17},sure 85->47 sn,0.871,False,0.01,0.07
+2,92,SL092,1,normal,%66-76,0.919,%77-97,kesin kolay,101,{44: 28},sure 101->56 sn,0.79,False,0.04,0.16
+2,93,SL093,1,normal,%66-76,0.914,%76-97,kesin kolay,81,{33: 17},sure 81->45 sn,0.782,False,0.05,0.16
+2,96,SL096,1,normal,%66-76,0.939,%82-98,kesin kolay,87,{15: 41},sure 87->48 sn,0.74,True,0.0,0.27
+2,97,SL097,1,normal,%65-75,0.925,%79-98,kesin kolay,73,{18: 18},sure 73->40 sn,0.639,False,0.0,0.44
+2,98,SL098,1,normal,%65-75,0.945,%84-98,kesin kolay,102,{14: 30},sure 102->56 sn,0.745,True,0.0,0.27

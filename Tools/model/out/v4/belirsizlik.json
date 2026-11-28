@@ -1,0 +1,23 @@
+{
+ "v3_aug": {
+  "mu": 0.214,
+  "tau": 0.754,
+  "kapsama80": 0.875,
+  "kapsama90": 0.975,
+  "bolum": 40
+ },
+ "beta_0.8": {
+  "mu": 0.209,
+  "tau": 0.705,
+  "kapsama80": 0.875,
+  "kapsama90": 0.95,
+  "bolum": 40
+ },
+ "V4_herkes": {
+  "mu": 0.201,
+  "tau": 0.733,
+  "kapsama80": 0.9,
+  "kapsama90": 0.95,
+  "bolum": 40
+ }
+}

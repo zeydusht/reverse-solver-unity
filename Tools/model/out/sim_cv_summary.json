@@ -1,0 +1,18 @@
+{
+ "aug": {
+  "sim_mae": 15.92,
+  "calib_mae": 14.91,
+  "corr": 0.843,
+  "spearman": 0.849
+ },
+ "plain": {
+  "sim_mae": 15.32,
+  "calib_mae": 15.43,
+  "corr": 0.824,
+  "spearman": 0.813
+ },
+ "nll_plain": 0.7273,
+ "nll_aug": 0.7142,
+ "nll_uniform": 1.314,
+ "noise_floor_mae": 7.86
+}

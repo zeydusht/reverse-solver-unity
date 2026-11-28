@@ -1,0 +1,1 @@
+{'is_bomb': np.float64(-0.001), 'on_path': np.float64(0.605), 'urgency': np.float64(0.996), 'near_last': np.float64(8.271), 'edge_dist': np.float64(0.459), 'n_dirs': np.float64(0.374), 'crowd': np.float64(-4.548), 'unlock': np.float64(1.413), 'is_chain': np.float64(-0.856), 'y_pos': np.float64(0.371), 'center': np.float64(0.463), 'was_nailed': np.float64(0.861)}

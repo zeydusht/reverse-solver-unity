@@ -1,0 +1,4 @@
+kucuk egitim 2433 karar [np.str_('S06'), np.str_('S10'), np.str_('S13'), np.str_('S14')]
+dropoutsuz son egitim (150, 0.4291, 2.9346) en iyi dogrulama 0.6674 sinav 2.5353
+dropout_0.3 son egitim (150, 0.4584, 1.4832) en iyi dogrulama 0.6289 sinav 1.3869
+dropout_0.5+ceza son egitim (150, 0.5907, 0.7305) en iyi dogrulama 0.6357 sinav 0.7251

@@ -1,0 +1,7 @@
++ python3 choice_model.py final
++ python3 fit_time.py
++ python3 sim_cv.py 150
++ python3 choice_model.py cv
++ python3 choice_model.py small
++ echo ZINCIR_BITTI
+ZINCIR_BITTI

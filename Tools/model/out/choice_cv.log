@@ -1,0 +1,33 @@
+0 M1_dogrusal sinav nll 0.6845 isabet 0.736 3 s
+0 M2_ag_dropoutsuz sinav nll 0.7734 isabet 0.703 159 s
+0 M3_ag_dropout sinav nll 0.6471 isabet 0.751 117 s
+1 M1_dogrusal sinav nll 0.619 isabet 0.771 70 s
+1 M2_ag_dropoutsuz sinav nll 0.7658 isabet 0.73 497 s
+1 M3_ag_dropout sinav nll 0.5819 isabet 0.791 124 s
+2 M1_dogrusal sinav nll 0.6878 isabet 0.719 74 s
+2 M2_ag_dropoutsuz sinav nll 0.7027 isabet 0.736 764 s
+2 M3_ag_dropout sinav nll 0.6471 isabet 0.734 142 s
+3 M1_dogrusal sinav nll 0.8801 isabet 0.66 1 s
+3 M2_ag_dropoutsuz sinav nll 1.0099 isabet 0.635 150 s
+3 M3_ag_dropout sinav nll 0.8487 isabet 0.675 64 s
+4 M1_dogrusal sinav nll 0.7969 isabet 0.692 1 s
+4 M2_ag_dropoutsuz sinav nll 0.8547 isabet 0.684 163 s
+4 M3_ag_dropout sinav nll 0.7697 isabet 0.707 82 s
+{
+ "M0_rastgele": {
+  "nll": 1.3139939602423074,
+  "acc": 0.3437310923614235
+ },
+ "M1_dogrusal": {
+  "nll": 0.7305644130876922,
+  "acc": 0.7174297405042924
+ },
+ "M2_ag_dropoutsuz": {
+  "nll": 0.8246002602209115,
+  "acc": 0.6977224797353274
+ },
+ "M3_ag_dropout": {
+  "nll": 0.6956434634190648,
+  "acc": 0.7338023964710554
+ }
+}

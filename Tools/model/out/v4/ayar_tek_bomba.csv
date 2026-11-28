@@ -1,0 +1,23 @@
+level,degisiklik,p,bomba,not_
+SL074,uzun fitiller (>=20) -2,0.577,0.51,
+SL074,uzun fitiller (>=20) -4,,,cozum kazanmiyor
+SL074,uzun fitiller (>=20) -6,,,cozum kazanmiyor
+SL074,uzun fitiller (>=20) -8,,,cozum kazanmiyor
+SL074,uzun fitiller (>=20) -10,,,cozum kazanmiyor
+SL084,uzun fitiller (>=20) -2,0.603,0.46,
+SL084,uzun fitiller (>=20) -4,,,cozum kazanmiyor
+SL084,uzun fitiller (>=20) -6,,,cozum kazanmiyor
+SL084,uzun fitiller (>=20) -8,,,cozum kazanmiyor
+SL084,uzun fitiller (>=20) -10,,,cozum kazanmiyor
+S35,yalniz bomba 18 -2,0.832,0.03,
+S35,yalniz bomba 18 -3,0.694,0.21,
+S35,yalniz bomba 18 -4,0.097,0.99,
+S35,yalniz bomba 19 -2,0.795,0.07,
+S35,yalniz bomba 19 -3,0.496,0.62,
+S35,yalniz bomba 19 -4,,,cozum kazanmiyor
+S35,yalniz bomba 24 -2,0.832,0.01,
+S35,yalniz bomba 24 -3,0.734,0.09,
+S35,yalniz bomba 24 -4,0.109,0.98,
+S35,yalniz bomba 25 -2,0.15,0.97,
+S35,yalniz bomba 25 -3,0.097,1.0,
+S35,yalniz bomba 25 -4,0.097,1.0,

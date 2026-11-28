@@ -1,0 +1,24 @@
+Sabit tahmin (hep ortalama) MAE: 30.55
+ana+ikili lam 0.001 egitim 13.83 sinav 25.16
+ana+ikili lam 0.01 egitim 13.84 sinav 24.66
+ana+ikili lam 0.1 egitim 13.96 sinav 22.0
+ana+ikili lam 0.3 egitim 14.04 sinav 21.57
+ana+ikili lam 1 egitim 14.19 sinav 20.69
+ana+ikili lam 3 egitim 14.49 sinav 19.71
+ana+ikili lam 10 egitim 15.2 sinav 19.18
+ana+ikili lam 30 egitim 15.97 sinav 19.07
+ana+ikili lam 100 egitim 17.3 sinav 19.48
+polinom lam 0.0001 egitim 5.76 sinav 35.89
+polinom lam 0.01 egitim 5.78 sinav 33.41
+polinom lam 1 egitim 8.57 sinav 23.9
+polinom lam 10 egitim 12.36 sinav 21.88
+polinom lam 100 egitim 15.35 sinav 19.86
+polinom lam 1000 egitim 18.16 sinav 20.15
+ozellik 1 egitim 21.46 sinav 22.61
+ozellik 2 egitim 16.85 sinav 18.16
+ozellik 3 egitim 16.19 sinav 17.51
+ozellik 5 egitim 16.42 sinav 18.16
+ozellik 8 egitim 15.84 sinav 18.92
+ozellik 12 egitim 15.22 sinav 20.89
+ozellik 17 egitim 13.83 sinav 25.16
+v2 cekirdek [0.1, np.float64(17.52)]
