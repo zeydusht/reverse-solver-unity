@@ -37,6 +37,26 @@ Son güncelleme: 27 Kasım 2026 gecesi (Oyuncu tahmin modeli; altta TAHMİN MODE
   - (3) sl1 gelince `Tools/model` baştan yeniden eğitilir (`build_dataset.py` → … → `run_islands.py`).
   - (4) Ödül v4: art arda tek seçenekli koridor sınırı, "devam etti mi" verisiyle ağırlık ayarı (GELISIM_PLANI b4).
 
+## ZORLUK MODELİ v4 GECESİ (28 Kasım 02:46–05:30, PM yaptı)
+- **İstek (Zeyd, 28 Kasım 02:46):** "Level zorluğunu ayarlayan ekiptesin, modelin geliştiricisi ve menajeri sensin. Modeli hayvanat gibi geliştir, aklına gelen her şeyi ekle, eksik veri varsa Supabase'e ekleyelim, ne yaptığımızı bilelim. App Store / TestFlight işleri bende."
+- **Belgeler:** `docs/model/EGITIM_GUNLUGU.md` bölüm 9, `DERS_NOTLARI.md` Ders 24–30, `GELISTIRME_YOL_HARITASI.md`, `AYAR_ONERILERI_sl100.md`, Excel `docs/model/RS_Zorluk_Modeli_v4.xlsx` (zorluk ölçer hesaplayıcısı dahil). Kod `Tools/model/` (README'de komutlar).
+- **Bulgular:**
+  - Eski ön-kayıtlar pt1'de sınandı: birincil v0.1 20,1 puan yanıldı (+9,8 iyimser), ikincil bot modeli v1 15,0. Aralıklar bölümlerin yalnız %26–32'sini kapsadı.
+  - v4 adayları (oyuncuya göre bot, keskinlik, istif) v3'ü anlamlı geçemedi; eşleştirilmiş önyüklemeyle sınandı. Darboğaz veri: geç bölümlerde 6–8 oyuncu.
+  - Dürüst belirsizlik: tau 0,754, mu +0,214; %80 aralıklar sınavda %87,5 tuttu.
+  - Ölçüm gücü: ±5 puan için 10. bölüm ~470, 40. bölüm ~1.600, 100. bölüm ~3.400 kurulum.
+  - sl100 (v3.1, PM_82 hedefleri): rolüyle çelişen 7 bölüm (S10, S32, Z23 çok zor ama kolay; S35, SL074, SL084 zor ama kolay; S28 normal ama zor). 27–98 arası 33 normal / kombo hedeften kolay (%88; hedef %65–80). pt1 arkadaş grubuna göre: önce ölçülmeli.
+  - Ayarlayıcı en küçük düzeltmeleri buldu (Z23 fitil −1; S35 yalnız 19 numaralı bomba −3; S28 fitil +4 …). Oyuna uygulanmadı.
+  - Veri: telemetri yeterli (hamle, dokunma, güçlendirici ayrı satırlarda; tf2 iOS hamle gönderiyor). Eksik olan oyuncu sayısı. Yeni sütun gerekmiyor.
+- **Hazır, canlıda DEĞİL:** `docs/sql/021_model_v31_onkayit.sql`.
+  - İçerik: model kaydı v3.1 + 100 bölüm tahmini (aralıklı) + PM_82 hedefleri (`level_targets` sl100) + yeni görünüm `v_sl_zorluk_olcer`.
+  - Yerelde sınandı (`Tools/model/oyuncu/tahmin/sqltest/test_021.py`): kayıt donuyor, değiştirme ve silme reddediliyor, ikinci uygulama bir şey değiştirmiyor.
+  - **Geri alınamaz.** Zeyd'in açık onayıyla uygulanır.
+- **Zeyd'e sorulacak (iki karar):**
+  1. 7 bölümlük ayar önerisi uygulansın mı? (PM önerisi: Z23, S35, S28 kesin; S10 / S32 zor bandına indir; SL074 / SL084 için süre kısaltma ya da soft launch'ta ölç.) Evetse önce Claude Code değiştirir ve sürümleri artırır (görev hazır: `docs/PM_MESAJ_119.md`, PM önerisindeki 5 bölüm), PM tahminleri yeni sürümlerle yeniden üretir (`python sl100_v4.py v3`, `birlestir`, `onkayit_021.py`), sonra 021 kilitlenir.
+  2. 021 ön-kaydı (ayar yoksa bugünkü haliyle) canlıya yazılsın mı?
+- **Sıradaki:** iki karardan sonra 021'i uygula; doğrula (`select count(*) from level_predictions where run_id = 'v3.1-2026-11-28'` = 100, `v_sl_zorluk_olcer` 100 satır, `get_advisors`). Soft launch başlayınca günlük `v_sl_zorluk_olcer`; 4. haftada sl1 hamleleriyle yeniden eğitim (yol haritası 8–11).
+
 ## OYUNCU TAHMİN MODELİ (27 Kasım gecesi, PM yaptı)
 - **İstek (Zeyd, 27 Kasım 18:39, dışarıdayken):** "Python'la çalış, hazırla": ilk 7 bölümden beceri, kaç bölüm, kaç TL tahmin eden model.
 - **Yapılanlar:**
@@ -145,6 +165,7 @@ Son güncelleme: 27 Kasım 2026 gecesi (Oyuncu tahmin modeli; altta TAHMİN MODE
 - **24 Kasım 19:12 → PM_106:** Block Out tarzı sürükleme/çıkış sesi (önce analiz `docs/art/pm106/BLOCKOUT_SES_ANALIZ.md`), gerçek zincir kaydı, lastik bütün takılmalarda, Ayarlar çift tık, dalış sonu klink kalkar.
 - **24 Kasım → PM_106 BİTTİ (p23):** Block Out analizi (`docs/art/pm106/BLOCKOUT_SES_ANALIZ.md`: sürüklerken ses yok, bırakmada tek tok, çıkışta ufalanma; perde artmıyor, dokunuşta ses yok). Çıkış sesi q (tok + plastik kırıntı; adaylar q–u, tek kayıt, sabit perde; eski f `&sescikis=f`). Zincir gerçek kayıt d (kesintisiz, hıza göre; adaylar d–f). Lastik bütün takılmalarda lastik 2 (boşluksuz takılma %55'ti, kilitli parça açık yöne lastiksizdi; 32 takılma ölçüldü). Ayarlar ve sekmelerde tek ses; dalış sonu ting kalktı. Verify yerel 7/7, p23 4/4 (gh-pages cef27f30). Rapor `docs/art/pm106/RAPOR.md`. Bekleyen: Zeyd'in çıkış ve zincir seçimi.
 - **24 Kasım → PM_106_EK2 + PM_106_EK BİTTİ:** Dinleme sayfası her yerde boştu: bir kesme işareti sayfanın tek betiğini durduruyordu. Artık her bölüm ayrı kuruluyor; WebKit 390×844'te 25/25 bölüm, ses çalan 24/24 bölüm çaldı (`Tools/webkit_sesler.js`, `docs/art/pm106/sesler_webkit.png`); canlı p23'te. Testler gerçek sekme ve mail açmıyor: `LinkAcici.Ac`, editörde ve `&test=1`'de yalnızca günlük.
+- **28 Kasım 04:00 → PM_117A BİTTİ (gen1/):** Model v3'ün 6 deneme bölümü `?set=gen1&c=gen1` ile yayında (https://zeydusht.github.io/reverse-solver-unity/gen1/?set=gen1&c=gen1&lang=tr), p23 oyunu gibi, rehber/ipucu yok; 6/6 çözülebilir ve bomba önce oyuncuyla kazanılıyor; EditMode 869/0, verify yerel + canlı gen1 4/4; p23, live/ ve varsayılan set değişmedi. Rapor `docs/art/pm117a/RAPOR.md`.
 - **28 Kasım 03:00 → PM_115 + PM_116 BİTTİ (p23):** `pm108-onizleme` → `pm83` birleşti; `&renk=canli` varsayılan + camgöbeği zincir konturu; EditMode 866/0, Brotli build alındı, verify yerel ve canlı p23 4/4 (gh-pages e1d16a91).
 - **27 Kasım 11:30 → PM_116 ÖNİZLEME HAZIR (yayın yok, yerel dal `pm108-onizleme`):** Zeyd dalışın sonundaki ani solmayı istemedi. Teşhis: oyun görünümü resmi %12 griye çekiyor, ışık geçişi (+%12/−%10) ve %25'e varan parlama ekliyor (G1, 13 Ekim: "kesim okunsun" diye; PRODUCT okunabilirlik kararı); PM_86 görünümü çizgilerden sonraya koymuş, PM_111 ile son 0,17 sn'ye sıkışmış (bunun tasarım gerekçesi bulunamadı). `&renk=canli`: oyunda resmin kendi renkleri (kenar, kabartma, gölge, rozetler duruyor), dalışta görünüm bütün geri çekilmeye yayılıyor. `&renk=yavas`: oyun bugünkü gibi, solma dipten oyunun ilk karesine yumuşak (karede en çok 0,4 doygunluk puanı; şimdiki 1,8). Okunabilirlik: tek zayıf nokta camgöbeği zincir koyu gökte (39, 19), şimdikinde de zayıf; düzeltme PM'e bırakıldı. `docs/art/pm116/` (renk_yan_yana.mp4, _yarim, oyun_ici_karsilastirma.png, renk.png, RAPOR.md). Zeyd birini seçince yayın.
 - **27 Kasım 11:00 → PM_115 ÖNİZLEME HAZIR (yayın yok):** 0,27 sn'de tablonun dönmesi/kayması artık son 0,11 sn'de yumuşakça duruyor (komşu ortalamasının 1,7–2,0 katı; önce 5–177 kat), yol ve toplam dönme aynı. Dipteki takılma: render texture yerine dalışta shader'ın sıfırla çarptığı hesaplar atlanıyor (görüntü aynı); 30 FPS düşüşü 15 koşunun hiçbirinde yok; ekran kaydıyla 2x'te 20–22 ms kareler kaldı (%31 az, ölçüt tam tutmadı). `&pm115=0` eski hâl. Bu makinede bellek yetmediği için Brotli build alınamadı, önizleme gzip'ten. `docs/art/pm115/`.
