@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace ReverseSolver.EditorTools
 {
-    /* iOS store build (PM_81: the soft launch, 1.0.0 (8)): player settings and an Xcode project in Builds/iOS, which is
+    /* iOS store build (PM_81: the soft launch; PM_121: the store, 1.0.0 (10)): player settings and an Xcode project in Builds/iOS, which is
        archived on a Mac (docs/MAC_YUKLEME.md; the Google Mobile Ads pods: `pod install`, then the .xcworkspace). Needs
        the iOS Build Support module.
          only iPhone, only portrait, 60 fps (NativeHost), the approved icon and launch screen, no Unity splash
@@ -137,7 +137,7 @@ namespace ReverseSolver.EditorTools
             if (strays.Count > 0) throw new BuildFailedException("seçilmemiş aday build'de: " + string.Join(", ", strays.Take(5)));
         }
 
-        public const string BundleId = "com.zeydtekin.reversesolver", Version = "1.0.0", BuildNumber = "8", Out = "Builds/iOS";
+        public const string BundleId = "com.zeydtekin.reversesolver", Version = "1.0.0", BuildNumber = "10", Out = "Builds/iOS";
         const string Icon = "Assets/Art/Icon/Exports/2-market-mavi-1024.png";   // the approved app icon
         public const string AttEn = "Used to show you more relevant ads and keep the game free.";
         public const string AttTr = "Sana daha uygun reklamlar göstermek ve oyunu ücretsiz tutmak için kullanılır.";
