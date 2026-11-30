@@ -56,11 +56,16 @@ Dal `pm83`'ten açıldı (PM_115/116). Dalların hepsi tek bir çizgi üzerindey
 
 ## 4. app-ads.txt
 
-- ❌ **Yapılmadı.**
-  - `zeydusht/zeydusht.github.io` deposu yok (`gh` ile bakıldı).
-  - `gh repo create … --public` komutu bu oturumun otomatik izin denetiminde durdu. Herkese açık yeni bir depo açmak dışarıya dönük bir iş sayıldı.
-  - Dosyalar hazır: `app-ads.txt` (tek satır) ve gizlilik linkli `index.html`.
-- **Zeyd onay verirse** depo açılır, Pages açılır, `curl` ve p23 / `live/` kontrolü yapılır.
+- ✅ **Yapıldı** (Zeyd'in onayıyla, 30 Kasım).
+  - `zeydusht/zeydusht.github.io` deposu açıldı. İçinde yalnız `app-ads.txt` (tek satır) ve gizlilik linkli `index.html` var.
+  - GitHub Pages kendiliğinden açıldı.
+- **Kontrol:**
+  ```
+  $ curl -s https://zeydusht.github.io/app-ads.txt
+  google.com, pub-4171335473466896, DIRECT, f08c47fec0942fa0
+  ```
+  - Satır `docs/APP_ADS_TXT.md`'dekiyle birebir aynı; başında ve sonunda boşluk yok, LF ile bitiyor.
+- **Proje siteleri bozulmadı:** kök, `reverse-solver-unity/p23/`, `live/manifest.json` (`sl100-20261130-1453-f3fe54`), `privacy/` ve `gen2/` 200 dönüyor.
 
 ## 5. iOS
 
@@ -79,7 +84,7 @@ Dal `pm83`'ten açıldı (PM_115/116). Dalların hepsi tek bir çizgi üzerindey
 
 ## Zeyd'in yapacakları
 
-1. **app-ads.txt:** kök depoyu açmam için onay ver. İstersen `docs/APP_ADS_TXT.md`'deki 3 dakikalık adımları kendin de yapabilirsin.
+1. **AdMob:** Uygulamalar → Reverse Solver → app-ads.txt → "Güncellemeleri kontrol et". Doğrulama 24 saate kadar sürebilir.
 2. **Mac'e götür:** `Builds/ReverseSolver-iOS-1.0.0.zip` ve `Builds/rs-yukle.sh`. Mac'te `bash ~/Downloads/rs-yukle.sh` çalıştır.
 3. **App Store Connect:**
    - metinleri, İnceleme Notu'nu, App Privacy'yi ve yaş derecesini `docs/MAGAZA.md`'den gir;

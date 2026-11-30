@@ -40,7 +40,8 @@ Son güncelleme: 30 Kasım 2026 (PM_121, mağaza dalı `magaza-1.0`).
   - `ad_paid`: gelir, USD ve kesinlik;
   - her reklam satırında `lv`.
 - 🟡 Gerçek reklam iPhone'da henüz görülmedi; TestFlight'ta denenecek.
-- ❌ **`app-ads.txt`** (`docs/APP_ADS_TXT.md`): `zeydusht.github.io` kök deposu açılacak. PM_121'de denedim; depo açmak otomatik izin denetiminde durdu, Zeyd'in onayı bekleniyor.
+- ✅ **`app-ads.txt`** yayında: `https://zeydusht.github.io/app-ads.txt` (`zeydusht/zeydusht.github.io` deposu, 30 Kasım). `curl` doğru satırı dönüyor; proje siteleri çalışıyor.
+- ❌ AdMob → app-ads.txt → "Güncellemeleri kontrol et" (doğrulama 24 saate kadar sürer).
 - ❌ **AdMob paneli:**
   - GDPR mesajı oluşturulacak (yoksa AB'de onay formu çıkmaz);
   - uygulama yayınlanınca mağaza linki AdMob'daki uygulamaya bağlanacak.

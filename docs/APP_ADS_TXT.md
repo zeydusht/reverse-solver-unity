@@ -18,7 +18,7 @@ google.com, pub-4171335473466896, DIRECT, f08c47fec0942fa0
 
 ## Neden ayrı bir depo
 
-Oyun `zeydusht.github.io/reverse-solver-unity/` altında yayında. Bu bir alt klasör, kök değil. Kökü yalnız **`zeydusht.github.io`** adlı depo yayınlar; o depo henüz yok. Ben depo açmadım.
+Oyun `zeydusht.github.io/reverse-solver-unity/` altında yayında. Bu bir alt klasör, kök değil. Kökü yalnız **`zeydusht.github.io`** adlı depo yayınlar; depo 30 Kasım'da (PM_121, Zeyd'in onayıyla) açıldı ve dosya yayında. Aşağıdaki 1–3. adımlar yapıldı; kalan 4 ve 5.
 
 ## Zeyd'in adımları (bir kez, ~3 dk)
 
