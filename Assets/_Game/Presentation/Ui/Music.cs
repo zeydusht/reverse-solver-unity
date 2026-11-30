@@ -249,12 +249,18 @@ namespace ReverseSolver.Presentation
             t.target = 0; t.rate = 1 / Mathf.Max(fade, .005f);
         }
 
+        static float _switch = -1;
+        public const float SwitchSeconds = .25f;
+
         /* Every frame (MusicDriver): the fades, the volumes, a lobby due at the fanfare's end. */
         internal static void Tick(float dt)
         {
             _duck = Mathf.MoveTowards(_duck, _duckTarget, _duckRate * dt);
             _panel = Mathf.MoveTowards(_panel, _panelTarget, _panelRate * dt);
-            float master = On ? Volume : 0;
+            // PM_122: the switch glides (.25 s) like the web's (setTargetAtTime .08); it was a hard cut on the phone
+            float want = On ? 1 : 0;
+            _switch = _switch < 0 ? want : Mathf.MoveTowards(_switch, want, dt / SwitchSeconds);
+            float master = Volume * _switch;
             foreach (var t in new[] { _lobby, _level })
             {
                 if (t == null || t.src == null) continue;

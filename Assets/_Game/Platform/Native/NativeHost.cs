@@ -48,6 +48,7 @@ namespace ReverseSolver.Platform
             FrameRate();
             var host = new NativeHost();
             Host.Current = host;
+            MenuSettings.ShowStory = false;   // PM_122: no story film in the app (PlayIntro ends at once)
             Runner.Create(host);
             // PM_81: the levels, settings and paintings come from live/ (Presentation.Live), not RemoteLevels
         }

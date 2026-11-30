@@ -102,7 +102,9 @@ namespace ReverseSolver.Platform
                 Debug.Log("[ads] UMP: reklam istenemez (onay yok), reklam yok");
                 return;
             }
-            var config = new RequestConfiguration { TestDeviceIds = new List<string>(_keys.TestDevices) };
+            // PM_122: ads rated G at most (the app is 4+); the child-directed and under-age tags stay unspecified (not
+            // a kids app, not in the Kids category)
+            var config = new RequestConfiguration { TestDeviceIds = new List<string>(_keys.TestDevices), MaxAdContentRating = MaxAdContentRating.G };
             MobileAds.SetRequestConfiguration(config);
             MobileAds.Initialize(status => Main.Run(() =>
             {

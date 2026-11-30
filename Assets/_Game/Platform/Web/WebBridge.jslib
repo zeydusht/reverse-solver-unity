@@ -23,6 +23,8 @@ mergeInto(LibraryManager.library, {
   RS_Query: function (namePtr) {
     var name = UTF8ToString(namePtr);
     var value = new URLSearchParams(window.location.search).get(name);
+    // PM_122: a folder's own defaults (magaza/: window.rsDefaults = { kaynak: 'live', c: 'qa' }); the link still wins
+    if (value === null && window.rsDefaults && Object.prototype.hasOwnProperty.call(window.rsDefaults, name)) value = String(window.rsDefaults[name]);
     if (value === null) return 0;
     var size = lengthBytesUTF8(value) + 1;
     var buf = _malloc(size);

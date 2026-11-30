@@ -960,6 +960,8 @@ namespace ReverseSolver.Presentation
             if (id == "version")
             {
                 // PM_81: the hidden test menu: the version line tapped 5 times (within 3 s); PM_101: the ad test card
+                // PM_122: never in the store build (App Review 2.3.1)
+                if (!AdKeys.HiddenMenuAllowed(AdKeys.CurrentBuild)) return;
                 _versionTaps = Time.unscaledTime - _versionTapAt > 3 ? 1 : _versionTaps + 1;
                 _versionTapAt = Time.unscaledTime;
                 if (_versionTaps >= 5) { _versionTaps = 0; OpenAdTest101(); }
@@ -980,8 +982,10 @@ namespace ReverseSolver.Presentation
             else if (id == "haptics") Haptics.On = !Haptics.On;
             else if (id == "tr" || id == "en")
             {
-                Lang.Tr = id == "tr"; RememberMenuScroll(); Layout(); OpenSettings(); return;
+                Lang.Tr = id == "tr"; RememberMenuScroll(); Layout(); RebuildSettingsInPlace(); return;
             }
+            // PM_122: a switch redraws the panel where it is (it used to close and open again, so it vanished a moment)
+            if (id == "sound" || id == "music" || id == "haptics") { RebuildSettingsInPlace(); return; }
             _menuSettings.Destroy(); _menuSettings = null;
             if (id != "close") OpenSettings(); else { UiSounds.AsTok(); UiSounds.Request(UiSounds.Kind.Close); }
         }
@@ -1004,6 +1008,14 @@ namespace ReverseSolver.Presentation
                 n += _previewWins ? level.Pieces.Count : _stats.RescuedFor(level);
             }
             return n;
+        }
+
+        /* PM_122: the settings panel drawn again in the same place, with no closing or opening motion and no sound. */
+        void RebuildSettingsInPlace()
+        {
+            if (!Art.On || _menuSettings == null) { OpenSettings(); return; }
+            _menuSettings.DestroyNow();
+            _menuSettings = new MenuSettings(_world, _screen, CardOrder);
         }
 
         void OpenSettings()
@@ -1822,8 +1834,25 @@ namespace ReverseSolver.Presentation
 
         /* PM_66: the T45 pause panel. Cream panel and 3D title (PM_65), big green Resume, round Sound / Music /
            Vibration toggles, a small red Quit. The veil is opaque: the board stays hidden while paused. */
+        /* PM_122: the pause panel's switches (sound, music, vibration): a tap changes the switch's own face in place;
+           the panel used to close and open again, so it vanished for a moment. */
+        readonly Dictionary<string, (Transform parent, Vector3 pos, string key, SpriteRenderer face)> _pauseToggles = new Dictionary<string, (Transform, Vector3, string, SpriteRenderer)>();
+        const float PauseToggleSize = 66;
+
+        bool SwapPauseToggle(string id, bool on)
+        {
+            if (_cardKind != "pause" || !_pauseToggles.TryGetValue(id, out var t) || t.parent == null) return false;
+            var face = Art.Place(t.parent, t.key + (on ? "on" : "off"), Vector2.one * PauseToggleSize, CardOrder + 2);
+            if (face == null) return false;
+            face.transform.localPosition = t.pos;
+            if (t.face != null) { face.color = t.face.color; Destroy(t.face.gameObject); }
+            _pauseToggles[id] = (t.parent, t.pos, t.key, face);
+            return true;
+        }
+
         void OpenPause45()
         {
+            _pauseToggles.Clear();
             var card = new Card(_world, _screen, CardOrder, "Pause").OpaqueVeil(Draw.Hex("#0E2244"))
                 .Title(Lang.T("Level ", "Bölüm ") + _session.Level.Number);
             // PM_74: the win/loss screens' blue light behind the card (the veil stays opaque: no planning while paused)
@@ -1845,7 +1874,7 @@ namespace ReverseSolver.Presentation
             }
             var resume = new Vector2(208, 102);
             card.Custom(resume.y + 10, (content, y, w, order) => Face(content, "resume", "T45/Buttons/primary-normal", Lang.T("Resume", "Devam"), resume, y, TextView.RimGreen));
-            const float round = 66, gap = 22;
+            const float round = PauseToggleSize, gap = 22;
             var toggles = new[] { ("sound", "T45/Pause/Toggle/sound-", !Art.Muted, Lang.T("Sound", "Ses")),
                                   ("music", "T45/Pause/Toggle/music-", Music.On, Lang.T("Music", "Müzik")),
                                   ("haptics", "T45/Pause/Toggle/vibration-", Haptics.On, Lang.T("Vibration", "Titreşim")) };
@@ -1857,6 +1886,7 @@ namespace ReverseSolver.Presentation
                     float x = (i - 1) * (round + gap);
                     var sprite = Art.Place(content, key + (on ? "on" : "off"), Vector2.one * round, CardOrder + 2);
                     if (sprite != null) sprite.transform.localPosition = Draw.W(x, y + round / 2);
+                    _pauseToggles[id] = (content, Draw.W(x, y + round / 2), key, sprite);
                     // PM_74: the labels were 9 px on the phone; 15 pt, bold
                     var text = TextView.Create(content, "toggle " + id, label, 15, Draw.Hex("#234670"), true, order: CardOrder + 3);
                     text.transform.localPosition = Draw.W(x, y + round + 13);
@@ -2340,9 +2370,9 @@ namespace ReverseSolver.Presentation
                 {
                     case "intro": _introOpen = false; CloseCard(); ShowScriptedTutorial(); break;
                     case "pause":                                   // the attempt ends as a quit when left (LeaveLevel)
-                        if (UseHud54 && id == "sound") { Toggle98(); Art.Muted = !Art.Muted; CloseCard(); OpenPause54(); break; }
-                        if (UseHud54 && id == "music") { Toggle98(); Music.On = !Music.On; CloseCard(); OpenPause54(); break; }
-                        if (UseHud54 && id == "haptics") { Toggle98(); Haptics.On = !Haptics.On; CloseCard(); OpenPause54(); break; }
+                        if (UseHud54 && id == "sound") { Toggle98(); Art.Muted = !Art.Muted; if (!SwapPauseToggle(id, !Art.Muted)) { CloseCard(); OpenPause54(); } break; }
+                        if (UseHud54 && id == "music") { Toggle98(); Music.On = !Music.On; if (!SwapPauseToggle(id, Music.On)) { CloseCard(); OpenPause54(); } break; }
+                        if (UseHud54 && id == "haptics") { Toggle98(); Haptics.On = !Haptics.On; if (!SwapPauseToggle(id, Haptics.On)) { CloseCard(); OpenPause54(); } break; }
                         CloseCard();
                         if (id == "restart") StartLevel(_index);
                         else if (id == "menu") ShowMenu();

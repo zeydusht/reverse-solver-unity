@@ -125,10 +125,13 @@ namespace ReverseSolver.Presentation
                 var r = _bar.RectOf(b);
                 var root = new GameObject("R3 mark " + b).transform;
                 root.SetParent(_world, false);
-                var at = new Vector2(r.xMax - 12, r.yMin + 12);
-                ShapeView.Create(root, "badge", new Vector2(30, 22), 4, BarOrder + 40).Radius(7).Fill(Draw.Hex("#C62828")).Stroke(Palette.Cream, 2)
+                var at = new Vector2(r.xMax - 16, r.yMin + 12);
+                // PM_122: the mark says what the ad gives (a play sign and "+1"; it was the play sign alone)
+                ShapeView.Create(root, "badge", new Vector2(40, 22), 4, BarOrder + 40).Radius(7).Fill(Draw.Hex("#C62828")).Stroke(Palette.Cream, 2)
                     .transform.localPosition = Draw.W(at);
-                SolidView.Polygon(root, "play", new[] { at + new Vector2(-4, -6), at + new Vector2(6, 0), at + new Vector2(-4, 6) }, Palette.Cream, BarOrder + 41);
+                var p = at + new Vector2(-9, 0);
+                SolidView.Polygon(root, "play", new[] { p + new Vector2(-4, -6), p + new Vector2(5, 0), p + new Vector2(-4, 6) }, Palette.Cream, BarOrder + 41);
+                TextView.Create(root, "plus", "+1", 13, Palette.Cream, true, order: BarOrder + 41).transform.localPosition = Draw.W(at + new Vector2(7, 1));
                 _r3Marks.Add(root.gameObject);
             }
         }
@@ -174,7 +177,9 @@ namespace ReverseSolver.Presentation
             Art.Place(_giftView82, "yeni/win21/Reward/Chest/closed", new Vector2(64, 55), HudOrder + 20);
             var coin = Art.Place(_giftView82, P21WinView.CoinKey, new Vector2(28, 28), HudOrder + 22);   // PM_83: the gold it gives
             if (coin != null) coin.transform.localPosition = Draw.W(24, -20);
-            MenuUi.Label(_giftView82, Lang.T("Gift", "Hediye"), new Vector2(0, 38), 13, HudOrder + 21, width: 80);
+            // PM_122 (Google's rewarded-ad rule, Apple 2.3): the button says it is an ad and what it gives (it said "Gift")
+            MenuUi.Label(_giftView82, "+" + Live.Config.R4Coins, new Vector2(0, -40), 14, HudOrder + 21, width: 80);
+            MenuUi.Label(_giftView82, Lang.T("Watch an ad", "Reklam izle"), new Vector2(0, 38), 13, HudOrder + 21, width: 80);
             _gift82 = new Rect(at - new Vector2(36, 34), new Vector2(72, 82));
         }
 

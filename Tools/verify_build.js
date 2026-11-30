@@ -193,7 +193,10 @@ async function serveCopy(src) {
            close: () => { server.close(); fs.rmSync(dir, { recursive: true, force: true }); } };
 }
 
-const dbg = url => url + (url.includes('?') ? '&' : '?') + 'debug=1';
+// PM_122: --query "&kaynak=&c=" is added to every check's link: a folder whose page sets its own defaults (magaza/:
+// window.rsDefaults = live/ + cohort qa) is checked with the check's own sets (the link wins over the defaults)
+const EXTRA = opt('query', '');
+const dbg = url => url + (url.includes('?') ? '&' : '?') + 'debug=1' + EXTRA;
 const rows = async () => (await (await fetch(`${SUPA}/rest/v1/plays?player=eq.${player}&select=*&order=created_at`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })).json());
 
 /* Types into the name gate the way a computer keyboard does. */

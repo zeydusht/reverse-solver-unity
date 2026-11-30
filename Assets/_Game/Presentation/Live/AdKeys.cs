@@ -71,6 +71,24 @@ namespace ReverseSolver.Presentation
             return null;
         }
 
+        /* PM_122 (App Review 2.3.1, no hidden features): the hidden test menu (the version line tapped 5 times) opens
+           everywhere but the store build. The store build is the one whose Resources/ads.json says "build": "store"
+           (only IosBuild.Build writes it); the test build, the web and the editor keep the menu. On the store build a
+           test device comes from "test_devices" in ads.json or AdMob's own test device list. */
+        public static bool HiddenMenuAllowed(string build) => build != "store";
+        static string _build;
+        public static string CurrentBuild
+        {
+            get
+            {
+                if (_build != null) return _build;
+                var t = UnityEngine.Resources.Load<UnityEngine.TextAsset>("ads");
+                _build = "";
+                if (t != null) try { var o = JsonReader.Parse(t.text); _build = Str(o, "build"); } catch (JsonException) { }
+                return _build;
+            }
+        }
+
         /* This device is a test device (the hidden test menu; kept on the device). */
         public static bool TestDevice
         {

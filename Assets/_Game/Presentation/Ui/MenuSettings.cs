@@ -7,6 +7,10 @@ namespace ReverseSolver.Presentation
     {
         public const string PrivacyUrl = "https://zeydusht.github.io/reverse-solver-unity/privacy/";
         public const string ContactUrl = "mailto:zeydusht@gmail.com";
+        /* PM_122 (App Review 2.1, no button that does nothing): "Replay the story" only where the story film plays (the
+           web page); the iOS app has no film (NativeHost sets this false), so the button is not there. */
+        public static bool ShowStory = true;
+        static float Side => ShowStory ? .3f : .18f;
         public readonly Transform Root;
         readonly List<(Rect rect, string id)> _buttons = new List<(Rect, string)>();
         readonly List<(Rect rect, SpriteRenderer button, Transform icon, string normal, string pressed)> _iconButtons = new List<(Rect, SpriteRenderer, Transform, string, string)>();
@@ -53,9 +57,9 @@ namespace ReverseSolver.Presentation
             MenuUi.Label(Root, "English", new Vector2(c.x + 74, ly), 17, order + 3, true, titleFont: true);
             _buttons.Add((new Rect(c.x - 68, ly - 25, 95, 50), "tr"));
             _buttons.Add((new Rect(c.x + 27, ly - 25, 95, 50), "en"));
-            IconButton("privacy", "icon-privacy", Texts.SettingsPrivacy, new Vector2(c.x - w * .3f, top + h - 102), order + 3);
-            IconButton("story", null, Texts.ReplayStory, new Vector2(c.x, top + h - 102), order + 3);
-            IconButton("contact", "icon-mail", Texts.SettingsContact, new Vector2(c.x + w * .3f, top + h - 102), order + 3);
+            IconButton("privacy", "icon-privacy", Texts.SettingsPrivacy, new Vector2(c.x - w * Side, top + h - 102), order + 3);
+            if (ShowStory) IconButton("story", null, Texts.ReplayStory, new Vector2(c.x, top + h - 102), order + 3);
+            IconButton("contact", "icon-mail", Texts.SettingsContact, new Vector2(c.x + w * Side, top + h - 102), order + 3);
             MenuUi.Label(Root, BuildStamp.Value, new Vector2(c.x, top + h - 29), 12, order + 4, true, titleFont: true);
             _buttons.Add((new Rect(c.x - 70, top + h - 29 - 16, 140, 32), "version"));   // PM_81: 5 taps open the hidden test menu
         }
@@ -98,9 +102,9 @@ namespace ReverseSolver.Presentation
             _buttons.Add((new Rect(tray.x - 94, ly - 25, 94, 50), "tr"));
             _buttons.Add((new Rect(tray.x, ly - 25, 94, 50), "en"));
             float by = top + h - 112;
-            IconButtonT48("privacy", "secondary", "privacy", new Vector2(30, 33), Texts.SettingsPrivacy, new Vector2(c.x - w * .3f, by), order + 3);
-            IconButtonT48("story", "primary", "play", new Vector2(24, 24), Texts.ReplayStory, new Vector2(c.x, by), order + 3);
-            IconButtonT48("contact", "secondary", "mail", new Vector2(32, 26), Texts.SettingsContact, new Vector2(c.x + w * .3f, by), order + 3);
+            IconButtonT48("privacy", "secondary", "privacy", new Vector2(30, 33), Texts.SettingsPrivacy, new Vector2(c.x - w * Side, by), order + 3);
+            if (ShowStory) IconButtonT48("story", "primary", "play", new Vector2(24, 24), Texts.ReplayStory, new Vector2(c.x, by), order + 3);
+            IconButtonT48("contact", "secondary", "mail", new Vector2(32, 26), Texts.SettingsContact, new Vector2(c.x + w * Side, by), order + 3);
             MenuUi.Label(Root, BuildStamp.Value, new Vector2(c.x, top + h - 30), 12, order + 4, true, titleFont: true);
             _buttons.Add((new Rect(c.x - 70, top + h - 30 - 16, 140, 32), "version"));   // PM_81: 5 taps open the hidden test menu
         }
@@ -161,5 +165,7 @@ namespace ReverseSolver.Presentation
         }
         public string Hit(Vector2 pt) { foreach (var b in _buttons) if (b.rect.Contains(pt)) return b.id; return null; }
         public void Destroy() { Tweens.Kill(this); if (Root != null && !PanelMotion76.Close(Root)) Object.Destroy(Root.gameObject); }
+        /* PM_122: gone at once, without the closing motion (the panel is rebuilt in the same place). */
+        public void DestroyNow() { Tweens.Kill(this); if (Root != null) Object.Destroy(Root.gameObject); }
     }
 }

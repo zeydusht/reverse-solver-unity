@@ -54,7 +54,8 @@ function serve(root) {
   const mouse = async (type, x, y) => cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
   const tap = async (x, y) => { await mouse('mousePressed', x, y); await sleep(60); await mouse('mouseReleased', x, y); };
   for (const s of steps) {
-    const url = `${base}/?kaynak=live&debug=1&player=Oyuncu&coin=5000${s.q}`;
+    // --bare: the link as a player opens it (PM_122: magaza/'s own defaults), q only
+    const url = args.includes('--bare') ? `${base}/?${s.q.replace(/^&/, '')}` : `${base}/?kaynak=live&debug=1&player=Oyuncu&coin=5000${s.q}`;
     await cdp('Page.navigate', { url });
     for (let i = 0; i < 180; i++) { await sleep(500); if (await ev(`!!(window.LT && LT.end)`)) break; }
     await ev(`(function(){ var t=document.getElementById('timing'); if(t) t.style.display='none'; var s=document.createElement('style'); s.textContent='#timing{display:none!important}'; document.head.appendChild(s); return 1; })()`);

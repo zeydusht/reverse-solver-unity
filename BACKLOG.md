@@ -175,6 +175,7 @@ Koridor zafer geçişi V2 süreklilik düzeltmesi (2026-10-30): dış cephe kald
 - ✅ PM_117A gen1 önizlemesi `gen1/?set=gen1&c=gen1`, canlı verify 4/4 (dal pm117a) — 28 Kasım
 - ✅ PM_118 ad_offer + ad_paid + reklam satırlarında bölüm, canlı yazma 4/4 201 (dal olcum-oyuncu, push yok; iPhone doğrulaması açık) — 28 Kasım
 - ✅ PM_117 BotV3 + Model v3 penceresi, Python ile eşleşme (dal model-v3, push yok); gen1 tahmin farkı PM'e — 28 Kasım
+- ✅ PM_122 Apple denetimi (`docs/APPLE_KONTROL.md`), ses düğmesi hatası, QA `magaza/` (cohort qa) — 30 Kasım
 - ✅ PM_121 mağaza 1.0.0 (10): dal `magaza-1.0`, `live/` sl100, ekranlar + metinler (`docs/MAGAZA.md`), iOS zip + `rs-yukle.sh`; app-ads.txt yayında; açık: Mac yüklemesi — 30 Kasım
 - ✅ PM_120 gen2 önizlemesi (41–100, 60 bölüm) `gen2/?set=gen2&c=gen2`, ayrı kayıt, canlı verify 4/4; resmi hikâye ölçümü gen2'de + vekil karşılaştırması (dal gen2-onizleme) — 28 Kasım
 - ✅ PM_45 videolar → `Level Design/kareler/` · PM_47 hikâye eğrisi (`docs/analiz/HIKAYE_EGRISI_RAPOR.md`) · PM_48/48B ajan döngüsü + p21 `?set=ajan1` (bomba yayı 6–7, `docs/analiz/AJAN_DILIM1_RAPOR.md`) — 8 Kasım
