@@ -1,0 +1,153 @@
+name: iOS TestFlight (Reverse Solver)
+
+# PM_123: Mac'siz TestFlight (Villa Takvimim Görev 47'deki yol). Unity'nin iOS dışa aktarımı bir GitHub Release
+# asset'inden gelir (zip git'e girmez: ios-<sürüm>-<build>, örnek ios-1.0.0-10). Sıra: indir → pod install →
+# arşivle → .ipa → İ harfi (TEKİN) kontrolü ve düzeltmesi → codesign kontrolü → Apple doğrulaması → TestFlight.
+# Yalnız elle: gh workflow run ios_testflight.yml -f etiket=ios-1.0.0-10
+# Secrets: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (App Store Connect API anahtarı, Admin),
+#          IOS_DIST_P12 (Apple Distribution sertifikası .p12, base64) + IOS_DIST_P12_SIFRE: İ düzeltmesi için gerekli.
+# Yedek yol: Builds/rs-yukle.sh (Mac'te elle).
+on:
+  workflow_dispatch:
+    inputs:
+      etiket:
+        description: "Release etiketi (zip'in olduğu), örnek ios-1.0.0-10"
+        required: true
+        default: ios-1.0.0-10
+      build_no:
+        description: "Boş bırak: projedeki build numarası. Apple bir numarayı reddederse yenisini yaz (örnek 11)."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  testflight:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      IOS_DIST_P12: ${{ secrets.IOS_DIST_P12 }}
+      IOS_DIST_P12_SIFRE: ${{ secrets.IOS_DIST_P12_SIFRE }}
+      MIN_XCODE: 26          # Apple: 28 Nisan 2026'dan beri Xcode 26 + iOS 26 SDK
+      PROJ: ${{ github.workspace }}/dl/iOS
+      OUT: ${{ github.workspace }}/out
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Secrets var mı
+        run: |
+          eksik=""
+          for s in TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 IOS_DIST_P12 IOS_DIST_P12_SIFRE; do [ -n "${!s}" ] || eksik="$eksik $s"; done
+          [ -z "$eksik" ] || { echo "::error::Eksik secret:$eksik (docs/art/pm123/RAPOR.md'deki komutlarla eklenmeli)."; exit 1; }
+          echo "Secrets tamam."
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Xcode sürümü
+        run: |
+          XV=$(xcodebuild -version | awk '/^Xcode/{print $2}')
+          [ "${XV%%.*}" -ge "$MIN_XCODE" ] || { echo "::error::Xcode $XV, App Store en az $MIN_XCODE istiyor."; exit 1; }
+          echo "Xcode $XV (en az $MIN_XCODE): tamam."
+
+      - name: Zip'i indir ve aç
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETIKET: ${{ inputs.etiket }}
+          BUILD_NO: ${{ inputs.build_no }}
+        run: |
+          gh release download "$ETIKET" -p 'ReverseSolver-iOS-*.zip' -D dl \
+            || { echo "::error::Release $ETIKET içinde zip yok."; exit 1; }
+          ditto -x -k dl/ReverseSolver-iOS-*.zip dl
+          [ -d "$PROJ/Unity-iPhone.xcodeproj" ] && [ -f "$PROJ/Podfile" ] || { echo "::error::Zip'te iOS/Unity-iPhone.xcodeproj ya da Podfile yok."; exit 1; }
+          find "$PROJ" -name "*.sh" -exec chmod +x {} \; ; find "$PROJ" -name "usymtool*" -exec chmod +x {} \;
+          V=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$PROJ/Info.plist")
+          B=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$PROJ/Info.plist")
+          if [ -n "$BUILD_NO" ]; then
+            case "$BUILD_NO" in *[!0-9]*) echo "::error::build_no yalnız rakam olmalı."; exit 1;; esac
+            B="$BUILD_NO"; /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $B" "$PROJ/Info.plist"
+          fi
+          echo "VB=$V ($B)" >> "$GITHUB_ENV"
+          echo "Zip açıldı: Reverse Solver $V ($B)."
+
+      - name: Google Mobile Ads (pod install)
+        working-directory: dl/iOS
+        run: |
+          pod install --repo-update > "$RUNNER_TEMP/pod.log" 2>&1 || { tail -n 30 "$RUNNER_TEMP/pod.log"; echo "::error::pod install başarısız."; exit 1; }
+          [ -d Unity-iPhone.xcworkspace ] || { echo "::error::.xcworkspace oluşmadı."; exit 1; }
+          echo "Pod'lar kuruldu: $(grep -c '^  - ' Podfile.lock) paket."
+
+      - name: Dağıtım sertifikasını yükle
+        run: |
+          KC="$RUNNER_TEMP/rs-imza.keychain-db"; KCS="$(uuidgen)"
+          security create-keychain -p "$KCS" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$KCS" "$KC"
+          printf '%s' "$IOS_DIST_P12" | base64 --decode > "$RUNNER_TEMP/dagitim.p12"
+          security import "$RUNNER_TEMP/dagitim.p12" -P "$IOS_DIST_P12_SIFRE" -A -t cert -f pkcs12 -k "$KC" \
+            || { echo "::error::Sertifika (.p12) açılamadı: şifre ya da dosya yanlış."; exit 1; }
+          rm -f "$RUNNER_TEMP/dagitim.p12"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KCS" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          mkdir -p ~/private_keys
+          printf '%s' "$ASC_KEY_P8" > ~/private_keys/AuthKey_$ASC_KEY_ID.p8
+          echo "Dağıtım sertifikası ve API anahtarı geçici olarak yüklendi."
+
+      - name: Arşivle
+        working-directory: dl/iOS
+        run: |
+          KEY=~/private_keys/AuthKey_$ASC_KEY_ID.p8; mkdir -p "$OUT"
+          xcodebuild archive -workspace Unity-iPhone.xcworkspace -scheme Unity-iPhone -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$OUT/RS.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > "$OUT/archive.log" 2>&1 \
+            || { grep -E "error:|BUILD FAILED" "$OUT/archive.log" | tail -n 25; echo "::error::Arşivleme başarısız (derleme ya da imza)."; exit 1; }
+          echo "Arşiv tamam: $VB."
+
+      - name: .ipa olarak dışa aktar
+        run: |
+          KEY=~/private_keys/AuthKey_$ASC_KEY_ID.p8
+          sed "s/__TEAM_ID__/$TEAM_ID/" Tools/ios/ci/ExportOptions.plist > "$OUT/export.plist"
+          xcodebuild -exportArchive -archivePath "$OUT/RS.xcarchive" -exportOptionsPlist "$OUT/export.plist" -exportPath "$OUT/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > "$OUT/export.log" 2>&1 \
+            || { grep -E "error" "$OUT/export.log" | tail -n 25; echo "::error::Dışa aktarma başarısız (imza ya da profil)."; exit 1; }
+          IPA="$(ls "$OUT"/export/*.ipa | head -1)"
+          [ -f "$IPA" ] || { echo "::error::.ipa oluşmadı."; exit 1; }
+          echo "IPA=$IPA" >> "$GITHUB_ENV"
+          echo ".ipa hazır: $(basename "$IPA")."
+
+      - name: İ harfi kontrolü, düzeltme ve codesign doğrulaması
+        run: bash Tools/ios/ci/imza-duzelt.sh "$IPA"
+
+      - name: Apple doğrulaması
+        run: |
+          xcrun altool --validate-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" > "$OUT/validate.log" 2>&1 \
+            || { tail -n 30 "$OUT/validate.log"; echo "::error::Apple doğrulaması geçmedi, yüklenmedi."; exit 1; }
+          grep -i "warning" "$OUT/validate.log" | head -5 || true
+          echo "Apple doğrulaması geçti."
+
+      - name: TestFlight'a yükle
+        run: |
+          xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" > "$OUT/upload.log" 2>&1 \
+            || { tail -n 30 "$OUT/upload.log"; echo "::error::TestFlight'a yükleme başarısız (aynı build numarası daha önce yüklendiyse build_no ile yenisini ver)."; exit 1; }
+          grep -i "Delivery UUID\|UPLOAD SUCCEEDED\|No errors uploading" "$OUT/upload.log" | head -3 || true
+          echo "TestFlight'a yüklendi: $VB. Apple işliyor, 10-30 dk içinde TestFlight'ta görünür."
+
+      - name: Temizlik
+        if: always()
+        run: |
+          rm -rf ~/private_keys
+          security delete-keychain "$RUNNER_TEMP/rs-imza.keychain-db" 2>/dev/null || true
+
+      - name: Sonuç
+        if: failure()
+        run: echo "::error::iOS yüklemesi durdu. Kırmızı adımın son satırları yukarıda."
