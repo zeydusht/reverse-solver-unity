@@ -102,6 +102,9 @@ namespace ReverseSolver.Presentation
            the line, the cuts and the touch's paper there. The way out: the line up to -Edge113, then a quintic (that
            speed and acceleration -> the board's view at rest) to vol 2's end. The sounds and the air as the bungee's. */
         const float Depth113 = .04f, Edge113 = .33f, MinFall113 = .08f;
+        /* PM_124: the corridor's dive takes the menu's U (&koridoru=0: the old flat hold). */
+        public static bool CorridorU124 = true;
+        bool _corridorU124;
         public static float U;                // &u= (the U's width: .1 + .1 U s from +.3 to -.3)
         static float U113Width(float u) => Mathf.Clamp(.1f + .1f * u, .1f, .6f);
         bool _u;
@@ -281,8 +284,13 @@ namespace ReverseSolver.Presentation
                 if (HoldSec < 0 || _s.Diorama == null) { _p.Hold = _s.Diorama != null ? MenuHold112 : CorridorHold91; _p.Push = .015f * _p.Hold / .8f; }
                 if (_s.Diorama == null) _p.Approach = CorridorSeconds92;
             }
+            // PM_124 (QA 1, item 6): the corridor's dive is the menu's: the same short hold, the same U (PM_113) after
+            // the corridor's own approach (Plan92 from rest, where the corridor's slide ends), the same lines and colour
+            bool corridorU = CorridorU124 && _new91 && !Legacy && _s.Diorama == null && U > 0;
+            if (corridorU) { _p.Hold = MenuHold112; _p.Push = .015f * _p.Hold / .8f; }
             _rate = _p.Hold > .01f ? Mathf.Log(1 + _p.Push) / _p.Hold : 0;
-            _shortHold = _new91 && _s.Diorama != null && _p.Hold < MenuHold91 - .005f;
+            _shortHold = _new91 && (_s.Diorama != null || corridorU) && _p.Hold < MenuHold91 - .005f;
+            _corridorU124 = corridorU;
             LinesEnd = _shortHold ? LinesDone111 : LinesDone;
             if (_s.Diorama != null)
             {
@@ -376,6 +384,13 @@ namespace ReverseSolver.Presentation
                 _endAt = (x, y) => Apply(wallEnd, CorridorTransition.Project(q, x, y));
                 _gluedUv = (x, y) => new Vector2(crop.x + x * crop.width, crop.y + (1 - y) * crop.height);
                 FitBoard(screen);
+            }
+            if (_corridorU124)
+            {
+                // the corridor's approach (from rest) laid out, then the menu's U over it (needs _r and _c above)
+                Plan92(FaceQuad92, _p.Approach, false);
+                PlanU113();
+                Note($"PM_124: the corridor's dive with the menu's U: approach {_p.Approach:0.000} s, hold {_p.Hold:0.000} s, back {_p.Back:0.000} s");
             }
         }
 

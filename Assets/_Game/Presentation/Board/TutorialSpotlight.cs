@@ -17,6 +17,7 @@ namespace ReverseSolver.Presentation
         float _phase, _success = -1;
         ShapeView _flash;
         TextView _instruction;
+        Vector3 _instructionHome;
         float _instructionWidth;
         bool _stuck;
 
@@ -42,8 +43,15 @@ namespace ReverseSolver.Presentation
         Mesh _veilMesh;
         float _veilAlpha;
 
-        // PM_72 (PM_60 decision, any cohort or flag): the screen is never darkened; the lit lane / glow shows the way.
-        public static readonly bool Darken = false, Glove = false;
+        // PM_72 (PM_60 decision, any cohort or flag): the screen was never darkened and had no hand.
+        // PM_124 (QA 1, item 4): the booster and obstacle lessons speak level 1's language: the rest of the screen dark,
+        // only the asked-for thing lit (a bright ring round a button), level 1's gloved hand and ribbon arrow on it, the
+        // short line kept; a tap on the dark shakes the ring and the hand (Restart). Level 1 keeps its own guide.
+        public static readonly bool Darken = true, Glove = true;
+        ShapeView _ring;
+        GuideArrow85 _ribbon;
+        float _nudge = -1;
+        Vector3 _ringHome;
 
         void Veil(Vector2 screen, List<Hole> holes, float alpha = .6f)
         {
@@ -237,8 +245,20 @@ namespace ReverseSolver.Presentation
             var holes = new List<Hole>();
             if (step.tur == "booster")
             {
-                holes.Add(Circle(button.center, Mathf.Max(button.width, button.height) + 8));
+                float d = Mathf.Max(button.width, button.height) + 8;
+                holes.Add(Circle(button.center, d));
                 v._start = button.center;
+                // PM_124: the bright ring round the button and the ribbon arrow coming down onto it
+                // a bright gold ring and a soft wider one round it (a glow filled the shape's square and hid the button)
+                v._ring = ShapeView.Create(v.transform, "Ring", Vector2.one * (d + 22), 3, Order + 5).Radius((d + 22) / 2)
+                    .Fill(Vector4.zero).Stroke(Draw.Rgba(255, 214, 90, .4f), 7);
+                var inner = ShapeView.Create(v._ring.transform, "RingInner", Vector2.one * (d + 6), 3, Order + 5).Radius((d + 6) / 2)
+                    .Fill(Vector4.zero).Stroke(Draw.Rgba(255, 232, 130, 1), 4);
+                inner.transform.localPosition = Vector3.zero;
+                v._ring.transform.localPosition = Draw.W(button.center);
+                v._ringHome = v._ring.transform.localPosition;
+                v._ribbon = GuideArrow85.Show(v.transform, button.center - new Vector2(0, d / 2 + 78), button.center - new Vector2(0, d / 2 + 10),
+                    Mathf.Min(22, d * .3f), Order + 7, GuideArrow85.Mode.Nudge);
             }
             else if (step.booster == "scissors")
             {
@@ -259,6 +279,7 @@ namespace ReverseSolver.Presentation
             var label = TextView.Create(v.transform, "Instruction", Texts.TutorialCopy(step.metinAnahtari).Length > 48 ? Wrap(Texts.TutorialCopy(step.metinAnahtari)) : Texts.TutorialCopy(step.metinAnahtari), 24,
                 Palette.Cream, order: 3350).Instruction().FitWidth(screen.x - 32, 14);
             label.transform.localPosition = Draw.W(screen.x / 2, Mathf.Min(button.yMin - 38, board.Origin.y + board.Size.y + 38));
+            v._instruction = label; v._instructionHome = label.transform.localPosition; v._instructionWidth = screen.x - 32;
             v.Animate(0);
             return v;
         }
@@ -287,6 +308,7 @@ namespace ReverseSolver.Presentation
                 v._end = new Vector2(Mathf.Clamp(v._end.x + outward.x, 12, screen.x - 12), Mathf.Clamp(v._end.y + outward.y, 12, screen.y - 12));
                 v.Veil(screen, DragHoles(board.Origin, s, cells, move.Dir, v._end));
                 v.Arrow(v._start, v._end, Mathf.Min(24, s * .36f));
+                v._ribbon = GuideArrow85.ForMove(v.transform, board, screen, move, Order + 2, GuideArrow85.Mode.Still);   // PM_124: level 1's arrow
                 v.Finger(s * 1.85f);   // PM_MESAJ_36: about 1.3 cells wide
                 v._flash = v.Box("Success", new Rect(v._start - Vector2.one * s * .55f, Vector2.one * s * 1.1f), Draw.Rgba(255, 241, 176, .65f), Order + 3, s * .15f);
                 v._flash.Alpha(0);
@@ -303,13 +325,14 @@ namespace ReverseSolver.Presentation
             var label = TextView.Create(v.transform, "Instruction", text, 24, Palette.Cream, order: 3350).Instruction().FitWidth(screen.x - 32, 14);
             label.transform.localPosition = Draw.W(screen.x / 2, Mathf.Min(screen.y - 60, board.Origin.y + board.Size.y + 65));
             v._instruction = label;
+            v._instructionHome = label.transform.localPosition;
             v._instructionWidth = screen.x - 32;
             return v;
         }
 
         void Finger(float size)
         {
-            if (!Glove) return;   // PM_72: the gloved hand is gone for good (PM_60 decision), whatever the art or cohort flag
+            if (!Glove) return;   // PM_72 had it off for good (PM_60); PM_124 brings level 1's glove back to the lessons
             _finger = new GameObject("FingerPivot").transform;
             _finger.SetParent(transform, false);
             // PM_MESAJ_36: the gloved back of the hand (hand-glove-back, 256x360, fingertip at (128, 4)); never rotated
@@ -380,11 +403,28 @@ namespace ReverseSolver.Presentation
             }
         }
 
-        public void Restart() { _phase = 0; Animate(0); }
+        /* A tap where the lesson does not want one: the hand starts over and the ring, the hand and the line shake. */
+        public void Restart() { _phase = 0; Animate(0); _nudge = 0; Haptics.Button(); }
         public void Success() { _success = 0; if (_finger != null) _finger.gameObject.SetActive(false); }
 
         void Update()
         {
+            if (_nudge >= 0)
+            {
+                // PM_124: a short shake (.35 s, 4 swings, 7 pt)
+                _nudge += Time.unscaledDeltaTime;
+                float k = Mathf.Clamp01(_nudge / .35f);
+                float dx = Mathf.Sin(k * Mathf.PI * 8) * 7 * (1 - k);
+                var off = Draw.W(dx, 0) - Draw.W(0, 0);
+                if (_ring != null) _ring.transform.localPosition = _ringHome + off;
+                if (_instruction != null) _instruction.transform.localPosition = new Vector3(_instructionHome.x + off.x, _instructionHome.y, _instructionHome.z);
+                if (k >= 1) _nudge = -1;
+            }
+            if (_ring != null && _success < 0)
+            {
+                float pulse = 1 + .06f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2 / 1.2f);
+                _ring.transform.localScale = Vector3.one * pulse;
+            }
             if (_stuck) return;
             if (_success >= 0)
             {
@@ -394,6 +434,8 @@ namespace ReverseSolver.Presentation
                 foreach (var label in GetComponentsInChildren<TextView>()) label.Alpha = fade;
                 foreach (var s in _shapes) if (s != null && s != _flash) s.Alpha(fade);
                 foreach (var p in _polygons) if (p != null) p.Alpha(fade);
+                if (_ring != null) foreach (var r in _ring.GetComponentsInChildren<ShapeView>()) r.Alpha(fade);
+                if (_ribbon != null) { _ribbon.FadeOut(); _ribbon = null; }
                 if (_flash != null) { _flash.Alpha(Mathf.Sin(Mathf.Clamp01(_success / .3f) * Mathf.PI)); _flash.transform.localScale = Vector3.one * (1 + _success); }
                 return;
             }

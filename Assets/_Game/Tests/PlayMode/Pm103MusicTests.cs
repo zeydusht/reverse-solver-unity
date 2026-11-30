@@ -44,7 +44,7 @@ namespace ReverseSolver.PlayMode.Tests
 
             Music.Panel(true);
             yield return Wait(.3f);
-            Assert.That(Music.Now.levelVolume, Is.EqualTo(Music.BaseVolume * Music.PanelLevel).Within(.01f), "a panel: 35 %");
+            Assert.That(Music.Now.levelVolume, Is.EqualTo(Music.BaseVolume * Music.PanelLevel).Within(.01f), "a panel: -8 dB");
             Music.Panel(false);
             yield return Wait(.4f);
             Assert.That(Music.Now.levelVolume, Is.EqualTo(Music.BaseVolume).Within(.01f));

@@ -190,6 +190,7 @@ namespace ReverseSolver.Presentation
             // PM_113: the U instead of the hold (1 / 2 / 3: .2 / .3 / .4 s wide); PM_114: U1 the default (&u=0 vol 2;
             // &resimbekle= or &bungee= their own, as before)
             Dive75.U = QueryFloat("u", Dive75.HoldSec >= 0 || Dive75.Bungee > 0 ? 0 : 1, 0, 5);
+            Dive75.CorridorU124 = Host.Current.Query("koridoru") != "0";   // PM_124: the corridor's dive with the menu's U
             Dive75.Fix114 = Host.Current.Query("kenar") != "0";   // PM_114: &kenar=0 the rim with the last cuts, as in PM_113
             Dive75.Fix115 = Host.Current.Query("pm115") != "0";   // PM_115: &pm115=0 the turn stopping in a frame and the bottom's full shading, as in PM_114
             string renk = Host.Current.Query("renk");   // PM_116: the picture's own colours on the pieces the default (Zeyd chose canli); &renk=0 the faded look as before, &renk=yavas that fade over the pull back

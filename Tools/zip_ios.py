@@ -1,5 +1,6 @@
 """Zips Builds/iOS (the Xcode project from IosBuild.Build) for the Mac, with the upload script beside it.
-Run: python Tools/zip_ios.py 1.0.0  ->  Builds/ReverseSolver-iOS-1.0.0.zip  (iOS/..., rs-yukle.sh, MAC_ADIMLAR_<v>.txt)
+Run: python Tools/zip_ios.py 1.0.0 [11]  ->  Builds/ReverseSolver-iOS-1.0.0[-11].zip  (iOS/..., rs-yukle.sh, MAC_ADIMLAR_<v>.txt)
+PM_124: with the build number the zip is named ReverseSolver-iOS-<version>-<build>.zip (the release asset of ios-<version>-<build>).
 
 Unix mode bits (create_system 3), so macOS (ditto, Archive Utility, unzip) keeps the scripts, the IL2CPP tools and
 every Mach-O executable runnable: .sh/.command/.dylib, usymtool*, extensionless files under Il2CppOutputProject, and
@@ -8,8 +9,9 @@ and also next to the zip as Builds/rs-yukle.sh (PM_121: the two files to take to
 import os, stat, sys, time, zipfile
 
 version = sys.argv[1]
+build = sys.argv[2] if len(sys.argv) > 2 else None
 src = 'Builds/iOS'
-out = f'Builds/ReverseSolver-iOS-{version}.zip'
+out = f'Builds/ReverseSolver-iOS-{version}' + (f'-{build}' if build else '') + '.zip'
 MACHO = {b'\xcf\xfa\xed\xfe', b'\xce\xfa\xed\xfe', b'\xca\xfe\xba\xbe', b'\xfe\xed\xfa\xcf', b'\xbe\xba\xfe\xca'}
 if not os.path.isfile(os.path.join(src, 'Unity-iPhone.xcodeproj', 'project.pbxproj')):
     sys.exit('Builds/iOS/Unity-iPhone.xcodeproj yok: önce IosBuild.Build')

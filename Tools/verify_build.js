@@ -90,7 +90,7 @@ const check = (name, pass, detail) => { report.push({ name, pass, detail }); con
 async function startChrome() {
   if (!CHROME) throw new Error('Chrome not found; pass --chrome');
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-chrome-'));
-  const proc = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist',
+  const proc = spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${PORT}`, '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist',
     `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
   for (let i = 0; i < 40; i++) { await sleep(250); try { await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); proc.profile = profile; return proc; } catch { } }
   throw new Error('Chrome did not start');

@@ -8,9 +8,9 @@
 APPLE_ID="zeydtekin12@gmail.com"
 TEAM_ID="9X55V64NRR"
 BUNDLE_ID="com.zeydtekin.reversesolver"
-VERSION="1.0.0"; BUILD="10"
+VERSION="1.0.0"; BUILD="11"
 MIN_XCODE=26                      # Apple: 28 Nisan 2026'dan beri yuklemeler Xcode 26 + iOS 26 SDK ile
-ZIP="$HOME/Downloads/ReverseSolver-iOS-$VERSION.zip"
+ZIP="$HOME/Downloads/ReverseSolver-iOS-$VERSION-$BUILD.zip"
 PROFILE="$HOME/Downloads/RS_AppStore.mobileprovision"   # istege bagli; yoksa Xcode'un sectigi profil kullanilir
 WORK="$HOME/rs-$VERSION"          # zip buraya acilir
 PROJ="$WORK/iOS"                  # Xcode projesi
@@ -48,7 +48,7 @@ echo "Xcode $XV: App Store'un istedigi en dusuk surum ($MIN_XCODE) karsilaniyor.
 # ------------------------------------------------------------ 1
 if want 1; then
   step 1 "Zip aciliyor"
-  [ -f "$ZIP" ] || fail 1 "Zip yok. ReverseSolver-iOS-$VERSION.zip dosyasini Indirilenler (Downloads) klasorune koy. (Safari zip'i kendisi actiysa klasoru degil zip'i indir.)"
+  [ -f "$ZIP" ] || fail 1 "Zip yok. ReverseSolver-iOS-$VERSION-$BUILD.zip dosyasini Indirilenler (Downloads) klasorune koy. (Safari zip'i kendisi actiysa klasoru degil zip'i indir.)"
   rm -rf "$WORK" && mkdir -p "$WORK" || fail 1 "$WORK klasoru olusturulamadi."
   ditto -x -k "$ZIP" "$WORK" 2>/dev/null || unzip -q "$ZIP" -d "$WORK" || fail 1 "Zip acilamadi (yarim inmis olabilir, tekrar indir)."
   [ -d "$PROJ/Unity-iPhone.xcodeproj" ] || fail 1 "Zip'in icinde iOS/Unity-iPhone.xcodeproj yok."

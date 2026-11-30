@@ -20,8 +20,13 @@ namespace ReverseSolver.Core.Tests
         [Test]
         public void PauseKeepsTheMusicLow()
         {
-            Assert.That(Music.PanelLevel, Is.EqualTo(.35f).Within(.001f));
+            // PM_124: -8 dB (.40) in .3 s, back in .3 s; the music keeps playing under the pause (ignoreListenerPause)
+            Assert.That(Music.PanelLevel, Is.EqualTo(.4f).Within(.001f));
+            Assert.That(20 * System.Math.Log10(Music.PanelLevel), Is.EqualTo(-8).Within(.1));
+            Assert.That(Music.PanelDown, Is.EqualTo(.3f).Within(.001f));
             Assert.That(Music.PanelBack, Is.EqualTo(.3f).Within(.001f));
+            StringAssert.Contains("t.src.ignoreListenerPause = true;", System.IO.File.ReadAllText("Assets/_Game/Presentation/Ui/Music.cs"));
+            StringAssert.Contains("on ? .4 : 1, t + .3", System.IO.File.ReadAllText("Assets/_Game/Platform/Web/Music.jslib"));
         }
 
         [Test]

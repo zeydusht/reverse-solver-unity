@@ -483,6 +483,51 @@ namespace ReverseSolver.PlayMode.Tests
             Assert.That(missing, Is.Zero, "frames with the background missing");
         }
 
+        /* PM_124 (QA 1, item 1): on the Collection tab nothing but the Collection's own scene is behind its grid. Every
+           sprite on screen is written to Logs/pm124_collection.txt (path, sorting order, bounds, sprite). */
+        [UnityTest]
+        public IEnumerator CollectionShowsOnlyItsOwnScene()
+        {
+            _host.Links = "c=qa&kaynak=live&lang=en";
+            _host.Store = new MemoryStore();
+            new SaveData(_host.Store, () => "seed").SetPlayer("QA");
+            yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
+            yield return WaitFor(() => MenuPlay != null, "the menu");
+            yield return new WaitForSecondsRealtime(2f);
+            var tabs = Field<MenuTabs>("_tabs");
+            yield return Click(tabs.TabCentre(1));
+            yield return new WaitForSecondsRealtime(1.5f);
+            var cam = Camera.main;
+            float hh = cam.orthographicSize, hw = hh * cam.aspect;
+            var view = new Rect(cam.transform.position.x - hw, cam.transform.position.y - hh, 2 * hw, 2 * hh);
+            string Path(Transform t) => t.parent == null ? t.name : Path(t.parent) + "/" + t.name;
+            var lines = new System.Collections.Generic.List<string>();
+            var strays = new System.Collections.Generic.List<string>();
+            foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+            {
+                if (!r.enabled || !r.gameObject.activeInHierarchy || r.GetType().Name.StartsWith("TMP") || r.GetComponent("TextMeshPro") != null) continue;
+                var sr = r as SpriteRenderer;
+                if (sr != null && (sr.sprite == null || sr.color.a < .01f)) continue;
+                var b = r.bounds;
+                var rect = new Rect(b.min.x, b.min.y, b.size.x, b.size.y);
+                if (!rect.Overlaps(view)) continue;
+                float share = Mathf.Max(0, Mathf.Min(rect.xMax, view.xMax) - Mathf.Max(rect.xMin, view.xMin)) * Mathf.Max(0, Mathf.Min(rect.yMax, view.yMax) - Mathf.Max(rect.yMin, view.yMin)) / (view.width * view.height);
+                string line = $"{r.sortingOrder,6} {share:0.00} x {(rect.xMin - view.xMin) / view.width:0.00}..{(rect.xMax - view.xMin) / view.width:0.00} y(top) {(view.yMax - rect.yMax) / view.height:0.00}..{(view.yMax - rect.yMin) / view.height:0.00} {r.GetType().Name} {(sr != null ? sr.sprite.name : r.sharedMaterial != null ? r.sharedMaterial.name : "-")} | {Path(r.transform)}";
+                lines.Add(line);
+                // a big picture on screen that is not part of the Collection page
+                // a big piece of another page drawn over the Collection's scene (its group's order counts)
+                var group = r.GetComponentInParent<UnityEngine.Rendering.SortingGroup>();
+                int effective = group != null ? group.sortingOrder : r.sortingOrder;
+                line = $"{effective,6} " + line;
+                if (share > .15f && !Path(r.transform).Contains("page 1") && !Path(r.transform).Contains("tabs") && effective >= 2990) strays.Add(line);
+            }
+            lines.Sort();
+            System.IO.Directory.CreateDirectory("Logs");
+            System.IO.File.WriteAllLines("Logs/pm124_collection.txt", lines);
+            Debug.Log($"[pm124] collection: {lines.Count} sprites on screen, {strays.Count} big ones not the Collection's");
+            Assert.That(strays, Is.Empty, string.Join(" || ", strays));
+        }
+
         /* PM_88 §3: the four pages are all built and live side by side; a tab pressed moves them on the press's own
            frame (no build, no picture), the bar stays put and its choice moves at once; a press during a move turns
            to the new tab from where the pages are (no jump); four quick presses each act at once; a drag past half way

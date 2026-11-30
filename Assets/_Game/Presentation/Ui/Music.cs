@@ -153,7 +153,8 @@ namespace ReverseSolver.Presentation
         /* The dive's crossfade (PM_96 §4). */
         public const float CrossFade = .6f;
         /* PM_98 §3: the music under a pause or settings panel, and how fast it comes back. */
-        public const float PanelLevel = .35f, PanelBack = .3f;
+        /* PM_124: -8 dB (10^(-8/20) = .40) in .3 s down and .3 s back (was 35 %, .15 s down). */
+        public const float PanelLevel = .4f, PanelDown = .3f, PanelBack = .3f;
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")] static extern void RS_MusicInit(string lobbyUrl, double lobbyStart, double lobbyLength, string levelUrl, double levelStart, double levelLength, string fanfareUrl, float volume, int on);
@@ -215,6 +216,9 @@ namespace ReverseSolver.Presentation
             if (clip == null) return null;
             var t = new Channel { src = go.AddComponent<AudioSource>(), resume = resume };
             t.src.clip = clip; t.src.loop = true; t.src.playOnAwake = false; t.src.volume = 0;
+            // PM_124 (QA 1, item 5): a panel pauses the game's sounds (AudioListener.pause); the music only dips under it
+            // (Panel). On the phone the music is on these sources, and the pause stopped it dead.
+            t.src.ignoreListenerPause = true;
             return t;
         }
 
@@ -222,7 +226,7 @@ namespace ReverseSolver.Presentation
         {
             if (host == null) return;
             var go = host.gameObject;
-            _fan = go.AddComponent<AudioSource>(); _fan.playOnAwake = false;
+            _fan = go.AddComponent<AudioSource>(); _fan.playOnAwake = false; _fan.ignoreListenerPause = true;
             _fanAt = -1;
             _lobby = NewTrack(go, Clip("lobi", SourceOf(LobbyVariant), LobbyVariant == DefaultLobby), true);
             _level = NewTrack(go, Clip("bolum", SourceOf(LevelVariant), LevelVariant == DefaultLevel), false);
@@ -291,7 +295,7 @@ namespace ReverseSolver.Presentation
         static float _mix = 1;
         public static void Mix(float g) => _mix = Mathf.Clamp01(g);
         /* PM_98 §3: a panel over the game (pause, settings): the music down to 35 % in .15 s, back in .3 s. */
-        public static void Panel(bool on) { _panelTarget = on ? PanelLevel : 1; _panelRate = (1 - PanelLevel) / (on ? .15f : PanelBack); }
+        public static void Panel(bool on) { _panelTarget = on ? PanelLevel : 1; _panelRate = (1 - PanelLevel) / (on ? PanelDown : PanelBack); }
 
         /* The fanfare's clip: the build's copy (iOS: the chosen one), in the editor its own file; PM_96's (Resources), PM_95's
            recorded jingles, 0: the old one. */

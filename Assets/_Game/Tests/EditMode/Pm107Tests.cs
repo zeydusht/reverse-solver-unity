@@ -186,8 +186,9 @@ namespace ReverseSolver.Core.Tests
             }
             string screens = File.ReadAllText("Assets/_Game/Presentation/Ui/Screens.cs");
             StringAssert.Contains("Sprite(Coin107, new Vector2(coinLeft + 20, hy), Vector2.one * 40, order + 3);", screens);
-            StringAssert.Contains("string.Format(Texts.CollectionLevel, level)", screens);
-            StringAssert.Contains("Top75(screen, safe, order, player, next + 1)", screens);
+            // PM_124 (QA 1, item 2): the badge has no level line any more (half cut, and one ahead of the Play button)
+            Assert.IsFalse(screens.Contains("string.Format(Texts.CollectionLevel, level)"), "no level line under the name");
+            StringAssert.Contains("name.transform.localPosition = Draw.W(textLeft + textWidth / 2, hy + 1);", screens);
         }
 
         /* §D6: the lesson card's line readable, an achievement's condition on one line. */

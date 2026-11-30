@@ -126,7 +126,7 @@ namespace ReverseSolver.Presentation
                     .Radial(Palette.Teal, Vector4.Lerp(Palette.Teal, Palette.TealDark, .5f), Palette.TealDark, new Vector4(.5f, .5f, .75f, .75f))
                     .transform.localPosition = Draw.W(c);
                 var a = Art.Avatar(root, index, Vector2.one * (inner * .85f), order + 1);
-                if (a != null) a.transform.localPosition = Draw.W(c);
+                if (a != null) a.transform.localPosition = Draw.W(c + Art.AvatarMassNudge * (inner * .85f));   // PM_124: the mass centred
                 if (!frame) return;
                 var f = Art.Place(root, "m13-profile-frame", new Vector2(size, size), order + 2);
                 if (f != null) f.transform.localPosition = Draw.W(c);
@@ -186,6 +186,8 @@ namespace ReverseSolver.Presentation
                 return true;
             }
 
+            public const int RoomBelowPages = 20;
+
             public void UseDiorama(Diorama78.Art art, Vector2 screen)
             {
                 if (art == null || _bg == null) return;
@@ -202,7 +204,11 @@ namespace ReverseSolver.Presentation
                 _room = new GameObject("background").transform;   // MenuEnter76 leaves the background in place
                 _room.SetParent(Root, false);
                 var group = _room.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
-                group.sortingOrder = _bg.sortingOrder;
+                // PM_124 (QA 1, item 1): the room's planes reach far past the Home page (the dive walks into them), so
+                // its group sits under every page's own scene (the tabs' scenes are at HudOrder - 10). At the menu
+                // background's order (HudOrder - 2) it drew over the Collection's scene and under its edge slices: the
+                // corridor showed as a big rectangle behind the grid.
+                group.sortingOrder = _bg.sortingOrder - RoomBelowPages;
                 var dio = new Diorama78(_roomArt, _roomScreen, centre, k);
                 var mat = _bg.sharedMaterial;
                 var layers = new List<Dive75.Layer>();
@@ -278,16 +284,8 @@ namespace ReverseSolver.Presentation
                 name.transform.localPosition = Draw.W(textLeft + textWidth / 2, hy + 1);
                 _nameView = name; _nameWidth = textWidth;
                 // PM_107 §D5: the badge as a player's card: the Jiggle in its ring, the name, under it the level
-                if (level > 0)
-                {
-                    name.transform.localPosition = Draw.W(textLeft + textWidth / 2, hy - 8);
-                    var lv = TextView.Create(Root, "level", string.Format(Texts.CollectionLevel, level), 13, Draw.Hex("#234670"), false,
-                        align: TMPro.TextAlignmentOptions.Left, order: order + 4);
-                    lv.Font(TextView.HeadingFont); lv.Color = Draw.Hex("#234670");
-                    lv.GetComponent<TMPro.TextMeshPro>().rectTransform.sizeDelta = new Vector2(textWidth, 20);
-                    lv.FitWidth(textWidth, 9);
-                    lv.transform.localPosition = Draw.W(textLeft + textWidth / 2, hy + 14);
-                }
+                // PM_124 (QA 1): no level line any more (it was half cut and said a different level than the Play
+                // button); the name sits in the middle of the plate
                 Profile = new Rect(left, hy - plateH / 2, plateW, plateH);
                 // the gold
                 float coinLeft = left + plateW + gap;

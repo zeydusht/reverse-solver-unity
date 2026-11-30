@@ -4,6 +4,7 @@
 // the [cerceve] / [dalis] / [gecis] / [mix] lines, as pm72_tour.js TOUR_LOG_TS=1 writes it, for pm92_flow_check.py
 // and pm91_video.py).
 // usage: node Tools/pm108_dalis.js <out dir> [--query "&dalis108=0"] [--local Builds/publish/br] [--port 9371] [--noframes] [--dpr 2]
+//        [--tap x,y] [--rec ms]   (PM_124: e.g. --query "&lv=14&kazan=1" --tap 195,696 --rec 7000: win -> Next -> corridor -> dive)
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os'), { spawn } = require('child_process');
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
@@ -117,7 +118,7 @@ const TAP = `(function () {
   const server = await serve(path.resolve(ROOT, opt('local', 'Builds/publish/br')));
   const base = `http://127.0.0.1:${server.address().port}`;
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-dalis-'));
-  const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist',
+  const chrome = spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${PORT}`, '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist',
     '--autoplay-policy=no-user-gesture-required', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
   const done = async code => { try { chrome.kill(); } catch { } server.close(); await sleep(500); try { fs.rmSync(profile, { recursive: true, force: true }); } catch { } process.exit(code); };
   let target;
@@ -158,8 +159,10 @@ const TAP = `(function () {
   if (FRAMES) await cdp('Page.startScreencast', { format: 'jpeg', quality: 85, maxWidth: W, maxHeight: H, everyNthFrame: 1 });
   recording = true;
   await sleep(700);
-  await tap(W / 2, H * .79);   // Oyna
-  await sleep(4800);
+  // PM_124: --tap x,y (the win card's Next: the corridor and its dive) instead of Oyna; --rec ms how long to record
+  const at = (opt('tap', '') || `${W / 2},${H * .79}`).split(',').map(Number);
+  await tap(at[0], at[1]);   // Oyna (or the given place)
+  await sleep(+opt('rec', 4800));
   recording = false;
   if (FRAMES) await cdp('Page.stopScreencast');
   const b64 = sr > 0 ? await ev('__pm100.stop()', true) : '';

@@ -32,7 +32,7 @@ function serve(root) {
   if (!base) { server = await serve(path.resolve(ROOT, opt('local', 'Builds/publish/br'))); base = `http://127.0.0.1:${server.address().port}`; }
   base = base.replace(/\/$/, '');
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-store-'));
-  const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${PORT}`, '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist',
+  const chrome = spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${PORT}`, '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist',
     `--user-data-dir=${profile}`, '--no-first-run', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore' });
   let target;
   for (let i = 0; i < 60 && !target; i++) { await sleep(250); try { target = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: 'PUT' })).json(); } catch { } }

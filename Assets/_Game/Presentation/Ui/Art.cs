@@ -26,6 +26,12 @@ namespace ReverseSolver.Presentation
             set { PlayerPrefs.SetInt("rs_avatar", value); PlayerPrefs.Save(); }
         }
         /* The avatar sprite for slot i (Codex's own file when present, else the tinted placeholder). */
+        /* PM_124 (QA 1: the Jiggle not centred in its ring): a Jiggle's mass sits left of and below its picture's centre
+           (its tabs are on the top and the right). Measured alpha centroid: the square avatars (t20-avatar-*) at
+           (.458, .56), the round ones (t21-avatar-*-round) at (.471, .537) of the picture, y down. The nudge (a share of
+           the drawn size, y down) puts the mass on the centre it is drawn at. */
+        public static readonly Vector2 AvatarMassNudge = new Vector2(.042f, -.06f), RoundAvatarMassNudge = new Vector2(.029f, -.037f);
+
         public static SpriteRenderer Avatar(Transform parent, int i, Vector2 size, int order)
         {
             var r = Place(parent, "t20-" + AvatarKeys[i], size, order);

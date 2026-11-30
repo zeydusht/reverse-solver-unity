@@ -46,6 +46,13 @@ namespace ReverseSolver.Platform
         static void Install()
         {
             FrameRate();
+            // PM_124: the store app starts clean once (old TestFlight 0.x saves showed as wins in sl100)
+            if (StoreSave.Begin(k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k) : null, PlayerPrefs.DeleteAll,
+                                PlayerPrefs.SetString, PlayerPrefs.Save))
+                Debug.Log("[save] mağaza ilk açılışı: eski kayıt silindi");
+            // PM_124 (QA 1, item 7): the game's language follows the phone's (Turkish: TR, any other: EN) until the
+            // player picks one in Settings
+            if (!PlayerPrefs.HasKey("rs_lang")) { PlayerPrefs.SetString("rs_lang", LangDefault.ForDevice(Application.systemLanguage)); PlayerPrefs.Save(); }
             var host = new NativeHost();
             Host.Current = host;
             MenuSettings.ShowStory = false;   // PM_122: no story film in the app (PlayIntro ends at once)
