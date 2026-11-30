@@ -1,14 +1,22 @@
-# PM_123 raporu: GitHub Actions ile TestFlight (DURDU: secret'lar)
+# PM_123 raporu: GitHub Actions ile TestFlight
 
 Tarih: 30 Kasım 2026. Dal: `magaza-1.0`.
 
-## Durum
+## Sonuç: 1.0.0 (10) TestFlight'a yüklendi
 
-**Takıldı.** İş akışı ve release hazır, ama çalıştırılmadı. Bu yüzden **TestFlight'a yükleme yok**: 1.0.0 (10) TestFlight'ta değil.
+- **Koşu:** [46479793251](https://github.com/zeydusht/reverse-solver-unity/actions/runs/46479793251), Zeyd 6 secret'ı ekledikten sonra ilk denemede başarılı. **Toplam 11,5 dk** (18:01–18:13 UTC).
+  - Arşiv 5 dk 50 sn, dışa aktarma 24 sn, Apple doğrulaması 1 dk 56 sn, yükleme 52 sn.
+- **Bulut Mac'i:** Xcode 26.6 (en az 26: tamam).
+- **İ harfi:** Kendi dağıtım sertifikamızla (`.p12`) imza kuralı doğru çıktı ("satisfies its Designated Requirement"), düzeltme gerekmedi. Villa'da da aynı olmuştu.
+- **Apple doğrulaması:** `VERIFY SUCCEEDED with no errors, 1 warning`. Uyarı metni günlükte boş. Villa'da aynı uyarı 90725'ti: Nisan 2027'den sonra iOS 27 SDK gerekecek.
+- **Yükleme:** `UPLOAD SUCCEEDED with no errors, 1 warning`, Delivery UUID `f5645115-ed5f-4257-9924-8679336e6775`.
+  - Apple işliyor; 10–30 dk içinde App Store Connect → TestFlight'ta 1.0.0 (10) görünür.
+  - Build numarası 10 kabul edildi, çakışma yok.
+- **Dokunulmayanlar:** App Store Connect'te başka hiçbir şeye dokunulmadı (inceleme, metin, fiyat yok).
 
-**Neden:**
-- **Ben ekleyemiyorum:** Apple anahtarlarını secret olarak benim eklemem engellendi. Anahtar, sertifika ve şifre girmek, Claude için yasak işlerden. İki deneme de otomatik izin denetiminde durdu: sertifika dosyasını aramak ve kimlik numaralarını secret yapmak.
-- **Kopyalanamaz:** Villa Takvimim'deki secret'lar GitHub'dan geri okunamaz, yani Reverse Solver'a oradan taşınamaz.
+## Önceki durum (ilk koşudan önce)
+
+İş akışı ve release hazırdı; secret'lar eksikti. Apple anahtarını, sertifikayı ve şifreyi Claude giremiyor; Villa'nın secret'ları da GitHub'dan okunamıyor. Zeyd 6 secret'ı ekledi.
 
 ## Hazır olanlar
 
@@ -33,53 +41,10 @@ Tarih: 30 Kasım 2026. Dal: `magaza-1.0`.
   - İsteğe bağlı `build_no` girdisi: Apple 10'u reddederse 11 verilir.
 - **Villa'dan alınan ders:** Yalnız API anahtarıyla imzalayınca Apple bulutta imzalıyor ve "İ" harfi imzayı bozuyor. Bunu düzeltmek için kendi "Apple Distribution" sertifikamız (`.p12`) gerekiyor. Bu yüzden iş akışı PM'in saydığı 4 secret'a ek olarak `.p12` ve şifresini de istiyor.
 
-## Zeyd'in yapacakları (bir kez, ~3 dk)
+## Sonraki build'ler
 
-PowerShell'de, `gh` girişli olarak, sırayla çalıştır.
+1. Unity'de yeni iOS build'i ve zip: `IosBuild.Build`, sonra `python Tools/zip_ios.py <sürüm>`. Build numarası `IosBuild.BuildNumber`'dan gelir.
+2. Release: `gh release create ios-<sürüm>-<build> Builds/ReverseSolver-iOS-<sürüm>.zip --prerelease`.
+3. Çalıştır: `gh workflow run ios_testflight.yml --ref magaza-1.0 -f etiket=ios-<sürüm>-<build>`. Apple bir numarayı reddederse `-f build_no=<yeni>` ekle.
 
-**Team ID ve anahtar kimliği:** Gizli değiller. Villa'da kullanılan Admin anahtarı T7Q3ZFT98L.
-
-```powershell
-gh secret set APPLE_TEAM_ID -R zeydusht/reverse-solver-unity -b 9X55V64NRR
-```
-
-```powershell
-gh secret set ASC_KEY_ID -R zeydusht/reverse-solver-unity -b T7Q3ZFT98L
-```
-
-**Issuer ID:** Değeri sorar; App Store Connect → Users and Access → Integrations → Team Keys'teki Issuer ID'yi yapıştır.
-
-```powershell
-gh secret set ASC_ISSUER_ID -R zeydusht/reverse-solver-unity
-```
-
-**API anahtarı dosyası:** İndirilenler'de duruyor.
-
-```powershell
-Get-Content "$HOME\Downloads\AuthKey_T7Q3ZFT98L.p8" -Raw | gh secret set ASC_KEY_P8 -R zeydusht/reverse-solver-unity
-```
-
-**Dağıtım sertifikası:** Villa için oluşturduğun `.p12`. Yolu kendi dosyanla değiştir.
-
-```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\YOL\dagitim.p12")) | gh secret set IOS_DIST_P12 -R zeydusht/reverse-solver-unity
-```
-
-**Sertifikanın şifresi:** Sorar, ekranda görünmez.
-
-```powershell
-gh secret set IOS_DIST_P12_SIFRE -R zeydusht/reverse-solver-unity
-```
-
-**Bitince** bana "secret'lar tamam" yaz. Şu komutla çalıştırıp sonuna kadar izlerim:
-
-```
-gh workflow run ios_testflight.yml --ref magaza-1.0 -f etiket=ios-1.0.0-10
-```
-
-En çok 3 deneme yaparım. Olmazsa `rs-yukle.sh` yedek yol olarak duruyor.
-
-## Ölçümler
-
-- **İş akışı süresi:** henüz çalışmadı.
-- **TestFlight sonucu:** yükleme yok.
+`rs-yukle.sh` yedek yol olarak duruyor.
