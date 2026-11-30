@@ -74,6 +74,31 @@ Bu rehber, teknik bilgisi olmayan biri içindir. Toplam süre: ilk seferde yakla
 
 Elle Xcode adımları yerine `Builds/rs-yukle.sh` kullanılır (zip'in içinde de var). Mac'te: zip ve betik Indirilenler'e → `bash ~/Downloads/rs-yukle.sh` → parola gizli girişle sorulur. Betik 10 adımda: zip'i açar, izinleri ve eski `_CodeSignature`'ı düzeltir, archive + export alır, .ipa'yı `RS_AppStore` profili ve profildeki Apple Distribution sertifikasıyla yeniden imzalar, "TEKİN"deki İ için designated requirement'ı düzeltir (`49cc87` → `c4b0`), `codesign --verify --deep --strict` geçmeden yüklemez, `xcrun altool --upload-app` ile yükler. Hata olursa Türkçe mesajla durur; `--from N` ile o adımdan devam eder. Kısa talimat: `Builds/MAC_ADIMLAR_0.6.0.txt`. Zip Windows'ta Unix izinleriyle ve `_CodeSignature` olmadan üretilir (0.5.1'deki 1. ve 2. hata baştan önlenir).
 
+## 1.0.0 (10), mağaza sürümü (PM_121)
+
+Mac'e iki dosya götürülür: `Builds/ReverseSolver-iOS-1.0.0.zip` ve `Builds/rs-yukle.sh` (betik zip'in içinde de var). Kısa talimat `MAC_ADIMLAR_1.0.0.txt`, zip'in içinde.
+
+Mac'te çalıştırılacak komut:
+
+```
+bash ~/Downloads/rs-yukle.sh
+```
+
+Betik 0.6.0'dakinden farklı olarak:
+- **Başta Xcode kontrolü:** en az Xcode 26 ister. Apple 28 Nisan 2026'dan beri yalnız Xcode 26 ve iOS 26 SDK ile yapılan yüklemeleri kabul ediyor.
+- **8 adım:**
+  1. zip;
+  2. `pod install` (Google Mobile Ads; CocoaPods yoksa Homebrew ile kurar ya da ne yazılacağını söyler);
+  3. `.xcworkspace` ile arşiv;
+  4. export;
+  5. "TEKİN"deki İ (`49cc87` → `c4b0`, önce `Frameworks/*`, sonra `.app`);
+  6. `codesign --verify --deep --strict` ve `.ipa`;
+  7. `xcrun altool --validate-app`;
+  8. `xcrun altool --upload-app`.
+- **Kaldığı yerden devam:** `bash ~/Downloads/rs-yukle.sh 5`. Eski biçim `--from 5` de çalışır.
+- **İmza profili:** `RS_AppStore.mobileprovision` artık isteğe bağlı. İndirilenler'de yoksa Xcode'un seçtiği profil kullanılır.
+- **Uygulamaya özel parola** yalnız bir kez sorulur, ekranda görünmez. 7. ve 8. adım aynı parolayı kullanır.
+
 ## Sonraki yüklemeler
 
 Zeyd yeni bir zip gönderdiğinde yalnız **3, 5 ve 6. adımlar** tekrarlanır. Her yeni yüklemede build numarası Zeyd'in tarafında artırılmış olur; aynı numarayla iki kez yüklenemez.

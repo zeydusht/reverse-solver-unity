@@ -42,6 +42,23 @@ namespace ReverseSolver.Core.Tests
             Assert.AreEqual(100, m.Files.Count(f => f.Path.StartsWith("paintings/")), "the manifest names 100 paintings");
         }
 
+        /* The English "New booster" card named the booster in Turkish (the level file's bintro title). */
+        [Test]
+        public void TheNewBoosterCardNamesTheBoosterInTheGamesLanguage()
+        {
+            bool original = ReverseSolver.Presentation.Lang.Tr;
+            try
+            {
+                ReverseSolver.Presentation.Lang.Tr = false;
+                Assert.AreEqual("New booster: Hammer", string.Format(ReverseSolver.Presentation.Texts.NewBooster, ReverseSolver.Presentation.Texts.BoosterName("hammer", "Çekiç")));
+                Assert.AreEqual("Scissors", ReverseSolver.Presentation.Texts.BoosterName("scissors", "Makas"));
+                ReverseSolver.Presentation.Lang.Tr = true;
+                Assert.AreEqual("Yeni booster: Değnek", string.Format(ReverseSolver.Presentation.Texts.NewBooster, ReverseSolver.Presentation.Texts.BoosterName("wand", "x")));
+                Assert.AreEqual("Saat", ReverseSolver.Presentation.Texts.BoosterName("clock", "x"));
+            }
+            finally { ReverseSolver.Presentation.Lang.Tr = original; }
+        }
+
         [Test]
         public void AMissingPaintingFallsBackToOneOfTheFirstForty()
         {

@@ -677,7 +677,7 @@ namespace ReverseSolver.Presentation
             }
             if (Art.Get(Art.T23Intro + "-" + scene) != null)
                 return IntroScene(parent, screen, order, scene,
-                    booster ? string.Format(Texts.NewBooster, info.Title) : info.Title,
+                    booster ? string.Format(Texts.NewBooster, Texts.BoosterName(info.Id, info.Title)) : info.Title,
                     Texts.TutorialCopy(scene), Texts.GotIt);
             var c = new Card(parent, screen, order, "Intro");
             if (!booster) Picture(c, "intro-" + (icon == "hammer" ? "nail" : icon));   // preview art (#5)
@@ -685,7 +685,7 @@ namespace ReverseSolver.Presentation
             string glyph = !booster && icon == "hammer" && Art.Get("icon-nail") != null ? "nail" : icon;
             c.Icon((t, size, o) => Icons.Draw(glyph, t, size, o))
                 .Title(string.Format(Texts.Level, l.Number))
-                .Body(booster ? string.Format(Texts.NewBooster, info.Title) : info.Title, gapAfter: 6)
+                .Body(booster ? string.Format(Texts.NewBooster, Texts.BoosterName(info.Id, info.Title)) : info.Title, gapAfter: 6)
                 .Body(!booster && (icon == "hammer" || icon == "nail") ? Texts.NailBody : info.Body ?? "", gapAfter: string.IsNullOrEmpty(info.Tip) ? 18 : 6);
             if (!string.IsNullOrEmpty(info.Tip)) c.Body(info.Tip, Draw.Hex("#f0a742"));
             if (l.Hard) c.Body(Texts.HardBody);

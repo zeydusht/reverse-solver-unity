@@ -176,6 +176,12 @@ namespace ReverseSolver.Presentation
         public static string Demo => Lang.T("This is a demo level.", "Bu bir demo bölüm.");
         public static string PlayAgain => Lang.T("Play again", "Tekrar oyna");
         public static string NewBooster => Lang.T("New booster: {0}", "Yeni booster: {0}");
+        /* PM_121: the booster's own name in the card title (the level file's bintro title is Turkish only). */
+        public static string BoosterName(string id, string fallback) => id switch
+        {
+            "scissors" => Lang.T("Scissors", "Makas"), "hammer" => Lang.T("Hammer", "Çekiç"),
+            "wand" => Lang.T("Wand", "Değnek"), "clock" => Lang.T("Clock", "Saat"), _ => fallback,
+        };
         public static string GotIt => Lang.T("Got it", "Anladım");
         public static string Use => Lang.T("Use", "Kullan");
         public static string Cancel => Lang.T("Cancel", "Vazgeç");

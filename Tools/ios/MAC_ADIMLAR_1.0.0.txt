@@ -1,0 +1,19 @@
+REVERSE SOLVER 1.0.0 (10) - MAC'TE APP STORE CONNECT'E YUKLEME
+
+Mac'e iki dosya gotur ve Indirilenler (Downloads) klasorune koy:
+   ReverseSolver-iOS-1.0.0.zip   ve   rs-yukle.sh
+(Safari zip'i kendiliginden acarsa: Safari > Settings > General > "Open safe files after downloading" kutusunu kaldir, zip'i tekrar indir.)
+
+1) Xcode 26 ya da daha yenisi gerekli (App Store'dan guncelle). Betik bunu kendisi kontrol eder.
+2) Xcode'u ac > Xcode menusu > Settings > Accounts. zeydtekin12@gmail.com yoksa "+" > Apple ID > giris yap. Xcode'u kapat.
+3) Parola al: appleid.apple.com > Sign-In and Security > App-Specific Passwords > "+" > ad: Transporter > parolayi kopyala.
+4) Terminal'i ac (Cmd+Bosluk, "Terminal", Enter) ve yapistir:
+      bash ~/Downloads/rs-yukle.sh
+   - Turkce klavyede ~ isareti: Option + n (ya da yukaridaki satiri kopyala-yapistir).
+   - Betik 8 adim: zip, pod install, arsiv, disa aktarma, I harfi, imza kontrolu, Apple on kontrolu, yukleme.
+   - Parola sorunca 3. maddedeki parolayi yapistir, Enter (ekranda gorunmez).
+   - Anahtar Zinciri parola sorarsa: Mac giris parolasi + "Always Allow" (birkac kez sorabilir).
+   - CocoaPods yoksa betik ne yazacagini soyler (genelde: sudo gem install cocoapods).
+   - Bir adimda DURDU yazarsa ekrandaki mesaji uygula, sonra yazdigi komutla devam et (ornek: bash ~/Downloads/rs-yukle.sh 5).
+5) "BITTI" yazinca: appleid.apple.com'da Transporter parolasini sil. Mac baskasininsa Xcode > Settings > Accounts'tan hesabi kaldir.
+6) 10-30 dakika sonra App Store Connect > TestFlight'ta 1.0.0 (10) gorunur. Metinler ve ekran goruntuleri: docs/MAGAZA.md, docs/magaza-ekranlar/.
