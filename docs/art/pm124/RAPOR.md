@@ -101,9 +101,24 @@ Dokunulmayanlar: dalış U1, renkler ve sesler aynı.
 
 ## Testler ve build
 
-- **EditMode:** __EDIT__.
+- **EditMode:** 899 test: 897 geçti, 0 kaldı, 2 atlandı (`Pm124Tests` 7 yeni test).
 - **PlayMode:** 21 testin 20'si geçti.
   - `LevelOneIsTheStoryOpeningOnEveryLink` tam koşuda kaldı (1. bölümün altın parıltısı zamanında gelmedi), tek başına koşunca geçti. Kod değişmedi; zamanlama sorunu.
   - Testler artık sessiz koşuyor: dinleyici sesi 0, tarayıcılar `--mute-audio`.
-- **Web QA:** `magaza/` güncellendi, __VERIFY__.
-- **iOS:** 1.0.0 (11), __IOS__.
+- **Web QA:** `magaza/` güncellendi (gh-pages `9a9e209f`). `verify_build` yerelde 4/4, canlı `magaza/`'da 4/4.
+- **iOS:** 1.0.0 (11) **TestFlight'a yüklendi.**
+  - Koşu [46512177514](https://github.com/zeydusht/reverse-solver-unity/actions/runs/46512177514), Delivery UUID `01815d1c-093e-49bc-8e8d-95511cab3a9a`, yaklaşık 44 dk (arşiv 21 dk, Apple doğrulaması 10 dk).
+  - Zip `Builds/ReverseSolver-iOS-1.0.0-11.zip` (348 MB) ve release `ios-1.0.0-11`. Yüklemeden önce gizli bilgi taraması yapıldı; anahtar, parola ya da sertifika yok.
+  - Apple işliyor; 10–30 dk içinde TestFlight'ta görünür.
+
+## TestFlight iş akışı: üç deneme
+
+1. **Kaldı:** Arşivdeki otomatik imza bir geliştirme sertifikası istedi. Bulut Mac her seferinde sıfırdan başladığı için Apple hesabında yeni sertifika açmaya çalıştı. Hesap sınıra ulaşmıştı ("maximum number of certificates"). Build 10'da boş yer vardı. Arada değiştirilmemiş iş akışıyla yanlışlıkla bir koşu başladı; ben iptal ettim, deneme saymadım.
+2. **Kaldı:** Otomatik imzaya dağıtım kimliği verilince Xcode "çakışan imza ayarı" dedi.
+3. **Geçti:** Elle imza.
+   - Arşiv secret'taki "Apple Distribution" sertifikasıyla imzalandı.
+   - Uygulamanın App Store profilini iş akışı App Store Connect API'sinden alıyor (`Tools/ios/ci/asc_profile.py`). Bu sertifikayı içeren profil yoktu; "Reverse Solver App Store CI 202611302111" oluşturuldu (2027-11-27'ye kadar). Sonraki build'ler aynı profili bulup kullanır.
+   - Profil yalnız uygulama hedefinde, çerçeveler profilsiz.
+   - İmza kuralı doğru çıktı, İ düzeltmesi gerekmedi.
+
+**Apple hesabında değişen tek şey:** yeni App Store profili. Yeni sertifika açılmadı.
