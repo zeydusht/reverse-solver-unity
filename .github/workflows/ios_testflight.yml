@@ -101,11 +101,13 @@ jobs:
 
       - name: Arşivle
         working-directory: dl/iOS
+        # PM_124: signed with the secret's Apple Distribution certificate (a development signature made a new
+        # certificate on every fresh runner: "Your account has reached the maximum number of certificates")
         run: |
           KEY=~/private_keys/AuthKey_$ASC_KEY_ID.p8; mkdir -p "$OUT"
           xcodebuild archive -workspace Unity-iPhone.xcworkspace -scheme Unity-iPhone -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$OUT/RS.xcarchive" \
-            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Distribution" -allowProvisioningUpdates \
             -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             > "$OUT/archive.log" 2>&1 \
             || { grep -E "error:|BUILD FAILED" "$OUT/archive.log" | tail -n 25; echo "::error::Arşivleme başarısız (derleme ya da imza)."; exit 1; }
