@@ -1,6 +1,6 @@
 # Reverse Solver — PROJE DURUMU (PM devir dosyası)
 
-Son güncelleme: 27 Kasım 2026 gecesi (Oyuncu tahmin modeli; altta TAHMİN MODELİ, OYUNCU MODELİ ve MODEL v3 bölümleri). Önceki: 17 Kasım akşamı (soft launch kararları). Yeni sohbette önce bu dosyayı oku, sonra Zeyd'in sorusuna geç. Eski sohbeti tekrar etme.
+Son güncelleme: 28 Kasım 2026 sabahı (41–100 yeniden tasarım: gen2; altta ZORLUK MODELİ v4, MODEL v3, TAHMİN MODELİ ve OYUNCU MODELİ bölümleri). Önceki: 17 Kasım akşamı (soft launch kararları). Yeni sohbette önce bu dosyayı oku, sonra Zeyd'in sorusuna geç. Eski sohbeti tekrar etme.
 
 ## Dosya kuralı
 - Her iş bitince veya Zeyd "değişiklikleri PROJE_DURUMU'na ekle" deyince bu dosyayı güncelle (kısa tut, bitenleri sil, tarihi yenile). Güncelledikten sonra `/clear` hatırlat.
@@ -11,6 +11,33 @@ Son güncelleme: 27 Kasım 2026 gecesi (Oyuncu tahmin modeli; altta TAHMİN MODE
 - Benim rolüm PM: proje dosyalarını cihaz köprüsüyle oku/yaz, Supabase'e bak, Claude Code için `docs/PM_MESAJ_N.md`, Codex için `docs/art/CODEX_TASKNN.md` yaz. Her cevabın sonunda "Sıradaki görev" ve açık işler.
 - Zeyd uzun terminal komutlarını elle yazamıyor: komutu **metin dosyası** olarak gönder (SendUserFile), o Drive'a yükleyip Mac'te açıyor.
 - Build/yayın durumu için dosya tarihlerine bak (`Builds/`), tahmin etme.
+
+## 41–100 YENİDEN TASARIM: gen2 (28 Kasım 05:00–07:45, PM yaptı)
+- **İstek (Zeyd, 28 Kasım 04:56):** 41–100'ü model baştan tasarlasın. Psikoloji ajanının "keyif" kontrolü dahil olsun. Oyuncunun bölüm içinde ve oyun boyunca ne hissettiği, hangi hikâyeye takıldığı araştırılsın.
+- **Belgeler:**
+  - `docs/model/TASARIM_KITABI_41_100.md`: araştırma (kaynaklı), plan, evin kurallarıyla bağ, kabul testleri.
+  - `docs/model/denemeler/gen2_kartlar.md`: 60 hikâye kartı, ölçümden.
+  - Resimler `denemeler/gen2_salon1-6.png`, `gen2_tahmin.png`.
+  - Excel `docs/model/RS_Gen2_41_100.xlsx` (Zeyd'in not sütunu sarı).
+  - `EGITIM_GUNLUGU.md` §10, `DERS_NOTLARI.md` Ders 31–39.
+  - Kod `Tools/model/`: `rsmodel/odul_v4.py`, `rsmodel/egri.py`, `run_gen2.py`, `export_gen2.py`, `elestirmen_lite.py`, `render_gen2.py`, `make_excel_gen2.py`.
+- **Plan:** Kont'un şatosunda 6 salon × 10 bölüm: Kilitli Salon, Mühürlü Salon, Bomba Atölyesi, Saat Kulesi, Aynalı Galeri, Kont'un Kasası.
+  - Salon içinde dört adım (BOLUM_TASARIM_KITABI §D): x1 tanıt (kombo), x2–3 geliştir, x4 ilk sınav (zor), x5–8 bük, x9 kasa (çok zor), x0 nefes.
+  - Her slot kendi tahtasında: resim, ızgara, zincirler aynı. Değişenler bomba, fitil, kilit, duvar, süre ve birkaç tırnak.
+- **Üretici:** botlar her adayı yüzlerce kez oynuyor; zorluk hedefi kapı, evin kitabının kuralları (açılış, ortada düğüm, sonda çığ, zor bölümde az kala kayıp) ve keyif (son saniye, az kalmıştı) ödülde. Kazananın lanetine karşı seçim ve rapor ayrı 400'er oyun.
+- **Sonuç:**
+  - Hedef zorluk bandında 57/60 (3'ü sınırda; eski 41–100'de 10/60). Normal bölüm tahmini %87 → %74 (hedef %65–80).
+  - Eleştirmen (psikoloji ajanı) 22/60 geçti; aynı kurallarla eski 41–100 6/60, korunan 1–40 14/40.
+  - Normal bölümde ortada düğüm 15/42 (eski 3/42), zor bölümde az kala kayıp 5/12 (eski 1/12). Rastgele oynayan bot eskiyle %45, gen2'de %27 kazanıyor: kazanmak düşünmeye daha bağlı.
+- **Gece yakalanan üç kandırma (Ders 34, 39, 40):** v4'ün "aha" vekili kitapla çelişiyordu; v4.1 boğazı bölümün sonuna saklıyordu; ceza toplamı büyüyünce zorluğu feda ediyordu. Üçü de düzeltildi.
+- **Zeyd'e karar:** kitabın "normal bölümde ortada düğüm" kuralı (K2/K3, Zeyd'in sevdiği an) evin kendi bölümlerinde de neredeyse yok (1–40'ta 1/17). Ya yeni mekanik (kitap §E) ya da normal bölümde danışma kuralı. Önce Zeyd'in denemesi: düğümlü ve düğümsüz bölümlerin farkını hissediyor mu?
+- **Bulgular:**
+  - **Süre gerilim yaratmıyor:** pt1'de kazananlar sürenin %42'si kalmışken bitiriyor (kitap K6: %15–30). Karar soft launch verisiyle.
+  - **Zor bölümde az kala kayıp (K7):** bombalı oyunda zor; tutan yapı "derin bomba yarışı". gen2'de 12 zor bölümün 5'i tutuyor (eski 41–100'de 1).
+- **Oyunda DEĞİL.** Sıradaki:
+  1. PM_120 (`docs/PM_MESAJ_120.md`): Claude Code `&set=gen2` önizlemesi + Unity resmi hikâye ölçümü + PM ölçümüyle karşılaştırma.
+  2. Zeyd gen1 ve gen2'yi oynayıp her bölüme "keyifli / sıkıcı / sinir bozucu" yazar.
+  3. Beğenilen bölümler sl100'e (yeni sürüm, Claude Code), 021 yeni bölümlerle yeniden üretilir, Zeyd'in onayıyla uygulanır.
 
 ## MODEL v3: AI LEVEL DESIGN (27 Kasım gecesi, PM yaptı)
 - **İstek (Zeyd, 27 Kasım 00:24):** Modeli eğitmek için altyapı önden hazır olsun. Eindhoven ders notlarından (`C:\Users\zeydt\Downloads\RS Model geliştirme`: TU/e 1BM110 slaytları, Sutton & Barto, Eiben & Smith, Han, Molnar) overfitting, dropout, ödül-ceza uygulansın. Regresyon Excel'de görünsün. **Asıl istek: bunları ona öğretmek.** Sabah "konu anlat, ne yaptık" diye soracak. Basit, oyundan örnekle (formül yalnız gerekince). Satranç benzetmesi: "sadece şahı koruma, fedayı da yapabil" = ara hedefe overfitting yapma.
@@ -55,6 +82,12 @@ Son güncelleme: 27 Kasım 2026 gecesi (Oyuncu tahmin modeli; altta TAHMİN MODE
 - **Zeyd'e sorulacak (iki karar):**
   1. 7 bölümlük ayar önerisi uygulansın mı? (PM önerisi: Z23, S35, S28 kesin; S10 / S32 zor bandına indir; SL074 / SL084 için süre kısaltma ya da soft launch'ta ölç.) Evetse önce Claude Code değiştirir ve sürümleri artırır (görev hazır: `docs/PM_MESAJ_119.md`, PM önerisindeki 5 bölüm), PM tahminleri yeni sürümlerle yeniden üretir (`python sl100_v4.py v3`, `birlestir`, `onkayit_021.py`), sonra 021 kilitlenir.
   2. 021 ön-kaydı (ayar yoksa bugünkü haliyle) canlıya yazılsın mı?
+- **KARAR (Zeyd, 28 Kasım 04:56): 41–100 model ile baştan tasarlanacak** ("40–100'ü random yapmıştık"). 1–40 kalır: ilk günlerin deneyimi, öğrenme dönemi, soft launch verisiyle hızlı ölçülür.
+  - PM_119 BEKLEMEDE: 5 bölümün 4'ü (S32, S28, S35, Z23) 41–100'de, yeniden tasarımla değişecek. S10 (29) 1–40 ayarıyla birlikte ele alınır.
+  - Uyarı: en iyi adayları seçmek tahmini iyimser yapar (seçim yanlılığı); insan denemesi ve soft launch ölçümü şart.
+  - Claude Code bu gece 117A (gen1 önizleme), 118 (reklam telemetrisi, canlı yazma 4/4) ve 117'yi (BotV3 C#) bitirdi.
+  - **gen1 bulgusu (PM117_RAPOR):** "%38–44" tahmini 400 oyunda tutmadı (deneyim 30'da %33–78; bölümün kendi deneyiminde %0–6). Nedenler: kazananın laneti (60 oyunla seçim) ve deneyim ayarı. gen2'de ikisi de düzeltildi (aşağıda).
+  - Zeyd sabah: gen1'in 6 bölümünü telefonda oynayıp hissini yazacak (üreticinin ilk insan testi): https://zeydusht.github.io/reverse-solver-unity/gen1/?set=gen1&c=gen1&lang=tr
 - **Sıradaki:** iki karardan sonra 021'i uygula; doğrula (`select count(*) from level_predictions where run_id = 'v3.1-2026-11-28'` = 100, `v_sl_zorluk_olcer` 100 satır, `get_advisors`). Soft launch başlayınca günlük `v_sl_zorluk_olcer`; 4. haftada sl1 hamleleriyle yeniden eğitim (yol haritası 8–11).
 
 ## OYUNCU TAHMİN MODELİ (27 Kasım gecesi, PM yaptı)
@@ -165,6 +198,7 @@ Son güncelleme: 27 Kasım 2026 gecesi (Oyuncu tahmin modeli; altta TAHMİN MODE
 - **24 Kasım 19:12 → PM_106:** Block Out tarzı sürükleme/çıkış sesi (önce analiz `docs/art/pm106/BLOCKOUT_SES_ANALIZ.md`), gerçek zincir kaydı, lastik bütün takılmalarda, Ayarlar çift tık, dalış sonu klink kalkar.
 - **24 Kasım → PM_106 BİTTİ (p23):** Block Out analizi (`docs/art/pm106/BLOCKOUT_SES_ANALIZ.md`: sürüklerken ses yok, bırakmada tek tok, çıkışta ufalanma; perde artmıyor, dokunuşta ses yok). Çıkış sesi q (tok + plastik kırıntı; adaylar q–u, tek kayıt, sabit perde; eski f `&sescikis=f`). Zincir gerçek kayıt d (kesintisiz, hıza göre; adaylar d–f). Lastik bütün takılmalarda lastik 2 (boşluksuz takılma %55'ti, kilitli parça açık yöne lastiksizdi; 32 takılma ölçüldü). Ayarlar ve sekmelerde tek ses; dalış sonu ting kalktı. Verify yerel 7/7, p23 4/4 (gh-pages cef27f30). Rapor `docs/art/pm106/RAPOR.md`. Bekleyen: Zeyd'in çıkış ve zincir seçimi.
 - **24 Kasım → PM_106_EK2 + PM_106_EK BİTTİ:** Dinleme sayfası her yerde boştu: bir kesme işareti sayfanın tek betiğini durduruyordu. Artık her bölüm ayrı kuruluyor; WebKit 390×844'te 25/25 bölüm, ses çalan 24/24 bölüm çaldı (`Tools/webkit_sesler.js`, `docs/art/pm106/sesler_webkit.png`); canlı p23'te. Testler gerçek sekme ve mail açmıyor: `LinkAcici.Ac`, editörde ve `&test=1`'de yalnızca günlük.
+- **28 Kasım 15:45 → PM_120 BİTTİ (gen2/, dal `gen2-onizleme`):** 41–100'ün yeni tasarımı (G2S041–G2S100) `?set=gen2&c=gen2` ile yayında (https://zeydusht.github.io/reverse-solver-unity/gen2/?set=gen2&c=gen2&lang=tr); p23 oyunu, ders/ipucu yok, güçlendiriciler açık (3'er), ilerleme `gen2.` anahtarlarında ayrı (sl100'e dokunmaz; ad ortak), `&lv=64` ya da `&lv=G2S064` doğrudan açar. 60/60 Greedy çözülebilir, 60/60 `solution` kazanıyor. Resmi hikâye ölçümü: K2 5/60, K4 59/60, K5_vekil 11/60, bomba_D 7/58 geçti (`docs/analiz/hikaye_kontrol_gen2.csv`); vekille 58 ölçümde fark >1, çoğu boğaz tanımından (vekilin `_tum` sütunlarıyla ort. fark +0,1–0,3), liste `docs/analiz/HIKAYE_GEN2_KARSILASTIRMA.md`. EditMode 882/0 (PM_118 testi günlük reklam sınırına takılıyordu, belleğe alındı); verify yerel + canlı gen2 4/4; telefon görüntüleri `docs/art/pm120/`. Dal `model-v3`'ten açıldı (PM_118 kodu da içinde; web'de reklam yok).
 - **28 Kasım 05:00 → PM_117 BİTTİ (dal `model-v3`, `olcum-oyuncu`'dan; push/yayın yok):** Python yolları asıl dosyalara (kopyalar silindi, sl100 tahminleri birebir aynı); `BotV3` C#'ta (özellikler 96 durumda 1e-6, 69 bomba planı aynı, 40 bölümde kazanma farkı ort. −0,3 puan, 39/40 ±5 içinde); editör penceresi **Reverse Solver → Model v3**; EditMode 878/0. Bulgu: gen1'in "%38–44" tahmini 400 oyunda tutmuyor (deneyim 30'da %33–78, kendi deneyiminde %0–6), PM'e. Rapor `docs/model/PM117_RAPOR.md`.
 - **28 Kasım 04:30 → PM_118 BİTTİ (dal `olcum-oyuncu`, push/yayın yok):** `ad_offer` (görünüm başına bir kez, R1–R4), gelir ayrı `ad_paid` satırında (USD + kesinlik, gösterimin bölümüyle), `ad_shown` artık ödeme beklemeden; her reklam satırında `lv`/`level_id`; rapor ve tahmin betikleri sahte veriyle hatasız; canlı yazma sınaması 4/4 201; EditMode 875/0. Rapor `docs/model/PM118_RAPOR.md`. iPhone/AdMob'la doğrulanmadı.
 - **28 Kasım 04:00 → PM_117A BİTTİ (gen1/):** Model v3'ün 6 deneme bölümü `?set=gen1&c=gen1` ile yayında (https://zeydusht.github.io/reverse-solver-unity/gen1/?set=gen1&c=gen1&lang=tr), p23 oyunu gibi, rehber/ipucu yok; 6/6 çözülebilir ve bomba önce oyuncuyla kazanılıyor; EditMode 869/0, verify yerel + canlı gen1 4/4; p23, live/ ve varsayılan set değişmedi. Rapor `docs/art/pm117a/RAPOR.md`.

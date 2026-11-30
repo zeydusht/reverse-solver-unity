@@ -1,0 +1,115 @@
+[
+ {
+  "url": "plays?select=level_id,stars&result=in.(win,won_after_continue)&player=eq.TEST_GEN2",
+  "body": "",
+  "rid": "8392.31"
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.82",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.84",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.89",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.90",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.91",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.92",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.93",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.94",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.95",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.96",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.125",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.127",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.160",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.163",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.195",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "",
+  "rid": "8392.198",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "[{\"row_id\":\"4e09331b879e40a0abec6ea9023ad089\",\"player\":\"TEST_GEN2\",\"level_id\":\"G2S041\",\"level_version\":1,\"attempt\":1,\"move_no\":0,\"kind\":\"start\",\"piece\":-1,\"dir\":null,\"t_ms\":0,\"think_ms\":0,\"time_left\":104,\"fuses\":\"19:22;42:37\",\"cohort\":\"gen2\",\"device_id\":\"ffa7415fd10746bdae94c9de47bfe2fa\"},{\"row_id\":\"8e4432cf2bb34a9b98ef87323d6533fe\",\"player\":\"TEST_GEN2\",\"level_id\":\"G2S050\",\"level_version\":1,\"attempt\":1,\"move_no\":0,\"kind\":\"start\",\"piece\":-1,\"dir\":null,\"t_ms\":0,\"think_ms\":0,\"time_left\":49,\"fuses\":\"\",\"cohort\":\"gen2\",\"device_id\":\"ffa7415fd10746bdae94c9de47bfe2fa\"},{\"row_id\":\"5accc441887c4f4392a41d17cff31b09\",\"player\":\"TEST_GEN2\",\"level_id\":\"G2S064\",\"level_version\":1,\"attempt\":1,\"move_no\":0,\"kind\":\"start\",\"piece\":-1,\"dir\":null,\"t_ms\":0,\"think_ms\":0,\"time_left\":78,\"fuses\":\"7:45;22:49;52:45\",\"cohort\":\"gen2\",\"device_id\":\"ffa7415fd10746bdae94c9de47bfe2fa\"},{\"row_id\":\"5accc441887c4f4392a41d17cff31b09\",\"player\":\"TEST_GEN2\",\"level_id\":\"G2S064\",\"level_version\":1,\"attempt\":1,\"move_no\":1,\"kind\":\"jam\",\"piece\":43,\"dir\":null,\"t_ms\":18435,\"think_ms\":18435,\"time_left\":78,\"fuses\":\"7:45;22:49;52:45\",\"cohort\":\"gen2\",\"device_id\":\"ffa7415fd10746bdae94c9de47bfe2fa\"},{\"row_id\":\"5accc441887c4f4392a41d17cff31b09\",\"player\":\"TEST_GEN2\",\"level_id\":\"G2S064\",\"level_version\":1,\"attempt\":1,\"move_no\":2,\"kind\":\"jam\",\"piece\":43,\"dir\":null,\"t_ms\":19949,\"think_ms\":1514,\"time_left\":77,\"fuses\":\"7:45;22:49;52:45\",\"cohort\":\"gen2\",\"device_id\":\"ffa7415fd10746bdae94c9de47bfe2fa\"},{\"row_id\":\"2b8f9b21b98f419abe858b5b4f1c15d2\",\"player\":\"TEST_GEN2\",\"level_id\":\"G2S079\",\"level_version\":1,\"attempt\":1,\"move_no\":0,\"kind\":\"start\",\"piece\":-1,\"dir\":null,\"t_ms\":0,\"think_ms\":0,\"time_left\":100,\"fuses\":\"35:36;52:34\",\"cohort\":\"gen2\",\"device_id\":\"ffa7415fd10746bdae94c9de47bfe2fa\"},{\"row_id\":\"658a9754e47340b281ec481383984e4b\",\"player\":\"TEST_GEN2\",\"level_id\":\"G2S099\",\"level_version\":1,\"attempt\":1,\"move_no\":0,\"kind\":\"start\",\"piece\":-1,\"dir\":null,\"t_ms\":0,\"think_ms\":0,\"time_left\":85,\"fuses\":\"28:38;31:34;37:42;49:43\",\"cohort\":\"gen2\",\"device_id\":\"ffa7415fd10746bdae94c9de47bfe2fa\"}]",
+  "rid": "8392.230",
+  "has": true
+ },
+ {
+  "url": "moves?on_conflict=row_id,move_no",
+  "body": "[{\"row_id\":\"4e09331b879e40a0abec6ea9023ad089\",\"player\":\"TEST_GEN2\",\"level_id\":\"G2S041\",\"level_version\":1,\"attempt\":1,\"move_no\":0,\"kind\":\"start\",\"piece\":-1,\"dir\":null,\"t_ms\":0,\"think_ms\":0,\"time_left\":104,\"fuses\":\"19:22;42:37\",\"cohort\":\"gen2\",\"device_id\":\"ffa7415fd10746bdae94c9de47bfe2fa\"},{\"row_id\":\"8e4432cf2bb34a9b98ef87323d6533fe\",\"player\":\"TEST_GEN2\",\"level_id\":\"G2S050\",\"level_version\":1,\"attempt\":1,\"move_no\":0,\"kind\":\"start\",\"piece\":-1,\"dir\":null,\"t_ms\":0,\"think_ms\":0,\"time_left\":49,\"fuses\":\"\",\"cohort\":\"gen2\",\"device_id\":\"ffa7415fd10746bdae94c9de47bfe2fa\"},{\"row_id\":\"5accc441887c4f4392a41d17cff31b09\",\"player\":\"TEST_GEN2\",\"level_id\":\"G2S064\",\"level_version\":1,\"attempt\":1,\"move_no\":0,\"kind\":\"start\",\"piece\":-1,\"dir\":null,\"t_ms\":0,\"think_ms\":0,\"time_left\":78,\"fuses\":\"7:45;22:49;52:45\",\"cohort\":\"gen2\",\"device_id\":\"ffa7415fd10746bdae94c9de47bfe2fa\"},{\"row_id\":\"5accc441887c4f4392a41d17cff31b09\",\"player\":\"TEST_GEN2\",\"level_id\":\"G2S064\",\"level_version\":1,\"attempt\":1,\"move_no\":1,\"kind\":\"jam\",\"piece\":43,\"dir\":null,\"t_ms\":18435,\"think_ms\":18435,\"time_left\":78,\"fuses\":\"7:45;22:49;52:45\",\"cohort\":\"gen2\",\"device_id\":\"ffa7415fd10746bdae94c9de47bfe2fa\"},{\"row_id\":\"5accc441887c4f4392a41d17cff31b09\",\"player\":\"TEST_GEN2\",\"level_id\":\"G2S064\",\"level_version\":1,\"attempt\":1,\"move_no\":2,\"kind\":\"jam\",\"piece\":43,\"dir\":null,\"t_ms\":19949,\"think_ms\":1514,\"time_left\":77,\"fuses\":\"7:45;22:49;52:45\",\"cohort\":\"gen2\",\"device_id\":\"ffa7415fd10746bdae94c9de47bfe2fa\"},{\"row_id\":\"2b8f9b21b98f419abe858b5b4f1c15d2\",\"player\":\"TEST_GEN2\",\"level_id\":\"G2S079\",\"level_version\":1,\"attempt\":1,\"move_no\":0,\"kind\":\"start\",\"piece\":-1,\"dir\":null,\"t_ms\":0,\"think_ms\":0,\"time_left\":100,\"fuses\":\"35:36;52:34\",\"cohort\":\"gen2\",\"device_id\":\"ffa7415fd10746bdae94c9de47bfe2fa\"},{\"row_id\":\"658a9754e47340b281ec481383984e4b\",\"player\":\"TEST_GEN2\",\"level_id\":\"G2S099\",\"level_version\":1,\"attempt\":1,\"move_no\":0,\"kind\":\"start\",\"piece\":-1,\"dir\":null,\"t_ms\":0,\"think_ms\":0,\"time_left\":85,\"fuses\":\"28:38;31:34;37:42;49:43\",\"cohort\":\"gen2\",\"device_id\":\"ffa7415fd10746bdae94c9de47bfe2fa\"}]",
+  "rid": "8392.233",
+  "has": true
+ }
+]

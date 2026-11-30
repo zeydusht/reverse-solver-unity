@@ -202,3 +202,50 @@ Kısa sürüm: v3'ü yenmeye çalışan üç fikir denendi; pt1 verisiyle hiçbi
 - pt1 dışında kullanılabilir ek veri yok denecek kadar az (çoğu eski L bölümleri, hamlesiz).
 - Soft launch'ta keyif sorusu kapalı (AskFun). Keyif yalnız "devam etti mi"den ölçülecek.
 
+
+## 10. 41–100 yeniden tasarım: gen2 (28 Kasım 2026, 05:00–07:45)
+
+Kısa sürüm: araştırma → tasarım kitabı → üretici v4 → 60 bölüm → eleştirmen 39'unu reddetti → ödül v4.1 (evin kuralları ödülde) → üretici kuralın lafzını tutturdu (sondaki boğaz) → ölçü düzeltildi → 22/60 geçti (aynı kurallarla eski 41–100 6/60, korunan 1–40 14/40), 57/60 bantta (3'ü sınırda, en çok 1,2 puan dışarıda). Oyunda değil: önizleme (PM_120) ve Zeyd'in denemesi bekleniyor.
+
+### 10.1 Neden ve plan
+- 41–100 aceleyle yapılmıştı. v3.1'e göre normal bölümler hedeften kolay (%88; hedef %65–80), 7 rol çelişkisi var. 1–40 korunur: öğrenme dönemi, veriyle hızlı ölçülür.
+- Plan (`TASARIM_KITABI_41_100.md`): Kont'un şatosunda 6 salon × 10 bölüm; salon içinde dört adım (kitap §D). Her slot kendi tahtasında: resim, ızgara, zincirler aynı.
+
+### 10.2 Üretici v4 (`rsmodel/odul_v4.py`, `run_gen2.py`)
+- **Bot:** üretimdeki v3 beyni (17 özellik), bölümün kendi slotunda. gen1'in iki hatası böyle düzeldi.
+- **Tahmin:** v3.1 kalibrasyonu + kayma (mu 0,214).
+- **Ödül:** zorluk kapısı (PM_82 bandı) + son saniye + az kalmıştı + hikâye eğrisi vekilleri − cezalar. Keyif terimleri kapıya bağlı.
+- **Evrim:** slot başına 12 aday × 10 nesil, 6 tema kartı (kilit / duvar / bomba / süre / karışık / final), 1–40'a karşı çeşitlilik cezası.
+- **Kazananın laneti:** elitler her nesil yeniden ölçülür; seçim 400 oyunla; rapor ayrı tohumla 400 oyun.
+- **Süre:** 60 slot ~32 dakika (2 çekirdek).
+
+### 10.3 Sonuçlar (v4)
+- **İlk tur:** ayrı ölçümde 55/60 bantta. Evrimin gözünde (60 oyun) 59/60. Hedef ortasına uzaklık: 60 oyunla 1,6 puan, seçimde (400) 1,7, raporda (ayrı 400) 2,6 (Ders 31).
+- **İkinci tur** (16 aday × 16 nesil, yeni tohum), 6 slot (42, 49, 59, 66, 79, 99): hepsi banda girdi → 60/60.
+
+### 10.4 Eleştirmen (psikoloji ajanı) ve v4.1 (`elestirmen_lite.py`, `rsmodel/egri.py`)
+- **Eleştirmen:** R03–R09, R14, R17, R20 ve K1 (`Tools/ajan/ELESTIRMEN.md`, eşikler `tip_varsayilan.json`).
+  - Seçenek eğrisi çözüm yolu boyunca ölçülür; bomba varken her hamle 6 akıllı denemeyle sınanır. Botlar 200 oyun.
+  - R14 (kalan süre) danışma: bot zaman modeli kalan süreye kalibre değil. pt1'de ilk denemede kazananlar 35 bölümün medyanında sürenin %42'si kalmışken bitirdi, yalnız 4 bölüm kitabın bandında (Ders 38).
+- **v4 bölümleri:** korunan 1–40 15/40, eski 41–100 12/60, gen2 21/60 geçti. Retlerin çoğu R04/R05 (normal bölümde boğaz yok) ve R17 (zor bölümde kayıp erken). Sebep: v4'ün vekilleri kitapla çelişiyordu (Ders 34).
+- **v4.1:** kitabın ölçüsü ödülde; her kalan kural 1,2–2 puan ceza. Ezber kaldırıldı (Ders 37). Reddedilen 39 slot kendi adaylarından başlayarak yeniden evrildi (12 × 10, sonra kalan 10 slot 16 × 16) → 51/60 geçti.
+- **Kuralın lafzı (Ders 39):** 42 normal bölümün 42'sinde boğaz vardı, ama 38'inde yalnız sonda: son 2–4 parça tırnakla kilitli. Aynı açık evin ölçüsünde de var (korunan 1–40'ta 7 boğazın 5'i, eski 41–100'de 16'nın 11'i sonda). Düzeltme: boğaz yalnız son %30'dan önce sayılır (eleştirmen ve üretici). Bu ölçüyle sonuçlar: v4.1 bölümlerinin geçen sayısı 51'den 13'e düştü; korunan 1–40 14/40, eski 41–100 6/60. Onarım turu (47 slot, 12 × 10) ilk denemede zorluğu feda etti (çok zor 59 → %74; Ders 40). Zorluk kesin kapı yapıldı, tur yeniden koştu. Son seçim `secim_gen2.py` ile: önceki ve yeni adaylar aynı tohumla 400 oyunda kıyaslandı (38 slotta yeni, 9 slotta önceki aday), tahmin ayrı tohumla. Sonuç: **22/60 geçti, 57/60 bantta**. Kalan retlerin çoğu normal bölümde ortada düğüm yok (29/42). Bu, evin kendi bölümlerinde de yok denecek kadar az (korunan 1–40'ta 1/17, eski 41–100'de 3/42; gen2'de 15/42). Mevcut engellerle bandı bozmadan ortada düğüm kurmak zor: karar Zeyd'in (kitap §E'deki yeni mekanikler ya da kuralın normal bölümde danışmaya inmesi).
+
+### 10.5 Zor bölümde "az kala kayıp" (K7 / R17)
+- Kural: zor bölümde kaybedenlerin yarısı parçaların son %20'si kalmışken kaybetmeli (BO-278; yakın kaçış araştırması).
+- Bombalı bölümde kayıp anı fitille belli olur: bomba fitilin bittiği hamlede patlar. 133 bombalı bölümde en kısa fitilin payı ile kaybedenlerin kalan parçası arasında korelasyon −0,78.
+- Bütün setlerdeki 30 zor / çok zor bölümün yalnız 4'ü kuralı tutuyordu: 1'i eski 41–100'den (botlar için kolay), 3'ü gen2'den (44, 84, 89).
+- Tutanların yapısı "derin bomba yarışı": bir bomba derinde (çıkması için ~0,8n parça gerekiyor), fitili ~0,9n. Oyuncu yolu verimli kazarsa kurtarıyor, savurursa bomba sona yakın patlıyor.
+- Bu yapıyla tohumlanan bir tur yapıldı (`run_gen2.py k7`, 9 slot, 14 × 12): kuralı tutan zor / çok zor bölüm 3'ten 5'e çıktı (44, 64, 69, 84, 89; eski 41–100'de 1). Kalan 7'de bandı korurken geç patlayan derin bomba bulunamadı.
+
+### 10.6 Çıktılar
+- `docs/model/denemeler/gen2.json` (60 bölüm, `G2S041`–`G2S100`), `gen2_yedek.json` (ikinci adaylar), `gen2_kartlar.md` (60 hikâye kartı, kitap §0 şablonu, ölçümden).
+- Resimler `gen2_salon1-6.png`, `gen2_tahmin.png`; Excel `RS_Gen2_41_100.xlsx` (Zeyd'in not sütunu).
+- Tablolar `Tools/model/out/gen2/gen2_tablo.csv`, `elestirmen.csv`.
+- Her çözüm kilit ve bomba kurallarıyla baştan sona oynatıldı: 120/120 kazandı.
+
+### 10.7 Sınırlar ve sıradaki
+- Tahmin ±20 puan (tau 0,75): insan denemesi ve soft launch şart.
+- Kitabın kuralları artık ödülde; bağımsız sınavlar Unity'nin resmi ölçeri (PM_120), Zeyd ve soft launch (Ders 35).
+- Rastgele oynayan bot eski 41–100'de ortalama %45 kazanıyordu, gen2'de %27. Kazanmak artık düşünmeye daha çok bağlı (yetkinlik hissi); aşırısı sinir bozabilir, Zeyd'in denemesi söyleyecek.
+- **Sıradaki:** PM_120 → Zeyd'in notları → beğenilen bölümler sl100'e (yeni sürüm) → 021 yeni bölümlerle yeniden üretilir → Zeyd'in onayıyla kilitlenir.

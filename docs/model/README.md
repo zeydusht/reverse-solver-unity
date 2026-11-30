@@ -112,3 +112,24 @@ python onkayit_021.py                                # docs/sql/021_model_v31_on
 ```
 Hedefler: `rsmodel/hedef.py` (PM_82 zorluk eğrisi). SQL sınaması: `oyuncu/tahmin/sqltest/test_021.py`.
 
+
+## 41–100 yeniden tasarım: gen2 (28 Kasım sabahı)
+
+Belgeler: `TASARIM_KITABI_41_100.md` (araştırma, plan, kurallar), `denemeler/gen2_kartlar.md` (60 hikâye kartı), `EGITIM_GUNLUGU.md` bölüm 10, `DERS_NOTLARI.md` Ders 31–38. Excel: `RS_Gen2_41_100.xlsx` (Zeyd'in not sütunu sarı). Resimler: `denemeler/gen2_salon1-6.png`, `gen2_tahmin.png`.
+
+```
+cd Tools/model
+python run_gen2.py 41 100 12 10          # ana tur, odul v4 (slot basina 12 aday x 10 nesil, ~32 dk, 2 cekirdek) -> out/gen2/slotNNN.json
+python run_gen2.py ikinci 42,49,59 16 16 # bandi tutmayanlar: daha uzun evrim, yeni tohum -> slotNNN_b.json
+python export_gen2.py                    # denemeler/gen2.json + gen2_yedek.json + out/gen2/gen2_tablo.csv
+python elestirmen_lite.py 1-40 eski gen2 # elestirmen (psikoloji ajani) olculeri, set basina
+python elestirmen_lite.py                # kararlar + denemeler/gen2_kartlar.md
+python run_gen2.py onar red 12 10 _f 6000   # elestirmenin reddettikleri, odul v4.1, kendi adaylarindan -> slotNNN_f.json
+python run_gen2.py k7 49,54,59 14 12        # zor bolumde az kala kayip: derin bomba tohumlariyla -> slotNNN_e.json
+python secim_gen2.py _f                     # son secim: onceki + yeni adaylar ayni tohumla 400 oyun -> slotNNN_g.json
+python export_gen2.py ; python elestirmen_lite.py gen2 ; python elestirmen_lite.py
+python render_gen2.py ; python make_excel_gen2.py
+```
+Odul: `rsmodel/odul_v4.py` (`odul` = v4, `odul_v41` = kitabin kurallari icinde). Secenek egrisi: `rsmodel/egri.py`. Esikler `../ajan/tip_varsayilan.json`.
+Kazananin lanetine karsi: evrim 60 oyun, secim 400 oyun, rapor AYRI tohumla 400 oyun (tablodaki `tahmin`). Odul v4.1'de zorluk bandi kesin kapi; bogaz yalniz cig bolgesinden (son %30) once sayilir.
+export_gen2 sirasi: ana tur < `_b` (secim odulu yuksekse) < `_c` < `_d` < `_e` < `_f` < `_g` (son secim).
