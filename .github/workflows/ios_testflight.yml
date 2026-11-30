@@ -99,27 +99,68 @@ jobs:
           printf '%s' "$ASC_KEY_P8" > ~/private_keys/AuthKey_$ASC_KEY_ID.p8
           echo "Dağıtım sertifikası ve API anahtarı geçici olarak yüklendi."
 
+      # PM_124: signed by hand with the secret's Apple Distribution certificate. An automatic (development) signature
+      # made a new development certificate on every fresh runner ("Your account has reached the maximum number of
+      # certificates"), and automatic signing refuses a distribution identity. The app's App Store profile comes from
+      # App Store Connect's API (Tools/ios/ci/asc_profile.py: the one holding that certificate, or a new one).
+      - name: App Store profili
+        env:
+          BUNDLE_ID: com.zeydtekin.reversesolver
+        run: |
+          CERT_SERIAL=$(security find-certificate -a -c "Apple Distribution" -p "$RUNNER_TEMP/rs-imza.keychain-db" | openssl x509 -noout -serial | cut -d= -f2)
+          [ -n "$CERT_SERIAL" ] || { echo "::error::Dağıtım sertifikası anahtar zincirinde yok."; exit 1; }
+          export CERT_SERIAL
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q pyjwt cryptography
+          "$RUNNER_TEMP/venv/bin/python" Tools/ios/ci/asc_profile.py
+
+      - name: Projeyi elle imzaya geçir
+        working-directory: dl/iOS
+        run: |
+          # every target of the Unity project: manual, Apple Distribution; only the app carries the profile
+          ruby -e 'require "xcodeproj"
+            p = Xcodeproj::Project.open("Unity-iPhone.xcodeproj")
+            app = p.targets.find { |x| x.name == "Unity-iPhone" } or abort("Unity-iPhone hedefi yok")
+            p.targets.each do |t|
+              t.build_configurations.each do |c|
+                s = c.build_settings
+                s["CODE_SIGN_STYLE"] = "Manual"; s["DEVELOPMENT_TEAM"] = ENV["TEAM_ID"]
+                s["CODE_SIGN_IDENTITY"] = "Apple Distribution"; s["CODE_SIGN_IDENTITY[sdk=iphoneos*]"] = "Apple Distribution"
+                s["PROVISIONING_PROFILE_SPECIFIER"] = t == app ? ENV["PROFILE_UUID"] : ""
+                s["PROVISIONING_PROFILE"] = t == app ? ENV["PROFILE_UUID"] : ""
+              end
+            end
+            p.save
+            puts "Elle imza: #{p.targets.map(&:name).join(", ")}; profil yalnız Unity-iPhone"' \
+            || { echo "::error::Xcode projesi elle imzaya geçirilemedi."; exit 1; }
+
       - name: Arşivle
         working-directory: dl/iOS
-        # PM_124: signed with the secret's Apple Distribution certificate (a development signature made a new
-        # certificate on every fresh runner: "Your account has reached the maximum number of certificates")
         run: |
-          KEY=~/private_keys/AuthKey_$ASC_KEY_ID.p8; mkdir -p "$OUT"
+          mkdir -p "$OUT"
           xcodebuild archive -workspace Unity-iPhone.xcworkspace -scheme Unity-iPhone -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$OUT/RS.xcarchive" \
-            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Distribution" -allowProvisioningUpdates \
-            -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" \
             > "$OUT/archive.log" 2>&1 \
             || { grep -E "error:|BUILD FAILED" "$OUT/archive.log" | tail -n 25; echo "::error::Arşivleme başarısız (derleme ya da imza)."; exit 1; }
-          echo "Arşiv tamam: $VB."
+          echo "Arşiv tamam: $VB (Apple Distribution, profil $PROFILE_NAME)."
 
       - name: .ipa olarak dışa aktar
         run: |
-          KEY=~/private_keys/AuthKey_$ASC_KEY_ID.p8
-          sed "s/__TEAM_ID__/$TEAM_ID/" Tools/ios/ci/ExportOptions.plist > "$OUT/export.plist"
+          cat > "$OUT/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key><dict><key>com.zeydtekin.reversesolver</key><string>$PROFILE_UUID</string></dict>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><false/>
+          </dict></plist>
+          PLIST
           xcodebuild -exportArchive -archivePath "$OUT/RS.xcarchive" -exportOptionsPlist "$OUT/export.plist" -exportPath "$OUT/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             > "$OUT/export.log" 2>&1 \
             || { grep -E "error" "$OUT/export.log" | tail -n 25; echo "::error::Dışa aktarma başarısız (imza ya da profil)."; exit 1; }
           IPA="$(ls "$OUT"/export/*.ipa | head -1)"
