@@ -1,6 +1,6 @@
 # Reverse Solver — BACKLOG
 
-Son güncelleme: 30 Kasım 2026 (Claude Code, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
+Son güncelleme: 2 Aralık 2026 (Claude Code, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
 
 Kurallar:
 - PM yalnız "PM" bölümünü, Claude Code yalnız "Mühendislik" bölümünü günceller.
@@ -175,6 +175,7 @@ Koridor zafer geçişi V2 süreklilik düzeltmesi (2026-10-30): dış cephe kald
 - ✅ PM_117A gen1 önizlemesi `gen1/?set=gen1&c=gen1`, canlı verify 4/4 (dal pm117a) — 28 Kasım
 - ✅ PM_118 ad_offer + ad_paid + reklam satırlarında bölüm, canlı yazma 4/4 201 (dal olcum-oyuncu, push yok; iPhone doğrulaması açık) — 28 Kasım
 - ✅ PM_117 BotV3 + Model v3 penceresi, Python ile eşleşme (dal model-v3, push yok); gen1 tahmin farkı PM'e — 28 Kasım
+- ✅ PM_126 iPhone QA turu 2 (19 madde) + 1.0.0 (12) TestFlight'a yüklendi (koşu 46749017005, 19 dk); rapor `docs/art/pm126/RAPOR.md`, ekonomi `docs/EKONOMI_v2.md`; açık: `live/` yayını (izin denetimi durdurdu), ilk devam fiyatı kararı, efekt shader ısınması — 2 Aralık
 - ✅ PM_124 iPhone QA turu 1 (8 madde) + 1.0.0 (11) TestFlight'a yüklendi — 1 Aralık
 - ✅ PM_123 GitHub Actions ile TestFlight: 1.0.0 (10) yüklendi (koşu 46479793251, 11,5 dk) — 30 Kasım
 - ✅ PM_122 Apple denetimi (`docs/APPLE_KONTROL.md`), ses düğmesi hatası, QA `magaza/` (cohort qa) — 30 Kasım

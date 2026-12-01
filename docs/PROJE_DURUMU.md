@@ -1,6 +1,6 @@
 # Reverse Solver — PROJE DURUMU (PM devir dosyası)
 
-Son güncelleme: 30 Kasım 2026 akşamı (PM_121 mağaza 1.0.0, Zeyd gen2 geri bildirimi → gen3; gen3 41–50 PM yaptı, 21:00). Önceki: 28 Kasım 2026 sabahı (41–100 yeniden tasarım: gen2; altta ZORLUK MODELİ v4, MODEL v3, TAHMİN MODELİ ve OYUNCU MODELİ bölümleri). Önceki: 17 Kasım akşamı (soft launch kararları). Yeni sohbette önce bu dosyayı oku, sonra Zeyd'in sorusuna geç. Eski sohbeti tekrar etme.
+Son güncelleme: 30 Kasım 2026 akşamı (PM_121 mağaza 1.0.0). Önceki: 28 Kasım 2026 sabahı (41–100 yeniden tasarım: gen2; altta ZORLUK MODELİ v4, MODEL v3, TAHMİN MODELİ ve OYUNCU MODELİ bölümleri). Önceki: 17 Kasım akşamı (soft launch kararları). Yeni sohbette önce bu dosyayı oku, sonra Zeyd'in sorusuna geç. Eski sohbeti tekrar etme.
 
 ## Dosya kuralı
 - Her iş bitince veya Zeyd "değişiklikleri PROJE_DURUMU'na ekle" deyince bu dosyayı güncelle (kısa tut, bitenleri sil, tarihi yenile). Güncelledikten sonra `/clear` hatırlat.
@@ -11,40 +11,6 @@ Son güncelleme: 30 Kasım 2026 akşamı (PM_121 mağaza 1.0.0, Zeyd gen2 geri b
 - Benim rolüm PM: proje dosyalarını cihaz köprüsüyle oku/yaz, Supabase'e bak, Claude Code için `docs/PM_MESAJ_N.md`, Codex için `docs/art/CODEX_TASKNN.md` yaz. Her cevabın sonunda "Sıradaki görev" ve açık işler.
 - Zeyd uzun terminal komutlarını elle yazamıyor: komutu **metin dosyası** olarak gönder (SendUserFile), o Drive'a yükleyip Mac'te açıyor.
 - Build/yayın durumu için dosya tarihlerine bak (`Builds/`), tahmin etme.
-
-## gen3: ZEYD GERİ BİLDİRİMİ ÖDÜL-CEZAYA (30 Kasım 18:51–21:00, PM yaptı)
-- **İstek (Zeyd, 30 Kasım 18:51):** "gen3'e başla. Ödül-ceza sistemini sakın unutma. Taktikleri, overfitting'i, AI ile ilgili her şeyi üzerine ekleyerek yapalım."
-- **Belgeler:**
-  - `docs/model/EGITIM_GUNLUGU.md` §11, `DERS_NOTLARI.md` Ders 41–48.
-  - Kartlar `docs/model/denemeler/gen3_kartlar.md`.
-  - Etiket defteri `docs/model/ZEYD_ETIKETLERI.csv`: Zeyd'in her yorumu buraya.
-  - Kod `Tools/model/`: `rsmodel/usta.py`, `rsmodel/gen3.py`, `run_gen3.py`, `export_gen3.py`.
-- **Usta oyuncu:** en doğru oyunda bomba patlamadan önce kaç hamle boşa yapılabilir (usta payı G). PM_69 slack_true ile 117/117 aynı.
-  - gen2 41: G 20, 49: G 10 (Zeyd haklı). Sevdiği eski 24 ve 34: G 1, 39: G 2.
-  - pt1 verisinde gerçek ilk deneme oranıyla güçlü ilişkili (sıra korelasyonu 0,61). G 1 → %32, G 2 → %42, G 5 → %59.
-  - Ortalama oyuncuyu tahminde v3'ü anlamlı geçmiyor (çapraz doğrulama): tasarım kapısı oldu, tahmin modeline konmadı.
-- **Kapılar (geçmeyen bölüm çıkmaz):**
-  - G: normal 3–6, zor 1–2, çok zor 0–1.
-  - Süs bomba yok: her bomba en az 4 çıkışla kazılır; bombanın kendi payı ≤ G + 3.
-  - Her kilit ve duvar ablasyondan geçer ("kaldırsam kolaylaşır mı").
-  - Süre 1,6–2,3 sn/parça.
-  - Eleştirmen. Normalde ortada boğaz danışma.
-- **Ödül-ceza:** ihlal başına ağır ceza (ana kapılar iki kat). Ödüller:
-  - ortalama oyuncu PM_82 bandına yakın;
-  - zorda usta da zorlanır;
-  - normalde bomba anı bölümün ortasında;
-  - son saniye / az kalmıştı.
-- **Gece yakalananlar:** eşit ceza pay kuralını feda ettirdi (Ders 47); "süs bomba" kuralının lafzı ilk hamlede alınan kısa fitilli bombayı kaçırdı (Ders 48). İkisi de düzeltildi, 10 slot yeniden üretildi.
-- **Sonuç (41–50):** 9/10 kapılardan geçti, 49 çıkmadı (en uzun karar boğazı 3, çok zorda en az 5).
-  - Normaller: G 4–6 (gen2'de 8–20), ortalama oyuncu %73–79 (bantta), süreden kayıp %0–4.
-  - Zor 44: G 2, usta %17, ortalama %42.
-  - Her bölümde 1 işe yarar kilit; duvar yok (işe yarar duvar bulunamadı).
-  - Dosyalar: `docs/model/denemeler/gen3.json`, `gen3_41_50.png`.
-  - İzlenecek: 41, 43, 46 ve 48'de bomba anı erken (ilk beşte bir); bombalar çoğunlukla alt sırada.
-- **Oyunda DEĞİL.** Sıradaki:
-  1. PM_122 (`docs/PM_MESAJ_122.md`): Claude Code `&set=gen3` önizlemesi.
-  2. Zeyd oynar, her bölüme tek kelime yazar; PM etiket defterine işler ve kapıları yeniden sınar.
-  3. Beğenilirse 51–100 aynı sistemle; sonra `live/` üzerinden 41–100 değişir (mağaza sürümü gerekmez, PM_121).
 
 ## ZEYD gen2 GERİ BİLDİRİMİ (30 Kasım 18:40) → gen3 PLANI (sıradaki model işi)
 - Zeyd 41 ve 49'u oynadı: "çok basit, eski model (35 civarı) daha zordu ve mantıklıydı". 41'de köşedeki 37'lik bomba ilk hamlelerde çıkıyor, 5'lik kilit anlamsız; 49'da 11'lik kilit kendiliğinden açılıyor, 36'lık bombada en doğru oyunla bol hamle kalıyor, duvarlar zorlamıyor. İstediği zorluk: en doğru oyunda bombada 1–2 hamle pay, iki hatada kayıp ("first try'ı orada düşürmek").
@@ -58,7 +24,7 @@ Son güncelleme: 30 Kasım 2026 akşamı (PM_121 mağaza 1.0.0, Zeyd gen2 geri b
   5. Usta bot (en kısa yol + bomba planı) zor bölümde de zorlanmalı; acemi botlar yalnız ikinci ölçü.
   6. Eleştirmen kapı olarak çalışır.
   7. Aşırı uyum yok: 21–40'tan Zeyd'in sevdiği bölümlerin ölçüleri (hata payı, boğaz, sn/parça) aralık olarak alınır, tahta kopyalanmaz; birkaç bölüm sınav için dışarıda tutulur.
-- **Yapıldı (30 Kasım 21:00):** gen3 41–50, bir üstteki bölüm. Kurallar veriyle sınandı: normal 3–6, süre 1,6–2,3; normalde ortada boğaz danışma (EGITIM_GUNLUGU §11.3).
+- Sıradaki: yeni sohbette PM gen3'ü Python'da üretir (Tools/model), önce 21–40'ı bu ölçülerle ölçüp Zeyd'in "zor ve mantıklı" dediklerinin aralığını çıkarır, sonra 10 bölümlük deneme (gen3/) → Zeyd oynar.
 
 ## 41–100 YENİDEN TASARIM: gen2 (28 Kasım 05:00–07:45, PM yaptı)
 - **İstek (Zeyd, 28 Kasım 04:56):** 41–100'ü model baştan tasarlasın. Psikoloji ajanının "keyif" kontrolü dahil olsun. Oyuncunun bölüm içinde ve oyun boyunca ne hissettiği, hangi hikâyeye takıldığı araştırılsın.
@@ -246,10 +212,8 @@ Son güncelleme: 30 Kasım 2026 akşamı (PM_121 mağaza 1.0.0, Zeyd gen2 geri b
 - **24 Kasım 19:12 → PM_106:** Block Out tarzı sürükleme/çıkış sesi (önce analiz `docs/art/pm106/BLOCKOUT_SES_ANALIZ.md`), gerçek zincir kaydı, lastik bütün takılmalarda, Ayarlar çift tık, dalış sonu klink kalkar.
 - **24 Kasım → PM_106 BİTTİ (p23):** Block Out analizi (`docs/art/pm106/BLOCKOUT_SES_ANALIZ.md`: sürüklerken ses yok, bırakmada tek tok, çıkışta ufalanma; perde artmıyor, dokunuşta ses yok). Çıkış sesi q (tok + plastik kırıntı; adaylar q–u, tek kayıt, sabit perde; eski f `&sescikis=f`). Zincir gerçek kayıt d (kesintisiz, hıza göre; adaylar d–f). Lastik bütün takılmalarda lastik 2 (boşluksuz takılma %55'ti, kilitli parça açık yöne lastiksizdi; 32 takılma ölçüldü). Ayarlar ve sekmelerde tek ses; dalış sonu ting kalktı. Verify yerel 7/7, p23 4/4 (gh-pages cef27f30). Rapor `docs/art/pm106/RAPOR.md`. Bekleyen: Zeyd'in çıkış ve zincir seçimi.
 - **24 Kasım → PM_106_EK2 + PM_106_EK BİTTİ:** Dinleme sayfası her yerde boştu: bir kesme işareti sayfanın tek betiğini durduruyordu. Artık her bölüm ayrı kuruluyor; WebKit 390×844'te 25/25 bölüm, ses çalan 24/24 bölüm çaldı (`Tools/webkit_sesler.js`, `docs/art/pm106/sesler_webkit.png`); canlı p23'te. Testler gerçek sekme ve mail açmıyor: `LinkAcici.Ac`, editörde ve `&test=1`'de yalnızca günlük.
-- **30 Kasım 21:15 → PM_123 BİTTİ: 1.0.0 (10) TestFlight'a YÜKLENDİ** (GitHub Actions, Mac'siz; koşu 46479793251, 11,5 dk, Xcode 26.6, Delivery UUID f5645115…). Kendi .p12 ile imza kuralı doğru, İ düzeltmesi gerekmedi; Apple doğrulaması hatasız (1 uyarı). İş akışı `.github/workflows/ios_testflight.yml` (release asset `ios-<sürüm>-<build>`; main'de kopya), 6 secret Zeyd ekledi. `rs-yukle.sh` yedek.
-- **30 Kasım 20:20 → PM_122 BİTTİ (dal `magaza-1.0`):** Apple denetimi `docs/APPLE_KONTROL.md`: gizli test menüsü mağaza build'inde kapalı (2.3.1), iOS'ta çalışmayan 'Hikâyeyi tekrar izle' kalktı (2.1), R4 'Reklam izle +100' / R3 '▶ +1', reklam G, iOS müzik yumuşak; PM kararı: test cihazı yolu + AB gizlilik seçenekleri. Ses düğmesi hatası (Durdur ve Ayarlar paneli kapanıp açılıyordu) düzeldi, GIF `docs/art/pm122/`. v_attempts/v_abandoned kodda okunmuyor. QA `magaza/` (live/ + cohort qa) https://zeydusht.github.io/reverse-solver-unity/magaza/?lang=tr canlı verify 4/4. EditMode 890/0, iOS zip yenilendi (1.0.0 (10)).
-- **1 Aralık 00:50 → PM_124 BİTTİ: 1.0.0 (11) TestFlight'a YÜKLENDİ** (koşu 46512177514, 3. denemede; ilk ikisi imza: geliştirme sertifikası sınırı, sonra çakışma → iş akışı artık elle dağıtım imzası + API'den App Store profili, yeni profil 'Reverse Solver App Store CI', yeni sertifika yok). QA turu 1'in 8 maddesi: koleksiyon dikdörtgeni = menü odasının sırası, isim kutusu satırı kalktı, avatar/halka ortalı, tanıtımlar karanlık + halka + el + ok + sallanma, panelde müzik -8 dB (iPhone'da kesilmiyordu), koridor dalışı menünün U'su, dil cihazdan, mağaza ilk açılışta temiz kayıt (eski 0.6 kaydı 30 ortak kimlikle sayıları bozuyordu). EditMode 897/0, verify 4/4, magaza/ güncel. Testler artık sessiz. Rapor `docs/art/pm124/RAPOR.md`.
-- **30 Kasım 18:45 → PM_121 BİTTİ (dal `magaza-1.0`, GitHub'a gönderildi):** pm83 + PM_117A/118 + Model v3 birleşti (gen2 birleşmedi, yalnız docs). EditMode 882/0, verify 4/4. `live/` = sl100 `sl100-20261130-1453-f3fe54` (100/100 çözülür, 100 tablo, gömülü yedek aynı). iOS 1.0.0 (10) gerçek AdMob: `Builds/ReverseSolver-iOS-1.0.0.zip` (348 MB) + `Builds/rs-yukle.sh` (8 adım, Xcode ≥ 26 kontrolü; Mac'te denenmedi). Mağaza metinleri `docs/MAGAZA.md`, ekranlar `docs/magaza-ekranlar/` (TR+EN 5'er, 1320×2868), App Privacy = xcprivacy (+Reklam Verileri, +oyuncu adı). EN 'New booster' kartı Türkçe adı düzeltildi. **app-ads.txt yayında** (Zeyd onayı, `zeydusht/zeydusht.github.io`: yalnız app-ads.txt + gizlilik linkli index.html; curl doğru, proje siteleri 200). Rapor `docs/art/pm121/RAPOR.md`.
+- **2 Aralık 00:30 → PM_126 BİTTİ (dal `magaza-1.0`, 344539d1):** QA turu 2'nin 19 maddesi tek build 1.0.0 (12), TestFlight'a yüklendi (koşu 46749017005, Delivery 299dc12e). Avatar tek kural, koleksiyon kilitli kapak, menü kadrajı (%11 uzak), profil gerçek süre + `&profil=a|b`, sl100'de bölüm başı kartı yok (dersler tahtada; 7 ve 21 yeni 4×4: L126C, L126W), booster duyurusu önceki kazanma ekranında, her bölüm süreli, sandık tek dokunuş (≈2 sn), boş tahta yok, Quit onayı, 500 altın, Ambient ses, kaydırma −2 dB ve bırakmada (145→0 ms), reklam hata kodu + TestFlight test birimleri, `perf` olayı, değnek testi her saniye koşmuyor (tekleme), sürüm 1.0.0 (12). EditMode 910/0; verify yerel ve canlı `magaza/` 4/4. **`live/` yayınlanmadı** (izin denetimi durdurdu; gömülü yedek yeni, Zeyd izni bekliyor). Rapor `docs/art/pm126/RAPOR.md`.
+- **30 Kasım 18:45 → PM_121 BİTTİ (dal `magaza-1.0`, GitHub'a gönderildi):** pm83 + PM_117A/118 + Model v3 birleşti (gen2 birleşmedi, yalnız docs). EditMode 882/0, verify 4/4. `live/` = sl100 `sl100-20261130-1453-f3fe54` (100/100 çözülür, 100 tablo, gömülü yedek aynı). iOS 1.0.0 (10) gerçek AdMob: `Builds/ReverseSolver-iOS-1.0.0.zip` (348 MB) + `Builds/rs-yukle.sh` (8 adım, Xcode ≥ 26 kontrolü; Mac'te denenmedi). Mağaza metinleri `docs/MAGAZA.md`, ekranlar `docs/magaza-ekranlar/` (TR+EN 5'er, 1320×2868), App Privacy = xcprivacy (+Reklam Verileri, +oyuncu adı). EN 'New booster' kartı Türkçe adı düzeltildi. **app-ads.txt yapılmadı:** kök depo açmak izin denetiminde durdu, Zeyd onayı bekliyor. Rapor `docs/art/pm121/RAPOR.md`.
 - **28 Kasım 15:45 → PM_120 BİTTİ (gen2/, dal `gen2-onizleme`):** 41–100'ün yeni tasarımı (G2S041–G2S100) `?set=gen2&c=gen2` ile yayında (https://zeydusht.github.io/reverse-solver-unity/gen2/?set=gen2&c=gen2&lang=tr); p23 oyunu, ders/ipucu yok, güçlendiriciler açık (3'er), ilerleme `gen2.` anahtarlarında ayrı (sl100'e dokunmaz; ad ortak), `&lv=64` ya da `&lv=G2S064` doğrudan açar. 60/60 Greedy çözülebilir, 60/60 `solution` kazanıyor. Resmi hikâye ölçümü: K2 5/60, K4 59/60, K5_vekil 11/60, bomba_D 7/58 geçti (`docs/analiz/hikaye_kontrol_gen2.csv`); vekille 58 ölçümde fark >1, çoğu boğaz tanımından (vekilin `_tum` sütunlarıyla ort. fark +0,1–0,3), liste `docs/analiz/HIKAYE_GEN2_KARSILASTIRMA.md`. EditMode 882/0 (PM_118 testi günlük reklam sınırına takılıyordu, belleğe alındı); verify yerel + canlı gen2 4/4; telefon görüntüleri `docs/art/pm120/`. Dal `model-v3`'ten açıldı (PM_118 kodu da içinde; web'de reklam yok).
 - **28 Kasım 05:00 → PM_117 BİTTİ (dal `model-v3`, `olcum-oyuncu`'dan; push/yayın yok):** Python yolları asıl dosyalara (kopyalar silindi, sl100 tahminleri birebir aynı); `BotV3` C#'ta (özellikler 96 durumda 1e-6, 69 bomba planı aynı, 40 bölümde kazanma farkı ort. −0,3 puan, 39/40 ±5 içinde); editör penceresi **Reverse Solver → Model v3**; EditMode 878/0. Bulgu: gen1'in "%38–44" tahmini 400 oyunda tutmuyor (deneyim 30'da %33–78, kendi deneyiminde %0–6), PM'e. Rapor `docs/model/PM117_RAPOR.md`.
 - **28 Kasım 04:30 → PM_118 BİTTİ (dal `olcum-oyuncu`, push/yayın yok):** `ad_offer` (görünüm başına bir kez, R1–R4), gelir ayrı `ad_paid` satırında (USD + kesinlik, gösterimin bölümüyle), `ad_shown` artık ödeme beklemeden; her reklam satırında `lv`/`level_id`; rapor ve tahmin betikleri sahte veriyle hatasız; canlı yazma sınaması 4/4 201; EditMode 875/0. Rapor `docs/model/PM118_RAPOR.md`. iPhone/AdMob'la doğrulanmadı.
