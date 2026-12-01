@@ -56,17 +56,22 @@ namespace ReverseSolver.Platform
             var host = new NativeHost();
             Host.Current = host;
             MenuSettings.ShowStory = false;   // PM_122: no story film in the app (PlayIntro ends at once)
+            NativeApp.Install(NativeApp.BuildNo());   // PM_126: Ambient audio, TestFlight, the version line, perf facts
             Runner.Create(host);
             // PM_81: the levels, settings and paintings come from live/ (Presentation.Live), not RemoteLevels
         }
 #endif
 
         /* PM_MESAJ_45: Unity's iOS default is 30 FPS; ask for 60 (no ProMotion 120: battery and heat). Web untouched. */
-        static void FrameRate()
+        public const int TargetFps = 60;
+        /* PM_126 §18: kept at 60 through every change (an ad's full screen, a pause, the SDK): Runner checks it each
+           second and sets it again if anything moved it (a [fps] line says so). */
+        internal static void FrameRate()
         {
             QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = 60;
+            Application.targetFrameRate = TargetFps;
         }
+        internal static bool FrameRateKept() => QualitySettings.vSyncCount == 0 && Application.targetFrameRate == TargetFps;
 
         /* Keyboard for the name, app pause/resume, coroutines for the remote levels. */
         internal sealed class Runner : MonoBehaviour
@@ -90,8 +95,14 @@ namespace ReverseSolver.Platform
                 _kb = TouchScreenKeyboard.Open("", TouchScreenKeyboardType.Default, false, false, false, false, Texts.NamePrompt, 12);
             }
 
+            float _fpsCheck;
             void Update()
             {
+                if ((_fpsCheck -= Time.unscaledDeltaTime) <= 0)
+                {
+                    _fpsCheck = 1;
+                    if (!FrameRateKept()) { Debug.Log($"[fps] hedef {Application.targetFrameRate}, vSync {QualitySettings.vSyncCount}: 60'a geri alındı"); FrameRate(); }
+                }
                 if (_kb == null || _done == null) return;
                 if (_kb.status == TouchScreenKeyboard.Status.Done || _kb.status == TouchScreenKeyboard.Status.Canceled ||
                     _kb.status == TouchScreenKeyboard.Status.LostFocus)
@@ -105,6 +116,7 @@ namespace ReverseSolver.Platform
             void OnApplicationPause(bool paused)
             {
                 if (!paused) FrameRate();
+                if (!paused) NativeApp.Resume();   // PM_126 §13: Ambient again after a call or another app
                 _host?.Visibility(!paused);
             }
         }

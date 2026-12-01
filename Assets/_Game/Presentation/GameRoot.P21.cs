@@ -34,7 +34,9 @@ namespace ReverseSolver.Presentation
         bool P21OpeningLesson => _p21Revised && _index < 2;
         bool P21ObstacleLesson => _slSet ? _session?.Level?.Lesson != null : _p21Lessons && P21Onboarding.IsObstacleLesson(_index + 1);   // PM_82: sl100's lessons from the data
         bool P21Guided => Guide82 || (_p21Revised ? _index == 0 : P21Prelude && _index == 0);
-        bool P21ClockPaused => P21Guided || P21OpeningLesson || P21ObstacleLesson;
+        /* PM_126 §8 ("No limit" on no level): a lesson's level kept its clock off for the whole level; now only its
+           lesson steps hold it (TickPlayingClock: TutorialActive), then the time runs like any level's. */
+        bool P21ClockPaused => P21Guided || P21OpeningLesson || P21ObstacleLesson && (!_slSet || TutorialActive);
         (int Step, int Piece, Dir? Direction, bool Blocked) P21Slide => Guide82 ? Guide82Slide : _p21Revised
             ? P21Onboarding.GuidedSlide(_p21Action)
             : _p21Action switch

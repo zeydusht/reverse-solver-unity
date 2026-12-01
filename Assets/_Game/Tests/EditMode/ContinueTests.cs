@@ -187,7 +187,7 @@ namespace ReverseSolver.Core.Tests
         {
             var store = new MemoryStore();
             var save = new SaveData(store, () => "device");
-            Assert.That(save.Coins, Is.EqualTo(5000));
+            Assert.That(save.Coins, Is.EqualTo(500), "PM_126 §10: a new save starts with 500 (no top-up to 5000)");
             save.SetCoins(5000);
             Assert.That(new SaveData(store, () => "unused").Coins, Is.EqualTo(5000));
             save.SetCoins(save.Coins - 900 + new ContinueRules().WinCoins);

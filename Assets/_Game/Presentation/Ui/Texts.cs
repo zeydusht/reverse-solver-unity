@@ -72,6 +72,23 @@ namespace ReverseSolver.Presentation
             "tap_hammer" => Lang.T("Tap the hammer", "Çekici seç"),
             "target_scissors" => Lang.T("Tap the joint to cut it", "Parçaları ayırmak için eklemi kes"),
             "target_hammer" => Lang.T("Tap a piece to knock it out", "Parçayı çıkarmak için ona dokun"),
+            // PM_126 §5: the lessons played, not read ({0}: the lock's or the bomb's number now)
+            "nail_lesson" => Lang.T("This piece is locked.\nEach move takes 1 off its number.", "Bu parça kilitli.\nHer hamlede sayı 1 azalır."),
+            "nail_try" => Lang.T("Play a free piece.", "Serbest bir parçayı oynat."),
+            "nail_after" => Lang.T("See? {0} more moves.", "Gördün mü? {0} hamle daha."),
+            "bomb_lesson" => Lang.T("A bomb! Its number drops by 1\neach move; at 0 it blows.", "Bomba! Sayısı her hamlede 1 azalır;\n0 olunca patlar."),
+            "bomb_try" => Lang.T("Play a free piece.", "Serbest bir parçayı oynat."),
+            "bomb_after" => Lang.T("Now {0}. Clear the bomb piece\nbefore it runs out!", "Şimdi {0}. Bombalı parçayı\nsayı bitmeden çıkar!"),
+            "chain_try" => Lang.T("These two are chained.\nTry sliding them.", "Bu ikisi zincirli.\nKaydırmayı dene."),
+            "chain_try_stuck" => Lang.T("The other end is blocked:\nthey move together.", "Öbür ucun yolu kapalı:\nikisi birlikte gider."),
+            "chain_open" => Lang.T("Clear the other end's way first.", "Önce öbür ucun yolunu aç."),
+            "chain_go" => Lang.T("Now slide the chain out!", "Şimdi zinciri çıkar!"),
+            "wall_lesson" => Lang.T("The red-white edge is a wall.\nNothing leaves through it.", "Kırmızı-beyaz kenar duvardır.\nOradan parça çıkmaz."),
+            "wall_try" => Lang.T("Push this piece into the wall.", "Bu parçayı duvara doğru it."),
+            "wall_try_stuck" => Lang.T("The wall stops it!", "Duvar durdurdu!"),
+            "wall_go" => Lang.T("Take it out another way.", "Başka yönden çıkar."),
+            "lock_open" => Lang.T("Unlocked!", "Kilit açıldı!"),
+            "bomb_clear" => Lang.T("Bomb cleared!", "Bomba söndü!"),
             "rule" => Lang.T("Pull every piece out\nwithout hitting other pieces!", "Tüm parçaları diğer parçalara\nçarpmadan dışarı çek!"),
             "stuck" => Lang.T("Stuck! Pull pieces out without hitting other pieces.", "Takıldı! Parçaları başka parçalara çarpmadan dışarı çekmelisin."),
             "nail" => NailBody,
@@ -91,6 +108,10 @@ namespace ReverseSolver.Presentation
         public static string SavedTotal(int n) => Lang.T($"{Count(n)} Jiggles saved", $"{Count(n)} Jiggle kurtarıldı");
         public static string Milestone(int i) => Lang.T(new[] { "Frame", "Badge", "Portrait" }[i], new[] { "Çerçeve", "Rozet", "Portre" }[i]);
         public static string Minutes(int n) => Lang.T($"{n} min", $"{n} dk");
+        /* PM_126 §4: under a minute in seconds, then minutes (an hour and more: h and min). */
+        public static string PlayTime(int seconds) => seconds < 60 ? Seconds(System.Math.Max(0, seconds))
+            : seconds < 3600 ? Minutes(seconds / 60)
+            : Lang.T($"{seconds / 3600} h {seconds / 60 % 60} min", $"{seconds / 3600} sa {seconds / 60 % 60} dk");
         public static string Seconds(int n) => Lang.T($"{n} sec", $"{n} sn");
         public static string ProfileStat(int i) => Lang.T(
             new[] { "Level", "Saved Jiggles", "Total time", "First try", "Achievements", "Average time left" }[i],

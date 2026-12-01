@@ -47,11 +47,13 @@ namespace ReverseSolver.Core
                     && legacy.Attempts.TryGetValue(id, out int n) && n == 1;
         }
 
-        public void Add(AttemptRecord r, int timerSeconds)
+        /* realSeconds (PM_126 §4): the attempt's real play time, untimed parts included (level 1, lessons, the time
+           before the first move); the total takes the larger of it and the clock's seconds. */
+        public void Add(AttemptRecord r, int timerSeconds, int realSeconds = 0)
         {
             if (r == null || string.IsNullOrEmpty(r.LevelId)) return;
             if (r.Result != "win" && r.Result != "bomb" && r.Result != "time" && r.Result != "quit") return;
-            TotalSeconds += Math.Max(0, r.DurationSeconds);
+            TotalSeconds += Math.Max(0, Math.Max(r.DurationSeconds, realSeconds));
             if (!_levels.TryGetValue(r.LevelId, out var s)) _levels[r.LevelId] = s = new LevelPlayStats();
             if (r.Attempt == 1) { s.FirstTryWin = r.Result == "win" && r.Continues == 0; s.HasFirstTryWin = true; }
             if (r.Result != "win") return;

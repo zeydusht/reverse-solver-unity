@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace ReverseSolver.EditorTools
 {
-    /* iOS store build (PM_81: the soft launch; PM_121: the store, 1.0.0 (10); PM_124: 1.0.0 (11)): player settings and an Xcode project in Builds/iOS, which is
+    /* iOS store build (PM_81: the soft launch; PM_121: the store, 1.0.0 (10); PM_124: 1.0.0 (11); PM_126: 1.0.0 (12)): player settings and an Xcode project in Builds/iOS, which is
        archived on a Mac (docs/MAC_YUKLEME.md; the Google Mobile Ads pods: `pod install`, then the .xcworkspace). Needs
        the iOS Build Support module.
          only iPhone, only portrait, 60 fps (NativeHost), the approved icon and launch screen, no Unity splash
@@ -137,7 +137,7 @@ namespace ReverseSolver.EditorTools
             if (strays.Count > 0) throw new BuildFailedException("seçilmemiş aday build'de: " + string.Join(", ", strays.Take(5)));
         }
 
-        public const string BundleId = "com.zeydtekin.reversesolver", Version = "1.0.0", BuildNumber = "11", Out = "Builds/iOS";
+        public const string BundleId = "com.zeydtekin.reversesolver", Version = "1.0.0", BuildNumber = "12", Out = "Builds/iOS";
         const string Icon = "Assets/Art/Icon/Exports/2-market-mavi-1024.png";   // the approved app icon
         public const string AttEn = "Used to show you more relevant ads and keep the game free.";
         public const string AttTr = "Sana daha uygun reklamlar göstermek ve oyunu ücretsiz tutmak için kullanılır.";
@@ -198,7 +198,7 @@ namespace ReverseSolver.EditorTools
                 if (problem != null) return problem;
             }
             int at = text.IndexOf('{');
-            json = text.Substring(0, at + 1) + "\n  \"build\": \"" + (store ? "store" : "test") + "\"," + text.Substring(at + 1);
+            json = text.Substring(0, at + 1) + "\n  \"build\": \"" + (store ? "store" : "test") + "\", \"build_no\": \"" + BuildNumber + "\"," + text.Substring(at + 1);
             var keys = AdKeys.Choose(json, !store, false);
             SetGmaSettings(keys.AppId, AttEn);
             Debug.Log($"[ios] AdMob: {(store ? "mağaza, gerçek kimlikler" : "test, Google'ın test kimlikleri")}, App ID {keys.AppId}");
@@ -312,6 +312,7 @@ namespace ReverseSolver.EditorTools
             string framework = proj.GetUnityFrameworkTargetGuid();
             proj.AddFrameworkToProject(framework, "AppTrackingTransparency.framework", true);
             proj.AddFrameworkToProject(framework, "AdSupport.framework", false);
+            proj.AddFrameworkToProject(framework, "AVFoundation.framework", false);   // PM_126: Plugins/iOS/RSApp.mm (the audio session)
             foreach (var (lang, text) in new[] { ("tr", IosBuild.AttTr), ("en", IosBuild.AttEn) })
             {
                 string dir = Path.Combine(path, lang + ".lproj");

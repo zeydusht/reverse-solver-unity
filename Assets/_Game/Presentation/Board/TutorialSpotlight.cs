@@ -107,6 +107,26 @@ namespace ReverseSolver.Presentation
         {
             var holes = new List<Hole>();
             PieceHoles(holes, origin, size, cells);
+            if (cells.Length == 2)
+            {
+                // PM_126 §5 (the chain lesson's light did not match the chain): a chained pair lights each end's own
+                // way out and the chain between the two ends, not the rectangle round both
+                foreach (var c in cells)
+                {
+                    var r = CellRect(origin, size, c);
+                    holes.Add(new Hole(direction switch
+                    {
+                        Dir.L => Rect.MinMaxRect(end.x, r.yMin, r.xMin, r.yMax),
+                        Dir.R => Rect.MinMaxRect(r.xMax, r.yMin, end.x, r.yMax),
+                        Dir.U => Rect.MinMaxRect(r.xMin, end.y, r.xMax, r.yMin),
+                        _ => Rect.MinMaxRect(r.xMin, r.yMax, r.xMax, end.y)
+                    }));
+                }
+                var a = CellRect(origin, size, cells[0]).center; var b = CellRect(origin, size, cells[1]).center;
+                var strip = new Vector2((b - a).magnitude, 14);
+                holes.Add(new Hole(new Rect((a + b) / 2 - strip / 2, strip), 0, Mathf.Atan2((b - a).y, (b - a).x)));
+                return holes;
+            }
             var bounds = CellRect(origin, size, cells[0]);
             foreach (var c in cells)
             {
@@ -296,6 +316,13 @@ namespace ReverseSolver.Presentation
                 float x0 = float.MaxValue, y0 = float.MaxValue, x1 = 0, y1 = 0;
                 foreach (var c in cells) { x0 = Mathf.Min(x0, c.X * s); y0 = Mathf.Min(y0, c.Y * s); x1 = Mathf.Max(x1, (c.X + 1) * s); y1 = Mathf.Max(y1, (c.Y + 1) * s); }
                 v._start = board.Origin + new Vector2((x0 + x1) / 2, (y0 + y1) / 2);
+                if (cells.Length > 1)
+                {
+                    // PM_126 §5: on a chained pair the hand takes the end whose way is open (the middle may be another piece)
+                    var free = cells[0];
+                    foreach (var c in cells) { var n = c.Step(move.Dir); if (!board.Session.Level.OnBoard(n) || board.Session.Board.PieceAt(n) < 0) { free = c; break; } }
+                    v._start = CellRect(board, free).center;
+                }
                 v._end = move.Dir switch
                 {
                     Dir.L => new Vector2(board.Origin.x, v._start.y),
@@ -320,6 +347,11 @@ namespace ReverseSolver.Presentation
             }
             string text = step.tur == "hata" ? Texts.TutorialErrorDrag(move.Dir)
                 : step.tur == "surukle" ? Texts.TutorialDrag(move.Dir) : Texts.TutorialCopy(step.metinAnahtari);
+            // PM_126 §5: a lesson step's own line, with the lock's / the bomb's number now in {0}
+            string own = Texts.TutorialCopy(step.metinAnahtari);
+            if (!string.IsNullOrEmpty(step.secim) && own.Length > 0) text = own;
+            if (text.Contains("{0}")) text = string.Format(text, Counter(board, step));
+            v._stuckKey = step.metinAnahtari + "_stuck";
             // Replace the booster row while the tutorial owns input. Wrap long obstacle copy first.
             if (text.Length > 48) text = Wrap(text);
             var label = TextView.Create(v.transform, "Instruction", text, 24, Palette.Cream, order: 3350).Instruction().FitWidth(screen.x - 32, 14);
@@ -390,6 +422,21 @@ namespace ReverseSolver.Presentation
             }
         }
 
+        string _stuckKey;
+
+        /* The lesson's counter: the lock's moves left, or the bomb's. */
+        static int Counter(BoardView board, TutorialStep step)
+        {
+            var s = board.Session;
+            for (int p = 0; p < s.Level.Pieces.Count; p++)
+            {
+                if (!s.Board.IsPresent(p)) continue;
+                if (step.engel == "bomb" && s.FuseAt(p) > 0) return s.FuseAt(p);
+                if (step.engel != "bomb" && s.NailAt(p) > 0) return s.NailAt(p);
+            }
+            return 0;
+        }
+
         public void Stuck()
         {
             _stuck = true;
@@ -398,7 +445,8 @@ namespace ReverseSolver.Presentation
             foreach (var p in _polygons) if (p != null) p.Alpha(0);
             if (_instruction != null)
             {
-                _instruction.Text = Wrap(Texts.TutorialCopy("stuck"));
+                string own = _stuckKey != null ? Texts.TutorialCopy(_stuckKey) : "";   // PM_126 §5: the lesson's own why
+                _instruction.Text = Wrap(own.Length > 0 ? own : Texts.TutorialCopy("stuck"));
                 _instruction.FitWidth(_instructionWidth, 14);
             }
         }

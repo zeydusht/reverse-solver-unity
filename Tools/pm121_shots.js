@@ -48,7 +48,7 @@ function serve(root) {
   const ev = async x => (await cdp('Runtime.evaluate', { expression: x, returnByValue: true })).result?.result?.value;
   const shot = async f => fs.writeFileSync(path.join(outDir, f), Buffer.from((await cdp('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
   await cdp('Runtime.enable'); await cdp('Page.enable'); await cdp('Network.enable');
-  await cdp('Network.setBlockedURLs', { urls: ['*supabase.co*'] });
+  await cdp('Network.setBlockedURLs', { urls: ['*supabase.co*'].concat(args.includes('--nolive') ? ['*github.io/*live/*'] : []) });
   await cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: +opt('dpr', 3), mobile: true });
   await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   const mouse = async (type, x, y) => cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });

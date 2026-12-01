@@ -18,6 +18,7 @@ namespace ReverseSolver.Core.Tests
             public string Name => "test";
             public bool Initialized => true;
             public event Action<string, string, double, string> Revenue;
+            public event Action<string, string> LoadFailed { add { } remove { } }
             public void Init(Action<string> attStatus) { }
             public bool IsReady(bool rewarded) => true;
             public void Show(bool rewarded, string placement, Action<AdResult, string> done)
@@ -135,7 +136,8 @@ namespace ReverseSolver.Core.Tests
         public void OnlyTheAllowedEventNamesAreWritten()
         {
             var allowed = new HashSet<string> { "first_open", "session_start", "session_end", "att_status", "ad_offer", "ad_shown", "ad_paid",
-                                                 "ad_reward", "ad_failed", "ad_skipped_not_ready", "crash", "audio_decode_fail" };
+                                                 "ad_reward", "ad_failed", "ad_skipped_not_ready", "crash", "audio_decode_fail",
+                                                 "perf" };   // PM_126 §18: the PM's migration 021b
             var used = new HashSet<string>();
             foreach (var f in Directory.GetFiles("Assets/_Game", "*.cs", SearchOption.AllDirectories).Where(f => !f.Replace('\\', '/').Contains("/Tests/")))
                 foreach (Match m in Regex.Matches(File.ReadAllText(f), @"\b(?:SlTelemetry\.Emit|Emit|Fire)\(""([a-z_]+)"""))

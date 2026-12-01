@@ -65,7 +65,7 @@ namespace ReverseSolver.Core.Tests
         [Test]
         public void ConfigKeepsDefaultsOnBadInput()
         {
-            Assert.AreEqual(5000, LiveConfig.Parse("not json").StartCoins);
+            Assert.AreEqual(500, LiveConfig.Parse("not json").StartCoins);
             var c = LiveConfig.Parse("{\"devam_fiyatlari\": [500, 1000], \"baslangic_altin\": 3000, \"ek_sure_sn\": -4}");
             CollectionAssert.AreEqual(new[] { 500, 1000 }, c.ContinuePrices);
             Assert.AreEqual(3000, c.StartCoins);

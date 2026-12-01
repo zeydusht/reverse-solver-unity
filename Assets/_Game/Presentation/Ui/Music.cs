@@ -255,6 +255,8 @@ namespace ReverseSolver.Presentation
 
         static float _switch = -1;
         public const float SwitchSeconds = .25f;
+        static float _otherCheck;
+        static bool _other;
 
         /* Every frame (MusicDriver): the fades, the volumes, a lobby due at the fanfare's end. */
         internal static void Tick(float dt)
@@ -262,7 +264,10 @@ namespace ReverseSolver.Presentation
             _duck = Mathf.MoveTowards(_duck, _duckTarget, _duckRate * dt);
             _panel = Mathf.MoveTowards(_panel, _panelTarget, _panelRate * dt);
             // PM_122: the switch glides (.25 s) like the web's (setTargetAtTime .08); it was a hard cut on the phone
-            float want = On ? 1 : 0;
+            // PM_126 §13: another app playing (Spotify, a podcast): the game's music stays quiet while it plays (the
+            // effects still sound, mixed with it; the Ambient session lets both through). Asked twice a second.
+            if ((_otherCheck -= dt) <= 0) { _otherCheck = .5f; _other = DeviceInfo.OtherAudio(); }
+            float want = On && !_other ? 1 : 0;
             _switch = _switch < 0 ? want : Mathf.MoveTowards(_switch, want, dt / SwitchSeconds);
             float master = Volume * _switch;
             foreach (var t in new[] { _lobby, _level })

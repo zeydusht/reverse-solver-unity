@@ -10,6 +10,11 @@ namespace ReverseSolver.Presentation
     {
         public int slot, adim, parca;
         public string tur, engel, booster, metinAnahtari;
+        /* PM_126 §5: a lesson step's piece chosen on the board, not by number: "serbest" (a free piece that is not the
+           obstacle), "zincir" (the chained pair; on a "hata" step: the way one end is stopped), "acici" (the piece
+           that stops the pair), "duvar" (a piece only the wall stops; "hata": into the wall), "duvar_kacis" (that
+           piece out another way). */
+        public string secim;
     }
 
     [Serializable]
@@ -28,7 +33,8 @@ namespace ReverseSolver.Presentation
         {
             var result = new List<TutorialStep>();
             foreach (var step in steps ?? Array.Empty<TutorialStep>())
-                if (step.slot == slot && (step.tur != "goster" || firstVisit)) result.Add(step);
+                // PM_126 §5: a lesson (its show and its chosen moves) only on the level's first start
+                if (step.slot == slot && (step.tur != "goster" && string.IsNullOrEmpty(step.secim) || firstVisit)) result.Add(step);
             result.Sort((a, b) => a.adim.CompareTo(b.adim));
             return result;
         }
@@ -55,6 +61,64 @@ namespace ReverseSolver.Presentation
                     { move = new Move(correct.Piece, dir); return true; }
             }
             move = default;
+            return false;
+        }
+
+        // ---- PM_126 §5: the lessons' moves, found on the board ----
+
+        /* A free piece that is not the lesson's obstacle (no lock, no bomb, one cell) and can leave now: the
+           solution's order first. */
+        public static bool LessonFree(GameSession s, out Move move)
+        {
+            var b = s.Board; var l = s.Level;
+            bool Plain(int p) => b.IsPresent(p) && s.NailAt(p) == 0 && !l.Bombs.ContainsKey(p) && l.Pieces[p].Length == 1;
+            foreach (var m in l.Solution)
+                if (Plain(m.Piece) && s.Probe(m.Piece, m.Dir).Exit) { move = m; return true; }
+            for (int p = 0; p < l.Pieces.Count; p++)
+                if (Plain(p)) { var ways = TravelRule.ExitDirs(b, p); if (ways.Count > 0) { move = new Move(p, ways[0]); return true; } }
+            move = default;
+            return false;
+        }
+
+        /* The chained pair and the way where one end is free and the other is stopped by a single piece that can
+           leave now (opener); with that piece gone the pair leaves that way. */
+        public static bool LessonChain(GameSession s, out Move jam, out int opener)
+        {
+            var b = s.Board; var l = s.Level;
+            jam = default; opener = -1;
+            for (int pair = 0; pair < l.Pieces.Count; pair++)
+            {
+                if (l.Pieces[pair].Length < 2 || !b.IsPresent(pair)) continue;
+                foreach (var d in DirExt.All)
+                {
+                    var lim = TravelRule.Limit(b, pair, d);
+                    if (lim.Exit || lim.Blocker < 0 || l.Pieces[lim.Blocker].Length > 1 || !TravelRule.CanExit(b, lim.Blocker)) continue;
+                    var after = b.Clone(); after.Remove(lim.Blocker);
+                    if (!TravelRule.Limit(after, pair, d).Exit) continue;
+                    jam = new Move(pair, d); opener = lim.Blocker;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /* A piece on a sealed lane that only the wall stops (it would leave that way) and that can leave another
+           way now. */
+        public static bool LessonWall(GameSession s, out Move jam, out Move escape)
+        {
+            var b = s.Board; var l = s.Level;
+            jam = escape = default;
+            foreach (var kv in l.Sealed)
+                for (int p = 0; p < l.Pieces.Count; p++)
+                {
+                    if (!b.IsPresent(p) || s.NailAt(p) > 0) continue;
+                    var lim = TravelRule.Limit(b, p, kv.Key);
+                    if (lim.Exit || !lim.Hard || lim.Blocker >= 0) continue;
+                    var ways = TravelRule.ExitDirs(b, p);
+                    if (ways.Count == 0) continue;
+                    jam = new Move(p, kv.Key); escape = new Move(p, ways[0]);
+                    return true;
+                }
             return false;
         }
 

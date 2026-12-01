@@ -383,10 +383,12 @@ namespace ReverseSolver.Presentation
             group.localPosition = Draw.W(centre) * (1 - s);
         }
         bool _nextShown, _menuShown;
+        bool _buttonsUp126 => true;   // PM_126 §9: the buttons no longer wait for the chest
 
         void TickB(float now)
         {
             if (_c83 != null) TickChest83(now, _bSettled);
+            TickUnlock126(now);
             if (_confetti != null && !_confetti.Tick(now)) { _confetti.Destroy(); _confetti = null; }
             if (_bSettled)
             {
@@ -439,8 +441,8 @@ namespace ReverseSolver.Presentation
                 _bNewSlot.transform.localScale = Base(_bNewSlot) * (p <= 0 ? 0 : 1 + .35f * Mathf.Sin(p * Mathf.PI));
             }
             Shown(Ev.Gold, uGold, clock);
-            // Next, then Menu (PM_83: they wait for the chest)
-            bool chestWait = _c83 != null && !_c83Done;
+            // Next, then Menu (PM_83: they waited for the chest; PM_126 §9: on their own beats, by 1.45 s, chest or not)
+            bool chestWait = false;
             float uNext = chestWait ? -1 : Since(clock, Ev.Next), uMenu = chestWait ? -1 : Since(clock, Ev.Menu);
             Pop(_bButtons, AtB(195, NextY), uNext);
             Pop(_bMenuGroup, AtB(195, MenuY), uMenu);
@@ -451,9 +453,10 @@ namespace ReverseSolver.Presentation
             if (uConf >= 0 && !_bSkip && !_shown.Contains(Ev.Confetti.ToString()))
                 _confetti = new Confetti96(_content, _bJigo != null ? _bJigoAt + new Vector2(0, -70 * _bScale) : AtB(195, 330), _bScale, Order + 2, now);
             Shown(Ev.Confetti, uConf, clock);
-            // PM_83: the chest comes after the fanfare
+            // PM_83: the chest came after the fanfare (~2.4 s); PM_126 §9 (Zeyd: win -> chest -> gold -> buttons took
+            // ~14 s): it comes with the screen, on the first beat
             float lastBeat = _beats[_beats.Length - 1];
-            float uChest = _bSkip ? 1 : clock - Mathf.Max(lastBeat + .2f, _fanLength - .1f);
+            float uChest = _bSkip ? 1 : clock - _beats[0];
             if (_c83Case != null) _c83Case.transform.localScale = Base(_c83Case) * Mathf.Max(0, PanelMotion76.OutBack(Mathf.Clamp01(uChest / .4f), 1.4f));
             float uEnd = clock - (lastBeat - Lead);
             if (uEnd >= .4f && (_c83Case == null || uChest >= .4f))
@@ -498,7 +501,8 @@ namespace ReverseSolver.Presentation
                 // PM_73: a tap finishes the entrance (PM_96: the fanfare plays on); PM_99: a button already shown acts at once
                 bool shownButton = _nextShown && _nextRect.Contains(point) || _menuShown && _menuRect.Contains(point);
                 _bSkip = true;
-                if (!shownButton) return;
+                // PM_126 §9: the same tap opens the chest (a tap finishes it all)
+                if (!shownButton) { if (_c83 != null && !_c83Done && _c83Taps < 3) PressChest83(point); return; }
                 _started = Time.unscaledTime - 1;
             }
             if (Time.unscaledTime - _started < .25f) return;
@@ -519,7 +523,14 @@ namespace ReverseSolver.Presentation
                 return;
             }
             if (_pendingAt >= 0) return;
-            if (_c83 != null && !_c83Done) { PressChest83(point); return; }   // PM_83: the chest first, then the buttons
+            if (_c83 != null && !_c83Done)
+            {
+                // PM_126 §9: a button already up acts at once (the chest opens and its reward lands first, nothing lost);
+                // any other tap opens the chest, a second one lands the flights at once
+                bool onButton = _nextShown && _nextRect.Contains(point) || _menuShown && _menuRect.Contains(point);
+                if (!onButton) { PressChest83(point); return; }
+                FinishChest83();
+            }
             if ((!_chestMode || _done) && _menuRect.Contains(point)) { Sink(_pressMenu, _menu); return; }
             if (!_chestMode)
             {
@@ -619,6 +630,75 @@ namespace ReverseSolver.Presentation
         }
         public void Destroy() { if (_root != null) UnityEngine.Object.Destroy(_root.gameObject); }
 
+        // ---- PM_126 §7: the next level's new booster, announced here ----------------------------------------------
+
+        /* PM_126 §7 (Zeyd: the "New booster: Scissors / Got it" card at a level's start goes): the level before the one
+           that brings a booster says so on its win screen: "Booster unlocked: Scissors!", the booster's picture grows
+           in, then flies down into its slot on the booster bar. The next level's scissors lesson stays as it is. A tap
+           that finishes the entrance puts it in its slot at once. */
+        public static Booster? Unlock126;
+        readonly Booster? _unlock126 = TakeUnlock126();
+        static Booster? TakeUnlock126() { var b = Unlock126; Unlock126 = null; return b; }
+        SpriteRenderer _u126Icon, _u126Pop;
+        TextView _u126Text;
+        bool _u126Landed;
+        public const float U126Start = .95f, U126Grow = .35f, U126Hold = .55f, U126Fly = .45f;
+        public bool UnlockShown126 => _u126Text != null;
+
+        void TickUnlock126(float now)
+        {
+            if (_unlock126 == null || _targets == null || !B) return;
+            var b = _unlock126.Value;
+            float u = _bSkip ? 99 : now - _started - U126Start;
+            if (u < 0) return;
+            var from = AtB(195, 590);
+            var to = _targets[(int)b].center;
+            if (_u126Text == null)
+            {
+                string name = Texts.BoosterName(b);
+                _u126Text = TextView.Create(_content, "unlock126", string.Format(Lang.T("Booster unlocked: {0}!", "Booster açıldı: {0}!"), name),
+                    22 * _bScale, Palette.Cream, order: Order + 16).Title3D();
+                _u126Text.FitWidth(_screen.x - 40, 14);
+                _u126Text.transform.localPosition = Draw.W(AtB(195, 646));
+                _u126Icon = Art.Place(_content, "yeni/win21/Reward/Reveal/Items/" + b.Id(), Vector2.one * 84 * _bScale, Order + 18);
+                if (_u126Icon != null) _u126Icon.transform.localPosition = Draw.W(from);
+                UiSounds.Request(UiSounds.Kind.Open);
+                Haptics.Play(Haptics.Kind.Medium);
+            }
+            _u126Text.Alpha = Mathf.Clamp01(u / .2f);
+            _u126Text.transform.localScale = Vector3.one * Tak(u);
+            if (_u126Icon != null)
+            {
+                float flyAt = U126Grow + U126Hold;
+                if (u < flyAt)
+                {
+                    float g = Mathf.Clamp01(u / U126Grow);
+                    _u126Icon.transform.localScale = Base(_u126Icon) * PanelMotion76.OutBack(g, 1.6f);
+                    _u126Icon.transform.localPosition = Draw.W(from);
+                }
+                else if (u < flyAt + U126Fly)
+                {
+                    float f = (u - flyAt) / U126Fly, e = f * f * (3 - 2 * f);
+                    var mid = (from + to) * .5f + new Vector2(60 * _bScale, -40 * _bScale);
+                    _u126Icon.transform.localPosition = Draw.W(Vector2.Lerp(Vector2.Lerp(from, mid, e), Vector2.Lerp(mid, to, e), e));
+                    _u126Icon.transform.localScale = Base(_u126Icon) * Mathf.Lerp(1, _targets[(int)b].height * .8f / (84 * _bScale), e);
+                }
+                else if (!_u126Landed)
+                {
+                    _u126Landed = true;
+                    UnityEngine.Object.Destroy(_u126Icon.gameObject); _u126Icon = null;
+                    _u126Pop = Art.Place(_content, "yeni/win21/Reward/Reveal/Items/" + b.Id(), _targets[(int)b].size * .8f, Order + 18);
+                    if (_u126Pop != null) _u126Pop.transform.localPosition = Draw.W(to);
+                    Haptics.Play(Haptics.Kind.Light);
+                }
+            }
+            if (_u126Pop != null)
+            {
+                float q = Mathf.Clamp01((u - U126Grow - U126Hold - U126Fly) / .35f);
+                _u126Pop.transform.localScale = Base(_u126Pop) * (1 + .3f * Mathf.Sin(q * Mathf.PI));
+            }
+        }
+
         // ---- PM_83: the chest inside the win screen ---------------------------------------------------------------
 
         /* Tap it three times (it shakes, light leaks, it opens); the gold flies coin by coin to the counter at the top,
@@ -680,12 +760,11 @@ namespace ReverseSolver.Presentation
         {
             // PM_86 §3: a tap anywhere counts (light, medium, then the opening: heavy and success); while the rewards
             // fly a tap makes them twice as fast (none is lost: every flight still lands and counts)
-            if (_c83Taps >= 3) { if (_c83OpenAt >= 0) { _c83Speed = 2.5f; UiSounds.Request(UiSounds.Kind.Tick); Haptics.Play(Haptics.Kind.Select); } return; }
-            if (Time.unscaledTime - _c83TapAt < 4f / 14) return;
-            _c83Taps++; _c83TapAt = Time.unscaledTime;
-            UiSounds.Request(UiSounds.Kind.Tick);   // PM_98 §4: every chest tap sounds (its taps: light, medium, heavy)
-            Haptics.Play(_c83Taps == 1 ? Haptics.Kind.Light : _c83Taps == 2 ? Haptics.Kind.Medium : Haptics.Kind.Heavy);
-            if (_c83Taps < 3) return;
+            // PM_126 §9: one tap opens it (it was three); a tap while the rewards fly lands them all at once
+            if (_c83Taps >= 3) { if (_c83OpenAt >= 0) { _c83Clock = Mathf.Max(_c83Clock, LandAll83); UiSounds.Request(UiSounds.Kind.Tick); Haptics.Play(Haptics.Kind.Select); } return; }
+            _c83Taps = 3; _c83TapAt = Time.unscaledTime;
+            UiSounds.Request(UiSounds.Kind.Tick);   // PM_98 §4: the chest's tap sounds
+            Haptics.Play(Haptics.Kind.Heavy);
             Haptics.PlayLater(Haptics.Kind.Success, .1f);
             PlayerPrefs.SetInt("rs_c86_tap", 1);
             _c83OpenAt = Time.unscaledTime; _c83Clock = 0; _c83Last = Time.unscaledTime;
@@ -696,14 +775,27 @@ namespace ReverseSolver.Presentation
             for (int i = 0; i < n; i++)
             {
                 int share = i == n - 1 ? left : _c83.Coins / n; left -= share;
-                _c83Flights.Add(new Flight83 { Key = CoinKey, To = _c83CounterAt + new Vector2(-54 * _bScale, 0), At = .62f + i * .1f, Fly = .5f, Coins = share, Size = 44 });
+                _c83Flights.Add(new Flight83 { Key = CoinKey, To = _c83CounterAt + new Vector2(-54 * _bScale, 0), At = CoinStart83 + i * CoinGap83, Fly = .4f, Coins = share, Size = 44 });
             }
-            float after = .62f + n * .1f + .45f;
+            // PM_126 §9: the gold leaves as the lid opens (it waited .62 s), the boosters right after it
+            float after = CoinStart83 + n * CoinGap83 + .15f;
             for (int j = 0; j < _c83.Boosters.Length; j++)
             {
                 var b = _c83.Boosters[j];
-                _c83Flights.Add(new Flight83 { Key = "yeni/win21/Reward/Reveal/Items/" + b.Id(), To = _targets[(int)b].center, At = after + j * .45f, Fly = .6f, Size = 96 });
+                _c83Flights.Add(new Flight83 { Key = "yeni/win21/Reward/Reveal/Items/" + b.Id(), To = _targets[(int)b].center, At = after + j * .2f, Fly = .45f, Size = 96 });
             }
+        }
+
+        /* PM_126 §9: the gold's flights (s after the opening tap), and the time that lands every flight. */
+        public const float CoinStart83 = .12f, CoinGap83 = .06f, LandAll83 = 30;
+
+        /* PM_126 §9: a button pressed before the chest was opened or its flights landed: open it (the reward is the
+           player's), land every flight on the next frame. */
+        void FinishChest83()
+        {
+            if (_c83 == null || _c83Done) return;
+            if (_c83Taps < 3) PressChest83(Vector2.zero);
+            _c83Clock = Mathf.Max(_c83Clock, LandAll83);
         }
 
         void TickChest83(float now, bool settled)
@@ -736,7 +828,7 @@ namespace ReverseSolver.Presentation
             if (_c83Counter != null) _c83Counter.transform.localScale = Vector3.Lerp(_c83Counter.transform.localScale, Vector3.one, .2f);
             if (_c83Tap != null)
             {
-                _c83Tap.Alpha = _c83Taps < 3 ? .6f + .4f * Mathf.Sin(now * 5) : 0;
+                _c83Tap.Alpha = _c83Taps < 3 && !_nextShown ? .6f + .4f * Mathf.Sin(now * 5) : 0;   // PM_126 §9: not under the buttons
                 _c83Tap.transform.localScale = Vector3.one * (1 + .06f * Mathf.Sin(now * 5));
             }
             if (_c83OpenAt < 0) return;
@@ -746,8 +838,8 @@ namespace ReverseSolver.Presentation
             {
                 string amount = "+" + _c83.Coins;
                 if (_c83.Boosters.Length > 0) amount += "  +" + _c83.Boosters.Length + " booster";
-                _c83Amount.Text = _c83Claimed && t > .45f && t < 2.4f + _c83.Boosters.Length * .45f ? amount : "";
-                _c83Amount.transform.localScale = Vector3.one * Mathf.Lerp(.6f, 1f, Span(t, .45f, .62f));
+                _c83Amount.Text = _c83Claimed && t > .05f && t < 1.6f + _c83.Boosters.Length * .2f ? amount : "";
+                _c83Amount.transform.localScale = Vector3.one * Mathf.Lerp(.6f, 1f, Span(t, .05f, .22f));
             }
             bool all = true;
             foreach (var f in _c83Flights)
@@ -796,12 +888,12 @@ namespace ReverseSolver.Presentation
                     else f.Pop.transform.localScale = Base(f.Pop) * (1 + .3f * Mathf.Sin(Mathf.Clamp01(q) * Mathf.PI)) * (1 - .3f * Mathf.Clamp01(q));
                 }
             }
-            if (all && t > 1.1f && !_c83Done)
+            if (all && t > .3f && !_c83Done)
             {
                 _c83Done = true; _c83DoneAt = now;
                 if (_c83Counter != null) _c83Counter.Text = _save.Coins.ToString();
             }
-            if (_c83Done && _bButtons != null)
+            if (_c83Done && _bButtons != null && !_buttonsUp126)   // PM_126 §9: up on their beats already: no second fade
             {
                 float k = Span(now - _c83DoneAt, 0, .35f);
                 foreach (var g in new[] { _bButtons, _bMenuGroup })

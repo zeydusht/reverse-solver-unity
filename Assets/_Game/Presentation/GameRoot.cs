@@ -190,6 +190,11 @@ namespace ReverseSolver.Presentation
             // PM_113: the U instead of the hold (1 / 2 / 3: .2 / .3 / .4 s wide); PM_114: U1 the default (&u=0 vol 2;
             // &resimbekle= or &bungee= their own, as before)
             Dive75.U = QueryFloat("u", Dive75.HoldSec >= 0 || Dive75.Bungee > 0 ? 0 : 1, 0, 5);
+            { string pv = Host.Current.Query("profil"); ProfileCard.Variant = pv == "a" || pv == "b" ? pv[0] : '\0'; }   // PM_126 §4
+            ExitAtRelease126 = Host.Current.Query("sesan") != "0";   // PM_126 §15
+            StartCards126 = Host.Current.Query("kartlar") == "1";   // PM_126 §5, §7
+            Hud54.NoLimitText = Host.Current.Query("sinirsiz") == "1";   // PM_126 §8
+            Screens.Menu.Frame126 = Host.Current.Query("menukadraj") != "0";   // PM_126 §3
             Dive75.CorridorU124 = Host.Current.Query("koridoru") != "0";   // PM_124: the corridor's dive with the menu's U
             Dive75.Fix114 = Host.Current.Query("kenar") != "0";   // PM_114: &kenar=0 the rim with the last cuts, as in PM_113
             Dive75.Fix115 = Host.Current.Query("pm115") != "0";   // PM_115: &pm115=0 the turn stopping in a frame and the bottom's full shading, as in PM_114
@@ -499,6 +504,7 @@ namespace ReverseSolver.Presentation
            reset the thinking clock: think_ms runs from the last real action. */
         void WriteMove(string kind, int piece, string dir, int? holdMs = null)
         {
+            using var _m126 = MMove126.Auto();
             if (_moveQueue == null || _session == null) return;
             float now = Time.unscaledTime;
             var fuses = string.Join(";", System.Linq.Enumerable.Select(_session.Bombs, b => b.Key + ":" + b.Value));
@@ -649,6 +655,8 @@ namespace ReverseSolver.Presentation
             _hardAnswered = _askHard = false;
             Perf("images");
             _session = _log.Start(level, Client, new Mulberry32((uint)System.Environment.TickCount));
+            _playReal126 = 0;   // PM_126 §4
+            _perf126.Reset();   // PM_126 §18
             _session.TestMode = _testMode;
             _session.ClockFreezesTime = P21Boosters;
             _session.WandFlattens = Host.Current.Query("degnek") != "eski";   // PM_76: the wand flattens a piece's tabs when nothing else frees one
@@ -770,9 +778,11 @@ namespace ReverseSolver.Presentation
                 var step = _tutorialSteps[_tutorialAt];
                 bool valid = step.tur == "kural" || (step.tur == "goster" && TutorialScript.ObstacleOf(_session.Level, step.engel, out _, out _));
                 if (step.tur == "surukle")
-                    valid = TutorialScript.MoveOf(_session.Level, step, out _tutorialMove) &&
+                    valid = (string.IsNullOrEmpty(step.secim) ? TutorialScript.MoveOf(_session.Level, step, out _tutorialMove) : LessonMove126(step.secim, false, out _tutorialMove)) &&
                         (_tutorialUntil >= 0 || (_session.Board.IsPresent(_tutorialMove.Piece) && _session.NailAt(_tutorialMove.Piece) == 0 && _session.Probe(_tutorialMove.Piece, _tutorialMove.Dir).Exit));
-                if (step.tur == "hata")
+                if (step.tur == "hata" && !string.IsNullOrEmpty(step.secim))
+                    valid = _tutorialUntil >= 0 || LessonMove126(step.secim, true, out _tutorialMove);   // PM_126 §5
+                else if (step.tur == "hata")
                 {
                     valid = _tutorialUntil >= 0 || TutorialScript.ErrorMove(_session, step, out _tutorialMove);
                     if (valid && _tutorialAt + 1 < _tutorialSteps.Count && _tutorialSteps[_tutorialAt + 1].tur == "surukle")
@@ -809,6 +819,76 @@ namespace ReverseSolver.Presentation
                 _tutorialAt++;
             }
             _bar?.ShowTutorial(false);
+        }
+
+        /* PM_126 §5: a lesson's move by what it is (TutorialStep.secim); the chain's opener and the wall's piece are
+           kept from the step that found them. */
+        int _lessonOpener126 = -1, _lessonPiece126 = -1;
+        Dir _lessonDir126;
+        bool LessonMove126(string secim, bool jam, out Move move)
+        {
+            move = default;
+            switch (secim)
+            {
+                case "serbest": return TutorialScript.LessonFree(_session, out move);
+                case "zincir":
+                    if (jam)
+                    {
+                        if (!TutorialScript.LessonChain(_session, out move, out _lessonOpener126)) return false;
+                        _lessonPiece126 = move.Piece; _lessonDir126 = move.Dir;
+                        return true;
+                    }
+                    if (_lessonPiece126 < 0 || !_session.Board.IsPresent(_lessonPiece126)) return false;
+                    if (_session.Probe(_lessonPiece126, _lessonDir126).Exit) { move = new Move(_lessonPiece126, _lessonDir126); return true; }
+                    var ways = TravelRule.ExitDirs(_session.Board, _lessonPiece126);
+                    if (ways.Count == 0) return false;
+                    move = new Move(_lessonPiece126, ways[0]);
+                    return true;
+                case "acici":
+                    if (_lessonOpener126 < 0 || !_session.Board.IsPresent(_lessonOpener126)) return false;
+                    var open = TravelRule.ExitDirs(_session.Board, _lessonOpener126);
+                    if (open.Count == 0) return false;
+                    move = new Move(_lessonOpener126, open[0]);
+                    return true;
+                case "duvar":
+                    if (!TutorialScript.LessonWall(_session, out move, out var escape)) return false;
+                    _lessonPiece126 = move.Piece; _lessonDir126 = escape.Dir;
+                    return true;
+                case "duvar_kacis":
+                    if (_lessonPiece126 < 0 || !_session.Board.IsPresent(_lessonPiece126)) return false;
+                    var outWays = TravelRule.ExitDirs(_session.Board, _lessonPiece126);
+                    if (outWays.Count == 0) return false;
+                    move = new Move(_lessonPiece126, outWays.Contains(_lessonDir126) ? _lessonDir126 : outWays[0]);
+                    return true;
+            }
+            return false;
+        }
+
+        /* PM_126 §5: a short word over a piece (the lock opening, the bomb cleared in its lesson): a gold flash and the
+           line rising and fading. */
+        void LessonToast126(int piece, string text)
+        {
+            if (_board == null || piece < 0 || piece >= _session.Level.Pieces.Count) return;
+            var cell = _session.Level.Pieces[piece][0];
+            var at = _board.Origin + new Vector2((cell.X + .5f) * _board.Cell, (cell.Y + .5f) * _board.Cell);
+            var root = new GameObject("PM126 lesson toast").transform;
+            root.SetParent(_world, false);
+            var glow = ShapeView.Create(root, "glow", Vector2.one * _board.Cell * 1.3f, 3, CardOrder - 20).Radius(_board.Cell * .65f)
+                .Fill(Vector4.zero).Stroke(Draw.Rgba(255, 220, 110, 1), 5);
+            glow.transform.localPosition = Draw.W(at);
+            var label = TextView.Create(root, "line", text, 26, Palette.Cream, order: CardOrder - 19).Instruction().FitWidth(_screen.x - 40, 14);
+            label.transform.localPosition = Draw.W(at + new Vector2(0, -_board.Cell * .8f));
+            var home = label.transform.localPosition;
+            Tweens.Run(root, 1.3f, t =>
+            {
+                if (root == null) return;
+                float k = Mathf.Clamp01(t / .25f);
+                glow.transform.localScale = Vector3.one * Mathf.Lerp(.6f, 1.4f, t);
+                glow.Alpha(1 - t);
+                label.Alpha = t < .75f ? Mathf.Min(1, k * 2) : 1 - (t - .75f) / .25f;
+                label.transform.localScale = Vector3.one * Mathf.Lerp(.7f, 1, BoosterFx74.OutCubic(k));
+                label.transform.localPosition = home + Draw.W(0, -24 * t) - Draw.W(0, 0);
+            }, () => { if (root != null) Destroy(root.gameObject); });
         }
 
         void NextScriptedTutorial()
@@ -929,12 +1009,18 @@ namespace ReverseSolver.Presentation
                 if (_log.AttemptsOf(id) > 0) played++;
                 if (_stats.FirstTry(id, _progress.Won(i), _save)) first++;
             }
-            string[] values = { $"{_progress.Next() + 1}/{_set.Levels.Count}", Texts.Count(SavedJiggles()), Texts.Minutes(_stats.TotalSeconds / 60),
+            string[] values = { $"{_progress.Next() + 1}/{_set.Levels.Count}", Texts.Count(SavedJiggles()), Texts.PlayTime(_stats.TotalSeconds),
                 played == 0 ? "—" : $"{first * 100 / played}%", $"{Achievements.Completed(CurrentAchievements())}/9",
                 _stats.WinCount == 0 ? "—" : Texts.Seconds(_stats.SumLeftOnWins / _stats.WinCount) };
             if (_profileCard == null) UiSounds.Request(UiSounds.Kind.Open);
             _profileCard?.Destroy();
-            _profileCard = new ProfileCard(_world, _screen, _save.Player, values, CardOrder);
+            var stats = new ProfileCard.Stats   // PM_126 §4: the same numbers for the trial layouts (&profil=a | b)
+            {
+                Level = _progress.Next() + 1, Levels = _set.Levels.Count, Jiggles = SavedJiggles(), Seconds = _stats.TotalSeconds,
+                FirstPct = played == 0 ? -1 : first * 100 / played, Achieved = Achievements.Completed(CurrentAchievements()), Achievements = 9,
+                AvgLeft = _stats.WinCount == 0 ? -1 : _stats.SumLeftOnWins / _stats.WinCount
+            };
+            _profileCard = new ProfileCard(_world, _screen, _save.Player, values, CardOrder, stats);
         }
 
         void ProfileAction(string action)
@@ -1055,6 +1141,7 @@ namespace ReverseSolver.Presentation
         int _sfxNext;
         bool PlaySfx(Sfx95.Kind kind, float volumeScale, float delay = 0, float pitchScale = 1)
         {
+            using var _m126 = MSfx126.Auto();
             var clip = Sfx95.Pick(kind, out float pitch);
             if (clip == null) return false;
             pitch *= pitchScale;
@@ -1085,7 +1172,10 @@ namespace ReverseSolver.Presentation
         /* PM_102 §2-3: the knock always at one level (no random volume, the pitch +-3 %), 2.5 dB over the slide (its takes
            are made so: Tools/make_sfx102.py); not twice within KnockGap (a piece the finger took to the contact knocks
            there, and its release bounce came 50 ms later: one knock). The slide 1 dB down (Zeyd: "good, 1 dB less"). */
-        public const float ExitLevel = .891f, KnockGap = .15f;
+        /* PM_126 §14 (Zeyd: the slide is loud next to the music and the wall's knock): the slide and the exit 2 dB lower
+           (x .794): -1 dB (.891) -> -3 dB (.708). The lift-offs (a jam that slides) the same 2 dB. */
+        public const float SlideCut126 = .794f;
+        public const float ExitLevel = .891f * SlideCut126, KnockGap = .15f;
         float _knockAt = -1;
         bool Knock102()
         {
@@ -1235,10 +1325,13 @@ namespace ReverseSolver.Presentation
             if (!last) Haptics.Play(bomb ? Haptics.Kind.Medium : Haptics.Kind.Light);
             else if (lastTap) Haptics.Play(Haptics.Kind.Success);   // otherwise Finished taps
         }
+        public static bool ExitAtRelease126 = true;
         void OnExitBurst(int piece, bool bomb, bool last, bool unlocked)
         {
-            if (!_pendingExits.Remove(piece)) return;
+            if (!_pendingExits.TryGetValue(piece, out var pending)) return;
+            _pendingExits.Remove(piece);
             bool freed = _unlockPending; _unlockPending = false;
+            if (pending.unused) { if (freed && !PlayUnlock105()) PlaySound("pm72-unlock"); return; }   // PM_126 §15: the slide already played
             ExitSound(bomb, last && _session.Outcome == Outcome.Win, freed, speedCells: _board != null ? _board.ExitSpeedCells : -1);
         }
         /* An exit that never reached the edge on screen (the board was rebuilt) still gets its sound. */
@@ -1250,14 +1343,18 @@ namespace ReverseSolver.Presentation
                 {
                     _pendingExits.Remove(kv.Key);
                     bool last = _session.IsOver && _session.Outcome == Outcome.Win && _pendingExits.Count == 0;
-                    ExitSound(_session.Level.Bombs.ContainsKey(kv.Key), last, _unlockPending);
+                    if (kv.Value.unused) { if (_unlockPending && !PlayUnlock105()) PlaySound("pm72-unlock"); }   // PM_126 §15
+                    else ExitSound(_session.Level.Bombs.ContainsKey(kv.Key), last, _unlockPending);
                     _unlockPending = false;
                 }
         }
 
         void OnEvent(GameEvent e)
         {
-            _wandIdleDirty = true;
+            using var _m126 = MEvent126.Auto();
+            // PM_126 §18: the clock's tick (every second) left the board as it was; it re-ran the wand's whole test
+            // (WandCanHelp: board copies and tries, hundreds of KB of garbage) once a second on every wand level
+            if (e.Kind != EventKind.TimeTick) _wandIdleDirty = true;
             OnP21TutorialEvent(e);
             OnP21LockedAttempt(e);
             _hud?.OnEvent(e, _session);
@@ -1310,12 +1407,24 @@ namespace ReverseSolver.Presentation
             {
                 bool last = _session.Board.PresentCount == 0;
                 bool bomb = _session.Level.Bombs.ContainsKey(e.Piece);
-                if (!e.ByHammer && P21JuiceView.Enabled && _board != null) { _pendingExits[e.Piece] = (Time.unscaledTime, false); _exitFrame = Time.frameCount; }
+                // PM_126 §15 (Zeyd: "the slide's sound comes ~.3 s late; it should come the moment I push"): the slide
+                // plays on the frame the piece starts to move (the release or the flick), not when it crosses the edge
+                // (PM_73); the edge keeps the spark, and a lock freed by the move still opens with its sound there.
+                // &sesan=0: at the edge, as before.
+                if (!e.ByHammer && P21JuiceView.Enabled && _board != null)
+                {
+                    _pendingExits[e.Piece] = (Time.unscaledTime, ExitAtRelease126);
+                    _exitFrame = Time.frameCount;
+                    if (SesLog) Debug.Log($"[ses] birakma {e.Piece} {Time.unscaledTime:0.000}");
+                    if (ExitAtRelease126) ExitSound(bomb, last, false);   // the chosen exit (u) is Block Out's: one pitch and level, the speed does not matter
+                }
                 // PM_104 §1: a piece the hammer removes has the hammer's blow and crumbs (BoosterSounds102), not the slide too
                 else if (e.ByHammer && !bomb && BoosterSounds102.On(BoosterSounds102.Part.CekicVurus)) { if (!last) Haptics.Play(Haptics.Kind.Light); }
                 else ExitSound(bomb, last, false, lastTap: false);
             }
-            else if (P21JuiceView.Enabled && e.Kind == EventKind.NailFreed)
+            if (e.Kind == EventKind.NailFreed && _session.Level.Lesson == "lock") LessonToast126(e.Piece, Texts.TutorialCopy("lock_open"));   // PM_126 §5
+            if (e.Kind == EventKind.PieceRemoved && _session.Level.Lesson == "bomb" && _session.Level.Bombs.ContainsKey(e.Piece)) LessonToast126(e.Piece, Texts.TutorialCopy("bomb_clear"));
+            if (P21JuiceView.Enabled && e.Kind == EventKind.NailFreed)
             {
                 if (_exitFrame == Time.frameCount && _pendingExits.Count > 0) _unlockPending = true;
                 else { if (!PlayUnlock105()) PlaySound("pm72-unlock"); Haptics.Play(Haptics.Kind.Light); }
@@ -1363,7 +1472,12 @@ namespace ReverseSolver.Presentation
             _log.Add(_session.Record);
             if (!_previewWins)
             {
-                _stats.Add(_session.Record, _session.Level.TimerSeconds);
+                _stats.Add(_session.Record, _session.Level.TimerSeconds, Mathf.RoundToInt(_playReal126));
+                // PM_126 §18: one perf row per attempt (the frames while the level was on the screen)
+                if (_perf126.Enough)
+                    SlTelemetry.Emit("perf", value: _perf126.Json(DeviceInfo.LowPower(), DeviceInfo.Thermal(), SystemInfo.deviceModel),
+                        level: _session.Level.Number, levelId: _session.Level.Id);
+                _perf126.Reset();
                 _stats.Save(Host.Current.Store);
             }
             if (!_previewWins) _save.Store(_log);
@@ -1573,8 +1687,8 @@ namespace ReverseSolver.Presentation
                 _board.SlideStart = (_, slide) =>
                 {
                     if (SesLog) Debug.Log($"[ses] kayma {slide * 1000:0} ms temasa");
-                    if (slide >= LiftRoom) PlaySfx(Sfx95.Kind.Lift, 1f);
-                    else if (slide >= LiftShortRoom) PlaySfx(Sfx95.Kind.LiftShort, 1f);
+                    if (slide >= LiftRoom) PlaySfx(Sfx95.Kind.Lift, SlideCut126);
+                    else if (slide >= LiftShortRoom) PlaySfx(Sfx95.Kind.LiftShort, SlideCut126);
                 };
                 Perf("board");
                 _board.ExitBurst = OnExitBurst;
@@ -1823,6 +1937,17 @@ namespace ReverseSolver.Presentation
             _telemetry.Rate(rowId, hardness, fun);
         }
 
+        /* PM_126 §12 (Zeyd: Pause -> Quit left at once and the level's progress was gone): a short question first.
+           Quit: the menu (the attempt ends as a quit, as before); Keep playing: back to the level. */
+        void OpenQuitConfirm126()
+        {
+            OpenCard("quit126", new Card(_world, _screen, CardOrder, "Quit")
+                .Title(Lang.T("Quit the level?", "Bölümden çık?"))
+                .Body(Lang.T("If you quit, this level starts over.", "Çıkarsan bu bölüm baştan başlar."), sizePt: 18, gapAfter: 18)
+                .Button("stay", Lang.T("Keep playing", "Devam"), true)
+                .Button("quit", Lang.T("Quit", "Çık"), false).Finish());
+        }
+
         void OpenPause54()
         {
             if (Art.P21Gameplay && Art.Get("T45/Buttons/primary-normal") != null) { OpenPause45(); return; }
@@ -1908,11 +2033,10 @@ namespace ReverseSolver.Presentation
         void RefreshPlaying()
         {
             if (_hud == null) return;
-            _hud.SetLeft(_session.Board.PresentCount);
-            _hud.SetTime(_session.TimeLeft);
+            using (MHud126.Auto()) { _hud.SetLeft(_session.Board.PresentCount); _hud.SetTime(_session.TimeLeft); }
             // PM_66: the selection view shows its own title and hint; no second faint line above the bar.
-            RefreshWandIdle();
-            _bar.Refresh(_boosters, _session, TutorialActive || BoosterSelection21);
+            using (MWand126.Auto()) RefreshWandIdle();
+            using (MBar126.Auto()) _bar.Refresh(_boosters, _session, TutorialActive || BoosterSelection21);
             bool wantJoints = _boosters.Armed == Booster.Scissors && !_session.IsOver;
             if (wantJoints && !_jointsShown) _board.ShowJoints(_boosters.Joints());
             if (!wantJoints && _jointsShown) _board.HideJoints();
@@ -1986,6 +2110,13 @@ namespace ReverseSolver.Presentation
         /* PM_98 §4: a switch (sound, music, vibration, language): its own click instead of the tick. */
         static void Toggle98() => UiSounds.Request(UiSounds.Kind.Toggle);
 
+        /* PM_126 §18: the parts of Update in the profiler (the editor's slide measurement, Pm126SlideCosts). */
+        static readonly Unity.Profiling.ProfilerMarker MPointer126 = new Unity.Profiling.ProfilerMarker("RS.Pointer"), MFlush126 = new Unity.Profiling.ProfilerMarker("RS.TelemetryFlush"),
+            MClock126 = new Unity.Profiling.ProfilerMarker("RS.Clock"), MBoosters126 = new Unity.Profiling.ProfilerMarker("RS.Boosters"),
+            MTutorial126 = new Unity.Profiling.ProfilerMarker("RS.Tutorial"), MExits126 = new Unity.Profiling.ProfilerMarker("RS.Exits"),
+            MRefresh126 = new Unity.Profiling.ProfilerMarker("RS.RefreshPlaying"), MEvent126 = new Unity.Profiling.ProfilerMarker("RS.OnEvent"),
+            MHud126 = new Unity.Profiling.ProfilerMarker("RS.Hud"), MBar126 = new Unity.Profiling.ProfilerMarker("RS.BoosterBar"),
+            MMove126 = new Unity.Profiling.ProfilerMarker("RS.WriteMove"), MWand126 = new Unity.Profiling.ProfilerMarker("RS.WandIdle"), MSfx126 = new Unity.Profiling.ProfilerMarker("RS.Sfx");
         void Update()
         {
             Mix107.Tick(Time.unscaledDeltaTime);   // PM_107 §C3: the buses glide to their ducks
@@ -2013,7 +2144,7 @@ namespace ReverseSolver.Presentation
             // PM_MESAJ_40: before the clock runs (intro, card, spotlight, any tutorial step) a jam is a 'tut' row, never a jam
             if (_mode == Mode.Playing && _session != null)
                 _session.TutorialMove = P21Guided || TutorialActive || _introOpen || _card != null || _tutorialClockHold && _session.Moves == 0;
-            if (!_awaitingName) HandlePointer();
+            if (!_awaitingName) using (MPointer126.Auto()) HandlePointer();
             TickPages88();   // PM_88 §3
             if (_celebration != null && _celebration.Tick(_screen)) EndCelebration();
             if (_pendingHard > 0 && Time.unscaledTime >= _hardDue)
@@ -2026,15 +2157,15 @@ namespace ReverseSolver.Presentation
                     if (action == null) ShowResult(); else NavigateResult(action);
                 }
             }
-            if (Time.unscaledTime >= _nextFlush) { _nextFlush = Time.unscaledTime + 15f; _telemetry.Flush(); _moveSender?.Flush(); _introSender?.Flush(); _tutorialSender?.Flush(); if (!_pageHidden) _continueSender?.Flush(); }
+            if (Time.unscaledTime >= _nextFlush) using (MFlush126.Auto()) { _nextFlush = Time.unscaledTime + 15f; _telemetry.Flush(); _moveSender?.Flush(); _introSender?.Flush(); _tutorialSender?.Flush(); if (!_pageHidden) _continueSender?.Flush(); }
 
             if (_mode == Mode.Playing)
             {
-                TickPlayingClock();
-                TickBoosters21();
-                TickP21Tutorial();
+                using (MClock126.Auto()) TickPlayingClock();
+                using (MBoosters126.Auto()) TickBoosters21();
+                using (MTutorial126.Auto()) TickP21Tutorial();
                 if (TutorialActive && _tutorialUntil >= 0 && Time.unscaledTime >= _tutorialUntil && !BoosterBusy21) NextScriptedTutorial();
-                FlushExits();
+                using (MExits126.Auto()) FlushExits();
                 if (_endAt > 0 && Time.unscaledTime >= _endAt && (_board == null || Time.unscaledTime >= _board.FlyingUntil) && !GuideLastHolds82)
                 {
                     _endAt = -1;
@@ -2042,7 +2173,7 @@ namespace ReverseSolver.Presentation
                     else if (Art.T54 && _session.Outcome == Outcome.Win) BeginCelebration(true);
                     else ShowResult();
                 }
-                RefreshPlaying();
+                using (MRefresh126.Auto()) RefreshPlaying();
             }
             if (_debugCorridor && _mode == Mode.Menu && Time.unscaledTime > 2 && _corridor == null)
             {
@@ -2060,8 +2191,18 @@ namespace ReverseSolver.Presentation
         bool _debugCorridor;
         LossView74 _loss74;
 
+        /* PM_126 §4 (Total time showed "0 min" after several levels): the profile's total was the clock's seconds, and
+           the clock does not run on level 1, in a lesson or before the first move; levels of 15-20 s each stayed under
+           a minute. The real play time of the attempt (the level on screen, no card, panel, ad or hidden page) is
+           counted here and the profile adds whichever is larger. */
+        float _playReal126;
+        readonly FramePerf _perf126 = new FramePerf();
+
         void TickPlayingClock()
         {
+            if (!_session.IsOver && _card == null && _list == null && _continuePanel == null && !_pageHidden && !Ads.Showing)
+                _playReal126 += Time.unscaledDeltaTime;
+            if (!_session.IsOver && !_pageHidden && !Ads.Showing) _perf126.Add(Time.unscaledDeltaTime);   // PM_126 §18
             if (_session.IsOver || P21ClockPaused || _introOpen || _card != null || _list != null ||
                 _celebration != null || _win21 != null || _continuePanel != null || P21Boosters && _pageHidden || Ads.Showing) return;
             bool guidedPause = TutorialActive || _tutorialClockHold;
@@ -2376,7 +2517,11 @@ namespace ReverseSolver.Presentation
                         if (UseHud54 && id == "haptics") { Toggle98(); Haptics.On = !Haptics.On; if (!SwapPauseToggle(id, Haptics.On)) { CloseCard(); OpenPause54(); } break; }
                         CloseCard();
                         if (id == "restart") StartLevel(_index);
-                        else if (id == "menu") ShowMenu();
+                        else if (id == "menu") OpenQuitConfirm126();
+                        break;
+                    case "quit126":                                 // PM_126 §12: Quit asks first
+                        CloseCard();
+                        if (id == "quit") ShowMenu();
                         break;
                     case "ask":
                         if (id == "yes") _boosters.Confirm(); else _boosters.CancelAsk();

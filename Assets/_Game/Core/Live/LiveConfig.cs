@@ -18,7 +18,7 @@ namespace ReverseSolver.Core
         public int R4Daily = 3;                      // r4_gunluk (menu gift)
         public int R4Coins = 100;                    // r4_altin
         public int[] ContinuePrices = { 900, 1900, 2900 };   // devam_fiyatlari
-        public int StartCoins = 5000;                // baslangic_altin
+        public int StartCoins = 500;                 // baslangic_altin
         public int ExtraSeconds = 30;                // ek_sure_sn (+30 s: gold and the R1 ad)
         // PM_83: the chest economy (ChestEconomy)
         public int ChestEvery = 5;                   // sandik_her_n

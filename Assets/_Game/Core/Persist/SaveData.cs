@@ -68,11 +68,14 @@ namespace ReverseSolver.Core
         public SaveData(IKeyValueStore store, Func<string> newId)
         {
             _store = store;
-            Coins = int.TryParse(store.Get(Key("coins")), out int coins) && coins >= 0 ? coins : new ContinueRules().StartCoins;
-            // PM_MESAJ_57: start balance rose to 5000; lift existing lower balances once.
+            bool hadCoins = int.TryParse(store.Get(Key("coins")), out int coins) && coins >= 0;
+            Coins = hadCoins ? coins : new ContinueRules().StartCoins;
+            // PM_MESAJ_57: start balance rose to 5000; lift existing lower balances once. PM_126 §10: only a save that
+            // already had gold (an old web player); a new one (the store app's clean start) begins with the start
+            // balance (500), not lifted to 5000.
             if (store.Get(Key("coins_topup57")) == null)
             {
-                if (Coins < 5000) SetCoins(5000);
+                if (hadCoins && Coins < 5000) SetCoins(5000);
                 store.Set(Key("coins_topup57"), "1");
                 store.Save();
             }

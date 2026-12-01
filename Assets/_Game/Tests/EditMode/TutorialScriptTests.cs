@@ -148,7 +148,8 @@ namespace ReverseSolver.Core.Tests
         public void EveryDragUsesTheSolutionAndReallyExitsAfterPreviousSteps()
         {
             var levels = Levels();
-            var steps = Script().steps.Where(s => s.tur == "surukle").GroupBy(s => s.slot);
+            // PM_126 §5: the lessons' chosen moves (secim) are checked in Pm126Tests on sl100's lesson levels
+            var steps = Script().steps.Where(s => s.tur == "surukle" && string.IsNullOrEmpty(s.secim)).GroupBy(s => s.slot);
             foreach (var slot in steps)
             {
                 var level = levels.Levels[slot.Key - 1];
@@ -233,7 +234,7 @@ namespace ReverseSolver.Core.Tests
             Assert.That(script.ForSlot(1, false).Count, Is.EqualTo(3));
             foreach (int slot in new[] { 3, 6, 10, 14 })
             {
-                Assert.That(script.ForSlot(slot, true).Count, Is.EqualTo(1));
+                Assert.That(script.ForSlot(slot, true).Count, Is.EqualTo(3));   // PM_126 §5: the lesson in three steps
                 Assert.That(script.ForSlot(slot, false), Is.Empty);
             }
         }

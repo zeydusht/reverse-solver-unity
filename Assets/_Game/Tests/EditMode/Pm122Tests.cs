@@ -18,6 +18,7 @@ namespace ReverseSolver.Core.Tests
             public string Name => "t";
             public bool Initialized => Init;
             public event Action<string, string, double, string> Revenue { add { } remove { } }
+            public event Action<string, string> LoadFailed { add { } remove { } }
             void IAdNetwork.Init(Action<string> attStatus) => attStatus?.Invoke("denied");
             public bool IsReady(bool rewarded) => Ready;
             public void Show(bool rewarded, string placement, Action<AdResult, string> done)

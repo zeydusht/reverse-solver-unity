@@ -49,7 +49,7 @@ namespace ReverseSolver.Core.Tests
                 Assert.That(Peak(c), Is.EqualTo(p0).Within(.5f), $"carpma-a{n}: the same peak");
                 Assert.That(c.length, Is.EqualTo(l0).Within(.005f), $"carpma-a{n}: the same length");
             }
-            Assert.That(20 * Mathf.Log10(GameRoot.ExitLevel), Is.EqualTo(-1f).Within(.05f), "the slide 1 dB down");
+            Assert.That(20 * Mathf.Log10(GameRoot.ExitLevel), Is.EqualTo(-3f).Within(.05f), "the slide 1 dB down (PM_102), 2 dB more (PM_126 §14)");
             Assert.That(GameRoot.KnockGap, Is.InRange(.1f, .25f));
         }
 

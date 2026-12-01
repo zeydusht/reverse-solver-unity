@@ -329,8 +329,10 @@ namespace ReverseSolver.Presentation
 
         /* Called every frame while a drag is active: the piece sits exactly at
            the finger (no smoothing), lifted, with the blocking piece glowing. */
+        static readonly Unity.Profiling.ProfilerMarker MShow126 = new Unity.Profiling.ProfilerMarker("RS.ShowDrag"), MEnd126 = new Unity.Profiling.ProfilerMarker("RS.EndDrag"), MBoardEvent126 = new Unity.Profiling.ProfilerMarker("RS.BoardEvent");   // PM_126 §18
         public void ShowDrag(DragModel drag)
         {
+            using var _m126 = MShow126.Auto();
             if (!drag.Active || !_pieces.TryGetValue(drag.Piece, out var pv)) return;
             if (_dragged != drag.Piece)
             {
@@ -538,8 +540,10 @@ namespace ReverseSolver.Presentation
         public const float ChainFarShare = .3f;
         /* PM_105: a chained pair passes home on the way back by at most this (cells; PM_94's lastik 2 rule). */
         public const float ChainOver = .06f;
-        /* PM_105: a chained pair with no room squashes where it stands (its limit is the contact), no 8 % nudge in. */
-        public const float ChainNudge = .01f;
+        /* PM_105: a chained pair with no room squashed where it stood (.01 of a cell in); PM_126 §16 (Zeyd: "a chained
+           piece that sticks does no rubber like the others"): it is nudged in like a single piece (8 %), each cell
+           squashing about its own edge (ChainPerCell keeps the far end from flying). */
+        public const float ChainNudge = .08f;
 
         /* PM_105: per cell of a chained pair, how much of the knock's squash it takes: 1 for the cell that touches
            (the blocker's, else the one furthest along dir), ChainFarShare for the other. Null for a single cell. */
@@ -706,6 +710,7 @@ namespace ReverseSolver.Presentation
 
         public void EndDrag(int piece, DragRelease result, Dir dir, int travelCells, bool autoSlide = false)
         {
+            using var _m126 = MEnd126.Auto();
             SetBlocker(-1);
             if (_ropes.TryGetValue(piece, out var rope) && rope != null) rope.Kick();
             _dragged = -1;
@@ -925,6 +930,7 @@ namespace ReverseSolver.Presentation
 
         void OnEvent(GameEvent e)
         {
+            using var _m126b = MBoardEvent126.Auto();   // PM_126 §18
             if (_juice != null)
             {
                 _pieces.TryGetValue(e.Piece, out var piece);

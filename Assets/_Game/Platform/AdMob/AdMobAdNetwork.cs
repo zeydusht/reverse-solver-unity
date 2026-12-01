@@ -31,24 +31,30 @@ namespace ReverseSolver.Platform
         int _rewardedRetry, _interstitialRetry;
         string _att = "not_asked", _consent = "-";
 
-        public string Name => "AdMob";
+        /* PM_126 §17: the ad rows' network column says which units: admob_test (Google's test units) or admob. */
+        public string Name => _keys.Test ? "admob_test" : "admob";
         public bool Initialized { get; private set; }
         public event Action<string, string, double, string> Revenue;
+        public event Action<string, string> LoadFailed;
 
 #if UNITY_IOS && !UNITY_EDITOR
         [DllImport("__Internal")] static extern int RS_AttStatus();
         [DllImport("__Internal")] static extern void RS_AttRequest();
         [DllImport("__Internal")] static extern int RS_AttAnswered();
         [DllImport("__Internal")] static extern string RS_Idfa();
+        [DllImport("__Internal")] static extern int RS_IsSandbox();   // PM_126 §17: Plugins/iOS/RSApp.mm
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
         {
             var t = Resources.Load<TextAsset>("ads");
-            var keys = AdKeys.Choose(t != null ? t.text : null, Debug.isDebugBuild, AdKeys.TestDevice);
+            // PM_126 §17 (QA_TURU_2 §1): a TestFlight install (sandbox receipt) takes Google's test ad units like a test
+            // device; the same binary from the App Store takes the real ones. The store build's own check (no test id
+            // in ads.json, IosBuild) stays: the test units are Google's constants, chosen here at run time.
+            var keys = AdKeys.Choose(t != null ? t.text : null, Debug.isDebugBuild, AdKeys.TestDevice || RS_IsSandbox() == 1);
             if (keys == null) { Debug.Log("[ads] AdMob: Resources/ads.json yok ya da okunamadı, reklam yok"); return; }
             Ads.Network = new AdMobAdNetwork(keys);
-            Debug.Log($"[ads] AdMob: {(keys.Test ? "Google test kimlikleri" : "gerçek kimlikler")} (build {keys.Build}, test cihazı {AdKeys.TestDevice})");
+            Debug.Log($"[ads] AdMob: {(keys.Test ? "Google test kimlikleri" : "gerçek kimlikler")} (build {keys.Build}, test cihazı {AdKeys.TestDevice}, TestFlight {RS_IsSandbox() == 1})");
         }
 #else
         static int RS_AttStatus() => 3;
@@ -138,7 +144,7 @@ namespace ReverseSolver.Platform
             _rewarded?.Destroy(); _rewarded = null;
             RewardedAd.Load(_keys.Rewarded, new AdRequest(), (ad, error) => Main.Run(() =>
             {
-                if (error != null || ad == null) { Debug.Log($"[ads] ödüllü yüklenemedi: {error?.GetMessage()}"); Retry(true); return; }
+                if (error != null || ad == null) { Debug.Log($"[ads] ödüllü yüklenemedi: {error?.GetMessage()}"); LoadFailed?.Invoke("load_rewarded", ErrorJson(error)); Retry(true); return; }
                 _rewardedRetry = 0; _rewarded = ad;
                 ad.OnAdPaid += v => Main.Run(() => Paid(_rewardedPlacement, ad.GetResponseInfo(), v));
                 ad.OnAdFullScreenContentClosed += () => Main.Run(() =>
@@ -156,12 +162,27 @@ namespace ReverseSolver.Platform
             _interstitial?.Destroy(); _interstitial = null;
             InterstitialAd.Load(_keys.Interstitial, new AdRequest(), (ad, error) => Main.Run(() =>
             {
-                if (error != null || ad == null) { Debug.Log($"[ads] geçiş yüklenemedi: {error?.GetMessage()}"); Retry(false); return; }
+                if (error != null || ad == null) { Debug.Log($"[ads] geçiş yüklenemedi: {error?.GetMessage()}"); LoadFailed?.Invoke("load_interstitial", ErrorJson(error)); Retry(false); return; }
                 _interstitialRetry = 0; _interstitial = ad;
                 ad.OnAdPaid += v => Main.Run(() => Paid(_interstitialPlacement, ad.GetResponseInfo(), v));
                 ad.OnAdFullScreenContentClosed += () => Main.Run(() => { Finish(ref _interstitialDone, AdResult.Closed, null); LoadInterstitial(); });
                 ad.OnAdFullScreenContentFailed += e => Main.Run(() => { Finish(ref _interstitialDone, AdResult.Failed, e?.GetMessage()); LoadInterstitial(); });
             }));
+        }
+
+        /* PM_126 §17 (QA_TURU_2 §1: no ad ever loaded and the reason was not recorded): a load error as the ad_failed
+           row's value, {"code":3,"domain":"com.google.admob","msg":"No fill."} (the message cut at 120). */
+        static string ErrorJson(LoadAdError e)
+        {
+            int code = -1; string domain = "", msg = "no ad";
+            try { if (e != null) { code = e.GetCode(); domain = e.GetDomain() ?? ""; msg = e.GetMessage() ?? ""; } } catch (Exception) { }
+            return LoadErrorJson(code, domain, msg);
+        }
+
+        public static string LoadErrorJson(int code, string domain, string msg)
+        {
+            if (msg != null && msg.Length > 120) msg = msg.Substring(0, 120);
+            return new ReverseSolver.Core.Json.JsonWriter().BeginObject().Field("code", code).Field("domain", domain ?? "").Field("msg", msg ?? "").EndObject().ToString();
         }
 
         /* ad_shown's revenue: AdMob's value in micros of the account's currency, in whole units. */

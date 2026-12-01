@@ -39,6 +39,7 @@ namespace ReverseSolver.Presentation
             P21WinView.Chest83 = _slSet && !save.Chest83Given(_session.Level.Number)
                 ? ChestEconomy.Plan(_session.Level, Live.Config, save.BoosterStock(), () => Random.value) : null;
             P21WinView.DoubleOffer = OfferDoubleGold81;      // PM_81 R2
+            P21WinView.Unlock126 = _slSet && !StartCards126 ? NextUnlock126() : null;   // PM_126 §7 (the &kazan=1 preview too)
             P21WinView.DoubleWatch = WatchDoubleGold81;
             // PM_96 §4-5: the fanfare starts with the screen, on its second frame (the level's music cut in .15 s, the
             // lobby's back after it); the screen's events follow its beats
@@ -51,19 +52,43 @@ namespace ReverseSolver.Presentation
                     _inventory.Apply(_session); RefreshPlaying();
                 }, () => { _win21?.Destroy(); _win21 = null; _winPreview21 = false; if (!CorridorToMenu75()) ShowMenu(); });   // PM_75: the corridor back
         }
+        System.Collections.IEnumerator DestroyWinLater126(P21WinView win, float seconds)
+        {
+            yield return new WaitForSecondsRealtime(seconds);
+            win.Destroy();
+        }
+
+        /* PM_126 §7: the booster the next level brings (its unlock level is the next level's number), or null. */
+        Booster? NextUnlock126()
+        {
+            if (_index + 1 >= _set.Levels.Count) return null;
+            var next = _set.Levels[_index + 1];
+            if (next.Unlock == null) return null;
+            foreach (var b in BoosterExt.All)
+                if (next.Unlock.TryGetValue(b.Id(), out int at) && at == next.Number) return b;
+            return null;
+        }
+
         void NextWin21()
         {
             bool preview = _winPreview21;
-            _win21?.Destroy(); _win21 = null; _winPreview21 = false;
-            if (preview) { Layout(); return; }
+            // PM_126 §11 (Zeyd: after "Level 6" the finished, empty board showed for a moment, then the corridor): the
+            // win screen stays on until the corridor (or the next level) is built on the same frame; it went first
+            // and the empty board was drawn while the ad rule decided.
+            var win = _win21; _win21 = null; _winPreview21 = false;
+            if (preview) { win?.Destroy(); Layout(); return; }
             // PM_81: the last level won: "New paintings are on the way!"; otherwise the interstitial when due (I1), then
             // the corridor to the next painting and the slow dive (PM_75)
-            if (_index + 1 >= _set.Levels.Count) { ShowFinale81(); return; }
+            if (_index + 1 >= _set.Levels.Count) { win?.Destroy(); ShowFinale81(); return; }
             _diving = true;   // no input while the ad decides
             AfterWinAd81(() =>
             {
                 _diving = false;
-                if (!CorridorToNext75()) StartLevel(_index + 1);
+                bool corridor = CorridorToNext75();
+                // the corridor fades in over its first .12 s (CorridorTransition.FadeIn): the win screen stays under it
+                // till then (it was the empty board that showed through)
+                if (corridor && win != null) StartCoroutine(DestroyWinLater126(win, .2f)); else win?.Destroy();
+                if (!corridor) StartLevel(_index + 1);
             });
         }
 

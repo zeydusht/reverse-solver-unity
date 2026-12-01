@@ -123,6 +123,9 @@ namespace ReverseSolver.Presentation
             if (_bar == null || _session == null) return;
             int key = (TutorialActive ? 1 : 0) + (_session.FreeUse == Booster.Wand ? 2 : 0) + (_session.IsOver ? 4 : 0);
             if (!_wandIdleDirty && key == _wandIdleKey) return;
+            // PM_126 §18: not while a piece is held or still flying: the test's garbage and its collection would land
+            // on the slide's frames (the stutter); a moment later, when the board is still
+            if (_wandIdleDirty && key == _wandIdleKey && (_drag != null && _drag.Active || _board != null && Time.unscaledTime < _board.FlyingUntil + .15f)) return;
             _wandIdleDirty = false; _wandIdleKey = key;
             bool idle = P21Boosters && !TutorialActive && _session.FreeUse != Booster.Wand && _session.IsUnlocked(Booster.Wand) &&
                         !_session.IsOver && !_session.WandCanHelp();

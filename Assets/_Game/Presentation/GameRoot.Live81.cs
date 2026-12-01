@@ -103,6 +103,7 @@ namespace ReverseSolver.Presentation
             if (!fake && (!_progress.Won(1) || _card != null || _profileCard != null || _diving || _win21 != null ||
                 _continuePanel != null || _celebration != null || _corridor != null || _awaitingName)) return;
             _adsAsked = true;
+            Ads.Hook();   // PM_126 §17: load failures reported from the first try
             Ads.Network.Init(status => SlTelemetry.Emit("att_status", value: status));
         }
 

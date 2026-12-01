@@ -186,7 +186,8 @@ namespace ReverseSolver.Presentation
         void TickHint84()
         {
             if (_hint84LineUntil >= 0 && Time.unscaledTime >= _hint84LineUntil) RemoveHintLine84();
-            if (!HintLevel84 || _session == null || _session.IsOver || _board == null || _diving) { ClearHint84(); return; }
+            // PM_126 §5: no idle hint while a lesson step shows its own hand (its arrow lay over the lesson)
+            if (!HintLevel84 || _session == null || _session.IsOver || _board == null || _diving || TutorialActive) { ClearHint84(); _guideIdleAt82 = Time.unscaledTime; return; }
             bool dragging = _drag != null && _drag.Active;
             if (dragging) { _guideIdleAt82 = Time.unscaledTime; ClearHint84(); return; }
             if (_hint84 != null && !_session.Board.IsPresent(_hint84.Piece)) ClearHint84();

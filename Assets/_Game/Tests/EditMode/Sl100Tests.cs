@@ -51,7 +51,7 @@ namespace ReverseSolver.Core.Tests
                 var l = set.Levels[slot - 1];
                 Assert.AreEqual(kind, l.Lesson, $"lesson {slot}");
                 CollectionAssert.AreEquivalent(new[] { kind }, Kinds(l), $"lesson {slot} shows its obstacle alone");
-                Assert.IsNotNull(l.Intro, $"lesson {slot} card");
+                // PM_126 §5: no reading card any more (the lesson is played); the new small levels have none
             }
             // nothing appears before its lesson
             for (int s = 1; s <= 100; s++)

@@ -37,7 +37,11 @@ namespace ReverseSolver.Presentation
 
         /* The start card on sl100: lessons, booster intros and the generic slots as before; a hard level gets the
            short ribbon instead of a card. */
-        static bool SlIntro82(LevelData l, bool generic) => !l.Hard && Screens.HasIntro(l, generic);
+        /* PM_126 §5 and §7 (Zeyd: "teach by playing, not reading"): no card at a level's start on sl100: the obstacle
+           lessons play on the board (tutorial.json) and a new booster is announced on the win screen before it
+           (P21WinView.Unlock126); &kartlar=1 brings the old cards back. */
+        public static bool StartCards126;
+        static bool SlIntro82(LevelData l, bool generic) => StartCards126 && !l.Hard && Screens.HasIntro(l, generic);
 
         // ---- the hard ribbon ----
 

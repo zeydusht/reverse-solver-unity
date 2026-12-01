@@ -8,7 +8,7 @@
 APPLE_ID="zeydtekin12@gmail.com"
 TEAM_ID="9X55V64NRR"
 BUNDLE_ID="com.zeydtekin.reversesolver"
-VERSION="1.0.0"; BUILD="11"
+VERSION="1.0.0"; BUILD="12"
 MIN_XCODE=26                      # Apple: 28 Nisan 2026'dan beri yuklemeler Xcode 26 + iOS 26 SDK ile
 ZIP="$HOME/Downloads/ReverseSolver-iOS-$VERSION-$BUILD.zip"
 PROFILE="$HOME/Downloads/RS_AppStore.mobileprovision"   # istege bagli; yoksa Xcode'un sectigi profil kullanilir

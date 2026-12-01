@@ -55,22 +55,28 @@ namespace ReverseSolver.Presentation
             // PM_107 §D6: the ones not chosen sat in the old turquoise disc and ring: a navy disc with a thin gold ring
             bool plain = !selected && MenuUi.T48;
             if (plain)
+            {
                 ShapeView.Create(root, "avatar-plate", Vector2.one * size, 3, order).Radius(size / 2)
                     .Fill(Draw.Hex("#234670")).Stroke(Draw.Hex("#E3B54E"), 3).transform.localPosition = Draw.W(c);
-            else MenuUi.Sprite(root, "avatar-disc", c, Vector2.one * size, order);
-            float fig = size * (plain ? .9f : 1);
+                AvatarBadge.Figure(root, index, c, size - 6, order + 1);   // PM_126 §1: the same share of the opening
+                return;
+            }
+            // PM_126 §1 (Zeyd: the disc did not fill the gold ring, a gap and a shift): `size` is the ring's opening;
+            // the disc fills it, the Jiggle sits on its centre, the gold ring's own opening is that size
+            if (selected && Art.Get(AvatarBadge.GoldRing) != null)
+            {
+                AvatarBadge.Full(root, index, c, size, order);
+                // the tick on the gold band at 45° (the band's middle is ~.58 of the opening from the centre)
+                MenuUi.Sprite21(root, "check-badge", c + Vector2.one * (size * .45f), Vector2.one * (size * 44 / 180), order + 3);
+                return;
+            }
+            MenuUi.Sprite(root, "avatar-disc", c, Vector2.one * size, order);
+            float fig = size;
             var figure = MenuUi.Sprite21(root, "avatar-" + Colors[index] + "-round", c, Vector2.one * fig, order + 1);
             if (figure != null) figure.transform.localPosition = Draw.W(c + Art.RoundAvatarMassNudge * fig);   // PM_124: the mass centred
-            // PM_89 §3: the chosen one in Codex's thick gold ring with its soft light (its hole is 144 of 220 px)
-            // PM_124: the ring's hole sits at (.486, .509) of its picture (measured: x 33..181, y 38..186 of 220): the
-            // ring moved so the hole is round the disc
-            float ringSize = size * 220 / 140;
-            var ring = selected ? Art.Place(root, Key89 + "avatar_ring_gold", Vector2.one * ringSize, order + 2) : null;
-            if (ring != null) ring.transform.localPosition = Draw.W(c + new Vector2(.014f, -.009f) * ringSize);
-            else if (!plain) MenuUi.Sprite21(root, selected ? "avatar-ring-selected" : "avatar-ring", c, Vector2.one * size, order + 2);
-            // PM_124: the tick on the gold band at 45° (the band's middle is ~.66 of the size from the centre)
+            MenuUi.Sprite21(root, selected ? "avatar-ring-selected" : "avatar-ring", c, Vector2.one * size, order + 2);
             if (selected)
-                MenuUi.Sprite21(root, "check-badge", c + Vector2.one * (size * (ring != null ? .47f : .40f)), Vector2.one * (size * 44 / 180), order + 3);
+                MenuUi.Sprite21(root, "check-badge", c + Vector2.one * (size * .40f), Vector2.one * (size * 44 / 180), order + 3);
         }
 
         /* PM_89 §3 (Zeyd: the bar at the bottom still very bad): the Achievements screen's bar (a cream groove, a gold

@@ -24,6 +24,8 @@ namespace ReverseSolver.Presentation
         /* placement, network, revenue in USD (AdMob OnAdPaid: micros / 1e6), its precision (PM_118: Precise, Estimated,
            PublisherProvided or Unknown). */
         event Action<string, string, double, string> Revenue;
+        /* PM_126 §17: an ad could not load (placement load_rewarded / load_interstitial, the error as short JSON). */
+        event Action<string, string> LoadFailed;
         /* The hidden test menu: the network's inspector (AdMob's Ad Inspector), its privacy choices, a line about it. */
         void ShowDebugger();
         void ShowPrivacyOptions();
@@ -166,6 +168,7 @@ namespace ReverseSolver.Presentation
                 {
                     Showing = false;
                     AudioListener.pause = false;
+                    DeviceInfo.AudioAmbient();   // PM_126 §13: the ad may have left the session in Playback
                     if (r == AdResult.Failed) Fire("ad_failed", AdPlacements.Name(p), Network.Name, value: error, at: at);
                     else if (r == AdResult.Rewarded || r == AdResult.Closed) Fire("ad_shown", AdPlacements.Name(p), Network.Name, at: at);
                     done(r);
@@ -186,7 +189,11 @@ namespace ReverseSolver.Presentation
             if (Network == null || ReferenceEquals(_hooked, Network)) return;
             _hooked = Network;
             Network.Revenue += Paid;
+            Network.LoadFailed += (placement, error) => Fire("ad_failed", placement, Network?.Name, value: error);   // PM_126 §17
         }
+
+        /* PM_126 §17: hooked as soon as the network starts (load failures come before any show). */
+        public static void Hook() => HookRevenue();
 
         static void Paid(string placement, string network, double revenue, string precision) =>
             Fire("ad_paid", placement, network, revenue, string.IsNullOrEmpty(precision) ? "Unknown" : precision,
@@ -205,6 +212,9 @@ namespace ReverseSolver.Presentation
         public string Name => "fake";
         public bool Initialized { get; private set; }
         public event Action<string, string, double, string> Revenue;
+#pragma warning disable CS0067   // the fake network never fails to load
+        public event Action<string, string> LoadFailed;
+#pragma warning restore CS0067
         public void Init(Action<string> attStatus) { Initialized = true; attStatus?.Invoke("not_applicable"); }
         public bool IsReady(bool rewarded) => true;
         public void ShowDebugger() => Debug.Log("[ads] fake network: no debugger");

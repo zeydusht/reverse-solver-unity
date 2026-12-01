@@ -161,8 +161,12 @@ namespace ReverseSolver.Presentation
             _lastLeft = n; _left.Text = n.ToString();
         }
 
+        /* PM_126 §8 (Zeyd: "No limit" on level 1 and the lessons): the clock shows the level's time, held while the
+           lesson holds it (the session's clock does not tick then); "No limit" only with &sinirsiz=1 (as before). */
+        public static bool NoLimitText = false;
         public void PauseTutorialTime()
         {
+            if (!NoLimitText) return;
             _untimed = true;
             _clock.SizePt = 17 * _scale;
             _clock.Text = Lang.T("No limit", "Sınırsız");

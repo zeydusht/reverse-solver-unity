@@ -1105,6 +1105,124 @@ namespace ReverseSolver.PlayMode.Tests
             Assert.That(Pointer.current, Is.SameAs(_mouse));
         }
 
+        /* PM_126 §18 (QA_TURU_2 §2: "it stutters"): in the editor, level 8 (34 pieces: locks, a chain) played out by
+           its solution with swipes and a jam now and then, the camera drawing into a 1179 x 2556 target (the iPhone's
+           3x pixels), 60 FPS asked. Every frame's profiler hierarchy (ProfilerDriver) read back: each marker's own
+           time and managed allocations summed, the frames over 20 ms and their dearest markers. The table goes to
+           docs/art/pm126/perf_editor.txt. Category Perf: not in the ordinary runs. */
+        [UnityTest, Category("Perf"), Timeout(900000)]
+        public IEnumerator Pm126SlideCosts()
+        {
+#if UNITY_EDITOR
+            int keepFps = Application.targetFrameRate;
+            Application.targetFrameRate = 60;
+            _host.Links = "c=sl1&kaynak=live&test=1&lang=tr&lv=8";
+            _host.Store = new MemoryStore();
+            new SaveData(_host.Store, () => "seed").SetPlayer("QA");
+            yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
+            yield return WaitFor(() => Board != null && Board.Session.Level.Number == 8, "level 8");
+            var target = new RenderTexture(1179, 2556, 24);
+            foreach (var cam in Camera.allCameras) cam.targetTexture = target;
+            yield return new WaitForSecondsRealtime(1.5f);
+            var board = Board; var session = board.Session;
+            var self = new System.Collections.Generic.Dictionary<string, double>();
+            var gcBy = new System.Collections.Generic.Dictionary<string, double>();
+            var calls = new System.Collections.Generic.Dictionary<string, int>();
+            var frames = new System.Collections.Generic.List<(float ms, float gcKb, string top)>();
+            var skip = new System.Collections.Generic.HashSet<string> { "EditorLoop", "Idle", "WaitForTargetFPS", "Gfx.WaitForPresentOnGfxThread", "Gfx.WaitForGfxCommandsFromMainThread",
+                "Semaphore.WaitForSignal", "PlayerLoop", "Main Thread", "ProfilerDriver.GetHierarchyFrameDataView" };
+            UnityEditorInternal.ProfilerDriver.ClearAllFrames();
+            UnityEngine.Profiling.Profiler.enabled = true;
+            UnityEditorInternal.ProfilerDriver.enabled = true;
+            UnityEditorInternal.ProfilerDriver.profileEditor = false;
+            int read = UnityEditorInternal.ProfilerDriver.lastFrameIndex;
+            bool running = true;
+            void ReadFrames()
+            {
+                int last = UnityEditorInternal.ProfilerDriver.lastFrameIndex - 1;   // the newest may still be filling
+                for (int f = Math.Max(read + 1, UnityEditorInternal.ProfilerDriver.firstFrameIndex); f <= last; f++)
+                {
+                    using (var v = UnityEditorInternal.ProfilerDriver.GetHierarchyFrameDataView(f, 0, UnityEditor.Profiling.HierarchyFrameDataView.ViewModes.MergeSamplesWithTheSameName,
+                        UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime, false))
+                    {
+                        if (v == null || !v.valid) continue;
+                        double best = 0; string top = ""; double gcFrame = 0;
+                        var stack = new System.Collections.Generic.Stack<int>(); stack.Push(v.GetRootItemID());
+                        var kids = new System.Collections.Generic.List<int>();
+                        while (stack.Count > 0)
+                        {
+                            int id = stack.Pop();
+                            string name = v.GetItemName(id);
+                            double t = v.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime);
+                            double g = v.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnGcMemory) / 1024.0;
+                            int n = (int)v.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnCalls);
+                            if (id != v.GetRootItemID() && !skip.Contains(name))
+                            {
+                                self[name] = (self.TryGetValue(name, out var s0) ? s0 : 0) + t;
+                                gcBy[name] = (gcBy.TryGetValue(name, out var g0) ? g0 : 0) + g;
+                                calls[name] = (calls.TryGetValue(name, out var c0) ? c0 : 0) + n;
+                                gcFrame += g;
+                                if (t > best) { best = t; top = $"{name} {t:0.0} ms"; }
+                            }
+                            v.GetItemChildren(id, kids);
+                            foreach (int k in kids) stack.Push(k);
+                        }
+                        frames.Add((v.frameTimeMs, (float)gcFrame, top));
+                    }
+                    read = f;
+                }
+            }
+            IEnumerator Sample() { while (running) { ReadFrames(); yield return null; } }
+            var root = UnityEngine.Object.FindAnyObjectByType<GameRoot>();
+            var sampler = root.StartCoroutine(Sample());
+            int moves = 0;
+            foreach (var m in session.Level.Solution)
+            {
+                if (session.IsOver) break;
+                if (!session.Board.IsPresent(m.Piece) || session.NailAt(m.Piece) > 0) continue;
+                if (moves % 4 == 1)
+                    foreach (var d in new[] { Dir.U, Dir.D, Dir.L, Dir.R })
+                        if (d != m.Dir && !session.Probe(m.Piece, d).Exit) { yield return Swipe(board, m.Piece, d); yield return new WaitForSecondsRealtime(.5f); break; }
+                yield return Swipe(board, m.Piece, m.Dir);
+                yield return new WaitForSecondsRealtime(.45f);
+                if (++moves >= 24) break;
+            }
+            yield return null; yield return null;
+            ReadFrames();
+            running = false;
+            root.StopCoroutine(sampler);
+            UnityEditorInternal.ProfilerDriver.enabled = false;
+            UnityEngine.Profiling.Profiler.enabled = false;
+            foreach (var cam in Camera.allCameras) if (cam.targetTexture == target) cam.targetTexture = null;
+            target.Release();
+            Application.targetFrameRate = keepFps;
+            int nf = Math.Max(1, frames.Count);
+            var sorted = self.OrderByDescending(k => k.Value).Take(45).ToList();
+            var ms = frames.Select(f => f.ms).OrderBy(x => x).ToList();
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine($"PM_126 §18 editör ölçümü: kamera 1179x2556 hedefe çiziyor (ekran {Screen.width}x{Screen.height}), 60 FPS istendi, bölüm 8 ({session.Level.Pieces.Count} parça), {moves} hamle + takılmalar, {frames.Count} kare");
+            if (ms.Count > 0)
+                sb.AppendLine($"kare: ort {ms.Average():0.0} ms, p95 {ms[(int)(ms.Count * .95f)]:0.0} ms, en uzun {ms.Last():0.0} ms, 20 ms üstü {frames.Count(f => f.ms > 20)} kare, 33 ms üstü {frames.Count(f => f.ms > 33)}");
+            sb.AppendLine($"yönetilen bellek (GC.Alloc) kare başına: ort {frames.Average(f => f.gcKb):0.00} KB, en çok {(frames.Count > 0 ? frames.Max(f => f.gcKb) : 0):0.0} KB");
+            sb.AppendLine();
+            sb.AppendLine("kendi süresi ms/kare | çağrı/kare | GC KB/kare | işaretçi");
+            foreach (var k in sorted)
+                sb.AppendLine($"{k.Value / nf,8:0.000} | {(double)calls[k.Key] / nf,7:0.0} | {gcBy[k.Key] / nf,7:0.00} | {k.Key}");
+            sb.AppendLine();
+            sb.AppendLine("en çok bellek ayıranlar (GC KB/kare):");
+            foreach (var k in gcBy.Where(k => k.Value > 0).OrderByDescending(k => k.Value).Take(12)) sb.AppendLine($"{k.Value / nf,7:0.00} | {k.Key}");
+            sb.AppendLine();
+            sb.AppendLine("20 ms üstü kareler (en uzun 15): süre | GC KB | en pahalı işaretçi");
+            foreach (var f in frames.Where(f => f.ms > 20).OrderByDescending(f => f.ms).Take(15)) sb.AppendLine($"{f.ms,6:0.0} ms | {f.gcKb,6:0.0} | {f.top}");
+            System.IO.Directory.CreateDirectory("docs/art/pm126");
+            System.IO.File.WriteAllText("docs/art/pm126/perf_editor.txt", sb.ToString());
+            Debug.Log("[perf126] " + sb.ToString().Split('\n')[1]);
+            Assert.That(frames.Count, Is.GreaterThan(100));
+#else
+            yield break;
+#endif
+        }
+
         sealed class LocalHost : IHost
         {
             public string Booster;

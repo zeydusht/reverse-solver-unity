@@ -60,8 +60,23 @@ namespace ReverseSolver.Presentation
                     bg.sprite = art;
                     bg.sortingOrder = order - 2;
                     float k = Mathf.Max(screen.x / art.rect.width, screen.y / art.rect.height);
+                    float cyImage = screen.y / 2;
+                    // PM_126 §3 (Zeyd: "the picture is nearer and shifted left; more of the room showed before"): the
+                    // cover fit is set by the height on a tall phone screen (the app's full 844 pt; Safari's shorter
+                    // window was set by the width). With the menu's room (Codex's plate reaches 128 px above the
+                    // picture and 64 below) the fit only has to cover the screen with the plate: ~11 % less zoom on
+                    // an iPhone, the picture's centre a little lower so the plate covers both ends. &menukadraj=0: as before.
+                    if (Frame126 && Dive75.Orbit)
+                    {
+                        float kPlate = Mathf.Max(screen.x / art.rect.width, screen.y / (art.rect.height + PlateAbove + PlateBelow));
+                        if (kPlate < k)
+                        {
+                            k = kPlate;
+                            cyImage = Mathf.Clamp(screen.y / 2, screen.y - (art.rect.height / 2 + PlateBelow) * k, (art.rect.height / 2 + PlateAbove) * k);
+                        }
+                    }
                     bg.transform.localScale = new Vector3(k, k, 1);
-                    bg.transform.localPosition = Draw.W(screen.x / 2, screen.y / 2);
+                    bg.transform.localPosition = Draw.W(screen.x / 2, cyImage);
                     _bg = bg;
                     Task13(screen, safe, nextNumber, order, player, saved, stars, playLabel, hard, levelsButton);
                     return;
@@ -187,6 +202,9 @@ namespace ReverseSolver.Presentation
             }
 
             public const int RoomBelowPages = 20;
+            /* PM_126 §3: the menu's framing from the room's plate (Diorama78.Art: 1728 px tall, the picture at 128). */
+            public static bool Frame126 = true;
+            const float PlateAbove = 128, PlateBelow = 64;
 
             public void UseDiorama(Diorama78.Art art, Vector2 screen)
             {
@@ -269,11 +287,26 @@ namespace ReverseSolver.Presentation
                 float left = Mathf.Max(10, safe.x), right = Mathf.Max(10, safe.z);
                 const float gear = 54, gap = 8, coinW = 104, coinH = 42, plateH = 60;
                 float plateW = w - left - right - gear - coinW - 2 * gap;
-                Sprite(Top75Key("name_plate"), new Vector2(left + plateW / 2, hy), new Vector2(plateW, plateH), order + 2, sliced: true);
-                // the portrait centred in the plate's ring
+                // PM_126 §1 (Zeyd: the avatar does not sit in its ring): the plate is 9-sliced and its ring is in the left
+                // border, which a sliced sprite draws at its own size (64 pt) while the plate is 60 pt tall: the ring came
+                // out 65 x 60 pt, its opening 2 pt right of where the disc was put. Drawn at its own height and scaled
+                // as a whole, the ring stays round and its opening is where RingOf says.
+                var plate = Sprite(Top75Key("name_plate"), new Vector2(left + plateW / 2, hy), new Vector2(plateW, plateH), order + 2, sliced: true);
+                if (plate != null)
+                {
+                    float native = plate.sprite.bounds.size.y;
+                    plate.size = new Vector2(plateW * native / plateH, native);
+                    plate.transform.localScale = Vector3.one * (plateH / native);
+                }
+                // the portrait centred in the plate's ring: the ground fills the opening (tucked under the ring), the
+                // Jiggle at AvatarBadge's share of it
                 var ring = RingOf.TryGetValue(TopOption, out var r) ? r : new Vector2(.5f, .8f);
                 var rc = new Vector2(left + plateH * ring.x, hy);
-                AvatarTile(Root, rc, plateH * ring.y / .8f * .97f, Art.AvatarIndex, order + 3, frame: false, round: true);
+                float hole = plateH * ring.y;
+                ShapeView.Create(Root, "avatarGround", Vector2.one * (hole + AvatarBadge.Tuck), 2, order + 1).Radius((hole + AvatarBadge.Tuck) / 2)
+                    .Radial(Palette.Teal, Vector4.Lerp(Palette.Teal, Palette.TealDark, .5f), Palette.TealDark, new Vector4(.5f, .5f, .75f, .75f))
+                    .transform.localPosition = Draw.W(rc);
+                AvatarBadge.Figure(Root, Art.AvatarIndex, rc, hole, order + 3);
                 float textLeft = left + plateH * (ring.x + ring.y / 2) + 8, textRight = left + plateW - 16, textWidth = textRight - textLeft;
                 var name = TextView.Create(Root, "name", string.IsNullOrEmpty(player) ? Texts.Player : player, 19, Palette.Navy, false,
                     align: TMPro.TextAlignmentOptions.Left, order: order + 4);

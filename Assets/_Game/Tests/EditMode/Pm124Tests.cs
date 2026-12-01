@@ -36,7 +36,7 @@ namespace ReverseSolver.Core.Tests
             foreach (var l in LevelParser.Parse(File.ReadAllText("Assets/_Game/Levels/redesign.json")).Levels) old.Add(l.Id);
             int shared = 0;
             foreach (var l in sl.Levels) if (old.Contains(l.Id)) shared++;
-            Assert.AreEqual(30, shared);
+            Assert.AreEqual(28, shared);   // PM_126 §6: the chain and wall lessons (Z24, Z21) are new small levels
         }
 
         /* Item 7: the phone's language (Turkish: TR, any other: EN) until the player picks one. */
@@ -58,8 +58,9 @@ namespace ReverseSolver.Core.Tests
             Assert.AreEqual(.5f - .471f, Art.RoundAvatarMassNudge.x, .002f);
             Assert.AreEqual(-(.537f - .5f), Art.RoundAvatarMassNudge.y, .002f);
             string j = File.ReadAllText("Assets/_Game/Presentation/Ui/JigglesScreen.cs");
-            StringAssert.Contains("c + new Vector2(.014f, -.009f) * ringSize", j);
-            StringAssert.Contains("size * (ring != null ? .47f : .40f)", j);
+            // PM_126 §1: the ring, the disc and the Jiggle by one rule (AvatarBadge: the ring's opening centred on c)
+            StringAssert.Contains("AvatarBadge.Full(root, index, c, size, order)", j);
+            StringAssert.Contains("c + Vector2.one * (size * .45f)", j);
         }
 
         /* Item 1: the Home page's room (its planes reach far past the page) sits under every page's own scene. */

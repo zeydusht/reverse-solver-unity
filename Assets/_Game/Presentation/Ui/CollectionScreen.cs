@@ -28,11 +28,29 @@ namespace ReverseSolver.Presentation
                 int index = i;
                 bool current = !progress.Won(i) && i == next;
                 bool unlocked = progress.UnlockAll || progress.Won(i) || current;
+                // PM_126 §2 (Zeyd: a locked card looked "not loaded yet": flat blue behind, a gap to the gold frame):
+                // the picture fills the frame's opening (no gap); a locked card is a dark cover (its painting as a
+                // navy silhouette, the texture) with a big gold lock on a navy medallion: plainly shut. The red
+                // corner flag of the hard levels is gone (PM: its meaning was not clear and it told the future).
+                bool t48 = MenuUi.T48;
+                var picSize = t48 ? new Vector2(78, 105) : new Vector2(69, 92);
+                var cover = new Color(.17f, .2f, .3f);
                 var cell = Scroll.Cell(x, y, 67, unlocked
-                    ? t => MenuUi.Painting(t, images, index, new Vector2(0, -5), new Vector2(69, 92), order + 1, thumb: true)
+                    ? t => MenuUi.Painting(t, images, index, new Vector2(0, -5), picSize, order + 1, thumb: true)
+                    : t48 ? t => MenuUi.Painting(t, images, index, new Vector2(0, -5), picSize, order + 1, thumb: true, tint: cover)
                     : (Action<Transform>)null);
-                MenuUi.Sprite(cell, "portrait-placeholder", new Vector2(0, -5), new Vector2(81, 108), order);
-                if (!unlocked) MenuUi.Sprite(cell, "icon-lock", new Vector2(0, -5), Vector2.one * 28, order + 2);
+                if (t48)
+                    ShapeView.Create(cell, "card-ground", new Vector2(79, 106), 2, order).Radius(5).Fill(Draw.Hex("#0B1A33")).transform.localPosition = Draw.W(0, -5);
+                else MenuUi.Sprite(cell, "portrait-placeholder", new Vector2(0, -5), new Vector2(81, 108), order);
+                if (!unlocked && t48)
+                {
+                    ShapeView.Create(cell, "lock-medallion", Vector2.one * 50, 3, order + 2).Radius(25)
+                        .Fill(Draw.Rgba(14 / 255f, 34 / 255f, 68 / 255f, .92f)).Stroke(Draw.Hex("#E3B54E"), 2.5f).transform.localPosition = Draw.W(0, -7);
+                    var lockArt = Art.Place(cell, "yeni/pm89/jiggles/lock_small", Vector2.one * 30, order + 3);
+                    if (lockArt != null) lockArt.transform.localPosition = Draw.W(0, -8);
+                    else MenuUi.Sprite(cell, "icon-lock", new Vector2(0, -7), Vector2.one * 30, order + 3);
+                }
+                else if (!unlocked) MenuUi.Sprite(cell, "icon-lock", new Vector2(0, -5), Vector2.one * 28, order + 2);
                 if (current)
                     ShapeView.Create(cell, "next-highlight", new Vector2(85, 112), 3, order + 2).Radius(8)
                         .Fill(Vector4.zero).Stroke(Draw.Hex("#ffe47e"), 2).transform.localPosition = Draw.W(0, -5);
@@ -43,7 +61,6 @@ namespace ReverseSolver.Presentation
                         .Stroke(current ? Draw.Hex("#FFE47E") : Draw.Hex("#E3B54E"), 3.5f).transform.localPosition = Draw.W(0, -5);
                 else frame = MenuUi.Sprite(cell, "portrait-frame", new Vector2(0, -5), new Vector2(81, 108), order + 3);
                 if (current && frame != null) frame.color = new Color(1, 1, .6f);
-                if (levels[i].Hard) MenuUi.Sprite(cell, "hard-corner-flag", new Vector2(27, -39), new Vector2(27, 30), order + 4);
                 if (current)
                 {
                     float ribbonWidth = Mathf.Min(78, gap - 4);

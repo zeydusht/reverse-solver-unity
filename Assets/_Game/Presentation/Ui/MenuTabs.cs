@@ -134,8 +134,9 @@ namespace ReverseSolver.Presentation
             return new Rect(c - size / 2, size);
         }
 
-        public static void Painting(Transform root, LevelImages images, int index, Vector2 c, Vector2 size, int order, bool thumb = false)
+        public static void Painting(Transform root, LevelImages images, int index, Vector2 c, Vector2 size, int order, bool thumb = false, Color? tint = null)
         {
+            var k = tint ?? Color.white;   // PM_126 §2: a locked card shows its painting as a dark silhouette
             Action<Texture2D> show = tex =>
             {
                 if (root == null || tex == null) return;
@@ -147,8 +148,8 @@ namespace ReverseSolver.Presentation
                 r.sprite = sp;
                 r.sortingOrder = order;
                 r.gameObject.AddComponent<MenuPainting>().Owned = sp;
-                r.color = new Color(1, 1, 1, 0);
-                Tweens.Run(r, .25f, t => { if (r != null) r.color = new Color(1, 1, 1, t * t * (3 - 2 * t)); });
+                r.color = new Color(k.r, k.g, k.b, 0);
+                Tweens.Run(r, .25f, t => { if (r != null) r.color = new Color(k.r, k.g, k.b, t * t * (3 - 2 * t)); });
             };
             string name = $"painting-{index + 1:00}";
             var pic = images.Get(thumb ? LevelImages.ThumbOf(name) : name, show);   // PM_107 §D2: the grid's cards from thumbnails
