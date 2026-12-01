@@ -128,7 +128,7 @@ Tarih: 1–2 Aralık 2026. Dal: `magaza-1.0`.
 - Dersin konusu dışında engel yok. Süre parça başına ≥3 sn.
 - **Kimlik:** Yeni ve kalıcı (L126C, L126W).
 - **İçerik:** sl100 `sl100-20261201-2006-7946c0` olarak dışa aktarıldı. Gömülü yedek (`Assets/Resources/Live`) güncellendi.
-- **⚠ `live/` yayını yapılamadı:** PM onayı `--onay "PM_126 ders slotları"` ile `Tools/yayin/live_yayinla.py` çalıştırıldı, ama Claude Code'un otomatik izin denetimi canlı içeriğe gönderimi durdurdu. Zeyd'in izni gerekiyor (özet mesajda).
+- **`live/` yayını:** İlk deneme Claude Code'un otomatik izin denetimine takıldı. Zeyd 2 Aralık'ta izin verdi ve yayınlandı (gh-pages `315b0cfd`, `sl100-20261201-2006-7946c0`). Canlıda 7 = L126C, 21 = L126W, `baslangic_altin` 500; `magaza/`'da resimleriyle açıldığı görüldü.
 
 ### 7. Yeni booster duyurusu
 ![booster](booster_karti_once_sonra.png)
