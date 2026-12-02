@@ -59,8 +59,11 @@ namespace ReverseSolver.Presentation
         LevelSet LiveSet()
         {
             string json = null;
-            _gen1Set = _gen2Set = false;
-            if (Host.Current.Query("set") == "gen1" && gen1 != null && !string.IsNullOrEmpty(gen1.text)) { json = gen1.text; _gen1Set = true; }
+            _gen1Set = _gen2Set = _korSetM1 = _gen3SetM1 = false;
+            // PM_MODEL_1: gen3 as gen2 (41-50 by slot); kor as gen1 (no guide, no hints) with ids and no boosters
+            if (SetLinkM1 == "gen3" && gen3 != null && !string.IsNullOrEmpty(gen3.text)) { json = gen3.text; _gen1Set = _gen2Set = _gen3SetM1 = true; }
+            else if (SetLinkM1 == "kor" && kor != null && !string.IsNullOrEmpty(kor.text)) { json = kor.text; _gen1Set = _korSetM1 = true; }
+            else if (Host.Current.Query("set") == "gen1" && gen1 != null && !string.IsNullOrEmpty(gen1.text)) { json = gen1.text; _gen1Set = true; }
             else if (Gen2Link120 && gen2 != null && !string.IsNullOrEmpty(gen2.text)) { json = gen2.text; _gen1Set = _gen2Set = true; }
             else if (Live.Active) json = Live.Content?.LevelsJson;
             else if (Host.Current.Query("set") == "sl100" || DefaultSl82()) json = Resources.Load<TextAsset>("Live/levels")?.text;
@@ -83,17 +86,42 @@ namespace ReverseSolver.Presentation
 
         static bool Gen2Link120 => Host.Current.Query("set") == "gen2";
 
+        // ---- PM_MODEL_1: the blind test (?set=kor) and gen3 (?set=gen3) ----
+        bool _korSetM1, _gen3SetM1;
+        static string SetLinkM1 => Host.Current.Query("set");
+
+        /* kor names a level by its id (K049A: Zeyd's note goes with it); the others "Level N". */
+        string LevelTitleM1 => _korSetM1 ? _session.Level.Id : Lang.T("Level ", "Bölüm ") + _session.Level.Number;
+
+        /* kor: the level's id stays on the screen under the HUD (over the pause panel and the win screen too), and the
+           booster slots are gone. */
+        void KorLabelM1()
+        {
+            LossView74.NoBoosterTips = _korSetM1;
+            if (!_korSetM1 || _session == null) return;
+            _bar?.HideBoosters();
+            float y = UseHud54 ? Hud54.TopBottom(_screen, _safe.y) + 16 : _safe.y + 70;
+            var pill = ShapeView.Create(_world, "kor id", new Vector2(96, 28), 4, 5700).Radius(14).Fill(Palette.Navy).Stroke(Palette.Cream, 2);
+            pill.transform.localPosition = Draw.W(_screen.x / 2, y);
+            var label = TextView.Create(_world, "kor id text", _session.Level.Id, 17, Palette.Cream, order: 5702);
+            label.transform.localPosition = Draw.W(_screen.x / 2, y);
+        }
+
         /* PM_120: the gen2 link plays on its own save ("gen2." keys, PrefixHost); a new gen2 save starts as a player
            at level 41 would: every booster trained, 3 of each (no booster lesson; the levels unlock them all). */
         void Gen2Save120()
         {
-            if (!Gen2Link120 || gen2 == null || string.IsNullOrEmpty(gen2.text)) return;
-            Host.Current = new PrefixHost(Host.Current, "gen2.");
+            // PM_MODEL_1: gen3 and kor keep their own saves too ("gen3.", "kor."); kor's boosters are none (0 of each)
+            string prefix = Gen2Link120 && gen2 != null && !string.IsNullOrEmpty(gen2.text) ? "gen2."
+                : SetLinkM1 == "gen3" && gen3 != null && !string.IsNullOrEmpty(gen3.text) ? "gen3."
+                : SetLinkM1 == "kor" && kor != null && !string.IsNullOrEmpty(kor.text) ? "kor." : null;
+            if (prefix == null) return;
+            Host.Current = new PrefixHost(Host.Current, prefix);
             var store = Host.Current.Store;
             if (store.Get(BoosterInventory.Key) == null)
             {
                 var data = new BoosterInventory.Data { trained = new[] { true, true, true, true } };
-                for (int b = 0; b < 4; b++) data.stock[b] = BoosterInventory.BoosterStart;
+                for (int b = 0; b < 4; b++) data.stock[b] = prefix == "kor." ? 0 : BoosterInventory.BoosterStart;
                 store.Set(BoosterInventory.Key, JsonUtility.ToJson(data));
                 store.Save();
             }

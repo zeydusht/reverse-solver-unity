@@ -35,6 +35,8 @@ namespace ReverseSolver.Presentation
         [SerializeField] TextAsset redesign;         // Faz 4 set (R..); ?debug=1&set=redesign, default only with SetFlags.RedesignDefault
         [SerializeField] TextAsset gen1;             // PM_117A: Model v3's six trial levels (GEN01-06), only with ?set=gen1, played as the p23 game
         [SerializeField] TextAsset gen2;             // PM_120: Model v3's 41-100 (G2S041-G2S100), only with ?set=gen2, played as the p23 game
+        [SerializeField] TextAsset gen3;             // PM_MODEL_1: gen3's 41-50 (G3S041-G3S050, no 49), only with ?set=gen3, as gen2
+        [SerializeField] TextAsset kor;              // PM_MODEL_1: the blind test (K049A-K059C), only with ?set=kor: ids shown, no boosters
         [SerializeField] Material pieceMaterial, shapeMaterial, solidMaterial, backgroundMaterial;
 
         enum Mode { Menu, Playing }
@@ -58,7 +60,7 @@ namespace ReverseSolver.Presentation
         ContinueOffer _continueOffer;
         AttemptRecord _deferredLoss;
         bool _continuePreview, _pageHidden, _continueResultOnReturn;
-        bool ContinueEnabled => Art.T54 && TelemetryMeta.Current?.Cohort != "pt1" && !PlayOverride.Active;
+        bool ContinueEnabled => Art.T54 && TelemetryMeta.Current?.Cohort != "pt1" && !PlayOverride.Active && !_korSetM1;   // PM_MODEL_1: kor: a loss is a retry
         float _nextFlush;
         Progress _progress;
         Mode _mode = Mode.Menu;
@@ -682,7 +684,7 @@ namespace ReverseSolver.Presentation
             _endAt = -1;
             // web loadLevel(i): the intro shows on a level's first start, not on retries
             bool firstVisit = !_introSeen.Contains(level.Id);
-            _introOpen = !P21Prelude && !P21OpeningLesson && (_slSet ? SlIntro82(level, true) : Screens.HasIntro(level, !_p21Lessons || _index != 5)) && firstVisit;
+            _introOpen = !_korSetM1 && !P21Prelude && !P21OpeningLesson && (_slSet ? SlIntro82(level, true) : Screens.HasIntro(level, !_p21Lessons || _index != 5)) && firstVisit;
             QueueHardRibbon82(level, firstVisit);   // PM_82: a short ribbon instead of the hard card
             _introSeen.Add(level.Id);
             ResetScriptedTutorial(firstVisit);
@@ -1542,7 +1544,7 @@ namespace ReverseSolver.Presentation
                 }
                 if (!Art.On)
                 {
-                    _menu = new Screens.Menu(_world, _screen, menuSafe, _p21Flow ? _progress.Next() + 1 : _set.Levels[MenuNext82()].Number, HudOrder, _newArt, _save.Player, SavedJiggles(), TotalStars(), _showSet ? "Demo" : null, _set.Levels[MenuNext82()].Hard, levelsButton: _testMode || !_p21Lessons, coins: _save.Coins,
+                    _menu = new Screens.Menu(_world, _screen, menuSafe, _p21Flow ? _progress.Next() + 1 : _set.Levels[MenuNext82()].Number, HudOrder, _newArt, _save.Player, SavedJiggles(), TotalStars(), _showSet ? "Demo" : _korSetM1 ? _set.Levels[MenuNext82()].Id : null, _set.Levels[MenuNext82()].Hard, levelsButton: _testMode || !_p21Lessons, coins: _save.Coins,
                         veryHard: _set.Levels[MenuNext82()].Role == "veryhard");
                     HomeExtras();
                 }
@@ -1597,6 +1599,7 @@ namespace ReverseSolver.Presentation
                 _bedQuietUntil = 0;   // PM_107 §B: the player moves a piece: the chain is heard from the first touch
                 Perf("image+drag");
                 _bar = new BoosterBar(_world, _screen, _safe.w, BarOrder, UseHud54);
+                KorLabelM1();   // PM_MODEL_1: kor's id and no booster slots
                 _wandIdleDirty = true;
                 Perf("bar");
                 if (_session.Level.Tutorial > 0 || TutorialActive) ShowTutorialStep();
@@ -1825,7 +1828,7 @@ namespace ReverseSolver.Presentation
         {
             if (Art.P21Gameplay && Art.Get("T45/Buttons/primary-normal") != null) { OpenPause45(); return; }
             OpenCard("pause", new Card(_world, _screen, CardOrder, "Pause")
-                .Title(Lang.T("Level ", "Bölüm ") + _session.Level.Number)
+                .Title(LevelTitleM1)
                 .Button("resume", Lang.T("Resume", "Devam"), true)
                 .Button("sound", Lang.T("Sound: ", "Ses: ") + (Art.Muted ? Lang.T("Off", "Kapalı") : Lang.T("On", "Açık")), false)
                 .Button("menu", Lang.T("Quit", "Çık"), false).Finish());
@@ -1836,7 +1839,7 @@ namespace ReverseSolver.Presentation
         void OpenPause45()
         {
             var card = new Card(_world, _screen, CardOrder, "Pause").OpaqueVeil(Draw.Hex("#0E2244"))
-                .Title(Lang.T("Level ", "Bölüm ") + _session.Level.Number);
+                .Title(LevelTitleM1);
             // PM_74: the win/loss screens' blue light behind the card (the veil stays opaque: no planning while paused)
             var veil = card.Root.Find("veil")?.GetComponent<Renderer>();
             if (veil != null)

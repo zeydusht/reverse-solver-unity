@@ -208,8 +208,13 @@ namespace ReverseSolver.Presentation
         public void ShowScissorsInSlot(bool show) => _t54?.ShowScissorsInSlot(show);
         public void ShowInSlot(Booster b, bool show) => _t54?.ShowInSlot(b, show);
 
+        /* PM_MODEL_1: kor has no boosters (the slots hidden, taps on them nothing). */
+        public void HideBoosters() { _hidden = true; if (_t54 != null) _t54.HideBoosters(); else foreach (Transform t in _root) t.gameObject.SetActive(false); }
+        bool _hidden;
+
         public Booster? Hit(Vector2 pt)
         {
+            if (_hidden) return null;
             if (_t54 != null) return _t54.Hit(pt);
             foreach (var s in _slots) if (s.Rect.Contains(pt)) return s.B;
             return null;

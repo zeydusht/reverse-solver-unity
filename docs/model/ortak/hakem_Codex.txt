@@ -1,0 +1,6 @@
+49 GPT049 veryhard: GECTI | usta payi 1 (hedef [0, 1]) | ortalama oyuncu 0.268 (hedef [0.2, 0.3]) | usta kazanir 0.026 | ihlal: yok
+51 GPT051 combo: GECTI | usta payi 6 (hedef [3, 6]) | ortalama oyuncu 0.75 (hedef [0.711, 0.811]) | usta kazanir 0.997 | ihlal: yok | danisma R04: ortada bogaz yok; danisma R05: ortada bogaz yok
+52 GPT052 normal: GECTI | usta payi 6 (hedef [3, 6]) | ortalama oyuncu 0.774 (hedef [0.71, 0.81]) | usta kazanir 1.0 | ihlal: yok | danisma R04: ortada bogaz yok; danisma R05: ortada bogaz yok
+54 GPT054 hard: GECTI | usta payi 2 (hedef [1, 2]) | ortalama oyuncu 0.435 (hedef [0.35, 0.5]) | usta kazanir 0.367 | ihlal: yok
+59 GPT059 veryhard: GECTI | usta payi 1 (hedef [0, 1]) | ortalama oyuncu 0.221 (hedef [0.2, 0.3]) | usta kazanir 0.034 | ihlal: yok
+GECTI 5/5  -> hakem_rapor.json

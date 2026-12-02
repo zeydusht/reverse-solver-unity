@@ -30,7 +30,8 @@ namespace ReverseSolver.Presentation
             else _save.RecordChestWin21(_session.Level.Number);
             // PM_75: the Next button reads "Level N+1", like the menu's "Level N"
             P21WinView.NextTitle = _index + 1 < _set.Levels.Count
-                ? string.Format(Texts.PlayLevel, _p21Flow ? _index + 2 : _set.Levels[_index + 1].Number) : null;
+                ? _korSetM1 ? _set.Levels[_index + 1].Id   // PM_MODEL_1: kor names its levels by id
+                : string.Format(Texts.PlayLevel, _p21Flow ? _index + 2 : _set.Levels[_index + 1].Number) : null;
             // PM_83: the sl100 chest inside the win screen (every 5th level; the Count's chest on a very hard one) and
             // the hard level bonus; the old chest (3, 5, 10 …) never comes in this set
             P21WinView.Sl83 = _slSet;

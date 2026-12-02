@@ -1,0 +1,282 @@
+[
+ {
+  "id": "GPT049",
+  "lv": 49,
+  "rol": "veryhard",
+  "ihlal": {},
+  "notlar": [],
+  "G": 1,
+  "G_hedef": [
+   0,
+   1
+  ],
+  "bomba_paylari": {
+   "33": 1
+  },
+  "bomba_cikis_hamlesi": {
+   "33": 53
+  },
+  "usta_kazanir": 0.026,
+  "ortalama_oyuncu": 0.268,
+  "hedef": [
+   0.2,
+   0.3
+  ],
+  "bantta": true,
+  "sure_kaybi": 0.018,
+  "bomba_kaybi": 0.89,
+  "sn_parca": 2.29,
+  "kilit": 1,
+  "duvar": 2,
+  "bomba": 1,
+  "egri": {
+   "ilk3_min": 4,
+   "bogaz_sayisi": 2,
+   "en_uzun_bogaz": 6,
+   "cig_goreli": 0.47124809066515116
+  },
+  "ablasyon": {
+   "kilit": {
+    "35": {
+     "etkili": true,
+     "G0": 1,
+     "G1": 4,
+     "dar0": 20,
+     "dar1": 5
+    }
+   },
+   "duvar": {
+    "D1": {
+     "etkili": true,
+     "G0": 1,
+     "G1": -999946,
+     "dar0": 20,
+     "dar1": 4
+    },
+    "L4": {
+     "etkili": true,
+     "G0": 1,
+     "G1": 10,
+     "dar0": 20,
+     "dar1": 13
+    }
+   }
+  },
+  "karar": "GECTI"
+ },
+ {
+  "id": "GPT051",
+  "lv": 51,
+  "rol": "combo",
+  "ihlal": {},
+  "notlar": [
+   "danisma R04: ortada bogaz yok",
+   "danisma R05: ortada bogaz yok"
+  ],
+  "G": 6,
+  "G_hedef": [
+   3,
+   6
+  ],
+  "bomba_paylari": {
+   "29": 6
+  },
+  "bomba_cikis_hamlesi": {
+   "29": 21
+  },
+  "usta_kazanir": 0.997,
+  "ortalama_oyuncu": 0.75,
+  "hedef": [
+   0.711,
+   0.811
+  ],
+  "bantta": true,
+  "sure_kaybi": 0.0,
+  "bomba_kaybi": 0.258,
+  "sn_parca": 2.29,
+  "kilit": 1,
+  "duvar": 0,
+  "bomba": 1,
+  "egri": {
+   "ilk3_min": 12,
+   "bogaz_sayisi": 0,
+   "en_uzun_bogaz": 0,
+   "cig_goreli": 0.4898040848040848
+  },
+  "ablasyon": {
+   "kilit": {
+    "21": {
+     "etkili": true,
+     "G0": 6,
+     "G1": 17,
+     "dar0": 0,
+     "dar1": 0
+    }
+   },
+   "duvar": {}
+  },
+  "karar": "GECTI"
+ },
+ {
+  "id": "GPT052",
+  "lv": 52,
+  "rol": "normal",
+  "ihlal": {},
+  "notlar": [
+   "danisma R04: ortada bogaz yok",
+   "danisma R05: ortada bogaz yok"
+  ],
+  "G": 6,
+  "G_hedef": [
+   3,
+   6
+  ],
+  "bomba_paylari": {
+   "24": 6
+  },
+  "bomba_cikis_hamlesi": {
+   "24": 12
+  },
+  "usta_kazanir": 1.0,
+  "ortalama_oyuncu": 0.774,
+  "hedef": [
+   0.71,
+   0.81
+  ],
+  "bantta": true,
+  "sure_kaybi": 0.01,
+  "bomba_kaybi": 0.21,
+  "sn_parca": 2.27,
+  "kilit": 0,
+  "duvar": 0,
+  "bomba": 1,
+  "egri": {
+   "ilk3_min": 5,
+   "bogaz_sayisi": 0,
+   "en_uzun_bogaz": 0,
+   "cig_goreli": 0.5336904761904762
+  },
+  "ablasyon": {
+   "kilit": {},
+   "duvar": {}
+  },
+  "karar": "GECTI"
+ },
+ {
+  "id": "GPT054",
+  "lv": 54,
+  "rol": "hard",
+  "ihlal": {},
+  "notlar": [],
+  "G": 2,
+  "G_hedef": [
+   1,
+   2
+  ],
+  "bomba_paylari": {
+   "26": 2
+  },
+  "bomba_cikis_hamlesi": {
+   "26": 32
+  },
+  "usta_kazanir": 0.367,
+  "ortalama_oyuncu": 0.435,
+  "hedef": [
+   0.35,
+   0.5
+  ],
+  "bantta": true,
+  "sure_kaybi": 0.013,
+  "bomba_kaybi": 0.73,
+  "sn_parca": 2.28,
+  "kilit": 1,
+  "duvar": 2,
+  "bomba": 1,
+  "egri": {
+   "ilk3_min": 5,
+   "bogaz_sayisi": 2,
+   "en_uzun_bogaz": 9,
+   "cig_goreli": 0.5784481721981722
+  },
+  "ablasyon": {
+   "kilit": {
+    "15": {
+     "etkili": true,
+     "G0": 2,
+     "G1": 4,
+     "dar0": 16,
+     "dar1": 0
+    }
+   },
+   "duvar": {
+    "D5": {
+     "etkili": true,
+     "G0": 2,
+     "G1": 2,
+     "dar0": 16,
+     "dar1": 15
+    },
+    "U3": {
+     "etkili": true,
+     "G0": 2,
+     "G1": 0,
+     "dar0": 16,
+     "dar1": 15
+    }
+   }
+  },
+  "karar": "GECTI"
+ },
+ {
+  "id": "GPT059",
+  "lv": 59,
+  "rol": "veryhard",
+  "ihlal": {},
+  "notlar": [],
+  "G": 1,
+  "G_hedef": [
+   0,
+   1
+  ],
+  "bomba_paylari": {
+   "10": 1,
+   "18": 3
+  },
+  "bomba_cikis_hamlesi": {
+   "18": 42,
+   "10": 50
+  },
+  "usta_kazanir": 0.034,
+  "ortalama_oyuncu": 0.221,
+  "hedef": [
+   0.2,
+   0.3
+  ],
+  "bantta": true,
+  "sure_kaybi": 0.005,
+  "bomba_kaybi": 0.935,
+  "sn_parca": 2.3,
+  "kilit": 0,
+  "duvar": 1,
+  "bomba": 2,
+  "egri": {
+   "ilk3_min": 2,
+   "bogaz_sayisi": 3,
+   "en_uzun_bogaz": 5,
+   "cig_goreli": 0.4466280691626712
+  },
+  "ablasyon": {
+   "kilit": {},
+   "duvar": {
+    "U1": {
+     "etkili": true,
+     "G0": 1,
+     "G1": 4,
+     "dar0": 3,
+     "dar1": 3
+    }
+   }
+  },
+  "karar": "GECTI"
+ }
+]

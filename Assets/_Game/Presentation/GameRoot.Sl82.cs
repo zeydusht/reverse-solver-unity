@@ -62,7 +62,7 @@ namespace ReverseSolver.Presentation
         }
         void QueueHardRibbon82(LevelData l, bool firstAttempt)
         {
-            _hardRibbonDue82 = _slSet && l.Hard && firstAttempt;
+            _hardRibbonDue82 = _slSet && l.Hard && firstAttempt && !_korSetM1;   // PM_MODEL_1: kor shows nothing before play
         }
 
         void TickHardRibbon82()

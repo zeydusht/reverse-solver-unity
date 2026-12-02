@@ -97,6 +97,8 @@ namespace ReverseSolver.Presentation
             _secondary = new Rect(c.x - 80, top, 160, Mathf.Max(44, c.y + 26 - top));
         }
 
+        public static bool NoBoosterTips;   // PM_MODEL_1: set by GameRoot for ?set=kor
+
         /* The loss: "Time's up" / "The bomb exploded", the pieces left, a tip, Try again, Menu. */
         public static LossView74 Loss(Transform parent, Vector2 screen, int order, GameSession s)
         {
@@ -106,9 +108,11 @@ namespace ReverseSolver.Presentation
             v.Jigo(340, 250);
             v.Text(v._root, string.Format(Lang.T("{0} pieces left", "{0} parça kaldı"), s.Board.PresentCount), v.At(195, 498), 30, 6)
                 .Heading(Draw.Hex("#153E75"));
-            v.Text(v._root, bomb ? Lang.T("Clear the bomb first. The hammer removes it in one move.", "Önce bombayı çıkar. Çekiç onu tek hamlede söker.")
-                                 : Lang.T("The clock booster stops the time for 10 seconds.", "Saat booster'ı süreyi 10 saniye durdurur."),
-                v.At(195, 540), 17, 6).Heading(TextView.RimTeal).FitWidth(330 * v._k, 12 * v._k);
+            // PM_MODEL_1: the blind test has no boosters, so no booster tip there
+            if (!NoBoosterTips)
+                v.Text(v._root, bomb ? Lang.T("Clear the bomb first. The hammer removes it in one move.", "Önce bombayı çıkar. Çekiç onu tek hamlede söker.")
+                                     : Lang.T("The clock booster stops the time for 10 seconds.", "Saat booster'ı süreyi 10 saniye durdurur."),
+                    v.At(195, 540), 17, 6).Heading(TextView.RimTeal).FitWidth(330 * v._k, 12 * v._k);
             v.Buttons(Texts.Retry, Lang.T("Menu", "Menü"), 640);
             v.Tick();
             return v;

@@ -79,7 +79,7 @@ namespace ReverseSolver.Presentation
         /* The Home page (Screens.Menu) and what hangs on it. */
         void BuildHome88(Transform parent, Vector4 menuSafe)
         {
-            _menu = new Screens.Menu(parent, _screen, menuSafe, _p21Flow ? _progress.Next() + 1 : _set.Levels[MenuNext82()].Number, HudOrder, _newArt, _save.Player, SavedJiggles(), TotalStars(), _showSet ? "Demo" : null, _set.Levels[MenuNext82()].Hard, levelsButton: _testMode || !_p21Lessons, coins: _save.Coins,
+            _menu = new Screens.Menu(parent, _screen, menuSafe, _p21Flow ? _progress.Next() + 1 : _set.Levels[MenuNext82()].Number, HudOrder, _newArt, _save.Player, SavedJiggles(), TotalStars(), _showSet ? "Demo" : _korSetM1 ? _set.Levels[MenuNext82()].Id : null, _set.Levels[MenuNext82()].Hard, levelsButton: _testMode || !_p21Lessons, coins: _save.Coins,
                 veryHard: _set.Levels[MenuNext82()].Role == "veryhard");
             HomeExtras();
         }

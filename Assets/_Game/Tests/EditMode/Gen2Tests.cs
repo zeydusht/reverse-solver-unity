@@ -65,7 +65,8 @@ namespace ReverseSolver.Core.Tests
             string live = File.ReadAllText("Assets/_Game/Presentation/GameRoot.Live81.cs");
             StringAssert.Contains("else if (Gen2Link120 && gen2 != null", live);
             StringAssert.Contains("_gen1Set = _gen2Set = true;", live);   // no guided level, no hints
-            StringAssert.Contains("Host.Current = new PrefixHost(Host.Current, \"gen2.\");", live);
+            StringAssert.Contains("Host.Current = new PrefixHost(Host.Current, prefix);", live);   // PM_MODEL_1: gen2, gen3 or kor
+            StringAssert.Contains("string prefix = Gen2Link120 && gen2 != null && !string.IsNullOrEmpty(gen2.text) ? \"gen2.\"", live);
         }
 
         /* The gen2 save: progress, coins and boosters under "gen2." keys; the name and the browser id shared. */

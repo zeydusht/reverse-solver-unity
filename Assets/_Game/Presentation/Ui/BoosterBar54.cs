@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ReverseSolver.Core;
 using UnityEngine;
 
@@ -39,7 +40,7 @@ namespace ReverseSolver.Presentation
                 float cx = (42 + i * 76.5f) * _scale;
                 var c = new Vector2(cx, cy);
                 var rect = new Rect(cx - 31 * _scale, cy - 31 * _scale, 62 * _scale, 62 * _scale);
-                Art54.Place(root, Art54.Socket, c, Vector2.one * (62 * _scale), order + 1);
+                var socketArt = Art54.Place(root, Art54.Socket, c, Vector2.one * (62 * _scale), order + 1);
                 var body = Art54.Place(root, i == 4 ? Art54.Settings[0] : Art54.Bodies[0], c, Vector2.one * (62 * _scale), order + 2);
                 var icon = Art54.Place(root, i == 4 ? Art54.Pause : Art54.Boosters[i], c,
                     Vector2.one * ((i == 4 ? 32 : 62 * 195f / 232) * _scale), order + 3);
@@ -55,6 +56,8 @@ namespace ReverseSolver.Presentation
                 slot.Badge = Art54.Place(root, Art54.Badge, badgeCenter, Vector2.one * (24 * _scale), order + 4);
                 slot.Lock = Art54.Place(root, Art54.Lock, badgeCenter, Vector2.one * (15 * _scale), order + 6);
                 slot.Count = TextView.Create(root, "count", "", 15 * _scale, Palette.Cream, order: order + 5).Font(Art.Lilita).Outline(Palette.Navy, .25f);
+                // the slot's own parts (the socket is the child placed just before the body)
+                foreach (var part in new Component[] { socketArt, body, icon, slot.Badge, slot.Lock, slot.Count }) if (part != null) _slotParts.Add(part.gameObject);
                 slot.Count.transform.localPosition = Draw.W(badgeCenter);
             }
         }
@@ -62,8 +65,18 @@ namespace ReverseSolver.Presentation
         public Rect RectOf(Booster b) => _slots[(int)b].Rect;
         public void ShowScissorsInSlot(bool show) => _slots[(int)Booster.Scissors].Icon.enabled = show;
         public void ShowInSlot(Booster b, bool show) => _slots[(int)b].Icon.enabled = show;   // PM_75: the hammer flies home too
+        /* PM_MODEL_1 (kor, the blind test): the four booster slots gone, the pause stays. */
+        readonly List<GameObject> _slotParts = new List<GameObject>();
+        public bool BoostersHidden { get; private set; }
+        public void HideBoosters()
+        {
+            BoostersHidden = true;
+            foreach (var g in _slotParts) if (g != null) g.SetActive(false);
+        }
+
         public Booster? Hit(Vector2 pt)
         {
+            if (BoostersHidden) return null;
             for (int i = 0; i < 4; i++) if (_slots[i].Rect.Contains(pt)) return (Booster)i;
             return null;
         }
@@ -102,6 +115,7 @@ namespace ReverseSolver.Presentation
                 int stock = session.Stock(b);
                 float glow = fresh ? .9f + .1f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2 / 1.3f) : 1;
                 s.Body.color = new Color(1, glow, glow, 1);
+                if (BoostersHidden) continue;   // PM_MODEL_1: kor
                 bool idle = Idle == b && state == BoosterButton.Ready && !armed;
                 if (s.Initialized && s.State == state && s.Armed == armed && s.Fresh == fresh && s.Stock == stock && s.Language == language && s.Idle == idle) continue;
                 s.Initialized = true; s.State = state; s.Armed = armed; s.Fresh = fresh; s.Stock = stock; s.Language = language; s.Idle = idle;
