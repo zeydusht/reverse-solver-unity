@@ -53,6 +53,7 @@ Reverse Solver'ın Unity web build'inin CV için bir "demo modu" olsun.
   - **Masaüstü** (1280×800, fare), `br/?demo=1` (sorgu yolu): 14/14. Menü 14,6 sn'de açıldı (iki koşu aynı anda çalıştı).
   - İki koşuda da şunlar doğrulandı: film ve isim kutusu yok → menü ("DEMO", 500 altın) → Level 1 rehberli ders (giriş balonu, 6 aşağı, 8 sağa duvara, 8 aşağı) → kazanma → Next → Level 2 → Level 3 (kilit dersi) → "Next Level" → kapanış kartı → LinkedIn yeni sekmede açıldı → Menu → Play yine kapanış kartı (4. bölüm açılmıyor). Sayfada istisna yok.
   - Telemetri: engellenen bütün istekler (`plays`, `moves`, `tutorial_events`) yalnız `cohort = demo`, oyuncu `DEMO`; S41, S42, S43 `win` satırları yakalandı. Oyun günlüğü: `set 3 levels, config embedded, ads none, cohort demo`.
+- **Yayın:** gh-pages `e5b27a0c`, `demo/` klasörü. Canlı adreste (https://zeydusht.github.io/reverse-solver-unity/demo/) telefon koşusu 14/14, menü 11,3 sn'de (Supabase engelli). Diğer klasörlere ve kök `index.html`'e dokunulmadı.
 - Ekran görüntüleri: `docs/qa/demo/` (`phone_*.jpg`, `desktop_*.jpg`), koşu özetleri `kosu_telefon.txt`, `kosu_masaustu.txt`.
 - Doğrulanmadı: gerçek iPhone Safari (bu yalnız başsız Chrome'un telefon taklidi). LinkedIn adresi Zeyd'den gelene kadar LinkedIn ana sayfası açılıyor.
 

@@ -1,0 +1,16 @@
+[demo-phone] açılıyor https://zeydusht.github.io/reverse-solver-unity/demo/
+[demo-phone] GEÇTİ açılış: menü 11.3 s
+[demo-phone] GEÇTİ film ve isim yok: film false, isim kutusu false
+[demo-phone] GEÇTİ bölüm 1 açıldı: S41
+[demo-phone] GEÇTİ bölüm 1 kazanıldı: kazanma ekranı, Next
+[demo-phone] GEÇTİ bölüm 2 açıldı: S42
+[demo-phone] GEÇTİ bölüm 2 kazanıldı: kazanma ekranı, Next
+[demo-phone] GEÇTİ bölüm 3 açıldı: S43
+[demo-phone] GEÇTİ bölüm 3 kazanıldı: kazanma ekranı, Next
+[demo-phone] GEÇTİ kapanış kartı: Thanks for playing!
+[demo-phone] GEÇTİ LinkedIn yeni sekme: [demo] linkedin https://www.linkedin.com/
+[demo-phone] GEÇTİ 4. bölüm açılmıyor: Play yine kapanış kartı
+[demo-phone] GEÇTİ telemetri demo: istek 62 (moves, tutorial_events, plays), kohort demo, plays 
+[demo-phone] GEÇTİ reklam yok, 3 bölüm: [live] set 3 levels, config embedded, ads none, cohort demo
+[demo-phone] GEÇTİ hata yok: sayfada istisna yok
+[demo-phone] 14/14 geçti
