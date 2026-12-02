@@ -23,6 +23,7 @@ namespace ReverseSolver.Presentation
         /* Start: the content first (at most a few seconds on the network when live/ is read), then the game. */
         IEnumerator Start()
         {
+            EnterDemo();   // GOREV_DEMO: ?demo=1 plays on the demo's own page (GameRoot.Demo)
             bool ios = Application.platform == RuntimePlatform.IPhonePlayer;
             if (ios || Host.Current.Query("kaynak") == "live") yield return Live.Open(this, ios, ios ? 2.5f : 8f);
             else Live.UseEmbeddedConfig();
@@ -35,6 +36,7 @@ namespace ReverseSolver.Presentation
         void AfterStart81()
         {
             if (!_testMode) _continueRules = new ContinueRules(Live.Config.ContinuePrices, Live.Config.ExtraSeconds);
+            if (_demo) Ads.Network = null;   // GOREV_DEMO: no ads at all
             Ads.Where = AdWhere118;   // PM_118: every ad row carries its level
             if (Host.Current.Query("reklam") == "sahte")
             {
@@ -61,13 +63,13 @@ namespace ReverseSolver.Presentation
             _gen1Set = false;
             if (Host.Current.Query("set") == "gen1" && gen1 != null && !string.IsNullOrEmpty(gen1.text)) { json = gen1.text; _gen1Set = true; }
             else if (Live.Active) json = Live.Content?.LevelsJson;
-            else if (Host.Current.Query("set") == "sl100" || DefaultSl82()) json = Resources.Load<TextAsset>("Live/levels")?.text;
+            else if (Host.Current.Query("set") == "sl100" || DefaultSl82() || _demo) json = Resources.Load<TextAsset>("Live/levels")?.text;
             if (string.IsNullOrEmpty(json)) return null;
             try
             {
                 var set = LevelParser.Parse(json);
                 _slSet = true;
-                return set;
+                return _demo ? DemoPlan.Trim(set) : set;   // GOREV_DEMO: levels 1-3
             }
             catch (LevelFormatException e)
             {
@@ -75,7 +77,7 @@ namespace ReverseSolver.Presentation
                 var own = Resources.Load<TextAsset>("Live/levels");   // a broken download: the app's own copy
                 if (own == null) return null;
                 _slSet = true;
-                return LevelParser.Parse(own.text);
+                return _demo ? DemoPlan.Trim(LevelParser.Parse(own.text)) : LevelParser.Parse(own.text);
             }
         }
 
@@ -198,6 +200,7 @@ namespace ReverseSolver.Presentation
            brings this back while there is no new level. */
         void ShowFinale81()
         {
+            if (_demo) { ShowDemoEnd(); return; }   // GOREV_DEMO: after level 3, the closing card
             CloseFinale81();
             CancelCardTap(); CloseCard();
             _finale = new GameObject("PM81 finale").transform;
@@ -225,6 +228,7 @@ namespace ReverseSolver.Presentation
         bool FinaleTap81(Vector2 pt)
         {
             if (_finale == null) return false;
+            if (_demo) return DemoEndTap(pt);
             if (_finaleMenu.Contains(pt)) { CloseFinale81(); ShowMenu(); }
             return true;
         }

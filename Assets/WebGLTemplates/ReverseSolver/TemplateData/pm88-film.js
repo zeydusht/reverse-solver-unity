@@ -17,6 +17,8 @@
   var seen = false;
   try { seen = localStorage.getItem('rs_lang') !== null; } catch (_) {}
   var filtered = q.get('debug') === '1' || q.has('lv') || q.has('set') || q.get('c') === 'pt1';
+  // GOREV_DEMO: the CV demo (?demo=1, the demo/ folder's rsDefaults) opens on the menu, never with the film
+  if (q.get('demo') === '1' || (window.rsDefaults && String(window.rsDefaults.demo) === '1')) return;
   if (param === '0' || !(param === '1' || (!filtered && !seen))) return;
   var lang = q.get('lang');
   if (lang !== 'tr' && lang !== 'en') { try { lang = localStorage.getItem('rs_lang'); } catch (_) {} }

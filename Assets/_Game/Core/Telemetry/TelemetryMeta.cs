@@ -26,7 +26,8 @@ namespace ReverseSolver.Core
         /* PM_81: sl1 is the soft launch's store build (iOS), the same game. */
         /* PM_117A: gen1 is the Model v3 trial preview (?set=gen1&c=gen1), the same game; its rows keep cohort gen1. */
         /* PM_122: qa = the magaza/ QA copy of the store game on the web (its own cohort, out of the analysis). */
-        public static bool P21Line(string c) => c == "p21" || c == "p22" || c == "p23" || c == "ic" || c == "sl1" || c == "gen1" || c == "qa";
+        /* GOREV_DEMO: demo = the CV demo (?demo=1, the demo/ folder), the store game cut to three levels. */
+        public static bool P21Line(string c) => c == "p21" || c == "p22" || c == "p23" || c == "ic" || c == "sl1" || c == "gen1" || c == "qa" || c == DemoPlan.Cohort;
 
         internal static void Plays(JsonWriter w)
         {

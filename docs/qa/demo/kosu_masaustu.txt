@@ -1,0 +1,17 @@
+[demo-desktop] açılıyor http://127.0.0.1:60263/br/?demo=1
+[demo-desktop] GEÇTİ açılış: menü 14.6 s
+[demo-desktop] GEÇTİ film ve isim yok: film false, isim kutusu false
+[demo-desktop] GEÇTİ bölüm 1 açıldı: S41
+[demo-desktop] GEÇTİ bölüm 1 kazanıldı: kazanma ekranı, Next
+[demo-desktop] GEÇTİ bölüm 2 açıldı: S42
+[demo-desktop] GEÇTİ bölüm 2 kazanıldı: kazanma ekranı, Next
+[demo-desktop] GEÇTİ bölüm 3 açıldı: S43
+[demo-desktop] GEÇTİ bölüm 3 kazanıldı: kazanma ekranı, Next
+[demo-desktop] GEÇTİ kapanış kartı: Thanks for playing!
+[demo-desktop] GEÇTİ LinkedIn yeni sekme: [demo] linkedin https://www.linkedin.com/
+ | sekme: https://www.linkedin.com/
+[demo-desktop] GEÇTİ 4. bölüm açılmıyor: Play yine kapanış kartı
+[demo-desktop] GEÇTİ telemetri demo: istek 59 (moves, tutorial_events, plays), kohort demo, plays 
+[demo-desktop] GEÇTİ reklam yok, 3 bölüm: [live] set 3 levels, config embedded, ads none, cohort demo
+[demo-desktop] GEÇTİ hata yok: sayfada istisna yok
+[demo-desktop] 14/14 geçti

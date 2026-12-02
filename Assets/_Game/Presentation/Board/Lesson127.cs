@@ -104,6 +104,7 @@ namespace ReverseSolver.Presentation
                 var bc = new Vector2(center.x, b.Rect.yMax + 4);
                 b._button = Button75.Main(b.Root, bc, new Vector2(172, 54), Lang.T("Continue", "Devam"), Lesson127.BoxOrder + 5);
                 b.Button = b._button.Rect;
+                DemoTaps.Mark("continue", b.Button);   // GOREV_DEMO
             }
             return b;
         }

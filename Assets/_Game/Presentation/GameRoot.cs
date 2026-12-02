@@ -314,7 +314,8 @@ namespace ReverseSolver.Presentation
             }
             // web name gate: once per browser; the HTML input sits over the canvas
             if (_showSet && string.IsNullOrEmpty(_save.Player)) _save.SetPlayer("SHOW");   // demo visitors are tagged SHOW
-            if (_testMode && string.IsNullOrEmpty(_save.Player)) _save.SetPlayer("TEST");   // PM_72: no name gate on the test link (memory only)
+            if (_testMode && string.IsNullOrEmpty(_save.Player)) _save.SetPlayer("TEST");
+            if (_demo && string.IsNullOrEmpty(_save.Player)) _save.SetPlayer("DEMO");   // GOREV_DEMO: no name gate   // PM_72: no name gate on the test link (memory only)
             _debugCorridor = Host.Debug && host.Query("corridor") == "1";   // PM_MESAJ_28 B2: the corridor once over the menu, for FPS
             if (Host.Debug && !string.IsNullOrEmpty(host.Query("player"))) _save.SetPlayer(host.Query("player"));   // PM_MESAJ_26 QA: a long name
             bool askName = string.IsNullOrEmpty(_save.Player) && !Host.Debug && !_showSet;
@@ -410,7 +411,7 @@ namespace ReverseSolver.Presentation
         /* Once per cohort on this device, right after the name: "Do you play puzzle games like this?" */
         void AskProfile()
         {
-            if (Cohort == null || _showSet || string.IsNullOrEmpty(_save.Player) || Host.Current.Store.Get(ProfileKey) != null) return;
+            if (Cohort == null || _showSet || _demo || string.IsNullOrEmpty(_save.Player) || Host.Current.Store.Get(ProfileKey) != null) return;
             OpenCard("profile", new Card(_world, _screen, CardOrder, "Profile") { Compact = true }.Title(Texts.AskProfileTitle)
                 .Body(Texts.AskProfile, sizePt: 14, gapAfter: 8)
                 .Button("exp_0", Texts.ProfileNever, false)
@@ -796,6 +797,7 @@ namespace ReverseSolver.Presentation
                     }
                 }
                 _session.TutorialMove = valid && step.tur == "hata";
+                if (_demo && valid && (step.tur == "surukle" || step.tur == "hata") && _tutorialUntil < 0) Debug.Log($"[demo] guide {step.tur} {_tutorialMove.Piece} {_tutorialMove.Dir}");   // GOREV_DEMO: Tools/demo_shots.js
                 if (TutorialScript.BoosterOf(step.booster, out var booster))
                 {
                     if (step.tur == "booster")
@@ -1456,7 +1458,7 @@ namespace ReverseSolver.Presentation
             else if (e.Kind == EventKind.Finished && e.Outcome != Outcome.Quit) { PlaySound("loss"); Music.Duck(true); }   // PM_96: the level's music at 40 % under the loss
             if (e.Kind != EventKind.Finished) return;
             Debug.Log($"[input] flick={_flickInputs} drag={_dragInputs}");
-            if (ContinueEnabled && (e.Outcome == Outcome.Time || e.Outcome == Outcome.Bomb))
+            if (ContinueEnabled && !_demo && (e.Outcome == Outcome.Time || e.Outcome == Outcome.Bomb))   // GOREV_DEMO: no gold spent, a loss is a retry
                 _continueOffer = _continueRules.Offer(e.Outcome == Outcome.Time ? ContinueKind.Time : ContinueKind.Bomb,
                     _session.Continues, _session.Level.TimerSeconds, _save.Coins);
             if (_continueOffer != null) _deferredLoss = _session.Record;
@@ -1698,6 +1700,7 @@ namespace ReverseSolver.Presentation
                 _hud.SetLevel(_p21Flow ? _index + 1 : _session.Level.Number);
                 var origin = PlayingBoardPlacement(_screen, _safe, _session.Level, out float cell);
                 _board = BoardView.Create(_world, _session, cell, origin, P21Boosters);
+                if (_demo) Debug.Log(System.FormattableString.Invariant($"[demo] board {_session.Level.Id} {origin.x:0.##} {origin.y:0.##} {cell:0.##} {_screen.x:0.##} {_screen.y:0.##}"));   // GOREV_DEMO: Tools/demo_shots.js plays from it
                 _board.ContactHit = _ => { if (!Knock105(_board.LastContactWall, _board.LastContactChained)) PlaySound(Art.Sound("pm75-tok") != null ? "pm75-tok" : "piece", .9f); Haptics.Play(Haptics.Kind.Jam); };
                 // PM_100 §2: a jam that slides first: a short soft lift-off as it sets off, over before the knock at the
                 // contact (a slide too short for both: the knock alone)

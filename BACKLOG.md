@@ -1,6 +1,6 @@
 # Reverse Solver — BACKLOG
 
-Son güncelleme: 2 Aralık 2026 (Claude Code, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
+Son güncelleme: 3 Aralık 2026 (Claude Code, GOREV_DEMO, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
 
 Kurallar:
 - PM yalnız "PM" bölümünü, Claude Code yalnız "Mühendislik" bölümünü günceller.
@@ -64,6 +64,7 @@ Kurallar:
 
 | İş | Durum | Tahmini süre |
 |---|---|---|
+| GOREV_DEMO: CV demo `?demo=1` / `demo/` (ilk 3 bölüm, kapanış kartı + LinkedIn, reklam/altın kapalı, kohort demo); dal `demo-cv`, telefon ve masaüstü koşusu 14/14, gh-pages `demo/` | ✅ (LinkedIn adresi ve kök `?demo=1` yönlendirmesi Zeyd'de) | |
 | Codex yorumları kontrol + commit (e640763; kod aynı, yalnızca yorum + yeni testler) | ✅ | |
 | SET40 v3: 12 yeni bölüm + v2 havuzu yeni eğriye dizildi (574a9ce) | ✅ | |
 | Tutorial eli (1–2), tanıtım kartında N, zor bölüm uyarısı, metinler Texts.cs | ✅ kod, build bekliyor | |

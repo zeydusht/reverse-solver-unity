@@ -446,6 +446,7 @@ namespace ReverseSolver.Presentation
             float uNext = chestWait ? -1 : Since(clock, Ev.Next), uMenu = chestWait ? -1 : Since(clock, Ev.Menu);
             Pop(_bButtons, AtB(195, NextY), uNext);
             Pop(_bMenuGroup, AtB(195, MenuY), uMenu);
+            if (DemoTaps.On && uNext >= 0 && !_nextShown) DemoTaps.Mark("next", _nextRect);   // GOREV_DEMO
             _nextShown = uNext >= 0; _menuShown = uMenu >= 0;
             if (!chestWait) { Shown(Ev.Next, uNext, clock); Shown(Ev.Menu, uMenu, clock); }
             // the last chord: confetti
