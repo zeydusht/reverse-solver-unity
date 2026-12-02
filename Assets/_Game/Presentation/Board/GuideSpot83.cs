@@ -16,12 +16,13 @@ namespace ReverseSolver.Presentation
        Only graphics: input goes through DragModel and Core as before. */
     public sealed class GuideSpot83 : MonoBehaviour
     {
-        const int Order = 3300, MaxHoles = 16;
+        const int Order = Lesson127.VeilOrder, MaxHoles = 16;
         public static string Variant = "e";
 
         Material _mat;
         Mesh _mesh;
-        float _alpha = .6f, _born, _fadeOut = -1;
+        float _alpha = Lesson127.VeilAlpha, _born, _fadeOut = -1;   // PM_127: 78 %
+        BoardView _board;
         SpriteRenderer _arrow;
         GuideArrow85 _ribbon;
         Vector2 _start, _end, _dir;
@@ -60,9 +61,12 @@ namespace ReverseSolver.Presentation
             Way(board, screen, move, out var cells, out v._start, out v._end);
             v._dir = new Vector2(move.Dir.Dx(), move.Dir.Dy());
             v._len = Vector2.Distance(v._start, v._end);
-            v.Veil(screen, TutorialSpotlight.DragHoles(board.Origin, board.Cell, cells, move.Dir, v._end));
-            if (Variant == "e")
-                v._ribbon = GuideArrow85.ForMove(v.transform, board, screen, move, Order + 2, GuideArrow85.Mode.Still);
+            // PM_127 §3.6: the dark over everything, only the piece itself lit (its own shape, the gold halo); no lit way
+            // and no arrow on the board
+            v.Veil(screen, new List<TutorialSpotlight.Hole>());
+            v._board = board;
+            board.Light127(v, new[] { move.Piece }, false, Lesson127.LitOrder);
+            if (Variant == "e") { }
             else if (Variant != "c")
             {
                 // the dashed arrow (TASK41's path art) sliding the way out
@@ -128,6 +132,7 @@ namespace ReverseSolver.Presentation
                 float k = Mathf.Clamp01((now - _fadeOut) / .25f);
                 a *= 1 - k;
                 if (k >= 1) { Destroy(gameObject); return; }
+                if (k > .5f && _board != null) { _board.ClearLight127(this); _board = null; }
             }
             if (_mat != null) _mat.SetVector("_Color", new Vector4(0, 0, 0, a));
             if (_arrow != null && _trail)
@@ -142,6 +147,7 @@ namespace ReverseSolver.Presentation
 
         void OnDestroy()
         {
+            if (_board != null) _board.ClearLight127(this);
             if (_mat != null) Destroy(_mat);
             if (_mesh != null) Destroy(_mesh);
         }

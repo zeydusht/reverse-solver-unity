@@ -7,7 +7,7 @@ namespace ReverseSolver.Presentation
     // Passive art only: GameRoot owns the four steps and all input still goes through DragModel/Core.
     public sealed class P21TutorialView : MonoBehaviour
     {
-        const int Order = 3350;
+        const int Order = Lesson127.BoxOrder;   // PM_127: over the lessons' dark
         const float ChatHeight = 86, ChatGap = 10;
         public const float ChatClearance = ChatHeight + ChatGap;
         TextView _speech;
@@ -27,15 +27,15 @@ namespace ReverseSolver.Presentation
             int piece, string text, bool visible, float top = -1)
         {
             var v = Draw.Child<P21TutorialView>(world, "P21 story");
-            float width = Mathf.Min(screen.x - 24, 366), height = ChatHeight;
+            float width = Mathf.Min(screen.x * .86f, 366), height = ChatHeight;   // PM_127: at most 86 % of the width
             var center = new Vector2(screen.x / 2, Hud54.ButtonsTop(screen, safeBottom) - height / 2 - ChatGap);
             if (top >= 0) center.y = top + ChatGap + height / 2;   // PM_83: under the top bar, clear of the dragging hand
             v._chatRect = new Rect(center - new Vector2(width, height) / 2, new Vector2(width, height));
             v._chat = new GameObject("chat").transform; v._chat.SetParent(v.transform, false);
-            ShapeView.Create(v._chat, "cream blue chat", v._chatRect.size, 8, Order).Radius(14)
-                .Fill(Palette.Cream).Stroke(Draw.Hex("#4b96c6"), 2).transform.localPosition = Draw.W(center);
+            // PM_127 §3.6: the lessons' box (cream, thick navy edge, thin gold line)
+            Lesson127.Panel(v._chat, v._chatRect, Order - 2);
             Place(v._chat, "Speech/jigo-avatar", center + new Vector2(-width / 2 + 29, 0), new Vector2(46, 54), Order + 1);
-            v._speech = TextView.Create(v._chat, "story", text, 15, Palette.Navy, order: Order + 2);
+            v._speech = TextView.Create(v._chat, "story", text, 15, Lesson127.Ink, order: Order + 2);
             v._speech.transform.localPosition = Draw.W(center + new Vector2(25, 0));
             v._typed = v._speech.GetComponent<TextMeshPro>();
             v._typed.textWrappingMode = TextWrappingModes.Normal;

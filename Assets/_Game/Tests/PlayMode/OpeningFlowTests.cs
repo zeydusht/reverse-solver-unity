@@ -254,14 +254,15 @@ namespace ReverseSolver.PlayMode.Tests
             yield return new WaitForSecondsRealtime(.3f);
             Assert.That(GameObject.Find("Veil"), Is.Not.Null, "the guided steps darken the screen");
             // PM_85: the default hand is p20's glove with TASK41's move, behind the cream ribbon arrow
-            Assert.That(UnityEngine.Object.FindObjectsByType<GloveHand85>(FindObjectsSortMode.None), Is.Not.Empty, "the PM_85 glove");
+            Assert.That(UnityEngine.Object.FindObjectsByType<Hand127>(FindObjectsSortMode.None), Is.Not.Empty, "the PM_85 glove (PM_127: Hand127)");
             Assert.That(UnityEngine.Object.FindObjectsByType<Task41Hand>(FindObjectsSortMode.None), Is.Empty, "not TASK41's frames");
             Assert.That(UnityEngine.Object.FindObjectsByType<TutorialHand>(FindObjectsSortMode.None), Is.Empty, "not p20's old nudge");
-            Assert.That(UnityEngine.Object.FindObjectsByType<GuideArrow85>(FindObjectsSortMode.None), Is.Not.Empty, "the ribbon arrow");
-            var chat = GameObject.Find("cream blue chat");
+            // PM_127 §3.6: no arrow on the board; the lessons' box right above the lit piece (piece 6, the bottom row)
+            Assert.That(UnityEngine.Object.FindObjectsByType<GuideArrow85>(FindObjectsSortMode.None), Is.Empty, "no arrow on the board");
+            var chat = GameObject.Find("P21 story")?.transform.Find("chat/lesson box")?.gameObject;
             Assert.That(chat, Is.Not.Null);
             if (Screen.height >= 700)   // a phone-shaped screen (the batch runner's 640x480 has no room for it)
-                Assert.That(-chat.transform.position.y, Is.LessThan(board.Origin.y), "the chat box sits above the board");
+                Assert.That(-chat.transform.position.y, Is.LessThan(board.Origin.y + 2 * board.Cell), "the box sits above the lit piece");
             yield return Click(CellCentre(board, 0));
             yield return WaitFor(() => GuideText.StartsWith("Try this one first"), "a wrong piece");
             Assert.That(session.Board.IsPresent(0), Is.True);
@@ -280,7 +281,7 @@ namespace ReverseSolver.PlayMode.Tests
             // 6: free play; the hand goes; PM_84: at once a piece glows with the arrow, Jigo says so (no dark)
             yield return WaitFor(() => GuideText.StartsWith("Awesome! Now save the rest"), "step 6");
             yield return new WaitForSecondsRealtime(.4f);
-            Assert.That(UnityEngine.Object.FindObjectsByType<GloveHand85>(FindObjectsSortMode.None), Is.Empty, "the hand is gone");
+            Assert.That(UnityEngine.Object.FindObjectsByType<Hand127>(FindObjectsSortMode.None), Is.Empty, "the hand is gone");
             Assert.That(GameObject.Find("Veil"), Is.Null, "free play: no dark");
             var root = UnityEngine.Object.FindAnyObjectByType<GameRoot>();
             yield return WaitFor(() => root.Hint84Piece >= 0 && GuideText.StartsWith("You can move this one"), "the first free move's hint");

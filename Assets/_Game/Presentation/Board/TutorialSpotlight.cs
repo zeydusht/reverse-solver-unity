@@ -7,27 +7,7 @@ namespace ReverseSolver.Presentation
     // Screen coordinates (points, y down). Above board and HUD, below instruction/cards.
     public sealed class TutorialSpotlight : MonoBehaviour
     {
-        const int Order = 3300;
-        readonly List<ShapeView> _shapes = new List<ShapeView>();
-        readonly List<SolidView> _polygons = new List<SolidView>();
-        Transform _finger;
-        SpriteRenderer _glove;
-        Sprite _up, _down;
-        Vector2 _start, _end;
-        float _phase, _success = -1;
-        ShapeView _flash;
-        TextView _instruction;
-        Vector3 _instructionHome;
-        float _instructionWidth;
-        bool _stuck;
-
-        ShapeView Box(string name, Rect r, Vector4 color, int order = Order, float radius = 0)
-        {
-            var s = ShapeView.Create(transform, name, r.size, 0, order).Radius(radius).Fill(color);
-            s.transform.localPosition = Draw.W(r.center);
-            _shapes.Add(s);
-            return s;
-        }
+        const int Order = Lesson127.VeilOrder;
 
         // Layout points, y down; Angle is in radians in that same coordinate system.
         public readonly struct Hole
@@ -44,14 +24,8 @@ namespace ReverseSolver.Presentation
         float _veilAlpha;
 
         // PM_72 (PM_60 decision, any cohort or flag): the screen was never darkened and had no hand.
-        // PM_124 (QA 1, item 4): the booster and obstacle lessons speak level 1's language: the rest of the screen dark,
-        // only the asked-for thing lit (a bright ring round a button), level 1's gloved hand and ribbon arrow on it, the
-        // short line kept; a tap on the dark shakes the ring and the hand (Restart). Level 1 keeps its own guide.
+        // PM_124: the lessons dark with level 1's glove; PM_127: the language v2 (Lesson127).
         public static readonly bool Darken = true, Glove = true;
-        ShapeView _ring;
-        GuideArrow85 _ribbon;
-        float _nudge = -1;
-        Vector3 _ringHome;
 
         void Veil(Vector2 screen, List<Hole> holes, float alpha = .6f)
         {
@@ -85,13 +59,9 @@ namespace ReverseSolver.Presentation
             var renderer = quad.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = _veilMaterial;
             renderer.sortingOrder = Order;
+            VeilObject = quad;
         }
 
-        void OnDestroy()
-        {
-            if (_veilMaterial != null) Destroy(_veilMaterial);
-            if (_veilMesh != null) Destroy(_veilMesh);
-        }
 
         static Rect CellRect(BoardView board, Cell c) => CellRect(board.Origin, board.Cell, c);
         static Rect CellRect(Vector2 origin, float size, Cell c) => new Rect(
@@ -257,250 +227,247 @@ namespace ReverseSolver.Presentation
             return holes;
         }
 
-        public static TutorialSpotlight ShowBooster(Transform parent, Vector2 screen, BoardView board,
-            TutorialStep step, Rect button, int piece, (int x, int y, bool vertical) joint)
+        // ---- PM_127: the lessons' language v2 (Lesson127) ----
+
+        Hand127 _hand;
+        LessonBox127 _box;
+        ChainMini127 _mini;
+        BoardView _board;
+        readonly List<ShapeView> _patches = new List<ShapeView>();
+        Rect _litBounds;
+        float _success = -1, _nudge = -1;
+        Vector3 _boxHome;
+        string _stuckText;
+        bool _last;
+
+        /* Everything a lesson step shows, worked out by GameRoot (Plan127). */
+        public sealed class Plan
         {
-            var v = new GameObject("BoosterTutorialSpotlight").AddComponent<TutorialSpotlight>();
-            v.transform.SetParent(parent, false);
-            var holes = new List<Hole>();
-            if (step.tur == "booster")
-            {
-                float d = Mathf.Max(button.width, button.height) + 8;
-                holes.Add(Circle(button.center, d));
-                v._start = button.center;
-                // PM_124: the bright ring round the button and the ribbon arrow coming down onto it
-                // a bright gold ring and a soft wider one round it (a glow filled the shape's square and hid the button)
-                v._ring = ShapeView.Create(v.transform, "Ring", Vector2.one * (d + 22), 3, Order + 5).Radius((d + 22) / 2)
-                    .Fill(Vector4.zero).Stroke(Draw.Rgba(255, 214, 90, .4f), 7);
-                var inner = ShapeView.Create(v._ring.transform, "RingInner", Vector2.one * (d + 6), 3, Order + 5).Radius((d + 6) / 2)
-                    .Fill(Vector4.zero).Stroke(Draw.Rgba(255, 232, 130, 1), 4);
-                inner.transform.localPosition = Vector3.zero;
-                v._ring.transform.localPosition = Draw.W(button.center);
-                v._ringHome = v._ring.transform.localPosition;
-                v._ribbon = GuideArrow85.Show(v.transform, button.center - new Vector2(0, d / 2 + 78), button.center - new Vector2(0, d / 2 + 10),
-                    Mathf.Min(22, d * .3f), Order + 7, GuideArrow85.Mode.Nudge);
-            }
-            else if (step.booster == "scissors")
-            {
-                var a = new Cell(joint.x, joint.y);
-                var b = new Cell(joint.x - (joint.vertical ? 1 : 0), joint.y - (joint.vertical ? 0 : 1));
-                holes.Add(new Hole(CellRect(board, a), board.Cell * .18f)); holes.Add(new Hole(CellRect(board, b), board.Cell * .18f));
-                v._start = board.Origin + new Vector2((joint.x + (joint.vertical ? 0 : .5f)) * board.Cell,
-                    (joint.y + (joint.vertical ? .5f : 0)) * board.Cell);
-            }
-            else
-            {
-                PieceHoles(holes, board.Origin, board.Cell, board.Session.Level.Pieces[piece]);
-                v._start = CellRect(board, board.Session.Level.Pieces[piece][0]).center;
-            }
-            v.Veil(screen, holes);
-            v._end = v._start;
-            v.Finger(board.Cell * 1.85f);
-            var label = TextView.Create(v.transform, "Instruction", Texts.TutorialCopy(step.metinAnahtari).Length > 48 ? Wrap(Texts.TutorialCopy(step.metinAnahtari)) : Texts.TutorialCopy(step.metinAnahtari), 24,
-                Palette.Cream, order: 3350).Instruction().FitWidth(screen.x - 32, 14);
-            label.transform.localPosition = Draw.W(screen.x / 2, Mathf.Min(button.yMin - 38, board.Origin.y + board.Size.y + 38));
-            v._instruction = label; v._instructionHome = label.transform.localPosition; v._instructionWidth = screen.x - 32;
-            v.Animate(0);
-            return v;
+            public string Text, StuckText;
+            public List<int> Lit = new List<int>();
+            public bool Walls, Button;
+            public List<Rect> Half = new List<Rect>();      // the "a little lit" ones: a half dark patch over them
+            public List<Rect> Avoid = new List<Rect>();     // the hand keeps off these (locks, bomb numbers, chain rings, walls)
+            public bool HandOn, HandTap;
+            public Vector2 HandCell; public Dir HandDir;
+            public Rect? Slot;                                // a booster's slot (off the board): its hole, the arrow, "Free"
+            public float Top, Bottom;                         // the box between these (under the HUD, over the bar)
+            public int Mini;                                  // the chain's little scene (1, 2) or none
+            public int MiniPair = -1, MiniOpener = -1; public Cell MiniEndA; public Dir MiniDir;
         }
 
-        public static TutorialSpotlight Show(Transform parent, Vector2 screen, BoardView board, TutorialStep step, Move move)
+        public Rect ButtonRect => _box != null && _box.HasButton ? _box.Button : Rect.zero;
+        public Rect BoxRect => _box != null ? _box.Footprint : Rect.zero;
+        public Rect LitBounds => _litBounds;
+        public Hand127 Hand => _hand;
+        public ChainMini127 Mini => _mini;
+        public GameObject VeilObject { get; private set; }
+        public List<int> LitPieces { get; private set; } = new List<int>();
+        public bool LitWalls { get; private set; }
+        public Rect? SlotRect { get; private set; }
+        public void ShowBox(bool on) { if (_box != null && _box.Root != null) _box.Root.gameObject.SetActive(on); }
+        public void ShowHand(bool on) { if (_hand != null) _hand.gameObject.SetActive(on); }
+        public void ShowArrow(bool on) { foreach (var a in GetComponentsInChildren<GuideArrow85>(true)) a.gameObject.SetActive(on); }
+
+        public static TutorialSpotlight Lesson(Transform parent, Vector2 screen, BoardView board, Plan plan, ChainMini127 keepMini = null)
         {
             var v = new GameObject("TutorialSpotlight").AddComponent<TutorialSpotlight>();
             v.transform.SetParent(parent, false);
-            if (step.tur == "kural") { v.Rule(screen); return v; }
+            v._board = board;
+            v.LitPieces = new List<int>(plan.Lit); v.LitWalls = plan.Walls; v.SlotRect = plan.Slot;
             float s = board.Cell;
-            if (step.tur == "surukle" || step.tur == "hata")
+            // 1. the dark (a hole only for a slot off the board) and the lit things over it
+            var holes = new List<Hole>();
+            if (plan.Slot.HasValue) holes.Add(new Hole(plan.Slot.Value, 14));
+            v.Veil(screen, holes, Lesson127.VeilAlpha);
+            board.Light127(v, plan.Lit, plan.Walls, Lesson127.LitOrder);
+            foreach (var r in plan.Half)
             {
-                var cells = board.Session.Level.Pieces[move.Piece];
-                float x0 = float.MaxValue, y0 = float.MaxValue, x1 = 0, y1 = 0;
-                foreach (var c in cells) { x0 = Mathf.Min(x0, c.X * s); y0 = Mathf.Min(y0, c.Y * s); x1 = Mathf.Max(x1, (c.X + 1) * s); y1 = Mathf.Max(y1, (c.Y + 1) * s); }
-                v._start = board.Origin + new Vector2((x0 + x1) / 2, (y0 + y1) / 2);
-                if (cells.Length > 1)
-                {
-                    // PM_126 §5: on a chained pair the hand takes the end whose way is open (the middle may be another piece)
-                    var free = cells[0];
-                    foreach (var c in cells) { var n = c.Step(move.Dir); if (!board.Session.Level.OnBoard(n) || board.Session.Board.PieceAt(n) < 0) { free = c; break; } }
-                    v._start = CellRect(board, free).center;
-                }
-                v._end = move.Dir switch
-                {
-                    Dir.L => new Vector2(board.Origin.x, v._start.y),
-                    Dir.R => new Vector2(board.Origin.x + board.Size.x, v._start.y),
-                    Dir.U => new Vector2(v._start.x, board.Origin.y),
-                    _ => new Vector2(v._start.x, board.Origin.y + board.Size.y)
-                };
-                // the arrow (and the lit lane) runs a cell past the board's edge, so a piece already on the edge still shows its way out
-                var outward = new Vector2(move.Dir.Dx(), move.Dir.Dy()) * s * .9f;
-                v._end = new Vector2(Mathf.Clamp(v._end.x + outward.x, 12, screen.x - 12), Mathf.Clamp(v._end.y + outward.y, 12, screen.y - 12));
-                v.Veil(screen, DragHoles(board.Origin, s, cells, move.Dir, v._end));
-                v.Arrow(v._start, v._end, Mathf.Min(24, s * .36f));
-                v._ribbon = GuideArrow85.ForMove(v.transform, board, screen, move, Order + 2, GuideArrow85.Mode.Still);   // PM_124: level 1's arrow
-                v.Finger(s * 1.85f);   // PM_MESAJ_36: about 1.3 cells wide
-                v._flash = v.Box("Success", new Rect(v._start - Vector2.one * s * .55f, Vector2.one * s * 1.1f), Draw.Rgba(255, 241, 176, .65f), Order + 3, s * .15f);
-                v._flash.Alpha(0);
-                v.Animate(0);
+                var patch = ShapeView.Create(v.transform, "half lit", r.size, 3, Lesson127.PatchOrder).Radius(s * .2f).Fill(Draw.Rgba(0, 0, 0, .5f));
+                patch.transform.localPosition = Draw.W(r.center);
+                v._patches.Add(patch);
             }
-            else
+            // what is lit, for the box and the praise
+            var lit = new List<Rect>();
+            foreach (int p in plan.Lit)
             {
-                v.Veil(screen, ObstacleHoles(board, step));
+                if (p < 0 || p >= board.Session.Level.Pieces.Count || !board.Session.Board.IsPresent(p)) continue;
+                foreach (var c in board.Session.Level.Pieces[p])
+                    lit.Add(new Rect(board.Origin + new Vector2(c.X - .2f, c.Y - .2f) * s, Vector2.one * s * 1.4f));
             }
-            string text = step.tur == "hata" ? Texts.TutorialErrorDrag(move.Dir)
-                : step.tur == "surukle" ? Texts.TutorialDrag(move.Dir) : Texts.TutorialCopy(step.metinAnahtari);
-            // PM_126 §5: a lesson step's own line, with the lock's / the bomb's number now in {0}
-            string own = Texts.TutorialCopy(step.metinAnahtari);
-            if (!string.IsNullOrEmpty(step.secim) && own.Length > 0) text = own;
-            if (text.Contains("{0}")) text = string.Format(text, Counter(board, step));
-            v._stuckKey = step.metinAnahtari + "_stuck";
-            // Replace the booster row while the tutorial owns input. Wrap long obstacle copy first.
-            if (text.Length > 48) text = Wrap(text);
-            var label = TextView.Create(v.transform, "Instruction", text, 24, Palette.Cream, order: 3350).Instruction().FitWidth(screen.x - 32, 14);
-            label.transform.localPosition = Draw.W(screen.x / 2, Mathf.Min(screen.y - 60, board.Origin.y + board.Size.y + 65));
-            v._instruction = label;
-            v._instructionHome = label.transform.localPosition;
-            v._instructionWidth = screen.x - 32;
+            if (plan.Walls) lit.AddRange(board.WallRects127());
+            if (plan.Slot.HasValue) lit.Add(plan.Slot.Value);
+            v._litBounds = Bounds(lit, board);
+            // 2. the hand (on the board) or the arrow (to a slot off it)
+            var keepOff = new List<Rect>(lit);
+            if (plan.HandOn)
+            {
+                float height = s * .8f;
+                var tip = ChooseTip(screen, plan, s, height, out var travel, out bool mirror);
+                v._hand = Hand127.Show(v.transform, tip, travel, height, Lesson127.HandOrder, mirror);
+                keepOff.AddRange(Hand127.Covered(tip, travel, height, mirror));
+            }
+            if (plan.Slot.HasValue)
+            {
+                var slot = plan.Slot.Value;
+                var end = new Vector2(slot.center.x, slot.yMin - 10);
+                var start = end - new Vector2(0, Mathf.Max(48, slot.height));
+                GuideArrow85.Show(v.transform, start, end, Mathf.Min(20, slot.width * .3f), Lesson127.ArrowOrder, GuideArrow85.Mode.Nudge);
+                keepOff.Add(Rect.MinMaxRect(slot.center.x - 24, start.y - 6, slot.center.x + 24, end.y));
+                var tagAt = new Vector2(slot.center.x, slot.yMax - 4);
+                var tag = ShapeView.Create(v.transform, "free tag", new Vector2(64, 20), 2, Lesson127.ArrowOrder + 1).Radius(10)
+                    .Fill(Draw.Hex("#3FA34D")).Stroke(Draw.Hex("#FFF6D8"), 1.5f);
+                tag.transform.localPosition = Draw.W(tagAt);
+                var tagText = TextView.Create(v.transform, "free", Lang.T("Free", "Ücretsiz"), 12, Palette.Cream, order: Lesson127.ArrowOrder + 2);
+                tagText.transform.localPosition = Draw.W(tagAt);
+            }
+            // 3. the chain's little scene under the HUD
+            float top = plan.Top;
+            if (plan.Mini > 0 && plan.MiniPair >= 0 && plan.MiniOpener >= 0)
+            {
+                if (keepMini != null) { keepMini.transform.SetParent(v.transform, false); keepMini.SetScene(plan.Mini); v._mini = keepMini; }
+                else v._mini = ChainMini127.Show(v.transform, screen, plan.Top + 4, board, plan.MiniPair, plan.MiniEndA, plan.MiniOpener, plan.MiniDir, plan.Mini);
+                top = v._mini.Frame.yMax + 10;
+                keepOff.Add(v._mini.Frame);
+            }
+            else if (keepMini != null) Destroy(keepMini.gameObject);
+            // 4. the box, right above or below the lit things, never over them or the hand
+            var size = LessonBox127.Measure(screen, plan.Text, out _);
+            var center = PlaceBox(screen, v._litBounds, keepOff, size, plan.Button, top, plan.Bottom);
+            v._box = LessonBox127.Make(v.transform, screen, plan.Text, center, plan.Button);
+            v._boxHome = v._box.Root.localPosition;
+            v._stuckText = plan.StuckText;
             return v;
         }
 
-        void Finger(float size)
+        static Rect Bounds(List<Rect> rects, BoardView board)
         {
-            if (!Glove) return;   // PM_72 had it off for good (PM_60); PM_124 brings level 1's glove back to the lessons
-            _finger = new GameObject("FingerPivot").transform;
-            _finger.SetParent(transform, false);
-            // PM_MESAJ_36: the gloved back of the hand (hand-glove-back, 256x360, fingertip at (128, 4)); never rotated
-            _glove = Art.Place(_finger, "hand-glove-back", Vector2.one * size, Order + 6) ?? Art.Place(_finger, "hand-swipe", Vector2.one * size, Order + 6);
-            if (_glove != null) _glove.transform.localPosition = Draw.W(0, size * 176 / 360);
-            _up = _glove != null ? _glove.sprite : null;
-            _down = Art.Get("hand-glove-back-press") ?? _up;
+            if (rects.Count == 0) return new Rect(board.Origin, board.Size);
+            var b = rects[0];
+            foreach (var r in rects) b = Rect.MinMaxRect(Mathf.Min(b.xMin, r.xMin), Mathf.Min(b.yMin, r.yMin), Mathf.Max(b.xMax, r.xMax), Mathf.Max(b.yMax, r.yMax));
+            return b;
         }
 
-        static string Wrap(string text)
+        /* Above the lit things if it fits under `top`, else below (over `bottom`); 14 pt from them; the first place
+           that touches nothing lit, the hand or the little scene. */
+        public static Vector2 PlaceBox(Vector2 screen, Rect lit, List<Rect> keepOff, Vector2 size, bool button, float top, float bottom)
         {
-            if (text.Contains("\n")) return text;   // PM_65: already split by the copy; a second break left "Sıfır / olunca"
-            int mid = text.Length / 2, split = text.IndexOf(' ', mid);
-            return split < 0 ? text : text.Substring(0, split) + "\n" + text.Substring(split + 1);
+            float foot = LessonBox127.FootHeight(size, button);
+            const float gap = 14;
+            float above = lit.yMin - gap - foot, below = lit.yMax + gap;
+            float reachTop = lit.yMin, reachBottom = lit.yMax;
+            foreach (var r in keepOff) { reachTop = Mathf.Min(reachTop, r.yMin); reachBottom = Mathf.Max(reachBottom, r.yMax); }
+            foreach (float y in new[] { above, below, reachTop - gap - foot, reachBottom + gap })
+            {
+                if (y < top || y + foot > bottom) continue;
+                var r = new Rect(screen.x / 2 - size.x / 2, y, size.x, foot);
+                if (!Lesson127.Overlaps(r, keepOff)) return new Vector2(screen.x / 2, y + size.y / 2);
+            }
+            // nothing clean: the side with more room
+            float yy = lit.yMin - top > bottom - lit.yMax ? Mathf.Max(top, above) : Mathf.Min(bottom - foot, below);
+            return new Vector2(screen.x / 2, yy + size.y / 2);
         }
 
-        void Arrow(Vector2 from, Vector2 to, float width, bool rule = false)
+        /* The fingertip: the piece's leading edge (its middle, or a third to either side) or its middle, the one that
+           keeps the glove off the locks, bomb numbers, chain rings and walls; it slides one piece's length the way out,
+           kept on the screen. */
+        public static Vector2 ChooseTip(Vector2 screen, Plan plan, float s, float height, out Vector2 travel, out bool mirror)
         {
-            if (!rule) return;   // PM_65/72: no big arrows anywhere; the lit lane still shows the way
-            var d = (to - from).normalized;
+            var p = plan.HandCell;
+            var d = new Vector2(plan.HandDir.Dx(), plan.HandDir.Dy());
             var n = new Vector2(-d.y, d.x);
-            float head = Mathf.Max(18, width * 1.5f);
-            if (Vector2.Distance(from, to) < head) from = to - d * head;
-            var baseAt = to - d * head;
-            var color = rule ? Palette.Navy : Draw.Rgba(255, 233, 151, 1);
-            int arrowOrder = Order + 7;
-            var shaft = Box("ArrowShaft", new Rect((from + baseAt) / 2 - new Vector2(Vector2.Distance(from, baseAt), width) / 2,
-                new Vector2(Vector2.Distance(from, baseAt), width)), color, arrowOrder, 2);
-            shaft.transform.localRotation = Quaternion.Euler(0, 0, -Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
-            _polygons.Add(SolidView.Polygon(transform, "ArrowHead", new[] { to, baseAt + n * width, baseAt - n * width }, color, arrowOrder));
-        }
-
-        void Rule(Vector2 screen)
-        {
-            Veil(screen, new List<Hole>(), .35f);
-            var center = screen / 2;
-            float w = Mathf.Min(screen.x - 32, 370);
-            Box("RulePanel", new Rect(center - new Vector2(w / 2, 125), new Vector2(w, 250)), Palette.Cream, Order + 1, 22).Skin("t20-modal-panel");
-            MenuUi.Label(transform, Texts.TutorialCopy("rule"), center + new Vector2(0, -60), 20, Order + 4,
-                dark: true, titleFont: true).FitWidth(w - 28, 14);
-            for (int i = 0; i < 2; i++)
+            var candidates = plan.HandTap
+                ? new[] { p, p + new Vector2(s * .22f, s * .22f), p + new Vector2(-s * .22f, s * .22f) }
+                : new[] { p + d * s * .36f, p + d * s * .36f + n * s * .28f, p + d * s * .36f - n * s * .28f, p, p + n * s * .28f, p - n * s * .28f };
+            Vector2 best = candidates[0], bestTravel = Vector2.zero; float bestScore = float.MaxValue; bool bestMirror = false;
+            foreach (bool mir in new[] { false, true })
+            foreach (var tip in candidates)
+            foreach (float reach in plan.HandTap ? new[] { 0f } : new[] { 1f, .7f, .45f })   // shorter when the full slide runs onto a wall or a lock
             {
-                var p = center + new Vector2(-w * .27f, 15 + i * 58);
-                Box("MiniPiece", new Rect(p - Vector2.one * 13, Vector2.one * 26), Draw.Hex("#47b9cf"), Order + 3, 5);
-                Arrow(p + new Vector2(20, 0), p + new Vector2(w * .36f, 0), 7, true);
-                if (i == 1) Box("Blocker", new Rect(p + new Vector2(w * .25f, -13), Vector2.one * 26), Draw.Hex("#ed7461"), Order + 4, 5);
-                var mark = center + new Vector2(w * .34f, 15 + i * 58);
-                if (i == 0 && MenuUi.Sprite(transform, "icon-green-check", mark, Vector2.one * 28, Order + 5) != null) continue;
-                if (i == 0) MenuUi.Label(transform, "✓", mark, 32, Order + 8).Color = Draw.Hex("#3e9a51");
-                else for (int k = 0; k < 2; k++)
+                var t = Vector2.zero;
+                if (!plan.HandTap)
                 {
-                    var stroke = Box("RedCross", new Rect(mark - new Vector2(18, 3), new Vector2(36, 6)), Draw.Hex("#d9412f"), Order + 8, 2);
-                    stroke.transform.localRotation = Quaternion.Euler(0, 0, k == 0 ? 45 : -45);
+                    float room = plan.HandDir switch
+                    {
+                        Dir.L => tip.x - 14, Dir.R => screen.x - 14 - tip.x, Dir.U => tip.y - 14, _ => screen.y - 14 - tip.y
+                    };
+                    t = d * Mathf.Clamp(room, s * .35f, s) * reach;
                 }
+                float score = (1 - reach) * .03f;
+                foreach (var c in Hand127.Covered(tip, t, height, mir))
+                    foreach (var a in plan.Avoid)
+                    {
+                        var x = Rect.MinMaxRect(Mathf.Max(c.xMin, a.xMin), Mathf.Max(c.yMin, a.yMin), Mathf.Min(c.xMax, a.xMax), Mathf.Min(c.yMax, a.yMax));
+                        if (x.width > 0 && x.height > 0) score += x.width * x.height / Mathf.Max(1, a.width * a.height);
+                    }
+                // the glove off the screen (at the start or the slide's end): what is cut off, as a share of its width
+                var f0 = Hand127.Footprint(tip, Vector2.zero, height, mir);
+                float cut = Mathf.Max(0, f0.xMax - screen.x) + Mathf.Max(0, -f0.xMin);
+                score += cut / Mathf.Max(1, f0.width) * 2;
+                var f = Hand127.Footprint(tip, t, height, mir);
+                if (f.xMax > screen.x || f.xMin < 0 || f.yMax > screen.y) score += .05f;
+                if (mir) score += .01f;   // the usual lean when it makes no difference
+                if (score < bestScore - 1e-4f) { bestScore = score; best = tip; bestTravel = t; bestMirror = mir; }
             }
+            travel = bestTravel; mirror = bestMirror;
+            return best;
         }
 
-        string _stuckKey;
-
-        /* The lesson's counter: the lock's moves left, or the bomb's. */
-        static int Counter(BoardView board, TutorialStep step)
+        /* The step's move was made: the hand goes; on the lesson's last step the dark lifts (0.25 s) and the lit things
+           go back under it. */
+        public void Success(bool last = true)
         {
-            var s = board.Session;
-            for (int p = 0; p < s.Level.Pieces.Count; p++)
-            {
-                if (!s.Board.IsPresent(p)) continue;
-                if (step.engel == "bomb" && s.FuseAt(p) > 0) return s.FuseAt(p);
-                if (step.engel != "bomb" && s.NailAt(p) > 0) return s.NailAt(p);
-            }
-            return 0;
+            _last = last;
+            _success = 0;
+            if (_hand != null) _hand.gameObject.SetActive(false);
+            if (last && _mini != null) _mini.gameObject.SetActive(false);
         }
 
+        /* A jam the step asked for: the hand goes, the box says why (or stays). */
         public void Stuck()
         {
-            _stuck = true;
-            if (_finger != null) _finger.gameObject.SetActive(false);
-            foreach (var s in _shapes) if (s != null) s.Alpha(0);
-            foreach (var p in _polygons) if (p != null) p.Alpha(0);
-            if (_instruction != null)
-            {
-                string own = _stuckKey != null ? Texts.TutorialCopy(_stuckKey) : "";   // PM_126 §5: the lesson's own why
-                _instruction.Text = Wrap(own.Length > 0 ? own : Texts.TutorialCopy("stuck"));
-                _instruction.FitWidth(_instructionWidth, 14);
-            }
+            if (_hand != null) _hand.gameObject.SetActive(false);
+            if (!string.IsNullOrEmpty(_stuckText)) _box?.SetText(_stuckText);
         }
 
-        /* A tap where the lesson does not want one: the hand starts over and the ring, the hand and the line shake. */
-        public void Restart() { _phase = 0; Animate(0); _nudge = 0; Haptics.Button(); }
-        public void Success() { _success = 0; if (_finger != null) _finger.gameObject.SetActive(false); }
+        /* A tap where the lesson does not want one: the hand starts over and the box shakes. */
+        public void Restart() { if (_hand != null) _hand.Restart(); _nudge = 0; Haptics.Button(); }
+
+        /* The little scene goes on with the next step (it is not built again). */
+        public ChainMini127 TakeMini()
+        {
+            var m = _mini; _mini = null;
+            if (m != null) m.transform.SetParent(transform.parent, false);
+            return m;
+        }
+
+        /* For the editor's checks (PM_127 §4): the dark off and on again, the same frame. */
+        public void ShowVeil(bool on) { if (VeilObject != null) VeilObject.SetActive(on); }
+
+        void OnDestroy()
+        {
+            if (_veilMaterial != null) Destroy(_veilMaterial);
+            if (_veilMesh != null) Destroy(_veilMesh);
+            if (_board != null) _board.ClearLight127(this);
+        }
 
         void Update()
         {
-            if (_nudge >= 0)
+            if (_nudge >= 0 && _box != null)
             {
-                // PM_124: a short shake (.35 s, 4 swings, 7 pt)
                 _nudge += Time.unscaledDeltaTime;
                 float k = Mathf.Clamp01(_nudge / .35f);
                 float dx = Mathf.Sin(k * Mathf.PI * 8) * 7 * (1 - k);
-                var off = Draw.W(dx, 0) - Draw.W(0, 0);
-                if (_ring != null) _ring.transform.localPosition = _ringHome + off;
-                if (_instruction != null) _instruction.transform.localPosition = new Vector3(_instructionHome.x + off.x, _instructionHome.y, _instructionHome.z);
+                _box.Root.localPosition = _boxHome + new Vector3(dx, 0, 0);
                 if (k >= 1) _nudge = -1;
             }
-            if (_ring != null && _success < 0)
-            {
-                float pulse = 1 + .06f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2 / 1.2f);
-                _ring.transform.localScale = Vector3.one * pulse;
-            }
-            if (_stuck) return;
-            if (_success >= 0)
-            {
-                _success += Time.unscaledDeltaTime;
-                float fade = 1 - Mathf.Clamp01(_success / .2f);
-                if (_veilMaterial != null) _veilMaterial.SetVector("_Color", new Vector4(0, 0, 0, _veilAlpha * fade));
-                foreach (var label in GetComponentsInChildren<TextView>()) label.Alpha = fade;
-                foreach (var s in _shapes) if (s != null && s != _flash) s.Alpha(fade);
-                foreach (var p in _polygons) if (p != null) p.Alpha(fade);
-                if (_ring != null) foreach (var r in _ring.GetComponentsInChildren<ShapeView>()) r.Alpha(fade);
-                if (_ribbon != null) { _ribbon.FadeOut(); _ribbon = null; }
-                if (_flash != null) { _flash.Alpha(Mathf.Sin(Mathf.Clamp01(_success / .3f) * Mathf.PI)); _flash.transform.localScale = Vector3.one * (1 + _success); }
-                return;
-            }
-            _phase = (_phase + Time.unscaledDeltaTime) % 1.6f;
-            Animate(_phase / 1.6f);
-        }
-
-        void Animate(float phase)
-        {
-            if (_finger == null) return;
-            float drag = Mathf.SmoothStep(0, 1, Mathf.Clamp01((phase - .2f) / .6f));
-            float lift = Mathf.Clamp01((phase - .8f) / .2f);
-            _finger.localPosition = Draw.W(Vector2.Lerp(_start, _end, drag) + new Vector2(0, -10 * (1 - Mathf.Clamp01(phase / .15f)) - 10 * lift));
-            _finger.localScale = Vector3.one * (phase < .2f ? Mathf.Lerp(1, .9f, phase / .2f) : Mathf.Lerp(.9f, 1, lift));
-            if (_glove == null) return;
-            _glove.color = new Color(1, 1, 1, 1 - Mathf.Clamp01((phase - .8f) / .2f));
-            _glove.sprite = phase >= .1f && phase < .8f ? _down : _up;   // pressed while the fingertip is on the glass
+            if (_success < 0 || !_last) return;
+            _success += Time.unscaledDeltaTime;
+            float fade = 1 - Mathf.Clamp01(_success / .25f);
+            if (_veilMaterial != null) _veilMaterial.SetVector("_Color", new Vector4(0, 0, 0, _veilAlpha * fade));
+            foreach (var p in _patches) if (p != null) p.Alpha(fade);
+            if (_box != null && _box.Root != null) _box.Root.gameObject.SetActive(fade > 0);
+            if (fade <= 0 && _board != null) { _board.ClearLight127(this); _board = null; }
         }
     }
 }

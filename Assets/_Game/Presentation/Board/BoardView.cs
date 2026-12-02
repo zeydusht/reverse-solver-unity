@@ -114,6 +114,7 @@ namespace ReverseSolver.Presentation
             // PM_MESAJ_13 (preview): ~20 % of the cell, thick sparse #D9332B / white bands, thin dark rim; consecutive
             // lanes are one strip and top/bottom strips run over the corner when the side next to it is sealed there
             bool v3 = Art.On;
+            _walls.Clear();
             // PM_MESAJ_19 §5: on the new look a wall takes the place of the gold frame on its lanes: ~25 % of a cell
             // thick, at least the frame's outer band, laid over that band (the gold no longer shows under it)
             float rim = frameArt != null ? band * .7f : 0f;
@@ -149,6 +150,7 @@ namespace ReverseSolver.Presentation
                         var sh = ShapeView.Create(transform, "WallShadow", r.size + new Vector2(2, 2), 8, WallOrder - 1)
                             .Radius(3).Fill(Draw.Rgba(3, 14, 16, .5f)).Shadow(Draw.Rgba(0, 0, 0, .45f), 0, 2, 6);
                         sh.transform.localPosition = Draw.W(r.center + new Vector2(0, 2));
+                        _walls.Add(sh.gameObject);
                     }
                     // Task 14 red-white strip: 96x48 tile (band 90 % of its height) repeated along the lane
                     var ws = v3 && Art.T14 ? Art.Get("wall-stripe") : null;
@@ -160,12 +162,14 @@ namespace ReverseSolver.Presentation
                         strip.transform.localScale = new Vector3(kk, kk, 1);
                         strip.transform.localPosition = Draw.W(r.center);
                         if (vert) strip.transform.localRotation = Quaternion.Euler(0, 0, 90);
+                        _walls.Add(strip.gameObject);
                         continue;
                     }
                     var wall = ShapeView.Create(transform, "Wall", r.size, 10, WallOrder)
                         .Radius(3).Stripes(v3 ? Palette.Red : Draw.Hex("#d9412f"), v3 ? Palette.WarnWhite : Draw.Hex("#f6efe6"), v3 ? Mathf.Max(18f, t * 2.2f) : 18f)
                         .Stroke(v3 ? Palette.Navy : Draw.Hex("#7d1f16"), v3 ? 1.2f : 2).Shadow(Draw.Rgba(0, 0, 0, .55f), 0, 3, 8);
                     wall.transform.localPosition = Draw.W(r.center);
+                    _walls.Add(wall.gameObject);
                 }
             }
 
@@ -228,6 +232,55 @@ namespace ReverseSolver.Presentation
         public Texture Image => _image;
 
         public PieceView PieceViewOf(int piece) => _pieces.TryGetValue(piece, out var p) ? p : null;
+
+        /* PM_127 §2.1: a lesson lights things by their own shapes: each lit piece (with its chain, lock and bomb, all its
+           children) and the wall strips are drawn as one group over the lesson's dark (order), the pieces with a gold
+           halo. Clear puts them back under it. */
+        readonly List<GameObject> _walls = new List<GameObject>();
+        readonly List<UnityEngine.Rendering.SortingGroup> _lit127 = new List<UnityEngine.Rendering.SortingGroup>();
+        readonly List<PieceView> _halo127 = new List<PieceView>();
+        object _litOwner127;
+        public void Light127(object owner, IEnumerable<int> pieces, bool walls, int order)
+        {
+            ClearLight127(_litOwner127);
+            _litOwner127 = owner;
+            if (pieces != null)
+                foreach (int p in pieces)
+                    if (_pieces.TryGetValue(p, out var pv) && pv != null && !_halo127.Contains(pv))
+                    { Group127(pv.gameObject, order); pv.SetHalo(1); _halo127.Add(pv); }
+            if (walls) foreach (var w in _walls) if (w != null) Group127(w, order);
+        }
+        void Group127(GameObject go, int order)
+        {
+            var g = go.GetComponent<UnityEngine.Rendering.SortingGroup>();
+            if (g == null) g = go.AddComponent<UnityEngine.Rendering.SortingGroup>();
+            g.sortingOrder = order; g.enabled = true;
+            _lit127.Add(g);
+        }
+        /* Only the owner's light: a step's spotlight goes (Destroy, at the frame's end) after the next one lit its own. */
+        public void ClearLight127(object owner)
+        {
+            if (owner != _litOwner127) return;
+            _litOwner127 = null;
+            foreach (var g in _lit127) if (g != null) g.enabled = false;
+            _lit127.Clear();
+            foreach (var pv in _halo127) if (pv != null) pv.SetHalo(0);
+            _halo127.Clear();
+        }
+        /* The wall strips' rectangles in layout points (the lesson box keeps clear of them). */
+        public List<Rect> WallRects127()
+        {
+            var list = new List<Rect>();
+            foreach (var w in _walls)
+            {
+                if (w == null) continue;
+                var r = w.GetComponent<Renderer>();
+                if (r == null) continue;
+                var b = r.bounds;
+                list.Add(Rect.MinMaxRect(b.min.x, -b.max.y, b.max.x, -b.min.y));
+            }
+            return list;
+        }
 
         // ---- web effects (M6) ----------------------------------------------------------
 

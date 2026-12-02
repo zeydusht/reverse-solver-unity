@@ -232,9 +232,9 @@ namespace ReverseSolver.Core.Tests
         {
             var script = Script();
             Assert.That(script.ForSlot(1, false).Count, Is.EqualTo(3));
-            foreach (int slot in new[] { 3, 6, 10, 14 })
+            foreach (var (slot, steps) in new[] { (3, 2), (6, 3), (10, 4), (14, 3) })
             {
-                Assert.That(script.ForSlot(slot, true).Count, Is.EqualTo(3));   // PM_126 §5: the lesson in three steps
+                Assert.That(script.ForSlot(slot, true).Count, Is.EqualTo(steps));   // PM_127 §3: lock 2, bomb 3, chain 4, wall 3 steps
                 Assert.That(script.ForSlot(slot, false), Is.Empty);
             }
         }

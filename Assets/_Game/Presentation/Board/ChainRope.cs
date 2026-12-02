@@ -80,8 +80,8 @@ namespace ReverseSolver.Presentation
             float age = broken ? Time.unscaledTime - _brokenAt : 0;
             if (age >= ChainTuning.BreakLife) { Destroy(gameObject); return; }
             if (broken && age >= ChainTuning.Hang) _sim.Release();
-            Vector2 a = broken ? _sim[0] : (Vector2)_piece.TransformPoint(_a);
-            Vector2 b = broken ? _sim[_sim.Count - 1] : (Vector2)_piece.TransformPoint(_b);
+            Vector2 a = broken ? _sim[0] : _endA != null ? (Vector2)_endA.position : (Vector2)_piece.TransformPoint(_a);
+            Vector2 b = broken ? _sim[_sim.Count - 1] : _endB != null ? (Vector2)_endB.position : (Vector2)_piece.TransformPoint(_b);
             _sim.Advance(Time.unscaledDeltaTime, a, b);
             Measure();
             Layout();
@@ -138,6 +138,11 @@ namespace ReverseSolver.Presentation
                     _anchors[i].rotation = Quaternion.identity;
                 }
         }
+
+        /* PM_127 §3.1 (the chain lesson's little scene): the two ends follow two transforms of their own (the scene's two
+           separate pieces) instead of one piece: the chain stretches when one end pulls away. */
+        Transform _endA, _endB;
+        public void Follow(Transform a, Transform b) { _endA = a; _endB = b; }
 
         public void SetOrder(int order)
         {

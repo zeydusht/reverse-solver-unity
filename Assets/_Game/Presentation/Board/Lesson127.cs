@@ -1,0 +1,401 @@
+using System.Collections.Generic;
+using ReverseSolver.Core;
+using TMPro;
+using UnityEngine;
+
+namespace ReverseSolver.Presentation
+{
+    /* PM_127 (Zeyd on the chain lesson: "it looks incredibly bad, a player understands nothing"; the lessons as Toon
+       Blast's first 60 levels teach): the lessons' one visual language.
+         dark       black 78 % over everything (board, background, HUD, the bar)
+         lit        only the taught things, by their own shapes (BoardView.Light127: the piece with its chain and badges,
+                    the wall strips drawn over the dark), a soft gold halo on the piece's edge; nothing spills off the board
+         hand       the approved glove (p20), ~0.8 of a piece tall, fingertip on the piece's middle or its leading edge,
+                    sliding one piece's length the way out and back (1.2 s); never over a lock, a bomb's number, the
+                    chain's ring or a wall
+         arrow      only for things off the board (a booster's slot): the cream ribbon arrow beside it
+         box        cream #F6EBD3, a thick navy #1F3F8F edge, a thin gold line inside, a soft shadow; navy text, the
+                    subject in CAPITALS and royal blue; right above or below the lit things (12-16 pt), centred, at most
+                    86 % of the width; never over a lit thing or the hand
+         Devam      the game's green button, half over the box's lower edge, only on a step with nothing to play
+         praise     "Harika!" over the lit things for 0.8 s with a little sparkle and a tick */
+    public static class Lesson127
+    {
+        public const float VeilAlpha = .78f;
+        public const int VeilOrder = 4000, LitOrder = 4002, PatchOrder = 4004, ArrowOrder = 4008, HandOrder = 4010,
+            BoxOrder = 4020, MiniOrder = 4030, PraiseOrder = 4045;
+        public static readonly Vector4 Cream = Draw.Hex("#F6EBD3"), Navy = Draw.Hex("#1F3F8F"), Gold = Draw.Hex("#D9A83A"),
+            Royal = Draw.Hex("#2456D6"), Ink = Draw.Hex("#1B2E5E");
+
+        /* "**WORD**" -> the subject in royal blue (TextMeshPro rich text). */
+        public static string Mark(string text)
+        {
+            var sb = new System.Text.StringBuilder();
+            bool open = false;
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (i + 1 < text.Length && text[i] == '*' && text[i + 1] == '*')
+                {
+                    sb.Append(open ? "</color>" : "<color=#2456D6>");
+                    open = !open; i++;
+                    continue;
+                }
+                sb.Append(text[i]);
+            }
+            if (open) sb.Append("</color>");
+            return sb.ToString();
+        }
+
+        public static string Plain(string text) => text.Replace("**", "");
+
+        /* A cream lesson panel (the box and the little scene's frame). */
+        public static void Panel(Transform parent, Rect r, int order)
+        {
+            var box = ShapeView.Create(parent, "lesson box", r.size, 14, order).Radius(16).Fill(Cream)
+                .Stroke(Navy, 4).Shadow(Draw.Rgba(0, 0, 0, .45f), 0, 4, 10);
+            box.transform.localPosition = Draw.W(r.center);
+            var line = ShapeView.Create(parent, "lesson box gold line", r.size - new Vector2(12, 12), 2, order + 1).Radius(11)
+                .Fill(Vector4.zero).Stroke(Gold, 1.5f);
+            line.transform.localPosition = Draw.W(r.center);
+        }
+
+        public static bool Overlaps(Rect a, IEnumerable<Rect> others)
+        {
+            foreach (var o in others) if (a.Overlaps(o)) return true;
+            return false;
+        }
+    }
+
+    /* The lesson's box: its text, and the Devam button when the step has nothing to play. Built at a centre. */
+    public sealed class LessonBox127
+    {
+        public Transform Root;
+        public Rect Rect, Button;
+        public bool HasButton;
+        TextView _text;
+        Button75.View _button;
+
+        public static Vector2 Measure(Vector2 screen, string text, out float fontPt)
+        {
+            float maxW = screen.x * .86f;
+            fontPt = 20;
+            var probe = new GameObject("lesson box probe").transform;
+            var t = TextView.Create(probe, "probe", Lesson127.Mark(text), fontPt, Lesson127.Ink);
+            var tmp = t.GetComponent<TextMeshPro>();
+            var size = tmp.GetPreferredValues(Lesson127.Mark(text));
+            while (size.x > maxW - 36 && fontPt > 14) { fontPt -= 1; t.SizePt = fontPt; size = tmp.GetPreferredValues(Lesson127.Mark(text)); }
+            Object.DestroyImmediate(probe.gameObject);
+            return new Vector2(Mathf.Min(maxW, Mathf.Max(190, size.x + 40)), size.y + 28);
+        }
+
+        public static LessonBox127 Make(Transform parent, Vector2 screen, string text, Vector2 center, bool button)
+        {
+            var b = new LessonBox127();
+            var size = Measure(screen, text, out float font);
+            b.Root = new GameObject("lesson box").transform;
+            b.Root.SetParent(parent, false);
+            b.Rect = new Rect(center - size / 2, size);
+            Lesson127.Panel(b.Root, b.Rect, Lesson127.BoxOrder);
+            b._text = TextView.Create(b.Root, "lesson text", Lesson127.Mark(text), font, Lesson127.Ink, order: Lesson127.BoxOrder + 3);
+            b._text.transform.localPosition = Draw.W(center + new Vector2(0, button ? -6 : 0));
+            b.HasButton = button;
+            if (button)
+            {
+                var bc = new Vector2(center.x, b.Rect.yMax + 4);
+                b._button = Button75.Main(b.Root, bc, new Vector2(172, 54), Lang.T("Continue", "Devam"), Lesson127.BoxOrder + 5);
+                b.Button = b._button.Rect;
+            }
+            return b;
+        }
+
+        /* The whole footprint: the box and the button under it. */
+        public Rect Footprint => HasButton ? Rect.MinMaxRect(Rect.xMin, Rect.yMin, Rect.xMax, Button.yMax) : Rect;
+
+        public static float FootHeight(Vector2 size, bool button) => size.y + (button ? 29 : 0);
+
+        public void SetText(string text)
+        {
+            if (_text == null) return;
+            _text.Text = Lesson127.Mark(text);
+        }
+
+        public void Offset(Vector2 by) { if (Root != null) Root.localPosition = Draw.W(by) - Draw.W(0, 0); }
+    }
+
+    /* The approved glove (p20's hand-glove-back, TASK41's lean), PM_127's measures: ~0.8 of a piece tall; the
+       fingertip on its spot; on a slide it presses, slides `travel` the way out and comes back (1.2 s); on a tap
+       it presses and lifts. Only graphics. */
+    public sealed class Hand127 : MonoBehaviour
+    {
+        const float Cycle = 1.2f, Lean = 24f;
+        SpriteRenderer _r;
+        Sprite _up, _down;
+        Transform _pivot;
+        Vector2 _tip, _travel;
+        float _born;
+        public float Height { get; private set; }
+        public static readonly Vector2 TipInArt = new Vector2(128f / 256, 6f / 360);
+
+        public static Hand127 Show(Transform parent, Vector2 tip, Vector2 travel, float height, int order, bool mirror = false)
+        {
+            var up = Resources.Load<Sprite>("Art/hand-glove-back");
+            var h = new GameObject("PM127 hand").AddComponent<Hand127>();
+            h.transform.SetParent(parent, false);
+            h._tip = tip; h._travel = travel; h.Height = height; h._born = Time.unscaledTime;
+            h._pivot = new GameObject("pivot").transform; h._pivot.SetParent(h.transform, false);
+            h._pivot.localRotation = Quaternion.Euler(0, 0, mirror ? -Lean : Lean);   // near the right edge: the wrist to the lower left
+            if (up != null)
+            {
+                h._up = up; h._down = Resources.Load<Sprite>("Art/hand-glove-back-press") ?? up;
+                h._r = Draw.Child<SpriteRenderer>(h._pivot, "glove");
+                h._r.sprite = up; h._r.sortingOrder = order; h._r.flipX = mirror;
+                float k = height / up.bounds.size.y;
+                h._r.transform.localScale = new Vector3(k, k, 1);
+                // the fingertip on the pivot: the sprite's centre goes down and a little across
+                var size = up.bounds.size * k;
+                h._r.transform.localPosition = new Vector3((.5f - TipInArt.x) * size.x, -(.5f - TipInArt.y) * size.y, 0);
+            }
+            h.Tick();
+            return h;
+        }
+
+        /* Where the glove covers (layout points), over the whole slide: the rotated art's box at its start and end. */
+        public static Rect Footprint(Vector2 tip, Vector2 travel, float height, bool mirror = false)
+        {
+            float w = height * 256f / 360f;
+            var corners = new[] { new Vector2(-w / 2, -.02f * height), new Vector2(w / 2, -.02f * height), new Vector2(-w / 2, height), new Vector2(w / 2, height) };
+            float lean = mirror ? Lean : -Lean;
+            float c = Mathf.Cos(lean * Mathf.Deg2Rad), s = Mathf.Sin(lean * Mathf.Deg2Rad);   // y down: the wrist to the lower right (mirror: left)
+            float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+            foreach (var at in new[] { tip, tip + travel })
+                foreach (var p in corners)
+                {
+                    var q = at + new Vector2(p.x * c - p.y * s, p.x * s + p.y * c);
+                    x0 = Mathf.Min(x0, q.x); y0 = Mathf.Min(y0, q.y); x1 = Mathf.Max(x1, q.x); y1 = Mathf.Max(y1, q.y);
+                }
+            return Rect.MinMaxRect(x0, y0, x1, y1);
+        }
+
+        /* The glove's own covered area near the fingertip, in layout points: the finger is narrow (about a third of
+           the art's width for its top third), the palm wide; the drawn box is a fair upper bound for its lower part. */
+        public static List<Rect> Covered(Vector2 tip, Vector2 travel, float height, bool mirror = false)
+        {
+            var list = new List<Rect>();
+            float w = height * 256f / 360f;
+            float lean = mirror ? Lean : -Lean;
+            float c = Mathf.Cos(lean * Mathf.Deg2Rad), s = Mathf.Sin(lean * Mathf.Deg2Rad);
+            foreach (var at in new[] { tip, tip + travel * .5f, tip + travel })
+            {
+                // finger: x -w*.17..w*.17, y 0..h*.38; palm: x -w*.45..w*.45, y h*.32..h
+                foreach (var (ax, ay, bx, by) in new[] { (-w * .17f, 0f, w * .17f, height * .38f), (-w * .45f, height * .32f, w * .45f, height) })
+                {
+                    float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
+                    foreach (var p in new[] { new Vector2(ax, ay), new Vector2(bx, ay), new Vector2(ax, by), new Vector2(bx, by) })
+                    {
+                        var q = at + new Vector2(p.x * c - p.y * s, p.x * s + p.y * c);
+                        x0 = Mathf.Min(x0, q.x); y0 = Mathf.Min(y0, q.y); x1 = Mathf.Max(x1, q.x); y1 = Mathf.Max(y1, q.y);
+                    }
+                    list.Add(Rect.MinMaxRect(x0, y0, x1, y1));
+                }
+            }
+            return list;
+        }
+
+        public void Restart() => _born = Time.unscaledTime;
+        /* The editor's checks hold the hand at one point of its loop (0 the start, .7 the far end of the slide). */
+        public static float? Freeze127;
+        public void TickNow() => Tick();
+
+        void Update() => Tick();
+
+        void Tick()
+        {
+            if (_pivot == null) return;
+            float t = Freeze127 ?? ((Time.unscaledTime - _born) % Cycle) / Cycle;
+            bool slide = _travel.sqrMagnitude > 1;
+            float press = Mathf.Clamp01(t / .12f), move, scale, alpha = 1;
+            bool down;
+            if (slide)
+            {
+                move = t < .12f ? 0 : t < .6f ? Mathf.SmoothStep(0, 1, (t - .12f) / .48f) : t < .78f ? 1 : 1 - Mathf.SmoothStep(0, 1, (t - .78f) / .22f);
+                down = t >= .06f && t < .78f;
+                scale = down ? .92f : 1;
+            }
+            else
+            {
+                move = 0;
+                down = t >= .2f && t < .5f;
+                scale = down ? .9f : t < .2f ? Mathf.Lerp(1.04f, 1, t / .2f) : 1;
+                alpha = t > .85f ? Mathf.Lerp(1, .55f, (t - .85f) / .15f) : 1;
+            }
+            var at = _tip + _travel * move + new Vector2(0, down ? 0 : -4 * (1 - press));
+            transform.localPosition = Draw.W(at);
+            _pivot.localScale = Vector3.one * scale;
+            if (_r != null) { _r.sprite = down ? _down : _up; _r.color = new Color(1, 1, 1, alpha); }
+        }
+    }
+
+    /* "Harika!" over the lit things: a pop, a little sparkle, a tick; 0.8 s. */
+    public static class Praise127
+    {
+        public static void Show(Transform parent, Vector2 at, Vector2 screen)
+        {
+            var root = new GameObject("PM127 praise").transform;
+            root.SetParent(parent, false);
+            at.x = Mathf.Clamp(at.x, 90, screen.x - 90);
+            at.y = Mathf.Max(at.y, 60);
+            root.localPosition = Draw.W(at);
+            var label = TextView.Create(root, "praise", Lang.T("Great!", "Harika!"), 34, Draw.Hex("#FFE27A"), order: Lesson127.PraiseOrder + 2)
+                .Heading(TextView.RimTeal);
+            var sparks = new List<ShapeView>();
+            for (int i = 0; i < 8; i++)
+            {
+                var sp = ShapeView.Create(root, "spark", Vector2.one * 9, 2, Lesson127.PraiseOrder).Radius(4.5f).Fill(Draw.Hex("#FFF3B0"));
+                sparks.Add(sp);
+            }
+            UiSounds.Request(UiSounds.Kind.Tick);
+            Tweens.Run(root, .8f, t =>
+            {
+                if (root == null) return;
+                float k = t * .8f;
+                float pop = k < .16f ? Mathf.Lerp(.55f, 1.12f, k / .16f) : k < .26f ? Mathf.Lerp(1.12f, 1, (k - .16f) / .1f) : 1;
+                label.transform.localScale = Vector3.one * pop;
+                label.Alpha = k < .6f ? 1 : 1 - (k - .6f) / .2f;
+                label.transform.localPosition = Draw.W(0, -10 * t) - Draw.W(0, 0);
+                for (int i = 0; i < sparks.Count; i++)
+                {
+                    float an = i * Mathf.PI / 4 + .3f;
+                    float r = Mathf.Lerp(30, 86, Mathf.Clamp01(k / .5f));
+                    sparks[i].transform.localPosition = Draw.W(Mathf.Cos(an) * r * 1.3f, Mathf.Sin(an) * r * .6f) - Draw.W(0, 0);
+                    sparks[i].Alpha(Mathf.Clamp01(1 - k / .5f));
+                }
+            }, () => { if (root != null) Object.Destroy(root.gameObject); });
+        }
+    }
+
+    /* PM_127 §3.1 (Zeyd's own wish, the chain lesson only): a little scene in a cream box under the HUD, the real
+       pieces and chain drawn small, a 2.4 s loop with one line under it.
+         1 "stuck"           A slides, the chain pulls tight, A springs back like rubber; B, against C, shakes
+         2 "the other first"  C slides out, then A and B leave together
+       A and B are the pair's two ends (a look-only copy of the level with the pair split: LevelData.SplitForScene). */
+    public sealed class ChainMini127 : MonoBehaviour
+    {
+        const float Loop = 2.4f;
+        PieceView _a, _b, _c;
+        Transform _aEnd, _bEnd;
+        Vector2 _dir;
+        float _cell, _born;
+        int _scene;
+        TextView _caption;
+        Rect _frame;
+        public Rect Frame => _frame;
+        BoardView _board;
+        bool _imaged;
+
+        public static ChainMini127 Show(Transform parent, Vector2 screen, float top, BoardView board, int pair, Cell endA, int opener, Dir dir, int scene)
+        {
+            var v = new GameObject("PM127 chain scene").AddComponent<ChainMini127>();
+            v.transform.SetParent(parent, false);
+            v._born = Time.unscaledTime; v._scene = scene; v._dir = new Vector2(dir.Dx(), dir.Dy());
+            var size = new Vector2(Mathf.Min(240, screen.x * .62f), 150);
+            v._frame = new Rect(new Vector2(screen.x / 2 - size.x / 2, top), size);
+            Lesson127.Panel(v.transform, v._frame, Lesson127.MiniOrder);
+            var level = board.Session.Level;
+            var cells = level.Pieces[pair];
+            var endB = cells[0].Equals(endA) ? cells[1] : cells[0];
+            var copy = level.SplitForScene(pair);
+            var miniBoard = new Board(copy);
+            int idxA = cells[0].Equals(endA) ? pair : copy.Pieces.Count - 1, idxB = idxA == pair ? copy.Pieces.Count - 1 : pair;
+            // the three cells' box, centred a little left of the frame's middle (room for the way out)
+            var cs = new[] { endA, endB, level.Pieces[opener][0] };
+            int x0 = int.MaxValue, y0 = int.MaxValue, x1 = int.MinValue, y1 = int.MinValue;
+            foreach (var c in cs) { x0 = Mathf.Min(x0, c.X); y0 = Mathf.Min(y0, c.Y); x1 = Mathf.Max(x1, c.X); y1 = Mathf.Max(y1, c.Y); }
+            float cell = v._cell = Mathf.Min(46, (size.y - 34) / (y1 - y0 + 1), (size.x - 60) / (x1 - x0 + 2.2f));
+            var group = new GameObject("scene").transform;
+            group.SetParent(v.transform, false);
+            var sg = group.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
+            sg.sortingOrder = Lesson127.MiniOrder + 3;
+            var middle = v._frame.center - v._dir * cell * .55f - new Vector2(0, 14);   // the line goes under, inside the frame
+            var origin = middle - new Vector2((x0 + x1 + 1) / 2f, (y0 + y1 + 1) / 2f) * cell;
+            group.localPosition = Draw.W(origin);
+            var image = board.Image;
+            v._board = board; v._imaged = image != null;
+            PieceView Make(int index)
+            {
+                var pv = PieceView.Create(group, miniBoard, index, cell, 10 + index);
+                if (image != null) pv.SetImage(image, 1);
+                pv.SetHalo(1);
+                return pv;
+            }
+            v._a = Make(idxA); v._b = Make(idxB); v._c = Make(opener);
+            v._aEnd = new GameObject("end A").transform; v._aEnd.SetParent(v._a.transform, false);
+            v._aEnd.localPosition = Draw.W((endA.X + .5f) * cell, (endA.Y + .5f) * cell);
+            v._bEnd = new GameObject("end B").transform; v._bEnd.SetParent(v._b.transform, false);
+            v._bEnd.localPosition = Draw.W((endB.X + .5f) * cell, (endB.Y + .5f) * cell);
+            var rope = ChainView.BuildT28(group, new Vector2((endA.X + .5f) * cell, (endA.Y + .5f) * cell), new Vector2((endB.X + .5f) * cell, (endB.Y + .5f) * cell),
+                cell, 0, 200, new Vector2(-1e4f, -1e4f), new Vector2(1e4f, 1e4f));
+            rope.Follow(v._aEnd, v._bEnd);
+            v._caption = TextView.Create(v.transform, "scene line", "", 15, Lesson127.Ink, order: Lesson127.MiniOrder + 2);
+            v._caption.transform.localPosition = Draw.W(v._frame.center.x, v._frame.yMax - 19);
+            v.SetScene(scene);
+            return v;
+        }
+
+        public void SetScene(int scene)
+        {
+            _scene = scene; _born = Time.unscaledTime;
+            if (_caption != null)
+                _caption.Text = scene == 1 ? Lang.T("One end stuck: both stay", "Bir ucu takılınca ikisi de kalır")
+                    : Lang.T("Clear the way, then both go", "Önce yolu aç, sonra ikisi çıkar");
+            if (_caption != null) { _caption.SizePt = 15; _caption.FitWidth(_frame.width - 22, 11); }
+            Tick();
+        }
+
+        void Update()
+        {
+            // the painting may arrive after the scene was drawn
+            if (!_imaged && _board != null && _board.Image != null)
+            {
+                _imaged = true;
+                foreach (var pv in new[] { _a, _b, _c }) if (pv != null) pv.SetImage(_board.Image, 1);
+            }
+            Tick();
+        }
+
+        static float Out(float k) => 1 - (1 - k) * (1 - k);
+
+        void Place(PieceView pv, float along, float alpha)
+        {
+            if (pv == null) return;
+            pv.SetOffset(_dir * along * _cell);
+            pv.SetAlpha(alpha);
+        }
+
+        void Tick()
+        {
+            float t = (Time.unscaledTime - _born) % Loop;
+            if (_scene == 1)
+            {
+                float a = 0, b = 0;
+                if (t > .2f && t < .7f) a = .4f * Out((t - .2f) / .5f);                       // A slides
+                else if (t >= .7f && t < 1.25f)
+                {
+                    float k = (t - .7f) / .55f;                                              // rubber back with a bounce
+                    a = .4f * Mathf.Cos(k * Mathf.PI * 1.5f) * (1 - k);
+                }
+                if (t > .45f && t < 1.0f) b = .05f * Mathf.Sin((t - .45f) * 50) * (1 - (t - .45f) / .55f);   // B shakes on C
+                Place(_a, a, 1); Place(_b, b, 1); Place(_c, 0, 1);
+            }
+            else
+            {
+                float c = 0, ab = 0, fadeC = 1, fadeAB = 1;
+                if (t > .2f) c = 2.6f * Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - .2f) / .55f));
+                if (t > .95f) ab = 2.6f * Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - .95f) / .6f));
+                fadeC = 1 - Mathf.Clamp01((c - 1.2f) / 1.0f);
+                fadeAB = 1 - Mathf.Clamp01((ab - 1.2f) / 1.0f);
+                if (t > 2.0f) { c = ab = 0; fadeC = fadeAB = Mathf.Clamp01((t - 2.0f) / .3f); }
+                Place(_a, ab, fadeAB); Place(_b, ab, fadeAB); Place(_c, c, fadeC);
+            }
+        }
+    }
+}

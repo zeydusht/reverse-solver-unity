@@ -15,6 +15,15 @@ namespace ReverseSolver.Presentation
            that stops the pair), "duvar" (a piece only the wall stops; "hata": into the wall), "duvar_kacis" (that
            piece out another way). */
         public string secim;
+        /* PM_127 §2-3: what the step lights ("hedef" the step's piece, "zincir" the chained pair, "acici" the piece in
+           its way, "kilit", "bomba", "duvar" the wall strips, "duvar_parca" the wall lesson's piece; comma separated;
+           empty: by the step's kind), what it lights only by half ("zincir_a" the pair's free end, "bomba"), the chain's
+           little scene (1 stuck, 2 the other first), a short word's seconds before it goes on by itself (sure), the
+           "Devam" button (devam), "Harika!" when its move is made (ovgu). */
+        public string isik, yari;
+        public int mini;
+        public float sure;
+        public bool devam, ovgu;
     }
 
     [Serializable]
@@ -78,6 +87,31 @@ namespace ReverseSolver.Presentation
                 if (Plain(p)) { var ways = TravelRule.ExitDirs(b, p); if (ways.Count > 0) { move = new Move(p, ways[0]); return true; } }
             move = default;
             return false;
+        }
+
+        /* PM_127 §3.3: the bomb lesson's free move: a plain piece that can leave now and after which the bomb's piece
+           can leave (the step after takes it out); else any free one. */
+        public static bool LessonFreeForBomb(GameSession s, out Move move)
+        {
+            var b = s.Board; var l = s.Level;
+            int bomb = -1;
+            for (int p = 0; p < l.Pieces.Count; p++) if (b.IsPresent(p) && s.FuseAt(p) > 0) { bomb = p; break; }
+            bool Plain(int p) => b.IsPresent(p) && s.NailAt(p) == 0 && !l.Bombs.ContainsKey(p) && l.Pieces[p].Length == 1;
+            if (bomb >= 0)
+            {
+                var order = new List<int>();
+                foreach (var m in l.Solution) if (!order.Contains(m.Piece)) order.Add(m.Piece);
+                for (int p = 0; p < l.Pieces.Count; p++) if (!order.Contains(p)) order.Add(p);
+                foreach (int p in order)
+                {
+                    if (!Plain(p)) continue;
+                    var ways = TravelRule.ExitDirs(b, p);
+                    if (ways.Count == 0) continue;
+                    var after = b.Clone(); after.Remove(p);
+                    if (TravelRule.ExitDirs(after, bomb).Count > 0 && s.NailAt(bomb) == 0) { move = new Move(p, ways[0]); return true; }
+                }
+            }
+            return LessonFree(s, out move);
         }
 
         /* The chained pair and the way where one end is free and the other is stopped by a single piece that can

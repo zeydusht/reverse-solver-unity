@@ -50,13 +50,14 @@ namespace ReverseSolver.Core.Tests
             foreach (int slot in new[] { 3, 6, 10, 14 })
             {
                 var first = script.ForSlot(slot, true);
-                Assert.That(first.Count, Is.GreaterThanOrEqualTo(3), $"slot {slot}: the lesson is played in steps");
+                Assert.That(first.Count, Is.GreaterThanOrEqualTo(2), $"slot {slot}: the lesson is played in steps");   // PM_127: the lock in two
                 Assert.IsTrue(first.Exists(s => s.tur == "surukle"), $"slot {slot}: the player moves a piece");
                 Assert.AreEqual(0, script.ForSlot(slot, false).Count, $"slot {slot}: a retry has no lesson");
                 foreach (var s in first) Assert.IsNotEmpty(Texts.TutorialCopy(s.metinAnahtari), $"slot {slot}: {s.metinAnahtari}");
             }
-            Assert.IsNotEmpty(Texts.TutorialCopy("chain_try_stuck"));
-            Assert.IsNotEmpty(Texts.TutorialCopy("wall_try_stuck"));
+            // PM_127: the jam's "why" is the next step's own line (chain_open, wall_why), not a second line on the same step
+            Assert.IsNotEmpty(Texts.TutorialCopy("chain_open"));
+            Assert.IsNotEmpty(Texts.TutorialCopy("wall_why"));
         }
 
         /* §6: the lesson levels small (<= 20 pieces), solvable, with the moves their lessons need. */

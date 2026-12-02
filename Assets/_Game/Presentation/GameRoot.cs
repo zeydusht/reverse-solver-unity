@@ -752,6 +752,7 @@ namespace ReverseSolver.Presentation
             _tutorialAt = 0;
             _tutorialUntil = -1;
             _session.TutorialMove = false;
+            ResetLesson127();
         }
 
         /* Scripted SET40 steps, with the old hand retained for other tutorials. */
@@ -768,10 +769,12 @@ namespace ReverseSolver.Presentation
 
         void ShowScriptedTutorial()
         {
-            if (_spotlight != null) Destroy(_spotlight.gameObject);
+            if (_spotlight != null) { _keepMini127 = _spotlight.TakeMini(); Destroy(_spotlight.gameObject); }
             _spotlight = null;
+            _lessonAutoAt127 = -1;
+            if (TutorialActive && !_introOpen && _board != null && HoldLesson127()) return;   // PM_127: after the board settles
             bool boosterStep = TutorialActive && (_tutorialSteps[_tutorialAt].tur == "booster" || _tutorialSteps[_tutorialAt].tur == "booster_hedef");
-            _bar?.ShowTutorial(TutorialActive && !_introOpen && !boosterStep);
+            _bar?.ShowTutorial(false);   // PM_127 §2.1: the bar stays, under the lesson's dark (it was hidden)
             if (_introOpen || _board == null) return;
             while (TutorialActive)
             {
@@ -806,18 +809,21 @@ namespace ReverseSolver.Presentation
                 }
                 if (valid)
                 {
-                    _spotlight = boosterStep
-                        ? TutorialSpotlight.ShowBooster(_world, _screen, _board, step, _bar.RectOf(booster), _boosterTarget, _boosterJoint)
-                        : TutorialSpotlight.Show(_world, _screen, _board, step, _tutorialMove);
+                    // PM_127: the lessons' language v2
+                    var keep = _keepMini127; _keepMini127 = null;
+                    _plan127 = Plan127(step, booster);
+                    _spotlight = TutorialSpotlight.Lesson(_world, _screen, _board, _plan127, keep);
                     if (_tutorialUntil >= 0)
                     {
-                        if (step.tur == "hata") _spotlight.Stuck(); else _spotlight.Success();
+                        if (step.tur == "hata") _spotlight.Stuck(); else _spotlight.Success(LastLessonStep127);
                     }
+                    else if (step.sure > 0) _lessonAutoAt127 = Time.unscaledTime + step.sure;
                     return;
                 }
                 Debug.LogWarning($"Tutorial: skipped slot {_index + 1}, step {step.adim} (missing target or invalid move).");
                 _tutorialAt++;
             }
+            if (_keepMini127 != null) { Destroy(_keepMini127.gameObject); _keepMini127 = null; }
             _bar?.ShowTutorial(false);
         }
 
@@ -854,6 +860,17 @@ namespace ReverseSolver.Presentation
                     if (!TutorialScript.LessonWall(_session, out move, out var escape)) return false;
                     _lessonPiece126 = move.Piece; _lessonDir126 = escape.Dir;
                     return true;
+                case "bomba":
+                    // PM_127 §3.3: the bomb's piece out (the step before made its way free)
+                    for (int p = 0; p < _session.Level.Pieces.Count; p++)
+                        if (_session.Board.IsPresent(p) && _session.FuseAt(p) > 0)
+                        {
+                            var bw = TravelRule.ExitDirs(_session.Board, p);
+                            if (bw.Count == 0 || _session.NailAt(p) > 0) return false;
+                            move = new Move(p, bw[0]); return true;
+                        }
+                    return false;
+                case "serbest_bomba": return TutorialScript.LessonFreeForBomb(_session, out move);
                 case "duvar_kacis":
                     if (_lessonPiece126 < 0 || !_session.Board.IsPresent(_lessonPiece126)) return false;
                     var outWays = TravelRule.ExitDirs(_session.Board, _lessonPiece126);
@@ -1364,7 +1381,7 @@ namespace ReverseSolver.Presentation
             if (e.Kind == EventKind.Jammed && TutorialActive && _tutorialSteps[_tutorialAt].tur == "hata" &&
                 _tutorialUntil < 0 && e.Piece == _tutorialMove.Piece)
             {
-                _tutorialUntil = Time.unscaledTime + 2f;
+                _tutorialUntil = Time.unscaledTime + 1.2f;   // PM_127: the next step comes by itself
                 _spotlight?.Stuck();
             }
             if (e.Kind == EventKind.TimeAdded) _hud?.ShowTimeBonus(e.Value);
@@ -1382,7 +1399,7 @@ namespace ReverseSolver.Presentation
                     _trainingUse = null;
                     _tutorialClockHold = !P21Boosters || !_session.ClockStarted;
                     _tutorialUntil = Time.unscaledTime + .2f;
-                    _spotlight?.Success();
+                    if (TutorialActive) LessonDone127(_tutorialSteps[_tutorialAt]); else _spotlight?.Success();
                 }
                 else { if (!_testMode) _inventory.Spend(e.Booster); _tutorialClockHold = false; }
             }
@@ -1392,7 +1409,7 @@ namespace ReverseSolver.Presentation
                 if (TutorialActive && _tutorialSteps[_tutorialAt].tur == "surukle" && e.Piece == _tutorialMove.Piece)
                 {
                     _tutorialUntil = Time.unscaledTime + .3f;
-                    _spotlight?.Success();
+                    LessonDone127(_tutorialSteps[_tutorialAt]);
                 }
                 else if (_session.Level.Tutorial > 0) ShowTutorialStep();
             }
@@ -1604,9 +1621,9 @@ namespace ReverseSolver.Presentation
 
         void LayoutBody()
         {
-            _screenPx = new Vector2Int(Screen.width, Screen.height);
-            _dpr = Mathf.Max(1f, Host.Current.PixelRatio);
-            _screen = new Vector2(Screen.width, Screen.height) / _dpr;
+            _screenPx = ForcedScreen127 ?? new Vector2Int(Screen.width, Screen.height);
+            _dpr = ForcedScreen127.HasValue ? ForcedDpr127 : Mathf.Max(1f, Host.Current.PixelRatio);
+            _screen = new Vector2(_screenPx.x, _screenPx.y) / _dpr;
             _safe = Host.Current.SafeInsets / (Application.isEditor ? _dpr : 1f);
             Build();
             _celebration?.Layout(_screen);
@@ -2130,7 +2147,7 @@ namespace ReverseSolver.Presentation
             _loss74?.Tick();
             _win21?.Tick();
             _levelsMap?.Tick();
-            if (Screen.width != _screenPx.x || Screen.height != _screenPx.y)
+            if ((ForcedScreen127 ?? new Vector2Int(Screen.width, Screen.height)) != _screenPx)
             {
                 _drag?.Cancel();
                 Layout();
@@ -2165,6 +2182,7 @@ namespace ReverseSolver.Presentation
                 using (MBoosters126.Auto()) TickBoosters21();
                 using (MTutorial126.Auto()) TickP21Tutorial();
                 if (TutorialActive && _tutorialUntil >= 0 && Time.unscaledTime >= _tutorialUntil && !BoosterBusy21) NextScriptedTutorial();
+                TickLesson127();
                 using (MExits126.Auto()) FlushExits();
                 if (_endAt > 0 && Time.unscaledTime >= _endAt && (_board == null || Time.unscaledTime >= _board.FlyingUntil) && !GuideLastHolds82)
                 {
@@ -2570,6 +2588,7 @@ namespace ReverseSolver.Presentation
             }
             if (TutorialActive)
             {
+                if (_lessonWaiting127 || _spotlight == null && !_introOpen) return;   // PM_127: the lesson is about to start
                 if (_tutorialUntil >= 0)
                 {
                     if (_tutorialSteps[_tutorialAt].tur == "hata") NextScriptedTutorial();
@@ -2578,7 +2597,13 @@ namespace ReverseSolver.Presentation
                 var step = _tutorialSteps[_tutorialAt];
                 if (step.tur == "booster" || step.tur == "booster_hedef")
                 { TapTutorialBooster(pt, step); return; }
-                if (step.tur != "surukle" && step.tur != "hata") { NextScriptedTutorial(); return; }
+                if (step.tur != "surukle" && step.tur != "hata")
+                {
+                    // PM_127 §2.1: a "Devam" step goes on only from its button; a short word goes on by itself (a tap hurries it)
+                    if (step.devam && !(_spotlight != null && _spotlight.ButtonRect.Contains(pt))) { _spotlight?.Restart(); return; }
+                    if (step.devam) { Haptics.Button(); UiSounds.Request(UiSounds.Kind.Tick); }
+                    NextScriptedTutorial(); return;
+                }
                 int target = _board.GrabAt(pt, out bool tutorialOutside);
                 if (target != _tutorialMove.Piece) { _spotlight?.Restart(); return; }
                 _tutorialPress = pt;

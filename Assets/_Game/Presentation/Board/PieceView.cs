@@ -178,6 +178,9 @@ namespace ReverseSolver.Presentation
         public void SetPinned(bool on) { _b.SetFloat(GrayId, on ? 1 : 0); Apply(); }
         public void SetGlow(Vector4 color, float amount) { _b.SetVector(GlowColorId, color); _b.SetFloat(GlowId, amount); Apply(); }
         public void SetFlash(float t) { _b.SetFloat(FlashId, t); Apply(); }
+        /* PM_127 §2.1: a lesson's lit piece: the gold halo round its own shape (0 off). */
+        public void SetHalo(float t) { _b.SetFloat(HaloId, t); Apply(); }
+        static readonly int HaloId = Shader.PropertyToID("_Halo");
 
         /* G1: the level's picture, mix 0 (colours) .. 1 (picture). */
         public void SetImage(Texture image, float mix)

@@ -85,6 +85,20 @@ namespace ReverseSolver.Core
 
         internal LevelData Clone() => (LevelData)MemberwiseClone();
 
+        /* PM_127 §3.1 (the chain lesson's little scene): a look-only copy where the chained pair `piece` is two
+           pieces: its first cell keeps the index, the second is appended (Pieces.Count). Never played. */
+        public LevelData SplitForScene(int piece)
+        {
+            var level = Clone();
+            var list = new List<Cell[]>(Pieces);
+            var cells = list[piece];
+            if (cells.Length < 2) return level;
+            list[piece] = new[] { cells[0] };
+            list.Add(new[] { cells[1] });
+            level.Pieces = list;
+            return level;
+        }
+
         internal LevelData CopyNextVersion()
         {
             var level = (LevelData)MemberwiseClone();

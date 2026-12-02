@@ -72,11 +72,27 @@ namespace ReverseSolver.Presentation
                 return;
             }
             var slide = Guide82Slide;
-            _p21View = P21TutorialView.Guided(_world, _screen, _safe.w, _board, slide.Piece, Guide82Text, slide.Direction, GuideChatTop83, GuideSpot83.Variant == "c");
+            _p21View = P21TutorialView.Guided(_world, _screen, _safe.w, _board, slide.Piece, Guide82Text, slide.Direction, GuideBoxTop127(slide.Piece, slide.Direction), GuideSpot83.Variant == "c");
             if (slide.Direction.HasValue && _session.Board.IsPresent(slide.Piece))
                 _guideSpot83 = GuideSpot83.Show(_world, _screen, _board, new Move(slide.Piece, slide.Direction.Value));
-            ShowGuideHand82(GuideArrow85.GrowSeconds);   // PM_85: the arrow opens the way, then the hand comes
+            ShowGuideHand82();   // PM_127: no arrow on the board; the hand at once
             _hud?.PauseTutorialTime();
+        }
+
+        /* PM_127 §3.6: the guided step's box right above (or below) its lit piece, clear of the hand. */
+        float GuideBoxTop127(int piece, Dir? dir)
+        {
+            if (!dir.HasValue || !_session.Board.IsPresent(piece)) return GuideChatTop83;
+            float s = _board.Cell;
+            var c = _session.Level.Pieces[piece][0];
+            var lit = new Rect(_board.Origin + new Vector2(c.X - .2f, c.Y - .2f) * s, Vector2.one * s * 1.4f);
+            var plan = new TutorialSpotlight.Plan { HandOn = true, HandDir = dir.Value, HandCell = lit.center };
+            var tip = TutorialSpotlight.ChooseTip(_screen, plan, s, s * .8f, out var travel, out bool mirror);
+            var keep = Hand127.Covered(tip, travel, s * .8f, mirror); keep.Add(lit);
+            float width = Mathf.Min(_screen.x * .86f, 366);
+            var centre = TutorialSpotlight.PlaceBox(_screen, lit, keep, new Vector2(width, P21TutorialView.ChatClearance - 10), false,
+                GuideChatTop83, _screen.y - _safe.w - 8);
+            return centre.y - (P21TutorialView.ChatClearance - 10) / 2 - 10;
         }
 
         void ShowGuideHand82(float delay = 0)
@@ -88,8 +104,11 @@ namespace ReverseSolver.Presentation
             var move = new Move(slide.Piece, slide.Direction.Value);
             switch (GuideSpot83.Variant)
             {
-                case "e":   // PM_85: p20's glove with TASK41's move
-                    _guideHand82 = GloveHand85.Show(_world, _board, _screen, move, 3345, delay);
+                case "e":   // PM_85: p20's glove; PM_127 §2.1: ~0.8 of a piece, one piece's length the way out and back
+                    var plan = new TutorialSpotlight.Plan { HandOn = true, HandDir = move.Dir, HandCell = _board.Origin + new Vector2(
+                        _session.Level.Pieces[move.Piece][0].X + .5f, _session.Level.Pieces[move.Piece][0].Y + .5f) * _board.Cell };
+                    var tip = TutorialSpotlight.ChooseTip(_screen, plan, _board.Cell, _board.Cell * .8f, out var travel, out bool mirror);
+                    _guideHand82 = Hand127.Show(_world, tip, travel, _board.Cell * .8f, Lesson127.HandOrder, mirror);
                     break;
                 case "a":   // TASK41's white glove
                     _guideHand82 = Task41Hand.Show(_world, _board, _screen, move, 3345);
@@ -119,7 +138,7 @@ namespace ReverseSolver.Presentation
 
         /* PM_83 test: the guide's dark is on (steps 2–5) / which hand shows. */
         public bool GuideDark83 => _guideSpot83 != null && _guideSpot83.Darkened;
-        public string GuideHand83 => _guideHand82 == null ? "none" : _guideHand82 is TutorialHand ? "d" : _guideHand82 is GloveHand85 ? "e" : "a";
+        public string GuideHand83 => _guideHand82 == null ? "none" : _guideHand82 is TutorialHand ? "d" : _guideHand82 is Hand127 ? "e" : "a";
 
         /* A press on level 1: the intro goes on with a tap; while a step waits, the hand rests and comes back after 4 s. */
         bool PressGuide82(Vector2 pt)

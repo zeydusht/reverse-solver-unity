@@ -33,6 +33,78 @@ namespace ReverseSolver.EditorTools
             Debug.Log($"[ders126] {lines.Count} bölüm -> {outPath}");
         }
 
+        /* PM_127 §3.1: the chain lesson again, by its new rules:
+             A  one end of the pair, with a free way out in exactly one direction d (right, else left)
+             B  the other end, lower; its way out in d is stopped by exactly one piece C, and C can leave now
+             C  gone, the pair leaves the way d
+             A, B and C in the lower half, near each other (the box fits above them); the greedy solver solves it;
+             after the lesson (C and the pair out) at least 3 pieces are free.
+           bash Tools/unity_batch.sh method ReverseSolver.EditorTools.LessonSlots126.MakeChain127 -rsOut <file> */
+        public static void MakeChain127()
+        {
+            string outPath = Arg("-rsOut") ?? "Builds/pm127_chain.txt";
+            foreach (var want in new[] { Dir.R, Dir.L })
+                for (uint seed = 1; seed < 400000; seed++)
+                {
+                    var rng = new System.Random((int)seed * 7919 + 127);
+                    var (json, why) = Chain127(rng, want);
+                    if (json == null) continue;
+                    Debug.Log($"[ders127] zincir: tohum {seed}, {why}");
+                    File.WriteAllText(outPath, json + "\n");
+                    return;
+                }
+            throw new Exception("[ders127] zincir: aday bulunamadı");
+        }
+
+        static (string json, string why) Chain127(System.Random rng, Dir d)
+        {
+            var v = new int[H, W + 1];
+            var h = new int[H + 1, W];
+            for (int y = 0; y < H; y++) for (int x = 1; x < W; x++) v[y, x] = rng.NextDouble() < .5 ? 0 : rng.Next(2) * 2 - 1;
+            for (int y = 1; y < H; y++) for (int x = 0; x < W; x++) h[y, x] = rng.NextDouble() < .5 ? 0 : rng.Next(2) * 2 - 1;
+            var cells = new List<List<(int x, int y)>>();
+            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) cells.Add(new List<(int, int)> { (x, y) });
+            int ax = rng.Next(W), bx = rng.Next(W);
+            if (ax == bx) return (null, null);
+            int a = 2 * W + ax, b = 3 * W + bx;          // A on row 2, B under it on row 3
+            cells[a].Add(cells[b][0]);
+            cells.RemoveAt(b);
+            string json = Json("L126C", 7, cells, v, h, "{}", new[] { "#4fd0b0", "#4a5f8a" }, "painting-07", "chain", null);
+            var level = LevelParser.Parse("{\"format\":1,\"levels\":[" + json + "]}").Levels[0];
+            var board = new Board(level);
+            int pair = Enumerable.Range(0, level.Pieces.Count).First(p => level.Pieces[p].Length > 1);
+            var A = new Cell(ax, 2); var B = new Cell(bx, 3);
+            // A alone: a free way to the edge in d only
+            bool Clear(Cell from, Dir dir)
+            {
+                for (var n = from.Step(dir); level.OnBoard(n); n = n.Step(dir)) { int q = board.PieceAt(n); if (q >= 0 && q != pair) return false; }
+                return true;
+            }
+            if (!Clear(A, d) || DirExt.All.Count(dir => Clear(A, dir)) != 1) return (null, null);
+            // B's way in d: exactly one piece, C, which can leave now
+            var inLane = new List<int>();
+            for (var n = B.Step(d); level.OnBoard(n); n = n.Step(d)) { int q = board.PieceAt(n); if (q >= 0 && q != pair && !inLane.Contains(q)) inLane.Add(q); }
+            if (inLane.Count != 1) return (null, null);
+            int c = inLane[0];
+            if (level.Pieces[c].Length > 1 || !TravelRule.CanExit(board, c)) return (null, null);
+            var lim = TravelRule.Limit(board, pair, d);
+            if (lim.Exit || lim.Blocker != c) return (null, null);
+            var after = board.Clone(); after.Remove(c);
+            if (!TravelRule.Limit(after, pair, d).Exit) return (null, null);
+            after.Remove(pair);
+            if (!GreedySolver.Solve(after).Solved || TravelRule.FreePieces(after).Count < 3) return (null, null);
+            var solve = GreedySolver.Solve(board);
+            if (!solve.Solved) return (null, null);
+            int free = TravelRule.FreePieces(board).Count;
+            if (free < 3 || free > 6) return (null, null);
+            var b2 = new Board(level);
+            var moves = new List<string>();
+            foreach (int p in solve.Order) { moves.Add($"{{\"piece\":{p},\"dir\":\"{TravelRule.ExitDirs(b2, p)[0]}\"}}"); b2.Remove(p); }
+            json = Json("L126C", 7, cells, v, h, "{}", new[] { "#4fd0b0", "#4a5f8a" }, "painting-07", "chain", "[" + string.Join(",", moves) + "]")
+                .Replace("\"version\":1,", "\"version\":2,");
+            return (json, $"A {A}, B {B}, C {c} ({level.Pieces[c][0]}), yön {d}, {free} serbest, dersten sonra {TravelRule.FreePieces(after).Count} serbest");
+        }
+
         static string Search(string lesson, int slot, string id, string image, string[] palette)
         {
             for (uint seed = 1; seed < 200000; seed++)

@@ -94,6 +94,7 @@ namespace ReverseSolver.Presentation
                     int stock = _session.Stock(b);
                     _session.SetStock(b, System.Math.Max(1, stock)); _boosters.Tap(b); _session.SetStock(b, stock);
                 }
+                if (training && b == Booster.Hammer) HammerTarget127();
                 if (b == Booster.Wand)
                 {
                     bool any = false;

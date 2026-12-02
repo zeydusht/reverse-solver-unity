@@ -27,6 +27,7 @@ Shader "ReverseSolver/Piece"
         _Gray ("Pinned look (0..1)", Float) = 0
         _GlowColor ("Glow colour (sRGB)", Color) = (0.91, 0.40, 0.30, 1)
         _Glow ("Glow amount (0..1)", Float) = 0
+        _Halo ("PM_127 lesson halo (0..1)", Float) = 0
         _Flash ("Brightness flash (0..1)", Float) = 0
         _Alpha ("Opacity", Float) = 1
         _Rim ("Outer rim colour (sRGB) and amount", Vector) = (1, 1, 1, 0.84)
@@ -73,7 +74,7 @@ Shader "ReverseSolver/Piece"
             }
 
             CBUFFER_START(UnityPerMaterial)
-                float _PtToUnit, _Lift, _Gray, _Glow, _Flash, _Alpha, _ImageMix;
+                float _PtToUnit, _Lift, _Gray, _Glow, _Flash, _Alpha, _ImageMix, _Halo;
                 float4 _GlowColor, _BoardCells, _Image_ST, _Rim;
                 float _SkinMix, _KitOn;
                 float _RvOn, _RvTime, _RvEdgeSec, _RvLook, _RvRim, _RvFast;
@@ -332,6 +333,20 @@ Shader "ReverseSolver/Piece"
                     // cell box around them (the red "7" next to a dragged piece, PM_MESAJ_16)
                     gA = 0;
                     col.rgb = lerp(col.rgb, _GlowColor.rgb * col.a, saturate(_Glow) * 0.45);
+                    // PM_127 §2.1: a lesson's lit piece: a soft gold halo 2-3 pt outside its own shape (the kit mask), behind it
+                    if (_Halo > 0.001)
+                    {
+                        float h1 = 0.0, h2 = 0.0;
+                        for (int k3 = 0; k3 < 8; k3++)
+                        {
+                            float an3 = k3 * 0.785398 + 0.3927;
+                            float2 o3 = float2(cos(an3), sin(an3)) * (1.4 * _PtToUnit);
+                            h1 = max(h1, SAMPLE_TEXTURE2D(_KitMask, sampler_KitMask, kitUV(q + o3, i.edges)).a * kitIn(q + o3));
+                            h2 = max(h2, SAMPLE_TEXTURE2D(_KitMask, sampler_KitMask, kitUV(q + o3 * 2.2, i.edges)).a * kitIn(q + o3 * 2.2));
+                        }
+                        float haloA = saturate(_Halo) * saturate(max(h1, h2 * 0.55) - m);
+                        col = over(col, float4(1.0, 0.80, 0.30, 1) * haloA);
+                    }
                 }
                 else
                 {
