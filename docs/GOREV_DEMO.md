@@ -21,7 +21,7 @@ Reverse Solver'ın Unity web build'inin CV için bir "demo modu" olsun.
 - **Telemetri:** satırlar her zamanki tablolara `cohort = demo` ile gider (bölüm denemeleri, hamleler, ders olayları). Linkteki `c=`, `test=1`, `kaynak=`, `set=`, `lv=`, `unlock=`, `coin=` vb. demoda yok sayılır (`DemoPlan.Query`).
 - **Kapanış kartı:** 3. bölümün kazanma ekranında "Devam" → kart: "Thanks for playing!", Jigo, "Reverse Solver", "by Zeyd Tekin", **LinkedIn** (yeni sekmede açılır; Safari engellemesin diye parmak kalkınca açılır, `DemoLink.jslib`), **Menu**. Menüde Play'e basınca kart yeniden çıkar.
 - **LinkedIn adresi:** build'in içinde değil, `demo/index.html`'deki `window.rsDefaults.linkedin` ayarında. Yalnız `https://www.linkedin.com/...` ya da `https://linkedin.com/...` kabul edilir; değilse LinkedIn ana sayfası açılır. Adres değişince build gerekmez, yalnız bu satır değişir.
-- **Yayın:** gh-pages `demo/` klasörü (`window.rsDefaults = { demo: "1", linkedin: "…" }`), yani `…/demo/` linki `?demo=1` gerektirmeden demo açar. Kökteki `?demo=1` için kök `index.html` yönlendirmesi Zeyd onaylarsa eklenir.
+- **Yayın:** gh-pages `demo/` klasörü (`window.rsDefaults = { demo: "1", linkedin: "https://www.linkedin.com/in/zeydtekin/" }`), yani `…/demo/` linki `?demo=1` gerektirmeden demo açar. Kök `index.html` (Zeyd onayladı, 3 Aralık): `?demo=1` varsa `demo/`'ya, yoksa eskisi gibi `br/`'ye yönlendirir; sayfa yenileme satırı yalnız JavaScript'siz tarayıcılar için (`<noscript>`), betikle yarışmasın.
 
 ## Kabul ölçütleri
 
@@ -53,9 +53,9 @@ Reverse Solver'ın Unity web build'inin CV için bir "demo modu" olsun.
   - **Masaüstü** (1280×800, fare), `br/?demo=1` (sorgu yolu): 14/14. Menü 14,6 sn'de açıldı (iki koşu aynı anda çalıştı).
   - İki koşuda da şunlar doğrulandı: film ve isim kutusu yok → menü ("DEMO", 500 altın) → Level 1 rehberli ders (giriş balonu, 6 aşağı, 8 sağa duvara, 8 aşağı) → kazanma → Next → Level 2 → Level 3 (kilit dersi) → "Next Level" → kapanış kartı → LinkedIn yeni sekmede açıldı → Menu → Play yine kapanış kartı (4. bölüm açılmıyor). Sayfada istisna yok.
   - Telemetri: engellenen bütün istekler (`plays`, `moves`, `tutorial_events`) yalnız `cohort = demo`, oyuncu `DEMO`; S41, S42, S43 `win` satırları yakalandı. Oyun günlüğü: `set 3 levels, config embedded, ads none, cohort demo`.
-- **Yayın:** gh-pages `e5b27a0c`, `demo/` klasörü. Canlı adreste (https://zeydusht.github.io/reverse-solver-unity/demo/) telefon koşusu 14/14, menü 11,3 sn'de (Supabase engelli). Diğer klasörlere ve kök `index.html`'e dokunulmadı.
+- **Yayın:** gh-pages `e5b27a0c` (`demo/`), `5b899f47` (kök yönlendirme + LinkedIn adresi). Canlı `…/demo/` telefon koşusu 14/14 (menü 11,3 sn); canlı kök `…/?demo=1` telefon koşusu 14/14 (menü 8,8 sn), LinkedIn butonu yeni sekmede `linkedin.com/in/zeydtekin` açtı. Canlı yönlendirme: `/` → `br/`, `?timing=0` → `br/?timing=0`, `?demo=1` (başka parametrelerle de) → `demo/`, `?demo=10` → `br/`. Supabase engelli.
 - Ekran görüntüleri: `docs/qa/demo/` (`phone_*.jpg`, `desktop_*.jpg`), koşu özetleri `kosu_telefon.txt`, `kosu_masaustu.txt`.
-- Doğrulanmadı: gerçek iPhone Safari (bu yalnız başsız Chrome'un telefon taklidi). LinkedIn adresi Zeyd'den gelene kadar LinkedIn ana sayfası açılıyor.
+- Doğrulanmadı: gerçek iPhone Safari (bu yalnız başsız Chrome'un telefon taklidi).
 
 ### Bilinen küçük not
 

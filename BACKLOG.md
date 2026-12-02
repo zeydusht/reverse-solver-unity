@@ -64,7 +64,7 @@ Kurallar:
 
 | İş | Durum | Tahmini süre |
 |---|---|---|
-| GOREV_DEMO: CV demo `?demo=1` / `demo/` (ilk 3 bölüm, kapanış kartı + LinkedIn, reklam/altın kapalı, kohort demo); dal `demo-cv`, telefon ve masaüstü koşusu 14/14, gh-pages `demo/` | ✅ (LinkedIn adresi ve kök `?demo=1` yönlendirmesi Zeyd'de) | |
+| GOREV_DEMO: CV demo `?demo=1` / `demo/` (ilk 3 bölüm, kapanış kartı + LinkedIn, reklam/altın kapalı, kohort demo); dal `demo-cv`, telefon ve masaüstü koşusu 14/14, gh-pages `demo/` | ✅ (kök `?demo=1` → `demo/`, LinkedIn `in/zeydtekin`; gh-pages 5b899f47) | |
 | Codex yorumları kontrol + commit (e640763; kod aynı, yalnızca yorum + yeni testler) | ✅ | |
 | SET40 v3: 12 yeni bölüm + v2 havuzu yeni eğriye dizildi (574a9ce) | ✅ | |
 | Tutorial eli (1–2), tanıtım kartında N, zor bölüm uyarısı, metinler Texts.cs | ✅ kod, build bekliyor | |
