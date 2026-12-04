@@ -66,6 +66,7 @@ namespace ReverseSolver.Presentation
             v.Veil(screen, new List<TutorialSpotlight.Hole>());
             v._board = board;
             board.Light127(v, new[] { move.Piece }, false, Lesson127.LitOrder);
+            board.Guide127(v, board.StripLanes127(move.Piece, move.Dir), Lesson127.LitOrder - 1);   // PM_127 §3.6: the way shown by the strip
             if (Variant == "e") { }
             else if (Variant != "c")
             {

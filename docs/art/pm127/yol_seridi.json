@@ -1,0 +1,9 @@
+[
+{"ne":"acik","satir":11,"tahta_disi_px":0,"genislik_px":234,"hucre_px":234.0,"ok":true},
+{"ne":"dogus","sure_s":0.185,"kare_s":0.031,"ok":true},
+{"ne":"donus","yeni_yon":"D","ok":true},
+{"ne":"acik_birakma","cikti":true,"kirmizi_goruldu":false,"ok":true},
+{"ne":"kapali_birakma","tutarken_beyaz":true,"kirmizi":true,"kirmizi_piksel":0.155,"sonme_s":0.44,"ok":true},
+{"ne":"ipucu","yolu_var":false,"serit":0,"ok":true},
+{"ne":"zincir","bolum":8,"serit":2,"beklenen":2,"ok":true}
+]

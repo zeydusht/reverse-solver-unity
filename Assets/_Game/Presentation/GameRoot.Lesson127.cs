@@ -216,6 +216,14 @@ namespace ReverseSolver.Presentation
                     foreach (var c in cells) { x0 = Mathf.Min(x0, c.X); y0 = Mathf.Min(y0, c.Y); x1 = Mathf.Max(x1, c.X + 1); y1 = Mathf.Max(y1, c.Y + 1); }
                     plan.HandCell = _board.Origin + new Vector2(x0 + x1, y0 + y1) / 2 * s;
                 }
+                // PM_127 §2.3: the piece's path strip the way out, drawn already; a chained pair's "try it" step shows
+                // only the end under the hand (A), its leaving step both ends
+                plan.Strips = _board.StripLanes127(_tutorialMove.Piece, _tutorialMove.Dir);
+                if (cells.Length > 1 && step.tur == "hata")
+                {
+                    var hand = new Cell(Mathf.FloorToInt((plan.HandCell.x - _board.Origin.x) / s), Mathf.FloorToInt((plan.HandCell.y - _board.Origin.y) / s));
+                    plan.Strips = new List<KeyValuePair<Cell, Dir>> { new KeyValuePair<Cell, Dir>(hand, _tutorialMove.Dir) };
+                }
             }
             if (step.tur == "booster")
                 plan.Slot = _bar.RectOf(booster);

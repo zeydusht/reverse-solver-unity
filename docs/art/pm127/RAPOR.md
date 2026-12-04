@@ -1,8 +1,69 @@
-# PM_127 raporu: Öğretim dili v2 + zincir dersi baştan
+# PM_127 raporu: Öğretim dili v2 + yol şeridi + zincir dersi baştan + kazanma ekranı
 
-Dal `magaza-1.0`. iOS build yok. Web `magaza/` güncellendi. Adım görselleri `dersler_adim_adim.png`'de (her satırın sağında Toon Blast'ın benzer karesi). GIF'ler `zincir_ders.gif` (13,8 sn) ve `duvar_ders.gif` (9,7 sn); ikisi de 390×844, editörde gerçek dokunuşlarla (fare) baştan sona çekildi.
+Dal `magaza-1.0`. iOS build yok. Web `magaza/` güncellendi. Görseller:
+- `dersler_adim_adim.png`: her adım, sağında Toon Blast'ın benzer karesi.
+- `zincir_ders.gif`, `duvar_ders.gif`: 390×844, editörde gerçek dokunuşlarla.
+- `yol_seridi.gif`: 2. bölüm ve 8. bölümün zincirli çifti, sağında Unpuzzle referansı.
+- `kazanma_jigo_sandik.png`: 5 kural ve sandık çubuğu 1/5, 5/5.
+- Karşılaştırma için: `zincir_ders_yoltasma.gif`, `duvar_ders_yoltasma.gif` (aşağıdaki soru).
 
-## Ne değişti
+## PM'e soru: derslerde şeridin gösterecek yeri yok
+Tahtalar dolu. Oynanabilen parça, çıkacağı kenarda duruyor; önünde tahta kalmıyor. "Tahtanın dışına çıkmaz" kuralıyla şeridin boyu 0 oluyor.
+- **Etkilenen yerler:**
+  - Zincir dersi: 2. adımda A'nın şeridi ve 3. adımda C'nin şeridi çıkmıyor. 4. adımda yalnız B'ninki çıkıyor, A'nınki çıkmıyor.
+  - Duvar dersi ve 1. bölümün rehberli hamlesi (§3.6): şerit hiç yok.
+  - İpucu: oynanabilen parça kenardaysa eski krem ok kalıyor.
+  - Normal oyunda tahta boşaldıkça şeritler uzuyor.
+- **Seçenekler:**
+  1. **Kural aynen (şu an yayında):** şerit yalnız önünde tahta olan hamlede görünür.
+  2. **`&yoltasma=1` (yalnız karşılaştırma için):** şerit ~0,9 parça boyu tahta kenarını geçip çerçevenin üstüne taşar; kenardaki parçanın da şeridi olur. Zincir dersinde istenen şeritlerin hepsi çıkıyor (A, C, A+B). Ama §4.6'nın "tahta dışında şerit pikseli yok" kontrolü bilerek kalıyor.
+  3. **Ders tahtalarını yeniden dizmek:** hedef parça, önünde boş hücre olan bir yere konur. Seviye işi; sürüm artar.
+- **Karşılaştırma linkleri:** `magaza/?lang=tr&lv=7&yoltasma=1` ve `&lv=21&yoltasma=1`. Bayraksız olanlar varsayılan.
+
+## v2 eklemeleri (yol şeridi ve kazanma ekranı)
+
+**§2.3 Yol şeridi** (`PathStrip127`)
+- **Görünüş:** düz beyaz bant, %35 opak, köşeler 2,5 pt yuvarlak. Genişliği hücre bandı kadar; boyu parçanın kenarından tahta kenarına kadar (0,5 pt içeride).
+- **Sıra:** zincirin üstünde, duvarın altında; tutulan parça şeridin üstünde.
+- **Normal oyun:**
+  - Doğuş: ≥ 6 pt çekiş, 0,15 sn'de ease-out ile büyüme.
+  - Yön değişince eski şerit 0,15 sn'de söner.
+  - Açık yolda parçayla birlikte söner.
+  - Kapalı yolda kırmızı (#E0525A, %40), 0,4 sn'de söner.
+  - Hızlı fiskede şerit doğmaz.
+  - Zincirli çift karşıya çekilince iki şerit çıkar.
+  - Booster nişanı sırasında şerit yok.
+- **Derslerde:** hedef parçanın şeridi karanlığın üstünde önceden çizili; nabız %25 ↔ %40, 1,2 sn.
+  - Oyuncu parçayı tutunca ders şeridi gizlenir.
+  - Zincirde takılma adımında yalnız elin altındaki parçanın şeridi.
+- **İpucu (bölüm 1–3):** krem ok yerine nabızlı şerit. Yer yoksa ok kalıyor. `&ipucuok=1` oku geri getirir.
+- **Bayraklar:**
+  - `&yol=0`: şerit kapalı (eski hâl).
+  - `&yol=ders`: yalnız ders ve ipucunda.
+  - `&yoltasma=1`: yukarıdaki karşılaştırma.
+
+**§3.6 1. bölüm:** tahtada ok yok. Rehberli parça alt kenarda olduğu için şerit de yok; yukarıdaki soruya bağlı.
+
+**§3.7 Jigo'nun sözü** (`JigoSay127`): başlığın altında tek satırlık balon, başlıktan 0,3 sn sonra geliyor; düğmeleri geciktirmiyor.
+- İlk tutan kural seçiliyor: (1) zor, ilk deneme; (2) hiç takılma yok; (3) sürenin yarısından fazlası kaldı; (4) devam alıp kazandı; (5) havuz (4 cümle, art arda aynısı gelmiyor).
+- Devam alınan bir kazanma 1–3'ü alamıyor. Ders bölümleri ve 1. bölüm 5'ten seçiyor. `&jigosoz=0` eski ekranı verir.
+- Sandık bölümünde Jigo'nun yerinde sandık durduğu için balonun yanına küçük Jigo portresi konuyor.
+
+**§3.8 Sandık çubuğu: zaten vardı, değiştirilmedi.**
+- 5 bölmeli, ucunda sandık ikonu var.
+- Aralık `live/config.json`'daki `sandik_her_n`'den okunuyor (`ChestEvery`).
+- Her kazanma ekranında görünüyor: 12. bölümde 2/5, 16. bölümde 1/5, 10. bölümde 5/5 ve sandık akışı. Ekran görüntüsünde de doğrulandı.
+- **Fark:** bölme 0,4 sn yerine ~0,15 sn'de "pop" ile doluyor. İstenirse 0,4 sn'ye çekilir.
+
+**§3.9 Geçişte dokunma (değiştirilmedi, yalnız rapor)**
+- Koridor: ilk 0,3 sn'den sonraki bir dokunuş geçişi atlıyor.
+- Dalış: ilk dokunuş hızı ikiye katlıyor, ikinci dokunuş bitiriyor.
+
+**Kontrol notu:** 12. ve 13. bölümün kazanma ekranında "Booster açıldı: ÇEKİÇ!" yazısı çubuğun altına biraz değiyor; çekiç ikonu da Menü düğmesinin üstünden uçuyor. Bu durum PM_127'den önce de vardı, dokunulmadı.
+
+## v1: Öğretim dili (önceki teslim, değişmedi)
+
+### Ne değişti
 
 **Ortak dil (bütün dersler, 1. bölüm dahil)**
 - **Karartma:** %78 siyah. Ekranın tamamını kaplıyor: HUD ve alt çubuk dahil. Alt çubuk artık gizlenmiyor, karanlıkta kalıyor.
@@ -90,7 +151,37 @@ Test `Pm127LessonTests.Pm127EveryLessonStep` (PlayMode, Perf kategorisi); sonuç
 - **Zincir 3. adım:** Kutu elin yolunu kesiyordu (1 820 px). Mini sahnenin yazısı kutunun içine alındı; kutu artık aydınlık alanın üstüne sığıyor.
 - **Sağ kenar:** El ekranın sağ kenarından taşıyordu; o kenarda aynalanıyor.
 
-## Doğrulama
+**§4.5 Ders şeritleri:** Taşma ve "başka parça" ölçümünde şeridin dikdörtgeni aydınlık alan sayılıyor.
+- Bayraksız koşuda tahtanın dışına taşan şerit pikseli 0.
+- Görünen şerit: zincir 4. adımda 1 (B), bomba 3. adımda 1. Diğer adımlarda hedef parça kenarda olduğu için şerit yok (yukarıdaki soru).
+- `&yoltasma=1` koşusunda (`checks_zincir_duvar_yoltasma1.json`) zincirde 1 / 1 / 2 şerit ve duvarda 1 / 1 şerit çıkıyor. Taşma kontrolü orada bilerek kalıyor.
+
+**§4.6 Yol şeridi** (`Pm127LessonTests.Pm127PathStrips`, `yol_seridi.json`; 2. bölüm, zincir için 8. bölüm)
+
+| Kontrol | Ölçülen | Hedef | Sonuç |
+|---|---|---|---|
+| Tahta dışında şerit pikseli | 0 | 0 | geçti |
+| Genişlik (tutulan parçanın ötesindeki 11 satırın ortancası) | 234 px | hücre bandı 234 px ±1 | geçti |
+| Doğuş süresi | 0,185 sn (ölçüm adımı ~0,03 sn; kodda 0,15 sn ease-out) | 0,15 ± 0,03 (+1 ölçüm adımı) | geçti |
+| Yön değişimi | eski söndü, yeni yön D | yeni şerit doğar | geçti |
+| Açık yolda bırakma | parça çıktı, kırmızı hiç görülmedi | kırmızı yok | geçti |
+| Kapalı yolda bırakma | tutarken beyaz, bırakınca kırmızı (r−g farkı 0,155), bırakmadan 0,44 sn sonra söndü | kırmızı, 0,4 ± 0,1 sn | geçti |
+| İpucu | parça kenarda, yer yok: krem ok | yer varsa şerit, yoksa ok | geçti |
+| Zincirli çift karşıya | 2 şerit | 2 | geçti |
+
+- **Genişlik ölçümü düzeltmesi:** tutulan parça (ve çıkıntısı) şeridin başını örtüyordu. İlk ölçüm bu yüzden 0, sonra 139 px verdi.
+- Şimdi yalnız parçanın ötesindeki satırlar ölçülüyor: şeritli ve şeritsiz kare arasındaki fark, beyaza kalan paya bölünüyor; %50 örtülen pikseller sayılıyor.
+
+## Doğrulama (v2, 4 Aralık)
+- **EditMode:** 924 test, 922 geçti, 0 kaldı, 2 atlandı. Yeni `Pm127StripTests`: şeridin bandı, zincirli çiftin şeritleri, bayraklar, Jigo'nun kuralları ve havuzu, oyundaki bağlantılar.
+- **PlayMode:**
+  - `Pm127PathStrips` 7/7 kontrol geçti.
+  - `Pm127WinScreens` geçti: 5 kural ve sandık çubuğu 1/5, 5/5.
+  - `Pm127EveryLessonStep` 17/17 adım geçti.
+- **Web:** `verify_build.js` yerelde 4/4 ve canlı `magaza/`'da 4/4. Yayın gh-pages `bcc5d505`; yalnız `magaza/` değişti, `live/` ve diğer klasörlere dokunulmadı.
+- **Doğrulanmayan:** iPhone Safari (iOS build yok). Şeridin telefondaki görünürlüğü (%35 beyaz, açık renkli resimlerde soluk) de denenmedi.
+
+## Doğrulama (v1, 2 Aralık)
 - EditMode: 919 test, 917 geçti, 2 atlandı. Yeni `Pm127Tests`: zincir bölümünün kuralları, bomba dersinin hamlesi, adım ve Devam sınırları, kutu ve el yerleşimi, tahtada ok olmaması.
 - PlayMode: `Pm127EveryLessonStep` 17/17 adım geçti. `GuidedLevelOneWalksTheSevenSteps` (1. bölüm) geçti; bu test artık tahtada ok olmadığını ve kutunun parçanın üstünde durduğunu da denetliyor.
 - Web: `verify_build.js` yerel `magaza/` kopyası 4/4, canlı `magaza/` 4/4 (gh-pages `76647ddb`). Web build'inde zincir dersinin ilk adımı ekran görüntüsüyle de kontrol edildi (WebGL'de parıltı, mini sahne ve kutu çiziliyor).
@@ -100,6 +191,10 @@ Test `Pm127LessonTests.Pm127EveryLessonStep` (PlayMode, Perf kategorisi); sonuç
 - `live/` henüz eski 7. bölümü veriyor. `magaza/` canlı içerik okuduğu için yeni zincir dizilişi orada ancak `live/` yayınlanınca görünür; ders adımları her iki dizilişte de çalışıyor. Yayın Zeyd'in iznine bağlı.
 
 ## Değişen dosyalar
+- **v2:**
+  - Yeni: `Presentation/Board/PathStrip127.cs`, `Presentation/Ui/JigoSay127.cs`, `Tests/EditMode/Pm127StripTests.cs`.
+  - Değişen: `Board/BoardView.cs` (sürükleme ve rehber şeritleri), `Board/TutorialSpotlight.cs`, `Board/GuideSpot83.cs`, `Board/HintCue84.cs`, `GameRoot.cs` (bayraklar), `GameRoot.Lesson127.cs`, `GameRoot.Win21.cs`, `Ui/P21WinView.cs` (balon), `Tests/PlayMode/Pm127LessonTests.cs` (`Pm127PathStrips`, `Pm127WinScreens`, `RS_EXTRA`).
+- **v1:**
 - **Yeni:** `Presentation/Board/Lesson127.cs` (dil sabitleri, ders kutusu, el, övgü, zincir mini sahnesi) · `Presentation/GameRoot.Lesson127.cs` (adım planı, 0,3 sn bekleme, Devam ve süreli adımlar, çekiç hedefi) · `Tests/EditMode/Pm127Tests.cs` · `Tests/PlayMode/Pm127LessonTests.cs`
 - **Görünüm:** `Board/TutorialSpotlight.cs` (v2: `Lesson`, `PlaceBox`, `ChooseTip`) · `Board/BoardView.cs` (`Light127`: parçalar ve duvarlar karanlığın üstünde) · `Board/PieceView.cs` ve `Shaders/Piece.shader` (`_Halo`: altın parıltı) · `Board/ChainRope.cs` (`Follow`) · `Board/GuideSpot83.cs` ve `Board/P21TutorialView.cs` (1. bölüm) · `GameRoot.Guide82.cs`
 - **Akış:** `GameRoot.cs` · `GameRoot.Boosters21.cs` · `TutorialScript.cs` (yeni alanlar: `isik`, `yari`, `mini`, `sure`, `devam`, `ovgu`; `LessonFreeForBomb`) · `Resources/tutorial.json` · `Ui/Texts.cs`

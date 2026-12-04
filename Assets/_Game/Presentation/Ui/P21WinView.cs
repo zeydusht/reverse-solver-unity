@@ -39,6 +39,62 @@ namespace ReverseSolver.Presentation
         readonly int _hardBonus, _level83;
         readonly bool _sl83;
 
+        /* PM_127 §3.7: Jigo's line (JigoSay127; GameRoot sets it before the view: the rule 1..5 and rule 5's pool
+           index; 0: none). A small cream balloon under the title, Jigo's own (a small portrait with it on a chest
+           level, where the chest stands in his place); it comes 0.3 s after the title and holds nothing back. */
+        public static int SayRule127, SayPool127;
+        readonly int _sayRule = TakeSay127(), _sayPool = SayPool127Taken;   // in this order
+        static int SayPool127Taken;
+        static int TakeSay127() { int r = SayRule127; SayPool127Taken = SayPool127; SayRule127 = 0; SayPool127 = 0; return r; }
+        Transform _bSay;
+        Vector2 _bSayAt;
+        readonly System.Collections.Generic.List<ShapeView> _bSayShapes = new System.Collections.Generic.List<ShapeView>();
+        public string SayText127 => _sayRule > 0 ? JigoSay127.Text(_sayRule, _sayPool) : null;
+        public Rect SayRect127 { get; private set; }
+
+        void LayoutSay127()
+        {
+            _bSay = null; _bSayShapes.Clear(); SayRect127 = Rect.zero;
+            if (_sayRule <= 0) return;
+            _bSay = Group("jigo says");
+            bool portrait = _c83 != null;
+            float y = _c83 == null ? (_hardBonus > 0 ? 266 : 238) : (_hardBonus > 0 ? 262 : 240) + 46;
+            var text = TextView.Create(_bSay, "jigo line", JigoSay127.Text(_sayRule, _sayPool), 18 * _bScale, Lesson127.Navy, order: Order + 12)
+                .FitWidth(286 * _bScale, 12 * _bScale);
+            float w = text.Width + 30 * _bScale, h = 38 * _bScale, face = portrait ? 44 * _bScale : 0, gap = portrait ? 8 * _bScale : 0;
+            _bSayAt = AtB(195, y);
+            float left = _bSayAt.x - (w + face + gap) / 2;
+            var body = new Vector2(left + face + gap + w / 2, _bSayAt.y);
+            // the tail: a little diamond under the box, its top half hidden by the box (towards Jigo below / the face at the left)
+            var tail = ShapeView.Create(_bSay, "tail", Vector2.one * 14 * _bScale, 2, Order + 7).Radius(2 * _bScale)
+                .Fill(Draw.Hex("#F6EBD3")).Stroke(Draw.Hex("#1F3F8F"), 2.5f * _bScale);
+            tail.transform.localRotation = Quaternion.Euler(0, 0, 45);
+            tail.transform.localPosition = Draw.W(portrait ? body + new Vector2(-w / 2, 0) : body + new Vector2(0, h / 2));
+            var box = ShapeView.Create(_bSay, "balloon", new Vector2(w, h), 8, Order + 8).Radius(h / 2)
+                .Fill(Draw.Hex("#F6EBD3")).Stroke(Draw.Hex("#1F3F8F"), 2.5f * _bScale).Shadow(Draw.Rgba(0, 0, 0, .3f), 0, 3, 6);
+            box.transform.localPosition = Draw.W(body);
+            text.transform.localPosition = Draw.W(body + new Vector2(0, -1 * _bScale));
+            _bSayShapes.Add(tail); _bSayShapes.Add(box);
+            if (portrait)
+            {
+                var jigo = Art.Place(_bSay, "jigo/mutlu/01", Vector2.one * face, Order + 9);
+                if (jigo != null) jigo.transform.localPosition = Draw.W(new Vector2(left + face / 2, _bSayAt.y));
+            }
+            SayRect127 = new Rect(left, _bSayAt.y - h / 2, w + face + gap, h);
+        }
+
+        void TickSay127(float u)
+        {
+            if (_bSay == null) return;
+            float a = u < 0 ? 0 : Mathf.Clamp01(u / .15f);
+            foreach (var r in _bSay.GetComponentsInChildren<SpriteRenderer>(true)) { var c = r.color; c.a = a; r.color = c; }
+            foreach (var t in _bSay.GetComponentsInChildren<TextView>(true)) t.Alpha = a;
+            foreach (var sv in _bSayShapes) if (sv != null) sv.Alpha(a);
+            float k = Tak(u);
+            _bSay.localScale = Vector3.one * k;
+            _bSay.localPosition = Draw.W(_bSayAt) * (1 - k);
+        }
+
         public P21WinView(Transform parent, Vector2 screen, Rect[] targets, SaveData save, int rescued, int winCoins,
             bool chest, Action next, Action refresh, Action menu)
         {
@@ -81,7 +137,7 @@ namespace ReverseSolver.Presentation
             _top = (screen.y - 760 * _scale) * .5f;
             if (_content != null) UnityEngine.Object.Destroy(_content.gameObject);
             _content = new GameObject("surface").transform; _content.SetParent(_root, false);
-            _bases.Clear(); _bGlow = _bTitle = _bJigo = _bCoin = _bNewSlot = null; _bPlus = null; _bBar = _bButtons = null; _bSettled = false;
+            _bases.Clear(); _bSay = null; _bGlow = _bTitle = _bJigo = _bCoin = _bNewSlot = null; _bPlus = null; _bBar = _bButtons = null; _bSettled = false;
             ShapeView.Create(_content, "shade", screen, 0, Order).Fill(B ? Draw.Rgba(8, 14, 40, .72f) : Draw.Rgba(10, 18, 46, .88f)).transform.localPosition = Draw.W(screen * .5f);
             if (!_chestMode && B) { LayoutB(); _language = Lang.Revision; Tick(); return; }
             if (_chestMode && B)
@@ -198,6 +254,7 @@ namespace ReverseSolver.Presentation
                 t.transform.localPosition = Draw.W(AtB(195, 232) + new Vector2(-half83 + t.Width * .5f, 0));
                 PlaceB(_bHard, "coin", AtB(195, 232) + new Vector2(half83 - 12 * _bScale, 0), 26, 26, 10);
             }
+            LayoutSay127();
             // +50: the game's font, not baked art (PM_73: the plus sign must read as a plus)
             _bPlus = TextView.Create(_content, "win coins", "+" + _winCoins, 36 * _bScale, Palette.Cream, order: Order + 10).Heading(Draw.Hex("#153E75"));
             _double = !_doubled && _winCoins > 0 && Button75.Available && DoubleOffer != null && DoubleOffer();
@@ -392,6 +449,7 @@ namespace ReverseSolver.Presentation
             if (_confetti != null && !_confetti.Tick(now)) { _confetti.Destroy(); _confetti = null; }
             if (_bSettled)
             {
+                TickSay127(1);
                 // idle: Jigo bobs softly
                 float idle = now - _settledAt;
                 if (_bJigo != null) _bJigo.transform.localPosition = Draw.W(_bJigoAt + new Vector2(0, -4 * _bScale * Mathf.Sin(idle * Mathf.PI * 2 / 1.6f)));
@@ -408,6 +466,7 @@ namespace ReverseSolver.Presentation
             if (_bTitle != null) { Alpha(_bTitle, uTitle < 0 ? 0 : 1); _bTitle.transform.localScale = Base(_bTitle) * Tak(uTitle); }
             if (_bHard != null) Fade(_bHard, uTitle < 0 ? 0 : 1);
             Shown(Ev.Title, uTitle, clock);
+            TickSay127(uTitle < 0 ? -1 : uTitle - .3f);   // PM_127 §3.7: 0.3 s after the title
             // Jigo lands with a tak and jumps (happy)
             float uJigo = Since(clock, Ev.Jigo);
             if (_bJigo != null)

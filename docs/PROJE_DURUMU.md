@@ -1,6 +1,6 @@
 # Reverse Solver — PROJE DURUMU (PM devir dosyası)
 
-Son güncelleme: 2 Aralık 2026 sabahı (model: Claude + ChatGPT kör test, gen3 bölümü geri kondu). Önceki: 30 Kasım 2026 akşamı (PM_121 mağaza 1.0.0). Önceki: 28 Kasım 2026 sabahı (41–100 yeniden tasarım: gen2; altta ZORLUK MODELİ v4, MODEL v3, TAHMİN MODELİ ve OYUNCU MODELİ bölümleri). Önceki: 17 Kasım akşamı (soft launch kararları). Yeni sohbette önce bu dosyayı oku, sonra Zeyd'in sorusuna geç. Eski sohbeti tekrar etme.
+Son güncelleme: 2 Aralık 2026 akşamı (model: kör test 1. tur bitti, sonuç `docs/model/ortak/SONUC_1.md`). Önceki: 2 Aralık 2026 öğleden sonra (model: Claude + ChatGPT + Codex kör test seti hazır, PM_MODEL_1). Önceki: 2 Aralık sabahı (kör test kurulumu, gen3 bölümü geri kondu). Önceki: 30 Kasım 2026 akşamı (PM_121 mağaza 1.0.0). Önceki: 28 Kasım 2026 sabahı (41–100 yeniden tasarım: gen2; altta ZORLUK MODELİ v4, MODEL v3, TAHMİN MODELİ ve OYUNCU MODELİ bölümleri). Önceki: 17 Kasım akşamı (soft launch kararları). Yeni sohbette önce bu dosyayı oku, sonra Zeyd'in sorusuna geç. Eski sohbeti tekrar etme.
 
 ## Dosya kuralı
 - Her iş bitince veya Zeyd "değişiklikleri PROJE_DURUMU'na ekle" deyince bu dosyayı güncelle (kısa tut, bitenleri sil, tarihi yenile). Güncelledikten sonra `/clear` hatırlat.
@@ -13,21 +13,31 @@ Son güncelleme: 2 Aralık 2026 sabahı (model: Claude + ChatGPT kör test, gen3
 - Build/yayın durumu için dosya tarihlerine bak (`Builds/`), tahmin etme.
 - **Görev numaraları:** mağaza / QA sohbeti `docs/PM_MESAJ_N.md` kullanıyor. Model (zorluk, üretici) işleri `docs/PM_MODEL_N.md` adıyla yazılır, numaralar çakışmasın (PM_122 çakıştı, gen3 önizleme görevi kayboldu). PROJE_DURUMU'na yazmadan önce cihazdaki son sürümü oku, diğer sohbetin satırlarını koru.
 
-## ORTAK ÇALIŞMA: Claude + ChatGPT kör test (2 Aralık 10:25–, PM yürütüyor)
-- **İstek (Zeyd, 2 Aralık 10:25):** ChatGPT ile ortak çalışılsın. İkisi de 5'er bölüm yapsın; Zeyd kör oynayıp "hangi model neyi iyi yaptı" geri bildirimi versin.
-- **Kurulum:**
-  - Aynı 5 slot (49 ve 59 çok zor, 51 kombo, 52 normal, 54 zor), aynı boş tahtalar, aynı kapılar, aynı hakem.
-  - Dosyalar `docs/model/ortak/`: `CHATGPT_KILAVUZ.md` (ChatGPT'ye verilen kılavuz), `RS_ortak_calisma.zip` (kurallar, tahtalar, `model/hakem.py`).
-  - Zeyd kılavuzu ve zip'i ChatGPT'ye yükledi (ya da yükleyecek). ChatGPT `chatgpt_5.json` ve `chatgpt_rapor.md` verecek.
-- **Claude'un 5 bölümü hazır:** `docs/model/ortak/claude_5.json` + `claude_rapor.md`, hakemden 5/5 geçti.
-  - Usta payı: 49 ve 59'da 0, 54'te 1, 51'de 6, 52'de 5.
-  - Ortalama oyuncu: zorlarda %49–65 (zor bandından kolay; açık gerilim, EGITIM §12).
+## ORTAK ÇALIŞMA: Claude + ChatGPT + Codex kör test (2 Aralık, PM yürütüyor) → 1. TUR BİTTİ
+- **İstek (Zeyd, 2 Aralık 10:25):** ChatGPT ile ortak çalışılsın, herkes 5'er bölüm yapsın, Zeyd kör oynayıp geri bildirim versin. Zeyd işi ChatGPT web'e ve Codex'e verdi: üç takım.
+- **Kurulum:** aynı 5 slot (49 ve 59 çok zor, 51 kombo, 52 normal, 54 zor), aynı tahtalar (sabit), aynı kapılar, aynı hakem.
+  - Rakip kiti `docs/model/chatgpt/`. ChatGPT web'e ZIP olarak verildi (`Downloads\Reverse Solver\RS_chatgpt_klasoru.zip`).
+  - Teslimler ve sonuç `docs/model/ortak/`. ChatGPT web'in `chatgpt_rapor.md`'si gelmedi.
+- **Önizleme:** PM_MODEL_1 bitti: `kor/` ve `gen3/` yayında (aşağıda 16:50 satırı). gen3'ü Zeyd henüz oynamadı.
+- **Sonuç (17:20–17:43, `docs/model/ortak/SONUC_1.md`):**
+  - Puan (Zeyd'in sözlerinden): Claude −3, ChatGPT −2, Codex −5. Zayıf sinyal; asıl fark slotlarda. 49'da üç sürüm de beğenildi, 51, 52 ve 54'te hiçbiri.
+  - Zeyd 15'in 14'ünü ilk denemede kazandı; tek kayıp K059C (Codex), bomba yanındaki sıra tuzağı. Zeyd o anı övdü.
+  - **Zeyd'in kuralları:**
+    - Zincirli parçalar yan yana veya aynı hizada olmasın (uzak, çapraz, tek itişte çıkmasın). Bu tahta özelliği, turda sabitti.
+    - Bomba kenarda olmasın.
+    - Kilit bir şeyi tutsun, erken düşmesin.
+    - Tuzak ve tıkanma anı olsun.
+    - Bölümler birbirine benzemesin.
+    - Normal ve kombo da çok kolay geldi.
+  - Usta payı gerçek oyunla tuttu (zorlarda bomba 1–3 kala çıktı). Ama yol belliyse sıkı fitil zor hissettirmiyor.
+  - Hakemin ortalama oyuncu tahmini Zeyd'in hissini ayırmadı. Dersler 50–52, EGITIM §13, etiketler `ZEYD_ETIKETLERI.csv`.
 - **Sıradaki:**
-  1. Zeyd ChatGPT'nin iki dosyasını PM sohbetine atar.
-  2. PM `kor_test.py` ile ikisini aynı hakemle ölçer, karıştırır, yazarı gizler. Anahtar `docs/model/ortak/ANAHTAR.json`; Zeyd notlarını verene kadar açılmaz.
-  3. `docs/PM_MODEL_1.md` ile Claude Code `kor/` (ve `gen3/`) önizlemesini kurar.
-  4. Zeyd 10 bölümü oynayıp her birine tek kelime + neden yazar.
-  5. PM açıklar, ikisine aynı biçimde geri bildirim verir, etiketleri `ZEYD_ETIKETLERI.csv`'ye işler.
+  1. Zeyd isterse geri bildirimi ChatGPT ve Codex'e verir (`docs/model/chatgpt/GERI_BILDIRIM_1.md`).
+  2. Zeyd onay verirse 2. tur:
+     - Tahta da tasarlansın.
+     - Yeni kapılar: zincir yerleşimi, bomba kenarda değil, kilit bomba kazısını tutuyor, en az bir tuzak (usta çözücüyle).
+     - Ortada boğaz normal ve kombo için de kapı.
+     - Ortalama oyuncu bandı yalnız sınır.
 
 ## gen3: ZEYD GERİ BİLDİRİMİ ÖDÜL-CEZAYA (30 Kasım 18:51–21:00, PM yaptı)
 - **İstek (Zeyd, 30 Kasım 18:51):** "gen3'e başla. Ödül-ceza sistemini sakın unutma. Taktikleri, overfitting'i, AI ile ilgili her şeyi üzerine ekleyerek yapalım."
@@ -59,7 +69,7 @@ Son güncelleme: 2 Aralık 2026 sabahı (model: Claude + ChatGPT kör test, gen3
   - Dosyalar: `docs/model/denemeler/gen3.json`, `gen3_41_50.png`.
   - İzlenecek: 41, 43, 46 ve 48'de bomba anı erken (ilk beşte bir); bombalar çoğunlukla alt sırada.
 - **Oyunda DEĞİL.** Sıradaki:
-  1. Önizleme görevi kayboldu: PM_122 numarası mağaza sohbetinde başka iş için kullanıldı ve dosyanın üstüne yazıldı. gen3 önizlemesi kör testle birlikte `docs/PM_MODEL_1.md`'de verilecek.
+  1. Önizleme görevi kayboldu: PM_122 numarası mağaza sohbetinde başka iş için kullanıldı ve dosyanın üstüne yazıldı. gen3 önizlemesi kör testle birlikte `docs/PM_MODEL_1.md`'de verildi (2 Aralık).
   2. Zeyd oynar, her bölüme tek kelime yazar; PM etiket defterine işler ve kapıları yeniden sınar.
   3. Beğenilirse 51–100 aynı sistemle; sonra `live/` üzerinden 41–100 değişir (mağaza sürümü gerekmez, PM_121).
 
@@ -263,6 +273,8 @@ Son güncelleme: 2 Aralık 2026 sabahı (model: Claude + ChatGPT kör test, gen3
 - **24 Kasım 19:12 → PM_106:** Block Out tarzı sürükleme/çıkış sesi (önce analiz `docs/art/pm106/BLOCKOUT_SES_ANALIZ.md`), gerçek zincir kaydı, lastik bütün takılmalarda, Ayarlar çift tık, dalış sonu klink kalkar.
 - **24 Kasım → PM_106 BİTTİ (p23):** Block Out analizi (`docs/art/pm106/BLOCKOUT_SES_ANALIZ.md`: sürüklerken ses yok, bırakmada tek tok, çıkışta ufalanma; perde artmıyor, dokunuşta ses yok). Çıkış sesi q (tok + plastik kırıntı; adaylar q–u, tek kayıt, sabit perde; eski f `&sescikis=f`). Zincir gerçek kayıt d (kesintisiz, hıza göre; adaylar d–f). Lastik bütün takılmalarda lastik 2 (boşluksuz takılma %55'ti, kilitli parça açık yöne lastiksizdi; 32 takılma ölçüldü). Ayarlar ve sekmelerde tek ses; dalış sonu ting kalktı. Verify yerel 7/7, p23 4/4 (gh-pages cef27f30). Rapor `docs/art/pm106/RAPOR.md`. Bekleyen: Zeyd'in çıkış ve zincir seçimi.
 - **24 Kasım → PM_106_EK2 + PM_106_EK BİTTİ:** Dinleme sayfası her yerde boştu: bir kesme işareti sayfanın tek betiğini durduruyordu. Artık her bölüm ayrı kuruluyor; WebKit 390×844'te 25/25 bölüm, ses çalan 24/24 bölüm çaldı (`Tools/webkit_sesler.js`, `docs/art/pm106/sesler_webkit.png`); canlı p23'te. Testler gerçek sekme ve mail açmıyor: `LinkAcici.Ac`, editörde ve `&test=1`'de yalnızca günlük.
+- **2 Aralık 16:50 → PM_MODEL_1 BİTTİ (dal `model-onizleme-1`, d55ab1d1; worktree `../ReverseSolver-model1`):** `kor/` kör test (15 bölüm, kimlik görünür, güçlendirici/tanıtım/ipucu/devam yok, kayıt `kor.`, c=kor) ve `gen3/` (41–50, 9 bölüm, güçlendirici açık, kayıt `gen3.`, c=gen3) gh-pages `bb50445d`. 24/24 bölüm GreedySolver'la çözülüyor, `solution` kazanıyor. EditMode 886/0. ANAHTAR.json ve hakem_karsilastirma.md commit'te ve build'de yok. Rapor `docs/model/pm_model_1/RAPOR.md` (model dalında). magaza-1.0'a bir şey girmedi.
+- **4 Aralık 13:20 → PM_127 v2 BİTTİ (dal `magaza-1.0`):** yol şeridi (Unpuzzle: beyaz %35, hücre bandı, kenara kadar, 0,15 sn doğuş, kapalı yolda kırmızı 0,4 sn; derslerde nabızlı, bölüm 1–3 ipucunda ok yerine; `&yol=0|ders`, `&ipucuok=1`) + kazanma ekranında Jigo'nun sözü (5 kural, `&jigosoz=0`); sandık çubuğu zaten vardı (`sandik_her_n`). Şerit kontrolleri 7/7, ders adımları 17/17, EditMode 922/0; verify yerel ve canlı `magaza/` 4/4 (gh-pages bcc5d505). **PM kararı bekliyor:** dolu tahtada oynanabilen parça kenarda olduğundan şeridi çoğu ders adımında ve 1. bölümde görünmüyor; seçenekler RAPOR'da (kural aynen / `&yoltasma=1` çerçeveye taşma / ders tahtalarını yeniden dizmek). Rapor `docs/art/pm127/RAPOR.md`.
 - **2 Aralık 12:00 → PM_127 BİTTİ (dal `magaza-1.0`):** öğretim dili v2 bütün derslerde ve 1. bölümde: %78 karartma (HUD ve alt çubuk dahil), yalnız öğretilen parçalar kendi şekilleriyle aydınlık + altın parıltı, onaylı eldiven ~0,8 parça (rozet/halka/duvardan kaçar), ok yalnız booster yuvasında, krem/lacivert ders kutusu aydınlık alanın hemen üstünde/altında, Devam yalnız açıklamada, "Harika!". Zincir (7) baştan: L126C v2 (A sağ kenarda, B'nin yolunu tek C kapatıyor) + 2,4 sn mini canlandırma kutusu; kilit 2, bomba 3, duvar 3 adım; çekiçte hedef + el. Editör kontrolü 17/17 adım (taşma 0, kapatma ≤ %0,9, kutu kesişmesi yok, karartma %22). EditMode 917/0; verify yerel ve canlı `magaza/` 4/4 (gh-pages 76647ddb). `live/` yayınlanmadı (yeni 7. bölüm canlıda eski; Zeyd izni bekliyor). Rapor `docs/art/pm127/RAPOR.md`.
 - **2 Aralık 10:15 → PM_127 YAZILDI, GÖNDERİLMEDİ (Zeyd 'sonra göndeririz' dedi):** öğretim dili v2. PM, Zeyd'in Toon Blast 1–60 videosunu kare kare inceledi (12 kare + özet `docs/qa/pm127/toonblast/`): kart yok, ders bölümün içinde; yalnız hedef parça aydınlık; el tahtadaki hedefe, ok yalnız HUD/booster'a ve yanına; kısa cümle + BÜYÜK HARF konu adı; Continue yalnız açıklama adımında; 'Great! Now…' övgüsü. PM_127: karartma %78, parça şeklinde ışık, tahta dışı ışık yok, tahtada ok yok; zincir dersi baştan (A tek başına dener, takılır, C'yi aç, ikisi birlikte; üst ortada 2,4 sn mini canlandırma kutusu); kilit/bomba/duvar/booster (çekiç 13, saat 18, değnek 25) aynı dilde; makas akışı aynen. iOS build yok, magaza/ + GIF. Zeyd ayrıca profil A/B seçimini henüz söylemedi.
 - **2 Aralık 00:30 → PM_126 BİTTİ (dal `magaza-1.0`, 344539d1):** QA turu 2'nin 19 maddesi tek build 1.0.0 (12), TestFlight'a yüklendi (koşu 46749017005, Delivery 299dc12e). Avatar tek kural, koleksiyon kilitli kapak, menü kadrajı (%11 uzak), profil gerçek süre + `&profil=a|b`, sl100'de bölüm başı kartı yok (dersler tahtada; 7 ve 21 yeni 4×4: L126C, L126W), booster duyurusu önceki kazanma ekranında, her bölüm süreli, sandık tek dokunuş (≈2 sn), boş tahta yok, Quit onayı, 500 altın, Ambient ses, kaydırma −2 dB ve bırakmada (145→0 ms), reklam hata kodu + TestFlight test birimleri, `perf` olayı, değnek testi her saniye koşmuyor (tekleme), sürüm 1.0.0 (12). EditMode 910/0; verify yerel ve canlı `magaza/` 4/4. `live/` = `sl100-20261201-2006-7946c0` (gh-pages 315b0cfd, Zeyd'in izniyle; gömülü yedek aynı). Rapor `docs/art/pm126/RAPOR.md`.

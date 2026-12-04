@@ -12,6 +12,8 @@ namespace ReverseSolver.Presentation
         PieceView _piece;
         GuideArrow85 _arrow;
         float _born;
+        bool _strips;
+        public bool Strips => _strips;
         public int Piece { get; private set; } = -1;
 
         public static HintCue84 Show(Transform parent, BoardView board, Vector2 screen, Move move, int order)
@@ -20,7 +22,12 @@ namespace ReverseSolver.Presentation
             h.transform.SetParent(parent, false);
             h._board = board; h.Piece = move.Piece; h._born = Time.unscaledTime;
             h._piece = board.PieceViewOf(move.Piece);
-            h._arrow = GuideArrow85.ForMove(h.transform, board, screen, move, order, GuideArrow85.Mode.Nudge);
+            // PM_127 §2.3: the piece's path strip beating instead of the cream arrow (&ipucuok=1, &yol=0: the arrow)
+            var lanes = board.StripLanes127(move.Piece, move.Dir);
+            bool shows = lanes.Exists(l => { var b = PathStrip127.Band(board.Session.Level, board.Cell, l.Key, l.Value); return b.width >= 1 && b.height >= 1; });
+            if (PathStrip127.HintArrow || PathStrip127.Strips == PathStrip127.Mode.Off || !shows)
+                h._arrow = GuideArrow85.ForMove(h.transform, board, screen, move, order, GuideArrow85.Mode.Nudge);
+            else { board.Guide127(h, lanes, BoardView.StripOrder); h._strips = true; }
             h.Update();
             return h;
         }
@@ -41,6 +48,8 @@ namespace ReverseSolver.Presentation
             _piece = null;
             if (_arrow != null) _arrow.FadeOut();
             _arrow = null;
+            if (_strips && _board != null) _board.ClearGuide127(this);
+            _strips = false;
             Destroy(gameObject, .2f);
             enabled = false;
         }

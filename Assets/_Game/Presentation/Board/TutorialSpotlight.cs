@@ -254,6 +254,7 @@ namespace ReverseSolver.Presentation
             public float Top, Bottom;                         // the box between these (under the HUD, over the bar)
             public int Mini;                                  // the chain's little scene (1, 2) or none
             public int MiniPair = -1, MiniOpener = -1; public Cell MiniEndA; public Dir MiniDir;
+            public List<KeyValuePair<Cell, Dir>> Strips = new List<KeyValuePair<Cell, Dir>>();   // PM_127 §2.3: the step's path strips
         }
 
         public Rect ButtonRect => _box != null && _box.HasButton ? _box.Button : Rect.zero;
@@ -281,6 +282,7 @@ namespace ReverseSolver.Presentation
             if (plan.Slot.HasValue) holes.Add(new Hole(plan.Slot.Value, 14));
             v.Veil(screen, holes, Lesson127.VeilAlpha);
             board.Light127(v, plan.Lit, plan.Walls, Lesson127.LitOrder);
+            board.Guide127(v, plan.Strips, Lesson127.LitOrder - 1);   // PM_127 §2.3: over the dark, under the lit pieces
             foreach (var r in plan.Half)
             {
                 var patch = ShapeView.Create(v.transform, "half lit", r.size, 3, Lesson127.PatchOrder).Radius(s * .2f).Fill(Draw.Rgba(0, 0, 0, .5f));

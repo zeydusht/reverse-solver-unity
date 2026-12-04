@@ -1,0 +1,9 @@
+[
+{"ders":"zincir","adim":1,"tur":"goster","metin":"chain_intro","tasma_px":0,"baska_parca_px":0,"kapatma":0.000,"kutu_el_px":0,"kutu_parca":false,"aydinlik_px":118028,"karartma":0.220,"serit":0,"serit_disari":0,"ok":true},
+{"ders":"zincir","adim":2,"tur":"hata","metin":"chain_try","tasma_px":0,"baska_parca_px":0,"kapatma":0.000,"kutu_el_px":0,"kutu_parca":false,"aydinlik_px":114584,"karartma":0.220,"serit":1,"serit_disari":1,"ok":false},
+{"ders":"zincir","adim":3,"tur":"surukle","metin":"chain_open","tasma_px":0,"baska_parca_px":0,"kapatma":0.000,"kutu_el_px":0,"kutu_parca":false,"aydinlik_px":168296,"karartma":0.220,"serit":1,"serit_disari":1,"ok":false},
+{"ders":"zincir","adim":4,"tur":"surukle","metin":"chain_go","tasma_px":0,"baska_parca_px":0,"kapatma":0.000,"kutu_el_px":0,"kutu_parca":false,"aydinlik_px":117180,"karartma":0.220,"serit":2,"serit_disari":2,"ok":false},
+{"ders":"duvar","adim":1,"tur":"hata","metin":"wall_try","tasma_px":0,"baska_parca_px":0,"kapatma":0.009,"kutu_el_px":0,"kutu_parca":false,"aydinlik_px":71456,"karartma":0.220,"serit":1,"serit_disari":1,"ok":false},
+{"ders":"duvar","adim":2,"tur":"goster","metin":"wall_why","tasma_px":0,"baska_parca_px":0,"kapatma":0.000,"kutu_el_px":0,"kutu_parca":false,"aydinlik_px":86084,"karartma":0.220,"serit":0,"serit_disari":0,"ok":true},
+{"ders":"duvar","adim":3,"tur":"surukle","metin":"wall_go","tasma_px":0,"baska_parca_px":0,"kapatma":0.000,"kutu_el_px":0,"kutu_parca":false,"aydinlik_px":48052,"karartma":0.220,"serit":1,"serit_disari":1,"ok":false}
+]

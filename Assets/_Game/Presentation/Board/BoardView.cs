@@ -260,6 +260,7 @@ namespace ReverseSolver.Presentation
         /* Only the owner's light: a step's spotlight goes (Destroy, at the frame's end) after the next one lit its own. */
         public void ClearLight127(object owner)
         {
+            ClearGuide127(owner);
             if (owner != _litOwner127) return;
             _litOwner127 = null;
             foreach (var g in _lit127) if (g != null) g.enabled = false;
@@ -267,6 +268,105 @@ namespace ReverseSolver.Presentation
             foreach (var pv in _halo127) if (pv != null) pv.SetHalo(0);
             _halo127.Clear();
         }
+        // ---- PM_127 §2.3: the path strips (PathStrip127) ------------------------------------------
+        public const int StripOrder = ChainOrder + 3;   // over resting pieces and chains, under walls and the lifted piece
+        /* Set by GameRoot: no strips while a booster is chosen or at work. */
+        public bool StripsOff;
+        readonly List<PathStrip127> _dragStrips = new List<PathStrip127>(), _guideStrips = new List<PathStrip127>();
+        int _stripPiece = -1;
+        Dir? _stripDir;
+        DragModel _dragModel;
+        object _guideOwner127;
+        bool _guideHidden;
+        public IReadOnlyList<PathStrip127> DragStripsNow => _dragStrips;
+        public IReadOnlyList<PathStrip127> GuideStripsNow => _guideStrips;
+        int StripOrderNow => _litOwner127 != null ? Lesson127.LitOrder - 1 : StripOrder;
+        bool DragStripsOn => !StripsOff && (PathStrip127.Strips == PathStrip127.Mode.All ||
+                                            PathStrip127.Strips == PathStrip127.Mode.LessonOnly && _litOwner127 != null);
+
+        /* The lanes a move of `piece` shows (per lane its front cell). */
+        public List<KeyValuePair<Cell, Dir>> StripLanes127(int piece, Dir dir)
+        {
+            var list = new List<KeyValuePair<Cell, Dir>>();
+            if (piece < 0 || piece >= Session.Level.Pieces.Count) return list;
+            foreach (var c in PathStrip127.Fronts(Session.Level, piece, dir)) list.Add(new KeyValuePair<Cell, Dir>(c, dir));
+            return list;
+        }
+
+        void DragStrips127(DragModel drag)
+        {
+            _dragModel = drag;
+            Dir? d = drag.Direction.HasValue && drag.Pull >= PathStrip127.BornPull ? drag.Direction : null;
+            if (drag.Piece == _stripPiece && d == _stripDir) return;
+            FadeDragStrips127();
+            _stripPiece = drag.Piece; _stripDir = d;
+            if (!d.HasValue || !DragStripsOn || !Session.Board.IsPresent(drag.Piece)) return;
+            foreach (var lane in StripLanes127(drag.Piece, d.Value))
+            {
+                var s = PathStrip127.Create(transform, Session.Level, Cell, lane.Key, lane.Value, StripOrderNow, false);
+                if (s != null) _dragStrips.Add(s);
+            }
+        }
+
+        /* A turn, a short release, a cancel: the strips fade (.15 s); red: the way was shut (.4 s). */
+        public void FadeDragStrips127(bool red = false)
+        {
+            foreach (var s in _dragStrips) if (s != null) s.FadeOut(red);
+            _dragStrips.Clear();
+            _stripPiece = -1; _stripDir = null;
+        }
+
+        void EndStrips127(int piece, DragRelease result, Dir dir)
+        {
+            if (_dragStrips.Count == 0) { _stripPiece = -1; _stripDir = null; return; }
+            bool shown = false;
+            foreach (var s in _dragStrips) if (s != null && s.Age >= .05f) shown = true;
+            if (!shown)
+            {
+                // a flick: the strip had no time to show, so it is not shown at all
+                foreach (var s in _dragStrips) if (s != null) Destroy(s.gameObject);
+                _dragStrips.Clear(); _stripPiece = -1; _stripDir = null;
+                return;
+            }
+            bool shut = result != DragRelease.Exited && _stripPiece == piece && _stripDir == dir &&
+                        Session.Board.IsPresent(piece) && !TravelRule.Limit(Session.Board, piece, dir).Exit;
+            FadeDragStrips127(shut);
+        }
+
+        /* A lesson step's (or the hint's) strips: drawn already, beating; the owner's alone (a new owner's replace
+           them). While the player holds a piece they step aside for the normal strips. */
+        public void Guide127(object owner, IEnumerable<KeyValuePair<Cell, Dir>> lanes, int order)
+        {
+            ClearGuide127(_guideOwner127);
+            _guideOwner127 = owner;
+            if (PathStrip127.Strips == PathStrip127.Mode.Off || lanes == null) return;
+            foreach (var lane in lanes)
+            {
+                var s = PathStrip127.Create(transform, Session.Level, Cell, lane.Key, lane.Value, order, true);
+                if (s != null) _guideStrips.Add(s);
+            }
+            _guideHidden = false;
+        }
+
+        public void ClearGuide127(object owner)
+        {
+            if (owner == null || owner != _guideOwner127) return;
+            _guideOwner127 = null;
+            foreach (var s in _guideStrips) if (s != null) { s.gameObject.SetActive(true); s.FadeOut(); }
+            _guideStrips.Clear();
+        }
+
+        void LateUpdate()
+        {
+            bool dragging = _dragModel != null && _dragModel.Active;
+            if (!dragging && _dragStrips.Count > 0) FadeDragStrips127();
+            if (dragging != _guideHidden)
+            {
+                _guideHidden = dragging;
+                foreach (var s in _guideStrips) if (s != null) s.gameObject.SetActive(!dragging);
+            }
+        }
+
         /* The wall strips' rectangles in layout points (the lesson box keeps clear of them). */
         public List<Rect> WallRects127()
         {
@@ -335,6 +435,7 @@ namespace ReverseSolver.Presentation
             if (_ropes.TryGetValue(piece, out var rope) && rope != null) rope.Kick();
             SetBlocker(-1);
             _dragged = -1;
+            FadeDragStrips127();
             if (!_pieces.TryGetValue(piece, out var pv)) return;
             Tweens.Kill(pv);
             pv.SetLift(0);
@@ -419,6 +520,7 @@ namespace ReverseSolver.Presentation
             }
             else _contactPiece = -1;
             pv.SetOffset(d.HasValue ? new Vector2(d.Value.Dx(), d.Value.Dy()) * shown : Vector2.zero);
+            DragStrips127(drag);
             // release speed for the exit trail: smoothed over the last frames of the drag
             float now = Time.unscaledTime;
             if (_dragAt >= 0 && now > _dragAt)
@@ -764,6 +866,7 @@ namespace ReverseSolver.Presentation
         public void EndDrag(int piece, DragRelease result, Dir dir, int travelCells, bool autoSlide = false)
         {
             using var _m126 = MEnd126.Auto();
+            EndStrips127(piece, result, dir);
             SetBlocker(-1);
             if (_ropes.TryGetValue(piece, out var rope) && rope != null) rope.Kick();
             _dragged = -1;

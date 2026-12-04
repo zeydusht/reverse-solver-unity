@@ -216,6 +216,9 @@ namespace ReverseSolver.Presentation
             BoardView.Rubber = QueryFloat("lastik", 2, 0, 3);                 // PM_93 §1, PM_94 §2: 1, 1.5, 2 (0: PM_75's knock); PM_95: Zeyd chose 2
             BoardView.RubberSeconds = QueryFloat("lastiksure", -1, .1f, 3);
             BoardView.RubberLog = Host.Current.Query("lastiklog") == "1";
+            PathStrip127.ReadFlags(Host.Current.Query("yol"), Host.Current.Query("ipucuok"), Host.Current.Query("yoltasma"));   // PM_127 §2.3: &yol=0 / ders, &ipucuok=1, &yoltasma=1
+            JigoSay127.On = Host.Current.Query("jigosoz") != "0";                                  // PM_127 §3.7
+            JigoSay127.ForcedRule = int.TryParse(Host.Current.Query("jigosozkural"), out int say127) ? say127 : JigoSay127.ForcedRule;
             Dive75.Arrive91 = Host.Current.Query("dalis91") != "0";      // PM_91: &dalis91=0 the PM_90 timing
             Dive75.TouchMax = QueryFloat("degme", .025f, 0, .1f);         // PM_91 §2: the touch on arrival (share of the size)
             Hud54.TimeBarOn = Host.Current.Query("surebar") == "1";            // PM_89 §2
@@ -2141,6 +2144,7 @@ namespace ReverseSolver.Presentation
             AdsTick81();
             Tick82();
             Rattle105();
+            if (_board != null) _board.StripsOff = BoosterSelection21 || BoosterBusy21;   // PM_127 §2.3: no strips while aiming a booster
             if (_perfFrames > 0 && PerfOn) { Debug.Log($"[perf] frame {Time.unscaledDeltaTime * 1000:0} ms"); _perfFrames--; }
             if (_introPlaying) return;
             _continuePanel?.Tick();
@@ -2391,6 +2395,7 @@ namespace ReverseSolver.Presentation
                     int piece = _drag.Piece;
                     _drag.Cancel();
                     if (_zeydbotSet) WriteMove("touch", piece, null, (int)((Time.unscaledTime - _pressAt) * 1000));
+                    _board.FadeDragStrips127();   // too short a pull: no move was tried, so no red
                     _board.EndDrag(piece, DragRelease.SnappedBack, Dir.U, 0);
                 }
             }
@@ -2413,6 +2418,7 @@ namespace ReverseSolver.Presentation
         {
             var limit = _drag.Limit;
             int piece; Dir dir;
+            if (cancelled) _board.FadeDragStrips127();
             var result = cancelled ? _drag.Abort(out piece, out dir) : _drag.Release(out piece, out dir);
             if (_zeydbotSet && result != DragRelease.Exited && piece >= 0)
                 WriteMove("touch", piece, null, (int)((Time.unscaledTime - _pressAt) * 1000));

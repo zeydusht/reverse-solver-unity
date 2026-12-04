@@ -1,6 +1,6 @@
 # Reverse Solver — BACKLOG
 
-Son güncelleme: 2 Aralık 2026 (Claude Code, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
+Son güncelleme: 4 Aralık 2026 (Claude Code, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
 
 Kurallar:
 - PM yalnız "PM" bölümünü, Claude Code yalnız "Mühendislik" bölümünü günceller.
@@ -175,6 +175,7 @@ Koridor zafer geçişi V2 süreklilik düzeltmesi (2026-10-30): dış cephe kald
 - ✅ PM_117A gen1 önizlemesi `gen1/?set=gen1&c=gen1`, canlı verify 4/4 (dal pm117a) — 28 Kasım
 - ✅ PM_118 ad_offer + ad_paid + reklam satırlarında bölüm, canlı yazma 4/4 201 (dal olcum-oyuncu, push yok; iPhone doğrulaması açık) — 28 Kasım
 - ✅ PM_117 BotV3 + Model v3 penceresi, Python ile eşleşme (dal model-v3, push yok); gen1 tahmin farkı PM'e — 28 Kasım
+- ✅ PM_127 v2: yol şeridi (Unpuzzle; normal oyun, ders, ipucu; `&yol=0|ders`, `&ipucuok=1`, `&yoltasma=1`) + kazanma ekranında Jigo'nun sözü (5 kural, `&jigosoz=0`); sandık çubuğu zaten vardı; `magaza/` güncel; açık: dolu tahtada kenardaki parçanın şeridi yok (PM kararı: kural aynen / `&yoltasma` / ders tahtalarını yeniden dizmek), iPhone denemesi — 4 Aralık
 - ✅ PM_127 öğretim dili v2 (Toon Blast kalıbı) + zincir dersi baştan; `magaza/` güncel, rapor `docs/art/pm127/RAPOR.md`; açık: `live/` yayını (yeni 7. bölüm, Zeyd izni), iPhone denemesi (iOS build QA turu 3 ile) — 2 Aralık
 - ✅ PM_126 iPhone QA turu 2 (19 madde) + 1.0.0 (12) TestFlight'a yüklendi (koşu 46749017005, 19 dk); rapor `docs/art/pm126/RAPOR.md`, ekonomi `docs/EKONOMI_v2.md`; `live/` yayınlandı (Zeyd izni); açık: ilk devam fiyatı kararı, efekt shader ısınması — 2 Aralık
 - ✅ PM_124 iPhone QA turu 1 (8 madde) + 1.0.0 (11) TestFlight'a yüklendi — 1 Aralık

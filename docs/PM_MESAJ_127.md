@@ -1,8 +1,8 @@
-# PM_MESAJ_127: Öğretim dili v2 (Toon Blast'a göre) + zincir dersi baştan
+# PM_MESAJ_127: Öğretim dili v2 (Toon Blast) + yol şeridi (Unpuzzle) + zincir dersi baştan + kazanma ekranı (Word Tiles)
 
 Dal: `magaza-1.0`. **iOS build yok.** Yalnız web QA (`magaza/`), ekran görüntüleri ve GIF. iOS build, QA turu 3'ün diğer maddeleriyle birlikte tek seferde atılacak.
 
-Bu dosya, aynı numaralı önceki PM_127 taslağının yerine geçer.
+Bu dosya, aynı numaralı önceki PM_127 taslaklarının yerine geçer (3 Aralık: yol şeridi ve kazanma ekranı eklendi).
 
 ---
 
@@ -13,6 +13,8 @@ Bu dosya, aynı numaralı önceki PM_127 taslağının yerine geçer.
 - Sağ alttaki ilgisiz parça ve **tahtanın altındaki zemin** de aydınlık. "Uçların yolu" ışığı tahtanın dışına taşıyor.
 - Karartma zayıf.
 - "Bunlar birbirine bağlı" diye anlatılmıyor, oyuncuya denetilmiyor.
+
+**Zeyd (3 Aralık):** Unpuzzle'da parçayı tutup sürüklerken parçanın önünde kenara kadar bir **yol şeridi** çıkıyor; "baya iyi gözüküyor, özellikle başta tutorial için". Bizde yok; bu dosyanın önceki hâli dersteki yol ışığını da kaldırıyordu. Şimdi temiz bir yol şeridi geliyor (§2.3). Ayrıca Word Tiles'tan iki küçük kazanma ekranı fikri (§3.7, §3.8).
 
 **Zeyd'in kararı:** Öğretim, Toon Blast'ın ilk 60 bölümündeki gibi olacak. PM, Zeyd'in kaydettiği Toon Blast videosunu (60 bölüm, telefon kaydı) kare kare inceledi. Bulgular §1'de, kareler `docs/qa/pm127/toonblast/`'ta.
 
@@ -33,6 +35,8 @@ Bu dosya, aynı numaralı önceki PM_127 taslağının yerine geçer.
 | 7 | L13 / L17, eldiven / örs | Booster tanıtımı aynı kalıpta: ok + aydınlık yuva + tek cümle ("**BOXING GLOVE** removes everything in a row!"). | 08, 09 |
 | 8 | L21 / L41 / L51, anlatılması zor engeller (şapka, ördek, ampul) | **Kart yok.** Tahtadaki engellerin kendisi aydınlık, gerisi karanlık. Tek cümle + **Continue** ("Bring a **RUBBER DUCK** to the bottom to collect it!"). Sonra oyun serbest; bölümün dizilişi engeli ilk hamlelerde kendiliğinden çalıştırıyor. | 10, 11, 12 |
 
+**Unpuzzle ve Word Tiles (3 Aralık, Zeyd'in kayıtları):** Ayrıntılar `docs/referans/UNPUZZLE_NOTLAR.md` ve `docs/referans/WORD_TILES_NOTLAR.md`; kareler `docs/referans/unpuzzle_yol_seridi.jpg`, `docs/referans/wordtiles_ozet.jpg`. Unpuzzle'ın 1. bölümünde hiç yazı yok: mekaniği yalnız yol şeridi öğretiyor. Word Tiles'ın öğretimi Toon Blast'la aynı dilde (karartma + el + kısa baloncuk + "Anladım!").
+
 **Çıkardığımız kurallar:**
 1. **Bölüm başında okuma kartı yok.** Öğretim oyunun içinde, bölüm açılır açılmaz başlar.
 2. **Bir adım = bir cümle = bir hareket.** Cümle kısa (≤ 10 kelime), konunun adı **BÜYÜK HARF**.
@@ -50,17 +54,17 @@ Bu dosya, aynı numaralı önceki PM_127 taslağının yerine geçer.
 ### 2.1 Görsel ölçüler
 - **Karartma:** Siyah, **%78 opak** (Zeyd daha koyu istedi; Toon Blast ~%55). Tahta, arka plan, HUD ve alt çubuk dahil.
 - **Aydınlatma:**
-  - Yalnız istenen parçalar ve öğeler, **parçanın kendi şekliyle** (maske). Dikdörtgen yok, yol ışığı yok.
+  - Yalnız istenen parçalar ve öğeler, **parçanın kendi şekliyle** (maske). Dikdörtgen yok. Tek istisna §2.3'teki **yol şeridi**: parça genişliğinde, tahtanın içinde, temiz bir bant. PM_126'daki zemine taşan "uçların yolu" ışığı kalkıyor.
   - Tahtanın dışına ışık taşmaz; zemin, halı ve süslemeler hep karanlık.
   - Aydınlık parçanın kenarında 2–3 pt yumuşak altın parıltı. Parça kendi renginde, soluk değil.
   - Zincir aydınlıksa zincirin kendisi de (halkalar ve iki uçtaki yıldızlı kilitler) aydınlık.
 - **El:** Onaylı rehber eli (PM_85: p20 eldiveni + TASK41 hareketi).
   - Boyu ~0,8 parça. İşaret parmağının ucu hedef parçanın ortasında ya da kayma yönündeki kenarında.
-  - Kaydırma adımında el, kayma yönünde **bir parça boyu** kayar ve geri gelir (1,2 sn döngü).
+  - Kaydırma adımında el, **yol şeridinin üstünde** kayma yönünde bir parça boyu kayar ve geri gelir (1,2 sn döngü).
   - El şunları **asla kapatmaz**: kilit rozeti, bomba sayısı, zincirin yıldızlı halkası, duvar şeridi. Gerekirse parçanın yanından gelsin.
 - **Ok:** Onaylı krem/altın kenarlı şerit ok (PM_85, Codex B). Yalnız tahta dışındaki hedefler için: booster yuvası, HUD.
   - Boyu ~1 booster yuvası. Hedefe 8–12 pt mesafede, hafif yaylanır.
-  - **Tahtanın içinde ok yok.** PM_126'daki dev beyaz kaydırma oku kalkıyor.
+  - **Tahtanın içinde ok yok.** PM_126'daki dev beyaz kaydırma oku kalkıyor; yönü yol şeridi ve el gösterir.
 - **Ders kutusu:**
   - **Zemin ve kenar:** Krem zemin (#F6EBD3), kalın lacivert kenar (#1F3F8F), içte ince altın çizgi, hafif gölge.
   - **Yazı:** Oyunun yazı tipi, lacivert, 1–2 satır, konunun adı BÜYÜK HARF ve kraliyet mavisi.
@@ -76,6 +80,38 @@ Bu dosya, aynı numaralı önceki PM_127 taslağının yerine geçer.
 - **Ders kaç kez gelir:** Yalnız ilk oynayışta. Kaybedip tekrar oynayınca gelmez.
 - **5 sn ipucu oku:** Ders sırasında çıkmaz (mevcut).
 - **Süre sınırı:** Bir derste en fazla 4 adım, toplam ~10 sn. Devam düğmeli adım en fazla 1 tane.
+
+### 2.3 Yol şeridi (Unpuzzle'dan; bütün bölümlerde ve derslerde)
+Referans: `docs/referans/unpuzzle_yol_seridi.jpg` (12 kare, zamanlarıyla).
+
+**Görünüş**
+- Düz, kenarsız, beyaz bant, **%35 opak**. Köşeler 2–3 pt yuvarlak. Gölge ve parıltı yok.
+- **Genişlik:** Parçanın kayma yönüne dik kapladığı hücre bandı (çıkıntılar hariç, hücre ızgarasına göre).
+- **Uzunluk:** Parçanın kayma yönündeki kenarından tahtanın o kenarına (çerçevenin iç çizgisi) kadar. **Tahtanın dışına çıkmaz**; zemin, halı, çerçeve süsü hiç aydınlanmaz.
+- Yoldaki başka parçaların **üstünden** geçer (onları hafif açar). Böylece yolu kimin kapattığı kendiliğinden görünür; ayrıca "engelli" diye işaretlenmez, çözüm ele verilmez.
+
+**Davranış (normal oyun)**
+- **Doğuş:** Parmak parçaya basıp ≥ 6 pt sürükleyince ve yön belli olunca. Parçadan kenara doğru **0,15 sn'de büyür** (ease-out).
+- **Yön değişimi:** Parmak başka yöne dönerse eski şerit 0,15 sn'de söner, yenisi doğar; arada ikisi birlikte görünebilir.
+- **Bırakma, yol açık:** Parça çıkar, şerit parçayla birlikte 0,15 sn'de söner. Mevcut kayma izi (`&iz=`) ve kıvılcım aynen kalır.
+- **Bırakma, yol kapalı:** Mevcut lastik sekmesi aynen. Ek olarak şerit **kırmızıya döner** (#E0525A, %40) ve **0,4 sn'de söner**. Parçanın kendisi boyanmaz.
+- **Fiske (hızlı kaydırma):** Şerit doğmaya vakit bulmazsa gösterme; zorlama yok.
+- **Zincir:** Zincirli parça çekilince iki ucun şeridi de aynı yönde çıkar.
+- **Duvar:** Şerit duvarlı kenarda da tahta kenarına kadar çizilir; çarpınca kırmızı söner.
+- **Booster nişanı** (makas, çekiç) sırasında şerit yok.
+
+**Derslerde**
+- Her hamle adımında hedef parçanın şeridi, çıkış yönünde **önceden çizili** durur. Karartmanın üstünde, aydınlık. Hafif nabız: %25 ↔ %40, 1,2 sn.
+- El şeridin üstünde kayar (§2.1). Oyuncu parçayı tutunca şerit normal davranışa geçer.
+- Zincir dersinde: adım 2'de A'nın şeridi, adım 3'te C'nin, adım 4'te A ile B'nin şeritleri.
+
+**İpucu (bölüm 1–3, 5 sn hareketsizlik)**
+- Parlayan parçanın yanındaki krem ok yerine o parçanın şeridi nabızla görünür. `&ipucuok=1` eski oku getirsin.
+
+**Bayraklar**
+- Varsayılan: her bölümde açık.
+- `&yol=0`: kapalı (eski davranış).
+- `&yol=ders`: yalnız derslerde ve ipucunda.
 
 ---
 
@@ -162,7 +198,29 @@ Metinler TR / EN. Büyük harfli kelimeler oyunda da büyük ve mavi.
 - **İlk kullanım ücretsiz:** Booster sayısı düşmesin.
 
 ### 3.6 1. bölüm (rehberli)
-Akış aynı kalsın. Yalnız görsel ölçüler §2.1'e uysun: karartma, kutu, el. Hiçbir adımda tahtanın içinde ok olmasın.
+Akış aynı kalsın. Yalnız görsel ölçüler §2.1'e uysun: karartma, kutu, el. Hiçbir adımda tahtanın içinde ok olmasın; yönü yol şeridi gösterir (§2.3).
+
+### 3.7 Kazanma ekranı: Jigo'nun sözü (Word Tiles'tan)
+Word Tiles'ta maskot her kazanmada oynanışa göre başka bir cümle söylüyor ("Tek bir hata bile yapmadın"). Oyuncu "beni gördü" hissi alıyor.
+- **Yer:** Başlığın altında küçük Jigo portresi + tek satırlık balon. Kazanma ekranında Jigo yoksa ekle; varsa yalnız cümle değişsin. Düğmeleri geciktirmez; balon başlıktan 0,3 sn sonra gelir.
+- **Cümle seçimi (ilk tutan kural):**
+  1. Zor ya da çok zor bölüm, ilk denemede: "Zor bölüm, ilk denemede!" / "Hard level, first try!"
+  2. Hiç takılma yok: "Hiç takılmadın!" / "Not a single bump!"
+  3. Sürenin yarısından fazlası kaldı: "Şimşek gibisin!" / "Lightning fast!"
+  4. Devam alıp kazandı: "Pes etmedin, helal!" / "You never gave up!"
+  5. Diğer: havuzdan, art arda aynısı gelmesin. "Bir tablo daha kurtuldu!" / "Another painting saved!" · "Jiggle'lar sana minnettar!" / "The Jiggles thank you!" · "Ustalaşıyorsun!" / "You're getting good!" · "Harika iş!" / "Great job!"
+- Ders bölümlerinde ve 1. bölümde 5. kuraldan seç.
+- `&jigosoz=0` eskisi.
+
+### 3.8 Kazanma ekranı: sandık çubuğu (Word Tiles'tan)
+Word Tiles'ta her kazanmada 0/5 → 1/5 çubuğu dolup sandığı gösteriyor; oyuncu sıradaki ödülü hep görüyor.
+- Kazanma ekranında, bir sonraki normal sandığa kadar **5 bölmeli** küçük çubuk, ucunda sandık ikonu. Her kazanmada bir bölme 0,4 sn'de dolar.
+- 5. bölme dolunca mevcut sandık akışı (PM_126, tek dokunuş) aynen.
+- Aralık `live/config.json`'daki sandık aralığından okunsun, 5 sabit yazılmasın.
+- Böyle bir çubuk zaten varsa yalnız her kazanmada göründüğünü doğrula ve rapora yaz.
+
+### 3.9 Yalnız rapor: geçişi dokunarak hızlandırma
+Koridor ve dalış (≈3,3 sn) ekrana dokununca hızlanıyor ya da geçiliyor mu? **Değiştirme**, yalnız rapora yaz.
 
 ---
 
@@ -173,7 +231,8 @@ Editörde 390×844 ve 3x çözünürlükte her adımın karesini al ve şunları
 2. **Kapatma:** El ve ok, hedefin önemli simgesini (kilit rozeti, bomba sayısı, zincir halkası, duvar şeridi) %10'dan fazla kapatmıyor.
 3. **Kesişme:** Ders kutusu aydınlık bir alanla ya da elle kesişmiyor.
 4. **Karartma:** Karanlık alanların ortalama parlaklığı, aynı karenin karartmasız halinin ≤ %25'i.
-5. **Zincir dersi:** Yalnız A, B, zincir ve (3. adımda) C aydınlık. Başka parça aydınlık değil.
+5. **Zincir dersi:** Yalnız A, B, zincir, o adımın yol şeritleri ve (3. adımda) C aydınlık. Başka parça aydınlık değil.
+6. **Yol şeridi:** Tahtanın dışında şerit pikseli yok; genişliği parçanın hücre bandına eşit (±1 px); doğuş 0,15 sn (±0,03); kapalı yolda kırmızı söner, açık yolda kırmızı hiç görünmez.
 
 Bir kontrol geçmezse düzelt. Rapora tablo olarak yaz.
 
@@ -183,7 +242,9 @@ Bir kontrol geçmezse düzelt. Rapora tablo olarak yaz.
 
 - **Web:** `magaza/` güncellensin; verify 4/4.
 - **Adım görselleri `docs/art/pm127/dersler_adim_adim.png`:** Her dersin her adımı. Satırlar: zincir, kilit, bomba, duvar, makas, çekiç, saat, değnek. Yanında Toon Blast'ın benzer karesi (`docs/qa/pm127/toonblast/`) küçük olarak.
-- **GIF'ler:** `docs/art/pm127/zincir_ders.gif` ve `duvar_ders.gif`. 390×844, gerçek dokunuşlarla baştan sona; mini canlandırma kutusu görünsün.
+- **GIF'ler:** `docs/art/pm127/zincir_ders.gif` ve `duvar_ders.gif`. 390×844, gerçek dokunuşlarla baştan sona; mini canlandırma kutusu ve yol şeritleri görünsün.
+- **Yol şeridi GIF'i `docs/art/pm127/yol_seridi.gif`:** normal bölümde açık yol, yön değiştirme, kapalı yol (kırmızı), zincirli çift. Yanına Unpuzzle referans karesi.
+- **Kazanma ekranı `docs/art/pm127/kazanma_jigo_sandik.png`:** 3.7'deki 5 durumun her biri + sandık çubuğunun 1/5 ve 5/5 hâli.
 - **Rapor `docs/art/pm127/RAPOR.md`:** Kısa. §4 kontrol tablosu ve değişen dosyalar.
 - **Kayıt:** `PROJE_DURUMU`'na tek satır. Commit + push.
 - **Özet mesaj:** Mesajının en altına kısa özet ve oynama linkleri:
@@ -192,4 +253,5 @@ Bir kontrol geçmezse düzelt. Rapora tablo olarak yaz.
   - bomba: `&lv=11`
   - duvar: `&lv=21`
   - makas: `&lv=6`
+  - yol şeridi, normal bölüm: `&lv=2`; karşılaştırma için `&lv=2&yol=0`
 - **iOS build yok.**
