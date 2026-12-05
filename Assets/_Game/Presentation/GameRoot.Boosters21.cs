@@ -94,7 +94,6 @@ namespace ReverseSolver.Presentation
                     int stock = _session.Stock(b);
                     _session.SetStock(b, System.Math.Max(1, stock)); _boosters.Tap(b); _session.SetStock(b, stock);
                 }
-                if (training && b == Booster.Hammer) HammerTarget127();
                 if (b == Booster.Wand)
                 {
                     bool any = false;
@@ -110,6 +109,7 @@ namespace ReverseSolver.Presentation
                         _boosterView21?.Selection(null, -1, _regions21); RefreshPlaying(); return;
                     }
                 }
+                if (training) { _boosterView21?.Selection(_selected21, _region21, _regions21); BoosterTarget130(b); }   // PM_130 §2.6: its target, lit, with the hand
             }
             _boosterView21?.Selection(_selected21, _region21, _regions21);
             RefreshPlaying();
@@ -140,6 +140,7 @@ namespace ReverseSolver.Presentation
         {
             if (!P21Boosters || _session.IsOver) return false;
             if (BoosterBusy21) return true;
+            if (GuardBoosterPress130(point)) return true;   // PM_130 §2.6: in its lesson only the target goes
             var b = _bar.Hit(point);
             if (TutorialActive && !_selected21.HasValue &&
                 (_tutorialSteps[_tutorialAt].tur != "booster" ||
@@ -157,7 +158,7 @@ namespace ReverseSolver.Presentation
                 { StartEffect21(Booster.Wand, _boosterView21.ZoneRect(_region21).center); return true; }
                 for (int i = 0; i < 4; i++)
                     if (_regions21[i] && _boosterView21.ZoneRect(i).Contains(point))
-                    { _region21 = i; _boosterView21.Selection(_selected21, _region21, _regions21); break; }
+                    { _region21 = i; _boosterView21.Selection(_selected21, _region21, _regions21); WandZoneChosen130(); break; }
             }
             else if (_selected21 == Booster.Scissors)
             {
@@ -181,6 +182,7 @@ namespace ReverseSolver.Presentation
 
         void StartEffect21(Booster booster, Vector2 target)
         {
+            EffectStarts130(booster);   // PM_130 §2.6
             _selected21 = null; _boosters.Disarm();
             _effect21 = booster; _effectAge21 = 0; _effectApplied21 = false; _target21 = target;
             _boosterView21?.Selection(null, -1, _regions21); RefreshPlaying();

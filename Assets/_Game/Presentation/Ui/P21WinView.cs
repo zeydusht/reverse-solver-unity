@@ -39,38 +39,47 @@ namespace ReverseSolver.Presentation
         readonly int _hardBonus, _level83;
         readonly bool _sl83;
 
-        /* PM_127 §3.7: Jigo's line (JigoSay127; GameRoot sets it before the view: the rule 1..5 and rule 5's pool
-           index; 0: none). A small cream balloon under the title, Jigo's own (a small portrait with it on a chest
-           level, where the chest stands in his place); it comes 0.3 s after the title and holds nothing back. */
-        public static int SayRule127, SayPool127;
-        readonly int _sayRule = TakeSay127(), _sayPool = SayPool127Taken;   // in this order
-        static int SayPool127Taken;
-        static int TakeSay127() { int r = SayRule127; SayPool127Taken = SayPool127; SayRule127 = 0; SayPool127 = 0; return r; }
+        /* PM_130 §3: Jigo's line (GameRoot.Jigo130 sets it before the view; null: no balloon) and whether it is an
+           example (&jigotest: "(example)" under it). A small cream balloon under the title, Jigo's own (a small
+           portrait with it on a chest level, where the chest stands in his place); 0.3 s after the title. */
+        public static string SayText130;
+        public static bool SayExample130;
+        readonly string _sayText = TakeSay130();
+        readonly bool _sayExample = SayExample130Taken;   // after _sayText (field order)
+        static bool SayExample130Taken;
+        static string TakeSay130()
+        {
+            string t = SayText130; SayExample130Taken = SayExample130;
+            SayText130 = null; SayExample130 = false;
+            return t;
+        }
         Transform _bSay;
         Vector2 _bSayAt;
         readonly System.Collections.Generic.List<ShapeView> _bSayShapes = new System.Collections.Generic.List<ShapeView>();
-        public string SayText127 => _sayRule > 0 ? JigoSay127.Text(_sayRule, _sayPool) : null;
+        public string SayText127 => _sayText;
         public Rect SayRect127 { get; private set; }
 
         void LayoutSay127()
         {
             _bSay = null; _bSayShapes.Clear(); SayRect127 = Rect.zero;
-            if (_sayRule <= 0) return;
+            if (string.IsNullOrEmpty(_sayText)) return;
             _bSay = Group("jigo says");
             bool portrait = _c83 != null;
             float y = _c83 == null ? (_hardBonus > 0 ? 266 : 238) : (_hardBonus > 0 ? 262 : 240) + 46;
-            var text = TextView.Create(_bSay, "jigo line", JigoSay127.Text(_sayRule, _sayPool), 18 * _bScale, Lesson127.Navy, order: Order + 12)
-                .FitWidth(286 * _bScale, 12 * _bScale);
-            float w = text.Width + 30 * _bScale, h = 38 * _bScale, face = portrait ? 44 * _bScale : 0, gap = portrait ? 8 * _bScale : 0;
+            var text = TextView.Create(_bSay, "jigo line", Lesson127.MarkBold(_sayText), 16 * _bScale, Lesson127.Navy, order: Order + 12);
+            // PM_130: a line too long for one row goes on two (never cut short with "…"), its foot where one row's is
+            if (text.Width > 300 * _bScale) { text.Text = Lesson127.MarkBold(TwoLines130(_sayText)); text.SizePt = 15 * _bScale; }
+            text.FitWidth(300 * _bScale, 11 * _bScale);
+            float w = text.Width + 30 * _bScale, h = Mathf.Max(38 * _bScale, text.Height + 16 * _bScale), face = portrait ? 44 * _bScale : 0, gap = portrait ? 8 * _bScale : 0;
             _bSayAt = AtB(195, y);
             float left = _bSayAt.x - (w + face + gap) / 2;
-            var body = new Vector2(left + face + gap + w / 2, _bSayAt.y);
+            var body = new Vector2(left + face + gap + w / 2, _bSayAt.y - (h - 38 * _bScale) / 2);
             // the tail: a little diamond under the box, its top half hidden by the box (towards Jigo below / the face at the left)
             var tail = ShapeView.Create(_bSay, "tail", Vector2.one * 14 * _bScale, 2, Order + 7).Radius(2 * _bScale)
                 .Fill(Draw.Hex("#F6EBD3")).Stroke(Draw.Hex("#1F3F8F"), 2.5f * _bScale);
             tail.transform.localRotation = Quaternion.Euler(0, 0, 45);
             tail.transform.localPosition = Draw.W(portrait ? body + new Vector2(-w / 2, 0) : body + new Vector2(0, h / 2));
-            var box = ShapeView.Create(_bSay, "balloon", new Vector2(w, h), 8, Order + 8).Radius(h / 2)
+            var box = ShapeView.Create(_bSay, "balloon", new Vector2(w, h), 8, Order + 8).Radius(Mathf.Min(h / 2, 19 * _bScale))
                 .Fill(Draw.Hex("#F6EBD3")).Stroke(Draw.Hex("#1F3F8F"), 2.5f * _bScale).Shadow(Draw.Rgba(0, 0, 0, .3f), 0, 3, 6);
             box.transform.localPosition = Draw.W(body);
             text.transform.localPosition = Draw.W(body + new Vector2(0, -1 * _bScale));
@@ -80,7 +89,28 @@ namespace ReverseSolver.Presentation
                 var jigo = Art.Place(_bSay, "jigo/mutlu/01", Vector2.one * face, Order + 9);
                 if (jigo != null) jigo.transform.localPosition = Draw.W(new Vector2(left + face / 2, _bSayAt.y));
             }
-            SayRect127 = new Rect(left, _bSayAt.y - h / 2, w + face + gap, h);
+            SayRect127 = new Rect(left, body.y - h / 2, w + face + gap, h);
+            if (_sayExample)
+            {
+                // PM_130: under the balloon's right end, clear of the tail and of Jigo's head
+                var note = TextView.Create(_bSay, "example", Lang.T("(example)", "(örnek)"), 12 * _bScale, Draw.Hex("#F6EBD3"), order: Order + 12);
+                note.transform.localPosition = Draw.W(new Vector2(body.x + w / 2 - note.Width / 2 - 14 * _bScale, body.y + h / 2 + 10 * _bScale));
+            }
+        }
+
+        /* The space nearest the middle of the seen text (the ** marks are not seen) becomes a line break. */
+        public static string TwoLines130(string raw)
+        {
+            int visible = 0;
+            foreach (char ch in raw) if (ch != '*') visible++;
+            int best = -1, seen = 0; float bestD = float.MaxValue;
+            for (int i = 0; i < raw.Length; i++)
+            {
+                if (raw[i] == '*') continue;
+                if (raw[i] == ' ') { float d = Mathf.Abs(seen - visible / 2f); if (d < bestD) { bestD = d; best = i; } }
+                seen++;
+            }
+            return best < 0 ? raw : raw.Substring(0, best) + "\n" + raw.Substring(best + 1);
         }
 
         void TickSay127(float u)
@@ -231,15 +261,19 @@ namespace ReverseSolver.Presentation
         }
         /* PM_82: with the bigger buttons the coin row, the chest bar and the buttons sit a little higher. */
         static bool BigButtons => Art.Get("win-next") != null;
-        static float RowY => BigButtons ? 560 : 578;
-        static float BarY => BigButtons ? 622 : 646;
-        static float NextY => BigButtons ? 700 : 724;
+        /* PM_130 §4: with a booster to announce, its line goes 8 pt under the chest bar: the gold row and the bar rise
+           14 pt, Jigo 8 pt, Next drops 4 pt (Menu stays: the screen's foot). */
+        float Lift130 => _unlock126 != null ? 20 : 0;   // PM_130 §4: the unlock line >= 8 pt from the bar and from Next
+        float RowY => (BigButtons ? 560 : 578) - Lift130;
+        float BarY => (BigButtons ? 622 : 646) - Lift130;
+        float NextY => (BigButtons ? 700 : 724) + (_unlock126 != null ? 4 : 0);
+        const float BarHalf130 = 26, UnlockGap130 = 8, UnlockPt130 = 17;
         static float MenuY => BigButtons ? 778 : 792;
         void LayoutB()
         {
             Glow();
             _bTitle = PlaceB(_content, Lang.T("win_title_en", "win_title_tr"), AtB(195, 158), 320, 102, 4);
-            _bJigoAt = AtB(195, 388);
+            _bJigoAt = AtB(195, 388 - (_unlock126 != null ? 8 : 0));
             _bJigo = _c83 == null ? PlaceB(_content, "win_jigo_jump", _bJigoAt, 262, 294, 3) : null;   // PM_83: the chest in Jigo's place
             if (_c83 != null) LayoutChest83();
             _beats = null;   // PM_99: no extra Jiggles; one element per beat
@@ -703,6 +737,11 @@ namespace ReverseSolver.Presentation
         bool _u126Landed;
         public const float U126Start = .95f, U126Grow = .35f, U126Hold = .55f, U126Fly = .45f;
         public bool UnlockShown126 => _u126Text != null;
+        /* PM_130 §4's checks: the line's rectangle, the bar's, the buttons'. */
+        public Rect UnlockTextRect130 { get; private set; }
+        public Rect ChestBarRect130 => new Rect(AtB(195, BarY) - new Vector2(120, BarHalf130) * _bScale, new Vector2(240, BarHalf130 * 2) * _bScale);
+        public Rect NextRect130 => _nextRect;
+        public Rect MenuRect130 => _menuRect;
 
         void TickUnlock126(float now)
         {
@@ -716,10 +755,13 @@ namespace ReverseSolver.Presentation
             {
                 string name = Texts.BoosterName(b);
                 _u126Text = TextView.Create(_content, "unlock126", string.Format(Lang.T("Booster unlocked: {0}!", "Booster açıldı: {0}!"), name),
-                    22 * _bScale, Palette.Cream, order: Order + 16).Title3D();
-                _u126Text.FitWidth(_screen.x - 40, 14);
-                _u126Text.transform.localPosition = Draw.W(AtB(195, 646));
-                _u126Icon = Art.Place(_content, "yeni/win21/Reward/Reveal/Items/" + b.Id(), Vector2.one * 84 * _bScale, Order + 18);
+                    UnlockPt130 * _bScale, Palette.Cream, order: Order + 16).Title3D();
+                _u126Text.FitWidth(_screen.x - 40, 12);
+                // PM_130 §4: its top 8 pt under the chest bar
+                _u126Text.transform.localPosition = Draw.W(AtB(195, BarY + BarHalf130 + UnlockGap130) + new Vector2(0, UnlockPt130 * .6f * _bScale));
+                UnlockTextRect130 = new Rect(AtB(195, BarY + BarHalf130 + UnlockGap130) - new Vector2(_u126Text.Width / 2, 0), new Vector2(_u126Text.Width, UnlockPt130 * 1.2f * _bScale));
+                // PM_130 §4: it flies behind the buttons (Next, Menu: Order + 9 .. 11)
+                _u126Icon = Art.Place(_content, "yeni/win21/Reward/Reveal/Items/" + b.Id(), Vector2.one * 84 * _bScale, Order + 8);
                 if (_u126Icon != null) _u126Icon.transform.localPosition = Draw.W(from);
                 UiSounds.Request(UiSounds.Kind.Open);
                 Haptics.Play(Haptics.Kind.Medium);
@@ -746,7 +788,7 @@ namespace ReverseSolver.Presentation
                 {
                     _u126Landed = true;
                     UnityEngine.Object.Destroy(_u126Icon.gameObject); _u126Icon = null;
-                    _u126Pop = Art.Place(_content, "yeni/win21/Reward/Reveal/Items/" + b.Id(), _targets[(int)b].size * .8f, Order + 18);
+                    _u126Pop = Art.Place(_content, "yeni/win21/Reward/Reveal/Items/" + b.Id(), _targets[(int)b].size * .8f, Order + 8);
                     if (_u126Pop != null) _u126Pop.transform.localPosition = Draw.W(to);
                     Haptics.Play(Haptics.Kind.Light);
                 }

@@ -13,7 +13,7 @@ namespace ReverseSolver.Presentation
             public SpriteRenderer Body, Icon, Badge, Lock;
             public TextView Count;
             public BoosterButton State;
-            public bool Armed, Fresh, Initialized, Idle;
+            public bool Armed, Fresh, Initialized, Idle, Free;
             public int Stock, Language;
         }
 
@@ -103,12 +103,14 @@ namespace ReverseSolver.Presentation
                 float glow = fresh ? .9f + .1f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2 / 1.3f) : 1;
                 s.Body.color = new Color(1, glow, glow, 1);
                 bool idle = Idle == b && state == BoosterButton.Ready && !armed;
-                if (s.Initialized && s.State == state && s.Armed == armed && s.Fresh == fresh && s.Stock == stock && s.Language == language && s.Idle == idle) continue;
-                s.Initialized = true; s.State = state; s.Armed = armed; s.Fresh = fresh; s.Stock = stock; s.Language = language; s.Idle = idle;
+                bool free = session.FreeUse == b;   // PM_130 (blind watcher, tur 1): the lesson's "Free" tag takes the count's place
+                if (s.Initialized && s.State == state && s.Armed == armed && s.Fresh == fresh && s.Stock == stock && s.Language == language && s.Idle == idle && s.Free == free) continue;
+                s.Initialized = true; s.State = state; s.Armed = armed; s.Fresh = fresh; s.Stock = stock; s.Language = language; s.Idle = idle; s.Free = free;
                 bool locked = state == BoosterButton.Locked;
                 s.Body.sprite = Art.Get(Art54.Bodies[armed ? 1 : locked ? 2 : state == BoosterButton.Out || idle ? 3 : 0]);
                 s.Icon.color = locked || state == BoosterButton.Out || idle ? new Color(.55f, .55f, .55f, 1) : Color.white;
-                s.Badge.gameObject.SetActive(!locked);
+                s.Badge.gameObject.SetActive(!locked && !free);
+                s.Count.gameObject.SetActive(!free);
                 s.Lock.gameObject.SetActive(locked);
                 // PM_86 §6: a count that changes counts (not on the first show, not when locked)
                 if (CountUp86.Toward(s.Count, stock)) { }

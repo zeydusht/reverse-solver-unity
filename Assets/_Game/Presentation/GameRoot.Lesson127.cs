@@ -38,6 +38,7 @@ namespace ReverseSolver.Presentation
             _lessonWaiting127 = false;
             if (_keepMini127 != null) Destroy(_keepMini127.gameObject);
             _keepMini127 = null;
+            ResetLesson130();
         }
 
         /* Called every frame while playing. */
@@ -54,6 +55,7 @@ namespace ReverseSolver.Presentation
                 _lessonAutoAt127 = -1;
                 NextScriptedTutorial();
             }
+            TickLesson130();
         }
 
         /* The step's spotlight waits for the board (true: not yet). */
@@ -74,17 +76,6 @@ namespace ReverseSolver.Presentation
                 Praise127.Show(_world, at.center, _screen);   // over the lit things (the box sits right above them)
         }
 
-        /* PM_127 §3.5: the hammer chosen in its lesson: one piece lit with the hand tapping it and one line ("Bir parçaya
-           vur, KIRILSIN!") over the selection; the tap itself goes through the booster's own selection. */
-        void HammerTarget127()
-        {
-            if (_board == null || !TutorialScript.BoosterTarget(_session, Booster.Hammer, out _boosterTarget, out _boosterJoint)) return;
-            var step = new TutorialStep { tur = "booster_hedef", booster = "hammer", metinAnahtari = "lesson_hammer_target" };
-            _plan127 = Plan127(step, Booster.Hammer);
-            if (_spotlight != null) Destroy(_spotlight.gameObject);
-            _spotlight = TutorialSpotlight.Lesson(_world, _screen, _board, _plan127);
-        }
-
         /* The lesson's counter: the lock's moves left, or the bomb's. */
         int Counter127(TutorialStep step)
         {
@@ -100,6 +91,8 @@ namespace ReverseSolver.Presentation
 
         int ChainPair127()
         {
+            // PM_130 §2.3: two pairs on the board: the lesson's is the one whose way the opener blocks
+            if (_lessonPiece126 < 0) ChainLesson127(out _, out _, out _, out _);
             if (_lessonPiece126 >= 0 && _lessonPiece126 < _session.Level.Pieces.Count && _session.Level.Pieces[_lessonPiece126].Length > 1) return _lessonPiece126;
             for (int p = 0; p < _session.Level.Pieces.Count; p++) if (_session.Level.Pieces[p].Length > 1 && _session.Board.IsPresent(p)) return p;
             return -1;
@@ -159,13 +152,18 @@ namespace ReverseSolver.Presentation
             string text = Texts.TutorialCopy(step.metinAnahtari);
             if (string.IsNullOrEmpty(step.secim) && step.tur == "hata") text = Texts.TutorialErrorDrag(_tutorialMove.Dir);
             else if (string.IsNullOrEmpty(step.secim) && step.tur == "surukle") text = Texts.TutorialDrag(_tutorialMove.Dir);
+            if (step.metinAnahtari == "lesson_wand_what" && _session.WandFlattened.Count > 0) text = Texts.TutorialCopy("lesson_wand_what_flat");   // PM_130 §2.6: what it really did
             if (text.Contains("{0}")) text = string.Format(text, Counter127(step));
             plan.Text = text;
             plan.StuckText = Texts.TutorialCopy(step.metinAnahtari + "_stuck");
-            plan.Button = step.devam;
+            plan.Button = TapStep130(step);   // PM_130 §2.1: no button, the tap cue's spot under the box
             plan.Top = Hud54.TopBottom(_screen, _safe.y) + 6;
+            if (_bombMini130 != null) plan.Top = _bombMini130.Frame.yMax + 10;   // PM_130 §2.4: under the bomb's scene
+            if (step.hafif) plan.VeilAlpha = .35f;   // PM_130 §2.2: a light dark, the player's own move
+            if (step.acik) plan.NoVeil = true;
             plan.Bottom = _screen.y - _safe.w - 6;
             plan.Avoid = Important127();
+            if (_boosterView21 != null && _boosterView21.TitleArea.width > 0) plan.Avoid.Add(_boosterView21.TitleArea);   // PM_130 tur 1
             bool move = step.tur == "surukle" || step.tur == "hata";
             string isik = step.isik;
             if (string.IsNullOrEmpty(isik))
@@ -181,6 +179,7 @@ namespace ReverseSolver.Presentation
                     case "duvar_parca": if (_lessonPiece126 >= 0) plan.Lit.Add(_lessonPiece126); break;
                     case "kilit": for (int p = 0; p < l.Pieces.Count; p++) if (_session.Board.IsPresent(p) && _session.NailAt(p) > 0) { plan.Lit.Add(p); break; } break;
                     case "bomba": for (int p = 0; p < l.Pieces.Count; p++) if (_session.Board.IsPresent(p) && _session.FuseAt(p) > 0) { plan.Lit.Add(p); break; } break;
+                    default: Light130(plan, token.Trim(), booster); break;
                 }
             }
             foreach (var token in (step.yari ?? "").Split(','))
@@ -192,6 +191,7 @@ namespace ReverseSolver.Presentation
                         for (int p = 0; p < l.Pieces.Count; p++)
                             if (_session.Board.IsPresent(p) && _session.FuseAt(p) > 0) { foreach (var c in l.Pieces[p]) plan.Half.Add(CellRect127(c, .06f)); break; }
                         break;
+                    default: Half130(plan, token.Trim()); break;
                 }
             }
             if (step.mini > 0 && ChainLesson127(out int pair, out int opener, out var dir, out var endA))

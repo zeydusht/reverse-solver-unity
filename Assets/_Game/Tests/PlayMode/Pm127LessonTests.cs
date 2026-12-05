@@ -104,7 +104,10 @@ namespace ReverseSolver.PlayMode.Tests
 #if UNITY_EDITOR
             // RS_EXTRA (e.g. "&yoltasma=1"): a comparison run, its steps and checks apart
             _extra = Environment.GetEnvironmentVariable("RS_EXTRA") ?? "";
-            _steps = "docs/art/pm127/steps" + (_extra != "" ? "_" + _extra.Trim('&').Replace("=", "") : "");
+            // PM_130 §6: the same checks on the new lessons (RS_OUT=docs/art/pm130/adim_kontrol, the frames in RS_STEPS)
+            string outDir = Environment.GetEnvironmentVariable("RS_OUT") ?? "docs/art/pm127";
+            Directory.CreateDirectory(outDir);
+            _steps = Environment.GetEnvironmentVariable("RS_STEPS") ?? outDir + "/steps" + (_extra != "" ? "_" + _extra.Trim('&').Replace("=", "") : "");
             Directory.CreateDirectory(_steps);
             _framesDir = Environment.GetEnvironmentVariable("RS_FRAMES") ?? "docs/art/pm127/frames";
             string only = Environment.GetEnvironmentVariable("RS_LESSON");
@@ -115,7 +118,7 @@ namespace ReverseSolver.PlayMode.Tests
                 if (only != null && !only.Split(',').Contains(lesson.name)) continue;
                 yield return RunLesson(lesson.name, lesson.level, lesson.gif);
             }
-            File.WriteAllText("docs/art/pm127/checks" + (only != null ? "_" + only.Replace(",", "_") : "") + (_extra != "" ? "_" + _extra.Trim('&').Replace("=", "") : "") + ".json", "[\n" + string.Join(",\n", _results) + "\n]\n");
+            File.WriteAllText(outDir + "/checks" + (only != null ? "_" + only.Replace(",", "_") : "") + (_extra != "" ? "_" + _extra.Trim('&').Replace("=", "") : "") + ".json", "[\n" + string.Join(",\n", _results) + "\n]\n");
             Debug.Log("[ders127] " + _results.Count + " adım; KALAN: " + _results.Count(r => r.Contains("\"ok\":false")));
             Assert.That(_results.Count(r => r.Contains("\"ok\":false")), Is.Zero, "every step passes the checks (checks.json)");
 #else
@@ -169,7 +172,24 @@ namespace ReverseSolver.PlayMode.Tests
                 if (Root.LessonStep127 != step) continue;
                 steps++;
                 yield return Capture(name, steps, step);
-                if (step.tur == "booster")
+                if (step.tur == "booster" && Pm130Script)
+                {
+                    // PM_130: the slot; the "booster" step stays while its target shows (the scissors' joint, the hammer's
+                    // piece; the wand's area, then its OK), each lit with the tapping hand; the clock goes on at once
+                    yield return Click(Root.LessonPlan127.Slot.Value.center);
+                    yield return Wait(.95f);
+                    for (int k = 0; k < 3 && Root.LessonStep127 == step; k++)
+                    {
+                        var spot = Root.LessonSpotlight127;
+                        if (spot == null || !Root.LessonPlan127.HandOn) { yield return Wait(.3f); continue; }
+                        steps++;
+                        yield return Capture(name, steps, new TutorialStep { tur = "booster_hedef", metinAnahtari = $"lesson_{step.booster}_target{(k > 0 ? "_ok" : "")}" });
+                        yield return Click(Root.LessonPlan127.HandCell);
+                        yield return Wait(1.3f);
+                    }
+                    continue;
+                }
+                if (step.tur == "booster" && !Pm130Script)
                 {
                     // the booster's own selection comes next (the scissors' approved flow); the hammer's lesson lights its
                     // target with the hand over it
@@ -202,9 +222,35 @@ namespace ReverseSolver.PlayMode.Tests
             switch (step.tur)
             {
                 case "goster":
+                case "kural":
                     if (step.devam) yield return Click(root.LessonSpotlight127.ButtonRect.center);
-                    else { float end = Time.realtimeSinceStartup + 4; while (root.LessonStep127 == step && Time.realtimeSinceStartup < end) yield return null; }
+                    else
+                    {
+                        // PM_130 §2.1: no button, a tap anywhere once the gate is open (the box: never a piece)
+                        float end = Time.realtimeSinceStartup + 4;
+                        while (root.TapGateLeft130 > 0 && Time.realtimeSinceStartup < end) yield return null;
+                        yield return Wait(.2f);
+                        var box = root.LessonSpotlight127 != null ? root.LessonSpotlight127.BoxRect : Rect.zero;
+                        if (root.LessonStep127 == step) yield return Click(box.width > 0 ? box.center : new Vector2(root.ScreenPt127.x / 2, root.ScreenPt127.y * .9f));
+                        end = Time.realtimeSinceStartup + 4;
+                        while (root.LessonStep127 == step && Time.realtimeSinceStartup < end) yield return null;
+                    }
                     break;
+                case "serbest":
+                {
+                    // the player's own move (the lock's last one; the clock's pieces while it is frozen): any piece that gets out
+                    float end = Time.realtimeSinceStartup + 14;
+                    int moves = 0;
+                    while (root.LessonStep127 == step && Time.realtimeSinceStartup < end)
+                    {
+                        // the clock's step lasts while it is frozen: two or three pieces out (PM §2.6), then wait
+                        if (moves >= 3 || !FreeMove(root, out var at, out var dir)) { yield return null; continue; }
+                        moves++;
+                        yield return Drag(at, dir, board.Cell);
+                        yield return Wait(.9f);
+                    }
+                    break;
+                }
                 case "surukle":
                 case "hata":
                 {
@@ -219,10 +265,33 @@ namespace ReverseSolver.PlayMode.Tests
                     yield return Wait(.6f);
                     break;
                 case "booster_hedef":
-                    yield return Click(plan.HandCell);
-                    yield return Wait(1.5f);
+                    // the target; the wand's hand moves on to its OK, tapped as well
+                    for (int k = 0; k < 4 && root.LessonStep127 == step; k++)
+                    {
+                        var pl = root.LessonPlan127;
+                        if (pl.HandOn) yield return Click(pl.HandCell);
+                        yield return Wait(1.3f);
+                    }
                     break;
             }
+        }
+
+        static bool Pm130Script => TutorialScript.Load().ForSlot(5, true).Any(s => s.tur == "booster_hedef");
+
+        static bool FreeMove(GameRoot root, out Vector2 at, out Dir dir)
+        {
+            var board = root.Board127; var s = board.Session; var level = s.Level;
+            at = default; dir = default;
+            var m = root.LessonMove127;
+            int piece = -1;
+            if (m.Piece >= 0 && s.Board.IsPresent(m.Piece) && s.NailAt(m.Piece) == 0 && TravelRule.CanExit(s.Board, m.Piece)) { piece = m.Piece; dir = m.Dir; }
+            else
+                foreach (int p in s.Board.PresentPieces())
+                    if (s.NailAt(p) == 0 && TravelRule.CanExit(s.Board, p)) { piece = p; dir = TravelRule.ExitDirs(s.Board, p)[0]; break; }
+            if (piece < 0) return false;
+            var c = level.Pieces[piece][0];
+            at = board.Origin + new Vector2(c.X + .5f, c.Y + .5f) * board.Cell;
+            return true;
         }
 
         IEnumerator Click(Vector2 pt) { yield return Point(pt, true); yield return Wait(.08f); yield return Point(pt, false); }
@@ -345,9 +414,33 @@ namespace ReverseSolver.PlayMode.Tests
             // the lesson's own things over the dark (box, scene, arrow, slot, button)
             var ui = new List<Rect> { Grow(spot.BoxRect, 4) };
             if (spot.Mini != null) ui.Add(Grow(spot.Mini.Frame, 6));
+            if (root.BombMiniRect130.width > 0) ui.Add(Grow(root.BombMiniRect130, 6));
+            if (root.BoosterTitle130.width > 0) ui.Add(Grow(root.BoosterTitle130, 6));
             if (spot.SlotRect.HasValue) { var sl = spot.SlotRect.Value; ui.Add(Rect.MinMaxRect(sl.xMin - 30, sl.yMin - 90, sl.xMax + 30, sl.yMax + 14)); }
+            // PM_130: the step's own lit holes (the clock's time panel, the wand's area), the tap cue under the box, and
+            // in the chain lesson the chain between its two lit pieces (PM_127 §4.5: A, B and the chain lit)
+            var plan = root.LessonPlan127;
+            if (plan != null) foreach (var h in plan.Holes) ui.Add(Grow(h, 4));
+            if (spot.ButtonRect.width > 0) ui.Add(Grow(spot.ButtonRect, 14));
+            if (lesson == "zincir")
+            {
+                // a chained pair is one piece of two far cells: its chain runs between them
+                foreach (int p in spot.LitPieces)
+                {
+                    if (p < 0 || !board.Session.Board.IsPresent(p)) continue;
+                    var cells = level.Pieces[p];
+                    for (int a = 0; a < cells.Length; a++)
+                        for (int b = a + 1; b < cells.Length; b++)
+                        {
+                            var p1 = board.Origin + new Vector2(cells[a].X + .5f, cells[a].Y + .5f) * s;
+                            var p2 = board.Origin + new Vector2(cells[b].X + .5f, cells[b].Y + .5f) * s;
+                            litRects.Add(Grow(Rect.MinMaxRect(Mathf.Min(p1.x, p2.x), Mathf.Min(p1.y, p2.y), Mathf.Max(p1.x, p2.x), Mathf.Max(p1.y, p2.y)), s * .32f));   // the links swing a little while the pair moves
+                        }
+                }
+            }
             bool In(List<Rect> rs, float x, float y) { foreach (var r in rs) if (r.Contains(new Vector2(x, y))) return true; return false; }
             long spill = 0, others = 0, darkN = 0, handInBox = 0, litInBox = 0, litOn = 0;
+            float oxMin = 9999, oyMin = 9999, oxMax = -1, oyMax = -1;   // where the "other" lit pixels are
             double darkA = 0, darkB = 0;
             var boxRect = spot.BoxRect;
             var important = root.Important127();
@@ -368,7 +461,7 @@ namespace ReverseSolver.PlayMode.Tests
                         if (onBoardLit) litOn++;
                         if (onStrip && !onBoardLit) continue;
                         if (!onBoardLit && !Grow(boardRect, s * .34f).Contains(new Vector2(px, py))) spill++;
-                        else if (!onBoardLit) others++;
+                        else if (!onBoardLit) { others++; oxMin = Mathf.Min(oxMin, px); oyMin = Mathf.Min(oyMin, py); oxMax = Mathf.Max(oxMax, px); oyMax = Mathf.Max(oyMax, py); }
                     }
                     if (boxRect.Contains(new Vector2(px, py)))
                     {
@@ -391,11 +484,18 @@ namespace ReverseSolver.PlayMode.Tests
                 && spot.LitPieces.Any(p => board.Session.Board.IsPresent(p) && level.Pieces[p].Any(c => new Rect(board.Origin + new Vector2(c.X - .2f, c.Y - .2f) * s, Vector2.one * s * 1.4f).Overlaps(boxRect)));
             // sampled every 2nd pixel each way: x4 for the counts
             spill *= 4; others *= 4; handInBox *= 4; litOn *= 4;
-            bool ok = spill < 400 && others < 1500 && worstCover <= .10 && handInBox == 0 && !boxOverLit && darkRatio <= .25 && stripOff == 0;
+            // PM_130 changed three of PM_127's rules: the strip overflows the frame on purpose (§1, &yoltasma by default);
+            // a step with the player's own move has a light dark (VeilAlpha .35) or none (the clock's free play)
+            bool pm130 = Pm130Script;
+            bool noVeil = plan != null && plan.NoVeil;
+            float veil = noVeil ? 0 : plan != null ? plan.VeilAlpha : Lesson127.VeilAlpha;
+            double darkLimit = veil < Lesson127.VeilAlpha - .01f ? 1 - veil + .05 : .25;
+            bool ok = (noVeil || spill < 400 && others < 1500 && darkRatio <= darkLimit) && worstCover <= .10 && handInBox == 0 && !boxOverLit
+                && (pm130 || stripOff == 0);
             var sb = new StringBuilder();
             sb.Append($"{{\"ders\":\"{lesson}\",\"adim\":{n},\"tur\":\"{step.tur}\",\"metin\":\"{step.metinAnahtari}\",");
             sb.Append($"\"tasma_px\":{spill},\"baska_parca_px\":{others},\"kapatma\":{worstCover:0.000},\"kutu_el_px\":{handInBox},\"kutu_parca\":{(boxOverLit ? "true" : "false")},\"aydinlik_px\":{litOn},");
-            sb.Append($"\"karartma\":{darkRatio:0.000},\"serit\":{stripRects.Count},\"serit_disari\":{stripOff},\"ok\":{(ok ? "true" : "false")}}}");
+            sb.Append($"\"karartma\":{darkRatio:0.000},\"serit\":{stripRects.Count},\"serit_disari\":{stripOff},\"karartma_alfa\":{veil:0.00},\"baska_kutu\":[{oxMin:0},{oyMin:0},{oxMax:0},{oyMax:0}],\"ok\":{(ok ? "true" : "false")}}}");
             Debug.Log("[ders127] " + sb);
             return sb.ToString();
         }
@@ -533,7 +633,7 @@ namespace ReverseSolver.PlayMode.Tests
             // from the release (the frames read above take their time too)
             while (held != null && Time.realtimeSinceStartup - releasedAt < 1.5f) yield return null;
             float gone = Time.realtimeSinceStartup - releasedAt;
-            _strip.Add($"{{\"ne\":\"kapali_birakma\",\"tutarken_beyaz\":{(whiteWhileHeld ? "true" : "false")},\"kirmizi\":{(red ? "true" : "false")},\"kirmizi_piksel\":{redPixel:0.000},\"sonme_s\":{gone:0.00},\"ok\":{(whiteWhileHeld && red && redPixel > .03f && Mathf.Abs(gone - PathStrip127.RedSeconds) <= .1f ? "true" : "false")}}}");
+            _strip.Add($"{{\"ne\":\"kapali_birakma\",\"tutarken_beyaz\":{(whiteWhileHeld ? "true" : "false")},\"kirmizi\":{(red ? "true" : "false")},\"kirmizi_piksel\":{redPixel:0.000},\"sonme_s\":{gone:0.00},\"ok\":{(whiteWhileHeld && red && redPixel > .03f && Mathf.Abs(gone - (PathStrip127.HoldSeconds + PathStrip127.ReleaseFadeSeconds)) <= .1f ? "true" : "false")}}}");
 
             // 4. 5 s idle: the hint's beating strip instead of the cream arrow
             end = Time.realtimeSinceStartup + 7;
@@ -697,8 +797,7 @@ namespace ReverseSolver.PlayMode.Tests
             {
                 foreach (var (level, rule, name) in shots)
                 {
-                    JigoSay127.ForcedRule = rule;
-                    yield return OpenLevel(level, "&kazan=1");
+                    yield return OpenLevel(level, "&kazan=1&jigotest=" + rule);   // PM_130: the forced rule is a link flag
                     yield return Wait(3.2f);
                     var say = GameObject.Find("jigo line");
                     var bar = GameObject.Find("chest bar");
@@ -708,7 +807,7 @@ namespace ReverseSolver.PlayMode.Tests
                     rows.Add($"{{\"ad\":\"{name}\",\"bolum\":{level},\"kural\":{rule},\"soz\":\"{text}\",\"cubuk\":{(bar != null ? "true" : "false")},\"dolu\":{filled}}}");
                 }
             }
-            finally { JigoSay127.ForcedRule = 0; }
+            finally { }
             File.WriteAllText("docs/art/pm127/kazanma.json", "[\n" + string.Join(",\n", rows) + "\n]\n");
             Debug.Log("[kazanma127] " + string.Join(" | ", rows));
             Assert.That(rows.All(r => !r.Contains("\"soz\":\"\"") && r.Contains("\"cubuk\":true")), "every win screen has Jigo's line and the chest bar");

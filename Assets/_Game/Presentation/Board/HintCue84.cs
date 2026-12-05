@@ -22,12 +22,10 @@ namespace ReverseSolver.Presentation
             h.transform.SetParent(parent, false);
             h._board = board; h.Piece = move.Piece; h._born = Time.unscaledTime;
             h._piece = board.PieceViewOf(move.Piece);
-            // PM_127 §2.3: the piece's path strip beating instead of the cream arrow (&ipucuok=1, &yol=0: the arrow)
-            var lanes = board.StripLanes127(move.Piece, move.Dir);
-            bool shows = lanes.Exists(l => { var b = PathStrip127.Band(board.Session.Level, board.Cell, l.Key, l.Value); return b.width >= 1 && b.height >= 1; });
-            if (PathStrip127.HintArrow || PathStrip127.Strips == PathStrip127.Mode.Off || !shows)
+            // PM_127 §2.3, PM_130 §1: the piece's path strip beating, never the cream arrow (&yol=0, the old way: the arrow)
+            if (PathStrip127.Strips == PathStrip127.Mode.Off)
                 h._arrow = GuideArrow85.ForMove(h.transform, board, screen, move, order, GuideArrow85.Mode.Nudge);
-            else { board.Guide127(h, lanes, BoardView.StripOrder); h._strips = true; }
+            else { board.Guide127(h, board.StripLanes127(move.Piece, move.Dir), BoardView.StripOrder); h._strips = true; }
             h.Update();
             return h;
         }

@@ -26,7 +26,8 @@ namespace ReverseSolver.Core.Tests
             Assert.That(Lesson127.PraiseOrder, Is.LessThan(5000), "under the cards (pause, quit)");
         }
 
-        /* §2.2: at most 4 steps a lesson, at most one with "Devam"; every line short with its subject marked. */
+        /* §2.2: short lessons (PM_130 §2: show -> practice; lock 6 steps, bomb 5), no "Devam" (PM_130 §2.1: a tap);
+           every line short with its subject marked. */
         [Test]
         public void EveryLessonIsShort()
         {
@@ -34,8 +35,8 @@ namespace ReverseSolver.Core.Tests
             foreach (int slot in new[] { 3, 6, 10, 14, 5, 9, 15, 23 })
             {
                 var steps = script.ForSlot(slot, true);
-                Assert.That(steps.Count, Is.InRange(1, 4), $"slot {slot}");
-                Assert.That(steps.Count(s => s.devam), Is.LessThanOrEqualTo(1), $"slot {slot}: one Devam at most");
+                Assert.That(steps.Count, Is.InRange(1, 6), $"slot {slot}");
+                Assert.That(steps.Count(s => s.devam), Is.Zero, $"slot {slot}: no Devam");
                 foreach (var s in steps)
                 {
                     string line = Texts.TutorialCopy(s.metinAnahtari);
@@ -51,33 +52,17 @@ namespace ReverseSolver.Core.Tests
             Assert.AreEqual("zincir_a", chain[2].yari, "step 3: A only half lit");
         }
 
-        /* §3.1: the chain lesson's board. */
+        /* §3.1: the chain lesson's board. PM_130 §2.3 replaced it (two pairs: the first shown, the second the player's;
+           Pm130Tests checks its rules). Kept: the shown pair's jam and its opener. */
         [Test]
         public void TheChainLessonBoardFollowsItsRules()
         {
             var level = Sl100.Levels.First(l => l.Lesson == "chain");
-            Assert.AreEqual("L126C", level.Id); Assert.AreEqual(2, level.Version); Assert.AreEqual(7, level.Number);
-            Assert.AreEqual(4, level.Width); Assert.AreEqual(4, level.Height);
-            var board = new Board(level);
-            var session = new GameSession(level, 1, "t", new Mulberry32(1));
-            Assert.IsTrue(TutorialScript.LessonChain(session, out var jam, out int c));
-            int pair = jam.Piece; var d = jam.Dir;
-            Assert.That(d == Dir.R || d == Dir.L, "the way out sideways (the box above)");
-            var cells = level.Pieces[pair];
-            Cell a = cells[0].Y < cells[1].Y ? cells[0] : cells[1], b = cells[0].Y < cells[1].Y ? cells[1] : cells[0];
-            Assert.That(a.Y >= 2 && b.Y >= 2 && level.Pieces[c][0].Y >= 2, "A, B and C in the lower half");
-            Assert.That(b.Y > a.Y, "B is the lower end");
-            bool Clear(Cell from, Dir dir)
-            {
-                for (var n = from.Step(dir); level.OnBoard(n); n = n.Step(dir)) { int q = board.PieceAt(n); if (q >= 0 && q != pair) return false; }
-                return true;
-            }
-            Assert.IsTrue(Clear(a, d)); Assert.AreEqual(1, DirExt.All.Count(x => Clear(a, x)), "A: a free way in exactly one direction");
-            Assert.IsFalse(Clear(b, d)); Assert.IsTrue(TravelRule.CanExit(board, c), "C can leave");
-            var after = board.Clone(); after.Remove(c);
-            Assert.IsTrue(TravelRule.Limit(after, pair, d).Exit, "C gone, the pair leaves");
-            after.Remove(pair);
-            Assert.That(TravelRule.FreePieces(after).Count, Is.GreaterThanOrEqualTo(3));
+            Assert.AreEqual("L130Z", level.Id); Assert.AreEqual(1, level.Version); Assert.AreEqual(7, level.Number);
+            var s130 = new GameSession(level, 1, "t", new Mulberry32(1));
+            Assert.IsTrue(LessonPick.Chain(s130, out var jam130, out int opener130), "the shown pair's jam and opener");
+            Assert.AreEqual(CommandResult.Blocked, s130.TryExit(jam130.Piece, jam130.Dir));
+            Assert.IsTrue(TravelRule.CanExit(s130.Board, opener130));
             Assert.IsTrue(GreedySolver.Solve(level).Solved);
         }
 

@@ -1,0 +1,39 @@
+# 7. bölüm, hızlı fiske
+
+- k01.jpg (1.3 sn): Bölüm açıldı; bekledim.
+- k02.jpg (2.1 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k03.jpg (3.4 sn): Parçayı itiyorum.
+- k04.jpg (4 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k05.jpg (4.9 sn): Parmağı kaldırdım (hızlı fiske, işaretli parça, sağa).
+- k06.jpg (6.6 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k07.jpg (7.5 sn): Parmağı kaldırdım (hızlı fiske, işaretli parça, yukarı).
+- k08.jpg (8.1 sn): Parçayı itiyorum.
+- k09.jpg (8.8 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k10.jpg (9.7 sn): Parmağı kaldırdım (hızlı fiske, işaretli parça, sağa).
+- k11.jpg (11.5 sn): Ekran değişti; bir an bekleyip baktım.
+- k12.jpg (12.2 sn): Parmağı kaldırdım (hızlı fiske, yukarı).
+- k13.jpg (12.3 sn): Parçayı itiyorum.
+- k14.jpg (13.1 sn): Parmağı kaldırdım (hızlı fiske, sola).
+- k15.jpg (15 sn): Parçayı itiyorum.
+- k16.jpg (17.7 sn): Parçayı itiyorum.
+- k17.jpg (20.3 sn): Parçayı itiyorum.
+- k18.jpg (22.8 sn): Parçayı itiyorum.
+- k19.jpg (25.4 sn): Parçayı itiyorum.
+- k20.jpg (27.6 sn): Bölüm bitti; ekrana baktım.
+- k21.jpg (28 sn): Parçayı itiyorum.
+- k22.jpg (30.5 sn): Parçayı itiyorum.
+- k23.jpg (33.1 sn): Parçayı itiyorum.
+- k24.jpg (35.7 sn): Parçayı itiyorum.
+- k25.jpg (38.3 sn): Parçayı itiyorum.
+- k26.jpg (40.8 sn): Parçayı itiyorum.
+- k27.jpg (43.4 sn): Parçayı itiyorum.
+- k28.jpg (46 sn): Parçayı itiyorum.
+- k29.jpg (48.6 sn): Parçayı itiyorum.
+- k30.jpg (51.1 sn): Parçayı itiyorum.
+- k31.jpg (53.7 sn): Parçayı itiyorum.
+- k32.jpg (56.3 sn): Parçayı itiyorum.
+- k33.jpg (58.9 sn): Parçayı itiyorum.
+- k34.jpg (61.4 sn): Parçayı itiyorum.
+- k35.jpg (64 sn): Parçayı itiyorum.
+- k36.jpg (66.6 sn): Parçayı itiyorum.
+- k37.jpg (69.2 sn): Parçayı itiyorum.

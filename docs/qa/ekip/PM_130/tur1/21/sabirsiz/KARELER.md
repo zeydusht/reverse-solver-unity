@@ -1,0 +1,30 @@
+# 21. bölüm, sabırsız
+
+- k01.jpg (2.1 sn): Parçayı itiyorum.
+- k02.jpg (0.2 sn): Parçayı itiyorum.
+- k03.jpg (1.3 sn): Bölüm açıldı; bekledim.
+- k04.jpg (2 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k05.jpg (2.8 sn): Parçayı itiyorum.
+- k06.jpg (3 sn): Parmağı kaldırdım (sabırsız, işaretli parça, aşağı).
+- k07.jpg (4.5 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k08.jpg (5.4 sn): Parçayı itiyorum.
+- k09.jpg (5.7 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k10.jpg (6.6 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k11.jpg (8.4 sn): Ekran değişti; bir an bekleyip baktım.
+- k12.jpg (9.6 sn): Parmağı kaldırdım (sabırsız, sola).
+- k13.jpg (10.9 sn): Parmağı kaldırdım (sabırsız, yukarı).
+- k14.jpg (11.4 sn): Parçayı itiyorum.
+- k15.jpg (13.9 sn): Parçayı itiyorum.
+- k16.jpg (16.5 sn): Parçayı itiyorum.
+- k17.jpg (19.1 sn): Parçayı itiyorum.
+- k18.jpg (21.6 sn): Parçayı itiyorum.
+- k19.jpg (24.2 sn): Parçayı itiyorum.
+- k20.jpg (26.8 sn): Parçayı itiyorum.
+- k21.jpg (29.4 sn): Parçayı itiyorum.
+- k22.jpg (32.8 sn): Bölüm bitti; ekrana baktım.
+- k23.jpg (34 sn): Parçayı itiyorum.
+- k24.jpg (36.6 sn): Parçayı itiyorum.
+- k25.jpg (39.2 sn): Parçayı itiyorum.
+- k26.jpg (41.7 sn): Parçayı itiyorum.
+- k27.jpg (44.3 sn): Parçayı itiyorum.
+- k28.jpg (46.9 sn): Parçayı itiyorum.

@@ -48,6 +48,9 @@ namespace ReverseSolver.Presentation
 
         public static string Plain(string text) => text.Replace("**", "");
 
+        /* PM_130 §3.4: "**12**" -> bold royal blue (Jigo's numbers). */
+        public static string MarkBold(string text) => Mark(text).Replace("<color=#2456D6>", "<b><color=#2456D6>").Replace("</color>", "</color></b>");
+
         /* A cream lesson panel (the box and the little scene's frame). */
         public static void Panel(Transform parent, Rect r, int order)
         {
@@ -97,9 +100,14 @@ namespace ReverseSolver.Presentation
             b.Rect = new Rect(center - size / 2, size);
             Lesson127.Panel(b.Root, b.Rect, Lesson127.BoxOrder);
             b._text = TextView.Create(b.Root, "lesson text", Lesson127.Mark(text), font, Lesson127.Ink, order: Lesson127.BoxOrder + 3);
-            b._text.transform.localPosition = Draw.W(center + new Vector2(0, button ? -6 : 0));
+            b._text.transform.localPosition = Draw.W(center + new Vector2(0, button && !TapCue ? -6 : 0));
             b.HasButton = button;
-            if (button)
+            if (button && TapCue)
+            {
+                // PM_130 §2.1: no button; the spot under the box where the tap cue (TapCue130) beats
+                b.Button = new Rect(center.x - 22, b.Rect.yMax + 2, 44, 30);
+            }
+            else if (button)
             {
                 var bc = new Vector2(center.x, b.Rect.yMax + 4);
                 b._button = Button75.Main(b.Root, bc, new Vector2(172, 54), Lang.T("Continue", "Devam"), Lesson127.BoxOrder + 5);
@@ -111,7 +119,10 @@ namespace ReverseSolver.Presentation
         /* The whole footprint: the box and the button under it. */
         public Rect Footprint => HasButton ? Rect.MinMaxRect(Rect.xMin, Rect.yMin, Rect.xMax, Button.yMax) : Rect;
 
-        public static float FootHeight(Vector2 size, bool button) => size.y + (button ? 29 : 0);
+        public static float FootHeight(Vector2 size, bool button) => size.y + (button ? TapCue ? 33 : 29 : 0);
+
+        /* PM_130 §2.1: a tap anywhere goes on; the box keeps a small spot under it for the beating finger. */
+        public static bool TapCue = true;
 
         public void SetText(string text)
         {

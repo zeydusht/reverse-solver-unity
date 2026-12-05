@@ -1,0 +1,21 @@
+# 1. bölüm, sabırsız
+
+- k01.jpg (2.1 sn): Parçayı itiyorum.
+- k02.jpg (0.1 sn): Parçayı itiyorum.
+- k03.jpg (1.3 sn): Bölüm açıldı; bekledim.
+- k04.jpg (2.1 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k05.jpg (2.7 sn): Parçayı itiyorum.
+- k06.jpg (3.2 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k07.jpg (4.2 sn): Parmağı kaldırdım (sabırsız, işaretli parça, aşağı).
+- k08.jpg (5.3 sn): Parçayı itiyorum.
+- k09.jpg (5.8 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k10.jpg (6.8 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k11.jpg (7.8 sn): Parçayı itiyorum.
+- k12.jpg (9.8 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k13.jpg (10.4 sn): Parçayı itiyorum.
+- k14.jpg (10.8 sn): Parmağı kaldırdım (sabırsız, işaretli parça, aşağı).
+- k15.jpg (12.9 sn): Parmağı kaldırdım (sabırsız, yukarı).
+- k16.jpg (13 sn): Parçayı itiyorum.
+- k17.jpg (14.1 sn): Parmağı kaldırdım (sabırsız, yukarı).
+- k18.jpg (15.6 sn): Parçayı itiyorum.
+- k19.jpg (24.4 sn): Bölüm bitti; ekrana baktım.

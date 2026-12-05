@@ -293,22 +293,28 @@ namespace ReverseSolver.Presentation
             return list;
         }
 
+        bool _releaseArmed;   // PM_130 §1: this drag was a real try (not too short a pull, not a cancel)
+        public float LastStripRelease130 { get; private set; } = -1;   // the tester's moment (&qa=1)
+
         void DragStrips127(DragModel drag)
         {
             _dragModel = drag;
+            if (drag.Active) _releaseArmed = true;
             Dir? d = drag.Direction.HasValue && drag.Pull >= PathStrip127.BornPull ? drag.Direction : null;
             if (drag.Piece == _stripPiece && d == _stripDir) return;
             FadeDragStrips127();
             _stripPiece = drag.Piece; _stripDir = d;
             if (!d.HasValue || !DragStripsOn || !Session.Board.IsPresent(drag.Piece)) return;
+            // PM_130 §1: the piece already well on its way (a fast push): the whole strip at once
+            bool instant = drag.Pull >= 12;
             foreach (var lane in StripLanes127(drag.Piece, d.Value))
             {
-                var s = PathStrip127.Create(transform, Session.Level, Cell, lane.Key, lane.Value, StripOrderNow, false);
+                var s = PathStrip127.Create(transform, Session.Level, Cell, lane.Key, lane.Value, StripOrderNow, false, instant);
                 if (s != null) _dragStrips.Add(s);
             }
         }
 
-        /* A turn, a short release, a cancel: the strips fade (.15 s); red: the way was shut (.4 s). */
+        /* A turn: the strips fade (.15 s); red: the way was shut (.4 s). */
         public void FadeDragStrips127(bool red = false)
         {
             foreach (var s in _dragStrips) if (s != null) s.FadeOut(red);
@@ -316,21 +322,37 @@ namespace ReverseSolver.Presentation
             _stripPiece = -1; _stripDir = null;
         }
 
+        /* Too short a pull, a cancel: no try, so no strip at the release (PM_130 §1). */
+        public void CancelStrips127()
+        {
+            _releaseArmed = false;
+            FadeDragStrips127();
+        }
+
+        /* PM_130 §1: the release: the strips stay .30 s and fade in .20 s (red when the way was shut); a flick or a
+           fast push that never showed one shows it now, whole. */
         void EndStrips127(int piece, DragRelease result, Dir dir)
         {
-            if (_dragStrips.Count == 0) { _stripPiece = -1; _stripDir = null; return; }
-            bool shown = false;
-            foreach (var s in _dragStrips) if (s != null && s.Age >= .05f) shown = true;
-            if (!shown)
+            bool armed = _releaseArmed;
+            _releaseArmed = false;
+            var report = _dragModel?.Last;
+            if (_dragStrips.Count == 0 && armed && DragStripsOn && piece >= 0 && piece < Session.Level.Pieces.Count &&
+                (result == DragRelease.Exited || report != null && report.Direction.HasValue && report.Direction.Value == dir))
             {
-                // a flick: the strip had no time to show, so it is not shown at all
-                foreach (var s in _dragStrips) if (s != null) Destroy(s.gameObject);
-                _dragStrips.Clear(); _stripPiece = -1; _stripDir = null;
-                return;
+                foreach (var lane in StripLanes127(piece, dir))
+                {
+                    var s = PathStrip127.Create(transform, Session.Level, Cell, lane.Key, lane.Value, StripOrderNow, false, true);
+                    if (s != null) _dragStrips.Add(s);
+                }
+                _stripPiece = piece; _stripDir = dir;
             }
+            if (_dragStrips.Count == 0) { _stripPiece = -1; _stripDir = null; return; }
             bool shut = result != DragRelease.Exited && _stripPiece == piece && _stripDir == dir &&
                         Session.Board.IsPresent(piece) && !TravelRule.Limit(Session.Board, piece, dir).Exit;
-            FadeDragStrips127(shut);
+            foreach (var s in _dragStrips) if (s != null) s.Release(shut);
+            _dragStrips.Clear();
+            _stripPiece = -1; _stripDir = null;
+            LastStripRelease130 = Time.unscaledTime;
         }
 
         /* A lesson step's (or the hint's) strips: drawn already, beating; the owner's alone (a new owner's replace
@@ -360,6 +382,7 @@ namespace ReverseSolver.Presentation
         {
             bool dragging = _dragModel != null && _dragModel.Active;
             if (!dragging && _dragStrips.Count > 0) FadeDragStrips127();
+            if (!dragging) _releaseArmed = false;   // a drag dropped without a release (a booster chosen, a card)
             if (dragging != _guideHidden)
             {
                 _guideHidden = dragging;
@@ -435,7 +458,7 @@ namespace ReverseSolver.Presentation
             if (_ropes.TryGetValue(piece, out var rope) && rope != null) rope.Kick();
             SetBlocker(-1);
             _dragged = -1;
-            FadeDragStrips127();
+            CancelStrips127();
             if (!_pieces.TryGetValue(piece, out var pv)) return;
             Tweens.Kill(pv);
             pv.SetLift(0);
@@ -445,6 +468,41 @@ namespace ReverseSolver.Presentation
             {
                 if (pv != null) pv.SetOffset(axis * (Mathf.Sin(t * Mathf.PI * 6) * 3 * (1 - t)));
             }, () => { if (pv != null) pv.SetOffset(Vector2.zero); });
+        }
+
+        /* PM_130 §2.2: the lock lesson's first box: the locked piece tries to slide (a fifth of a cell), the lock rattles
+           against it, it comes back. Only graphics (0.9 s). */
+        public void LockTry130(int piece, Dir direction)
+        {
+            if (!_pieces.TryGetValue(piece, out var pv) || pv == null) return;
+            if (_nails.TryGetValue(piece, out var badge)) badge.Warn();
+            var axis = new Vector2(direction.Dx(), direction.Dy()) * Cell;
+            Tweens.Run((pv, "locktry"), .9f, t =>
+            {
+                if (pv == null) return;
+                float k = t * .9f, off;
+                if (k < .22f) off = .2f * Mathf.SmoothStep(0, 1, k / .22f);
+                else if (k < .5f) off = .2f - .03f * Mathf.Abs(Mathf.Sin((k - .22f) * 34));
+                else off = .2f * (1 - Mathf.SmoothStep(0, 1, (k - .5f) / .4f));
+                pv.SetOffset(axis * off);
+            }, () => { if (pv != null) pv.SetOffset(Vector2.zero); });
+        }
+
+        /* PM_130 §2.4: "See? Both dropped.": every bomb's badge pops and shakes. */
+        public void ShakeBombs130()
+        {
+            foreach (var kv in _bombs)
+            {
+                var badge = kv.Value;
+                if (badge?.Root == null) continue;
+                badge.Tick();
+                var root = badge.Root; var home = root.localPosition;
+                Tweens.Run((root, "shake130"), .55f, t =>
+                {
+                    if (root == null) return;
+                    root.localPosition = home + new Vector3(Mathf.Sin(t * Mathf.PI * 9) * 3.5f * (1 - t), 0, 0);
+                }, () => { if (root != null) root.localPosition = home; });
+            }
         }
 
         /* .pc.popped: a freed piece flashes bright with an amber glow, .5s ease. */
@@ -1132,6 +1190,9 @@ namespace ReverseSolver.Presentation
                 case EventKind.JointsReshuffled:
                     // PM_76: tabs the wand flattened melt away in light (the old outlines fade over the new ones)
                     if (e.Kind == EventKind.JointsReshuffled && Session.WandFlattened.Count > 0) MeltTabs(Session.WandFlattened);
+                    // PM_130 tur 1 (blind watcher on 6: "kesilen bağ görünmüyor"): the cut tab melts the same way, so the
+                    // scissors' work is seen, not only read
+                    if (e.Kind == EventKind.JointCut) MeltTabs(new[] { (e.X, e.Y, e.Vertical) });
                     // tabs moved: every piece's outline may have changed
                     foreach (var p in _pieces.Values) p.Rebuild(Session.Board);
                     break;
@@ -1147,6 +1208,10 @@ namespace ReverseSolver.Presentation
            outline as a copy over the new one; the copy warms to gold, then fades (.95 s) while a soft light swells
            and dies on each joint. What disappears is exactly the tabs (and the sockets fill). */
         public const float MeltSeconds = .95f;
+        /* PM_130 tur 1 (Codex 2, blind watchers on 6 and 25: the cut and the flattening were not seen): in a booster
+           lesson the light stays on each changed joint, pulsing, this long after its swell, while "what happened" is
+           read. Set by GameRoot at each booster's effect (0 outside the lessons). */
+        public static float MeltLinger130;
         void MeltTabs(System.Collections.Generic.IReadOnlyList<(int x, int y, bool vertical)> joints)
         {
             var touched = new System.Collections.Generic.HashSet<int>();
@@ -1183,12 +1248,16 @@ namespace ReverseSolver.Presentation
                 r.transform.localPosition = Draw.W(at);
                 r.sprite = sparkle; r.sortingOrder = LiftOrder + 40;
                 float size = Cell * .55f / sparkle.bounds.size.x;
-                Tweens.Run(r, MeltSeconds, t =>
+                float linger = MeltLinger130, total = MeltSeconds + linger;
+                Tweens.Run(r, total, t =>
                 {
                     if (r == null) return;
-                    float k = Mathf.Sin(Mathf.Clamp01(t / .8f) * Mathf.PI);
+                    float sec = t * total, u = sec / MeltSeconds;
+                    float k = Mathf.Sin(Mathf.Clamp01(u / .8f) * Mathf.PI);
+                    if (linger > 0 && u >= .4f)   // from its peak: a slow pulse, out in the last .3 s
+                        k = Mathf.Lerp(.65f, 1f, .5f + .5f * Mathf.Cos((sec - .4f * MeltSeconds) * 2 * Mathf.PI / 1.1f)) * Mathf.Clamp01((total - sec) / .3f);
                     r.transform.localScale = Vector3.one * size * Mathf.Lerp(.3f, 1.1f, k);
-                    r.transform.localRotation = Quaternion.Euler(0, 0, 90 * t);
+                    r.transform.localRotation = Quaternion.Euler(0, 0, 90 * u);
                     r.color = new Color(1, .95f, .8f, k);
                 }, () => { if (r != null) Destroy(r.gameObject); });
             }

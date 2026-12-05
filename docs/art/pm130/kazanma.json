@@ -1,0 +1,537 @@
+{
+ "runs": [
+  {
+   "query": "&lv=12&kazan=1&jigotest=1",
+   "shots": [
+    {
+     "t": 3.4,
+     "file": "jigo/kural1.png",
+     "win": {
+      "say": "Bu bölümü oyuncuların yalnız **%4**'ü ilk denemede geçiyor!",
+      "rule": 1,
+      "u": [
+       112.8,
+       636,
+       164.4,
+       20.4
+      ],
+      "bar": [
+       75,
+       576,
+       240,
+       52
+      ],
+      "next": [
+       59,
+       666,
+       272,
+       76
+      ],
+      "menu": [
+       97,
+       748,
+       196,
+       60
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "query": "&lv=12&kazan=1&jigotest=2",
+   "shots": [
+    {
+     "t": 3.4,
+     "file": "jigo/kural2.png",
+     "win": {
+      "say": "**3** bölümdür üst üste ilk denemede!",
+      "rule": 2,
+      "u": [
+       112.8,
+       636,
+       164.4,
+       20.4
+      ],
+      "bar": [
+       75,
+       576,
+       240,
+       52
+      ],
+      "next": [
+       59,
+       666,
+       272,
+       76
+      ],
+      "menu": [
+       97,
+       748,
+       196,
+       60
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "query": "&lv=12&kazan=1&jigotest=3",
+   "shots": [
+    {
+     "t": 3.4,
+     "file": "jigo/kural3.png",
+     "win": {
+      "say": "Zor bölümü **hiç takılmadan** geçtin!",
+      "rule": 3,
+      "u": [
+       112.8,
+       636,
+       164.4,
+       20.4
+      ],
+      "bar": [
+       75,
+       576,
+       240,
+       52
+      ],
+      "next": [
+       59,
+       666,
+       272,
+       76
+      ],
+      "menu": [
+       97,
+       748,
+       196,
+       60
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "query": "&lv=12&kazan=1&jigotest=4",
+   "shots": [
+    {
+     "t": 3.4,
+     "file": "jigo/kural4.png",
+     "win": {
+      "say": "**4.** denemede geldi. Pes etmedin!",
+      "rule": 4,
+      "u": [
+       112.8,
+       636,
+       164.4,
+       20.4
+      ],
+      "bar": [
+       75,
+       576,
+       240,
+       52
+      ],
+      "next": [
+       59,
+       666,
+       272,
+       76
+      ],
+      "menu": [
+       97,
+       748,
+       196,
+       60
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "query": "&lv=12&kazan=1&jigotest=5",
+   "shots": [
+    {
+     "t": 3.4,
+     "file": "jigo/kural5.png",
+     "win": {
+      "say": "Oyuncuların **%90**'ından hızlı bitirdin!",
+      "rule": 5,
+      "u": [
+       112.8,
+       636,
+       164.4,
+       20.4
+      ],
+      "bar": [
+       75,
+       576,
+       240,
+       52
+      ],
+      "next": [
+       59,
+       666,
+       272,
+       76
+      ],
+      "menu": [
+       97,
+       748,
+       196,
+       60
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "query": "&lv=12&kazan=1&jigotest=6",
+   "shots": [
+    {
+     "t": 3.4,
+     "file": "jigo/kural6.png",
+     "win": {
+      "say": "**50** tablo kurtuldu!",
+      "rule": 6,
+      "u": [
+       112.8,
+       636,
+       164.4,
+       20.4
+      ],
+      "bar": [
+       75,
+       576,
+       240,
+       52
+      ],
+      "next": [
+       59,
+       666,
+       272,
+       76
+      ],
+      "menu": [
+       97,
+       748,
+       196,
+       60
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "query": "&lv=14&kazan=1",
+   "shots": [
+    {
+     "t": 3.4,
+     "file": "jigo/balonsuz.png",
+     "win": {
+      "say": "",
+      "rule": 0,
+      "bar": [
+       75,
+       596,
+       240,
+       52
+      ],
+      "next": [
+       59,
+       662,
+       272,
+       76
+      ],
+      "menu": [
+       97,
+       748,
+       196,
+       60
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "query": "&lv=12&kazan=1",
+   "shots": [
+    {
+     "t": 1.5,
+     "file": "kazanma/12_t1.5.png",
+     "win": {
+      "say": "",
+      "rule": 0,
+      "u": [
+       112.8,
+       636,
+       164.4,
+       20.4
+      ],
+      "bar": [
+       75,
+       576,
+       240,
+       52
+      ],
+      "next": [
+       59,
+       666,
+       272,
+       76
+      ],
+      "menu": [
+       97,
+       748,
+       196,
+       60
+      ]
+     }
+    },
+    {
+     "t": 2.1,
+     "file": "kazanma/12_t2.1.png",
+     "win": {
+      "say": "",
+      "rule": 0,
+      "u": [
+       112.8,
+       636,
+       164.4,
+       20.4
+      ],
+      "bar": [
+       75,
+       576,
+       240,
+       52
+      ],
+      "next": [
+       59,
+       666,
+       272,
+       76
+      ],
+      "menu": [
+       97,
+       748,
+       196,
+       60
+      ]
+     }
+    },
+    {
+     "t": 3.4,
+     "file": "kazanma/12_t3.4.png",
+     "win": {
+      "say": "",
+      "rule": 0,
+      "u": [
+       112.8,
+       636,
+       164.4,
+       20.4
+      ],
+      "bar": [
+       75,
+       576,
+       240,
+       52
+      ],
+      "next": [
+       59,
+       666,
+       272,
+       76
+      ],
+      "menu": [
+       97,
+       748,
+       196,
+       60
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "query": "&lv=12&kazan=1&jigotest=1",
+   "shots": [
+    {
+     "t": 1.6,
+     "file": "kazanma/12_jigo_t1.6.png",
+     "win": {
+      "say": "Bu bölümü oyuncuların yalnız **%4**'ü ilk denemede geçiyor!",
+      "rule": 1,
+      "u": [
+       112.8,
+       636,
+       164.4,
+       20.4
+      ],
+      "bar": [
+       75,
+       576,
+       240,
+       52
+      ],
+      "next": [
+       59,
+       666,
+       272,
+       76
+      ],
+      "menu": [
+       97,
+       748,
+       196,
+       60
+      ]
+     }
+    },
+    {
+     "t": 3.4,
+     "file": "kazanma/12_jigo.png",
+     "win": {
+      "say": "Bu bölümü oyuncuların yalnız **%4**'ü ilk denemede geçiyor!",
+      "rule": 1,
+      "u": [
+       112.8,
+       636,
+       164.4,
+       20.4
+      ],
+      "bar": [
+       75,
+       576,
+       240,
+       52
+      ],
+      "next": [
+       59,
+       666,
+       272,
+       76
+      ],
+      "menu": [
+       97,
+       748,
+       196,
+       60
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "query": "&lv=13&kazan=1",
+   "shots": [
+    {
+     "t": 3.4,
+     "file": "kazanma/13.png",
+     "win": {
+      "say": "",
+      "rule": 0,
+      "bar": [
+       75,
+       596,
+       240,
+       52
+      ],
+      "next": [
+       59,
+       662,
+       272,
+       76
+      ],
+      "menu": [
+       97,
+       748,
+       196,
+       60
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "query": "&lv=12&kazan=1&jigotest=1",
+   "t": 3.4,
+   "bar_alti_bosluk": 8,
+   "next_ustu_bosluk": 9.6,
+   "ok": true
+  },
+  {
+   "query": "&lv=12&kazan=1&jigotest=2",
+   "t": 3.4,
+   "bar_alti_bosluk": 8,
+   "next_ustu_bosluk": 9.6,
+   "ok": true
+  },
+  {
+   "query": "&lv=12&kazan=1&jigotest=3",
+   "t": 3.4,
+   "bar_alti_bosluk": 8,
+   "next_ustu_bosluk": 9.6,
+   "ok": true
+  },
+  {
+   "query": "&lv=12&kazan=1&jigotest=4",
+   "t": 3.4,
+   "bar_alti_bosluk": 8,
+   "next_ustu_bosluk": 9.6,
+   "ok": true
+  },
+  {
+   "query": "&lv=12&kazan=1&jigotest=5",
+   "t": 3.4,
+   "bar_alti_bosluk": 8,
+   "next_ustu_bosluk": 9.6,
+   "ok": true
+  },
+  {
+   "query": "&lv=12&kazan=1&jigotest=6",
+   "t": 3.4,
+   "bar_alti_bosluk": 8,
+   "next_ustu_bosluk": 9.6,
+   "ok": true
+  },
+  {
+   "query": "&lv=12&kazan=1",
+   "t": 1.5,
+   "bar_alti_bosluk": 8,
+   "next_ustu_bosluk": 9.6,
+   "ok": true
+  },
+  {
+   "query": "&lv=12&kazan=1",
+   "t": 2.1,
+   "bar_alti_bosluk": 8,
+   "next_ustu_bosluk": 9.6,
+   "ok": true
+  },
+  {
+   "query": "&lv=12&kazan=1",
+   "t": 3.4,
+   "bar_alti_bosluk": 8,
+   "next_ustu_bosluk": 9.6,
+   "ok": true
+  },
+  {
+   "query": "&lv=12&kazan=1&jigotest=1",
+   "t": 1.6,
+   "bar_alti_bosluk": 8,
+   "next_ustu_bosluk": 9.6,
+   "ok": true
+  },
+  {
+   "query": "&lv=12&kazan=1&jigotest=1",
+   "t": 3.4,
+   "bar_alti_bosluk": 8,
+   "next_ustu_bosluk": 9.6,
+   "ok": true
+  }
+ ]
+}

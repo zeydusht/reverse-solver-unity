@@ -30,7 +30,10 @@ namespace ReverseSolver.Core
         /* PM_66: a wand use must free a piece. Off for the taught free use (the lesson runs on a full board) and
            for tests of the joint mechanics. */
         public bool WandMustFree { get; set; } = true;
-        bool RequireFree => WandMustFree && FreeUse != Booster.Wand;
+        /* PM_130 §2.6: the wand lesson's board is built so the taught use frees pieces: there the free use follows the
+           normal rule (it must free a piece, else it flattens one) and the lesson shows what really happens. */
+        public bool WandLessonFrees { get; set; }
+        bool RequireFree => WandMustFree && (FreeUse != Booster.Wand || WandLessonFrees);
         /* PM_76 (PM decision): when no re-decision of the tabs frees a piece, the wand flattens the tabs of the piece
            in the region that holds the most (it turns into a plain rectangle; at least one piece comes free), so the
            wand always does something. Off: &degnek=eski (PM_75 behaviour). */
@@ -46,6 +49,21 @@ namespace ReverseSolver.Core
         }
 
         public bool CanWandRegion(int quadrant) => !IsOver && RegionArrangement(quadrant, new Mulberry32(21)) != null;
+
+        /* PM_130 §2.6: how many pieces a use on this quadrant would free now, by the session's own rule (its free use
+           and WandLessonFrees included); -1: not selectable. Nothing changes. */
+        public int WandFreesIn(int quadrant)
+        {
+            if (IsOver) return -1;
+            var c = Clone();
+            var arrangement = c.RegionArrangement(quadrant, new Mulberry32(21));
+            if (arrangement == null) return -1;
+            var before = c.FreeNow(c.Board);
+            foreach (var j in arrangement) { if (j.vertical) c.Board.SetVJoint(j.x, j.y, j.value); else c.Board.SetHJoint(j.x, j.y, j.value); }
+            int freed = 0;
+            foreach (int p in c.FreeNow(c.Board)) if (!before.Contains(p)) freed++;
+            return freed;
+        }
 
         public CommandResult UseWandRegion(int quadrant)
         {

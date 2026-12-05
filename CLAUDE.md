@@ -62,15 +62,35 @@ Bağımlılık tek yönlü: **Core ← Presentation ← Platform**.
 - Supabase'in yalnızca publishable/anon anahtarı repoya girebilir; `service_role` ya da başka gizli anahtar asla. Push'tan önce kontrol et.
 - Commit mesajları İngilizce.
 
-## Token tasarrufu (ZORUNLU)
-- Kullanıcının haftalık limiti çok az. Her adımda minimum token harca.
-- KESİN KURAL: Ağır işleri ASLA kendin yapma, Codex CLI'a yaptır (kullanıcının PC'sinde kurulu, ChatGPT aboneliğiyle giriş yapılı):
-  - Tarama/arama/okuma/özet (2'den fazla dosya, uzun dosya, log): `codex exec "Assets/ altında X'i kullanan dosya ve satırları listele, sadece kısa liste ver"`
-  - Rutin/uzun kod yazma, toplu basit düzenleme: `codex exec --sandbox workspace-write "<net, tek iş tarifi>"` — sonra sadece değişen kısmı (git diff) kontrol et.
-  - Codex'ten her zaman KISA çıktı iste. Codex hata verirse kullanıcıya söyle, kendin taramaya geçme.
-- Sen sadece karar ver, plan yap, Codex'in işini kontrol et ve küçük hedefli düzenlemeleri yap.
-- `Library/`, `Logs/`, `Builds/`, `*.csproj` dosyalarını asla okuma/tarama.
-- Önce BACKLOG.md ve docs/ içindeki ilgili dosyaya bak, tüm projeyi tarama.
-- Subagent açma.
-- Kullanıcı yazılımcı değil: bug'ı davranışla anlatır ("şuna tıklıyorum gitmiyor"), dosyayı sen (Codex ile) bul. Cevaplar kısa ve Türkçe.
-- Bir iş bitince BACKLOG.md'yi güncelle ve mesajın sonuna yaz: "✅ Bu iş bitti, şimdi /clear yaz".
+## Çalışma kuralları (14 Kasım'dan beri, Zeyd Max planda)
+- **Kodu ve ağır işleri kendin yap.** `codex exec`'i yalnız görsel üretimi ve eleştirmen (`Tools/ekip/elestir.ps1`) için kullan: her zaman `< /dev/null` ile ve `timeout 1800` altında çalıştır, çıktı kısa olsun.
+
+## Kalite ekibi (PM_130, her görevde; ayrıntı `docs/ekip/AKIS.md`)
+1. PM dosyasını oku, 10–20 satırlık uygulama planı yaz: `docs/tartisma/PM_N_plan_taslak.md`.
+2. **Plan eleştirisi:** `powershell -NoProfile -ExecutionPolicy Bypass -File Tools/ekip/elestir.ps1 -Gorev PM_MESAJ_N -Tur plan -Plan <taslak>` (Codex, salt okunur). Her maddeye aynı dosyada `KABUL (ne yapıldı)` ya da `RET (neden)`; sessiz geçilen madde olmaz. Planı güncelle.
+3. Yapım + kendi testlerin.
+4. **Yeni oyuncu testi:** `node Tools/ekip/yeni_oyuncu.js` (4 tarz: hızlı fiske, düz itiş, yavaş çekme, sabırsız) + kör izleyici (`.claude/agents/yeni-oyuncu.md`, her ders bölümü için ayrı; yalnız kareler ve tek cümlelik amaç, PM dosyası yok). Kuralı kendi cümlesiyle söyleyemediği ders **kaldı**.
+5. **Sonuç eleştirisi:** `elestir.ps1 -Tur sonuc -Kareler <klasör> -Ek <ölçümler>`.
+6. KRİTİK ve ÖNEMLİ maddeleri düzelt, 4–5'i tekrarla; **en fazla 2 tur**, kalanlar rapora.
+7. **Rapor:** "Ekip ne buldu?" (madde → sonuç tablosu, kör izleyicinin 4 cevabı), "PM'e sorular" (kapsamı ya da Zeyd'in kararını değiştiren öneriler buraya, uygulanmaz), Codex çağrı sayısı ve süresi (`docs/tartisma/codex_cagrilar.csv`).
+- **Tamamlandı tanımı `docs/ZEYDIN_GOZU.md`.** Her yeni Zeyd geri bildirimi oraya bir satır olarak eklenir.
+- Atlanabilir yalnız belge, veri sorgusu ya da tek satırlık düzeltme görevlerinde; raporda "ekip atlandı: neden".
+- Bu kural için alt ajan (kör izleyici) açmak serbesttir; "Subagent açma" kuralı onu kapsamaz.
+- Görevler PM'den gelir: `docs/PM_MESAJ_NN.md`. Önce `docs/PROJE_DURUMU.md`'ye bak, bütün projeyi tarama.
+- Dal değiştirmeden önce `docs/`'u commit et (dal değişimi docs'u geri almasın).
+- `Library/`, `Logs/`, `Builds/`, `*.csproj` dosyalarını okuma/tarama. Subagent açma.
+- Kullanıcı yazılımcı değil: bug'ı davranışla anlatır ("şuna tıklıyorum gitmiyor"), dosyayı sen bul. Cevaplar kısa ve Türkçe.
+
+## İş bitince son mesaj (ZORUNLU biçim)
+Bir iş bitince BACKLOG.md'yi ve PROJE_DURUMU'nu güncelle, sonra Zeyd'e **kısa** özet yaz. Uzun rapor dosyada kalsın, mesaja koyma:
+
+```
+✅ PM_NN bitti
+Sorun → yaptığım:
+- <Zeyd'in dediği / PM'in dediği sorun, tek satır> → <ne yaptım, tek satır>
+- …
+Senin bakman gereken: <link ya da seçim, yoksa "yok">
+Açık kalan: <en çok 3 madde, yoksa "yok">
+Şimdi /clear yaz.
+```
+Madde başına bir satır, en çok 8 madde. Teknik ayrıntı (commit, test sayısı, dosya yolu) yazma; yalnız "testler geçti" de.

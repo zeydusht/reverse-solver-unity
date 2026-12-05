@@ -19,6 +19,8 @@ namespace ReverseSolver.Presentation
     public sealed partial class GameRoot
     {
         bool _guideIntro82, _guideFree82, _guideLast82;
+        float _guideIntroAt130 = -1;   // PM_130 §2.7: the intro's box up since (a tap goes on 0.6 s later, then the cue)
+        TapCue130 _guideCue130;
         float _guideIdleAt82, _guideHintAt82;
         Component _guideHand82;      // PM_85: p20's glove with TASK41's move (e, the default); PM_83: a, d; none for b and c
         GuideSpot83 _guideSpot83;    // PM_83: the dark with the lit way (steps 2–5)
@@ -46,6 +48,7 @@ namespace ReverseSolver.Presentation
         void ResetGuide82()
         {
             _guideIntro82 = Guide82Level; _guideFree82 = _guideLast82 = false;
+            _guideIntroAt130 = -1;
             _guideIdleAt82 = Time.unscaledTime; _guideHintAt82 = -1; _guideLastAt82 = -1;
             ResetHint84();
             GuideSpot83.ReadFlag(Host.Current.Query("el"));
@@ -63,6 +66,7 @@ namespace ReverseSolver.Presentation
             if (_guideIntro82)
             {
                 _p21View = P21TutorialView.Story(_world, _screen, _safe.w, _board, -1, Guide82Text, true, GuideChatTop83);
+                if (_guideIntroAt130 < 0) _guideIntroAt130 = Time.unscaledTime;
                 return;
             }
             if (_guideFree82)
@@ -147,6 +151,8 @@ namespace ReverseSolver.Presentation
             _guideIdleAt82 = Time.unscaledTime;
             if (_guideIntro82)
             {
+                if (!GuideTapOpen130) return true;   // PM_130 §2.7: read first
+                Haptics.Button(); UiSounds.Request(UiSounds.Kind.Tick);
                 _guideIntro82 = false;
                 _p21View?.Remove();
                 BuildGuide82();
@@ -163,10 +169,16 @@ namespace ReverseSolver.Presentation
             return false;   // the step machine handles the drag (PressP21Tutorial)
         }
 
+        bool GuideTapOpen130 => _guideIntroAt130 >= 0 && Time.unscaledTime >= _guideIntroAt130 + TapGate130;
+        public float GuideGateLeft130 => _guideIntro82 && _guideIntroAt130 >= 0 ? Mathf.Max(0, _guideIntroAt130 + TapGate130 - Time.unscaledTime) : 0;
+
         void TickGuide82()
         {
             TickGuideLast82();
             if (!Guide82Level || _session == null || _session.IsOver || _board == null) return;
+            // PM_130 §2.7: once a tap goes on, the faint finger under the box
+            if (_guideIntro82 && GuideTapOpen130 && _guideCue130 == null && _p21View != null)
+                _guideCue130 = TapCue130.Show(_p21View.transform, new Vector2(_p21View.ChatRect.center.x, _p21View.ChatRect.yMax + 8), Lesson127.BoxOrder + 6);
             if (_guideHintAt82 >= 0 && Time.unscaledTime >= _guideHintAt82 && Guide82 && !_guideIntro82)
             {
                 _guideHintAt82 = -1;

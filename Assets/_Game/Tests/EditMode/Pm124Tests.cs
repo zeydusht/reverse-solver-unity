@@ -36,7 +36,7 @@ namespace ReverseSolver.Core.Tests
             foreach (var l in LevelParser.Parse(File.ReadAllText("Assets/_Game/Levels/redesign.json")).Levels) old.Add(l.Id);
             int shared = 0;
             foreach (var l in sl.Levels) if (old.Contains(l.Id)) shared++;
-            Assert.AreEqual(28, shared);   // PM_126 §6: the chain and wall lessons (Z24, Z21) are new small levels
+            Assert.AreEqual(24, shared);   // PM_126 §6: the chain and wall lessons new; PM_130 §5: the lock, bomb, hammer, clock and wand lessons too
         }
 
         /* Item 7: the phone's language (Turkish: TR, any other: EN) until the player picks one. */

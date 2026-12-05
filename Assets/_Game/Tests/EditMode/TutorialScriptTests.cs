@@ -24,7 +24,8 @@ namespace ReverseSolver.Core.Tests
                 var session = new GameSession(level, 1, "test", new Mulberry32(1));
                 bool target = TutorialScript.BoosterTarget(session, b, out int piece, out var joint);
                 var targetSteps = Script().ForSlot(step.slot, true).Where(s => s.tur == "booster_hedef").ToArray();
-                if (b == Booster.Wand || b == Booster.Clock) { Assert.That(targetSteps, Is.Empty); continue; }
+                if (b == Booster.Clock) { Assert.That(targetSteps, Is.Empty); continue; }
+                if (b == Booster.Wand) { Assert.That(targetSteps.Length, Is.EqualTo(1), "PM_130 §2.6: the zone and the tick, guided"); continue; }
                 Assert.That(targetSteps.Length, Is.EqualTo(1));
                 if (!target) { Assert.That(piece, Is.EqualTo(-1), "missing targets are explicitly skipped"); continue; }
                 session.SetStock(b, 0);
@@ -232,9 +233,9 @@ namespace ReverseSolver.Core.Tests
         {
             var script = Script();
             Assert.That(script.ForSlot(1, false).Count, Is.EqualTo(3));
-            foreach (var (slot, steps) in new[] { (3, 2), (6, 3), (10, 4), (14, 3) })
+            foreach (var (slot, steps) in new[] { (3, 6), (6, 5), (10, 4), (14, 3) })
             {
-                Assert.That(script.ForSlot(slot, true).Count, Is.EqualTo(steps));   // PM_127 §3: lock 2, bomb 3, chain 4, wall 3 steps
+                Assert.That(script.ForSlot(slot, true).Count, Is.EqualTo(steps));   // PM_130 §2: lock 6, bomb 5, chain 4, wall 3 steps
                 Assert.That(script.ForSlot(slot, false), Is.Empty);
             }
         }

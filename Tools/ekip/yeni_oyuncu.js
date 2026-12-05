@@ -1,0 +1,482 @@
+// PM_130 §A1.3a, the new player's tester: plays changed levels of a local web build the way people do, in four styles,
+// on an iPhone-sized touch screen (390 x 844 pt, 3x, touch, iPhone Safari's user agent), and keeps what a player saw.
+//   hizli     a quick flick: the finger travels ~1.2 cells in 60 ms and lets go (< 0.08 s)
+//   duz       a straight push: ~2 cells in 150 ms, no hold
+//   yavas     a slow pull: 1.5 cells in 700 ms, held 400 ms, then let go
+//   sabirsiz  impatient: taps the lesson's box at once and random spots now and then; pushes like "duz"
+// The game tells where things are with &qa=1 ("[qa] {json}" console lines, GameRoot.Qa130): the board, the pieces, the
+// lesson's step (its move, hand, slot, whether a tap goes on), the strips showing, the win screen's line. The tester
+// follows the lesson's step like a player who does what the hand shows; free play takes the careful player's move.
+// Out (per level, per style) under <out>/<lv>/<style>/: k*.jpg key frames (780 px wide) + KARELER.md (what *I* did at
+// each, never what the game did), a GIF of the whole run (<out>/gif/<lv>_<style>.gif, 260 px, 8 fps), run.json (the
+// steps seen, the gestures, the strip timings, the outcome). <out>/<lv>/ozet/: <= 18 frames over all four styles for
+// the blind watcher, with KARELER.md. <out>/olcum.md: the tables.
+// usage: node Tools/ekip/yeni_oyuncu.js --out docs/qa/ekip/PM_130/tur1 --lv 3,7,11 [--tarz hizli,duz,yavas,sabirsiz]
+//        [--local Builds/publish/br | --site <folder> --path magaza/] [--query "&lang=tr"] [--port 9391] [--paralel 3] [--gif 0 | --gifw 390 --fps 10]
+//        [--ekle: the other levels already in --out stay in olcum.md/json] [--tablo: only rebuild olcum from --out]
+const fs = require('fs'), path = require('path'), http = require('http'), os = require('os'), { spawn, execFile } = require('child_process');
+/* (tur1) not execFileSync: with --paralel the other Chrome's run is mid-gesture while a GIF is encoded; a blocked event
+   loop held its finger down for 50-250 s, ran its clock out and looked like a hung page. */
+const run$ = (cmd, args) => new Promise((ok, no) => execFile(cmd, args, { windowsHide: true }, e => e ? no(e) : ok()));
+const args = process.argv.slice(2);
+const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
+const ROOT = path.resolve(__dirname, '..', '..');
+const OUT = path.resolve(ROOT, opt('out', 'docs/qa/ekip/deneme'));
+const LEVELS = opt('lv', '2').split(',').map(Number);
+const STYLES = opt('tarz', 'hizli,duz,yavas,sabirsiz').split(',');
+const W = 390, H = 844, DPR = 3, PORT = +opt('port', 9391);
+const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+const QUERY = opt('query', '&lang=tr');
+const MAXRUN = +opt('sure', 150) * 1000;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// (tur1, blind watcher on 1: "yarım kalmış cümle") level 1's boxes are typed at 40 letters a second: a two-line box
+// is written in ~1.6 s, so the reader's frame waits for it
+const GUIDE_READ = 1700;
+const DIRV = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] };
+// a fixed seed: the impatient taps and the pauses are the same every run (Mulberry32)
+let seed = 130; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+function serve(root) {
+  const types = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.webmanifest': 'application/json' };
+  const server = http.createServer((req, res) => {
+    let f = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    if (!f.startsWith(root)) { res.writeHead(403); return res.end(); }
+    if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+    fs.stat(f, (err, s) => {
+      if (err) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream', 'Content-Length': s.size });
+      fs.createReadStream(f).pipe(res);
+    });
+  });
+  return new Promise(r => server.listen(0, '127.0.0.1', () => r(server)));
+}
+
+async function openChrome(port = PORT) {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-yeni-'));
+  const chrome = spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${port}`, '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist',
+    '--autoplay-policy=no-user-gesture-required', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+  for (let i = 0; i < 80; i++) { await sleep(250); try { await fetch(`http://127.0.0.1:${port}/json/version`); break; } catch { } }
+  return { chrome, profile, port, close: async () => { try { chrome.kill(); } catch { } await sleep(600); try { fs.rmSync(profile, { recursive: true, force: true }); } catch { } } };
+}
+
+async function newPage(port = PORT) {
+  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise(r => ws.addEventListener('open', r));
+  let id = 0; const pend = new Map();
+  const p = { ws, logs: [], state: null, stateT: 0, events: [], frameSink: null, exceptions: [] };
+  // a call the closed page never answers must not hang the run: every call gives up after 15 s, and all at once on close
+  p.cdp = (method, params = {}) => new Promise(r => {
+    const i = ++id; const to = setTimeout(() => { if (pend.has(i)) { pend.delete(i); r({ error: 'timeout ' + method }); } }, 15000);
+    pend.set(i, m => { clearTimeout(to); r(m); });
+    try { ws.send(JSON.stringify({ id: i, method, params })); } catch { pend.delete(i); clearTimeout(to); r({ error: 'closed' }); }
+  });
+  ws.addEventListener('close', () => { for (const [, f] of pend) f({ error: 'closed' }); pend.clear(); });
+  p.post = (method, params = {}) => { const i = ++id; ws.send(JSON.stringify({ id: i, method, params })); };
+  p.touches = [];
+  ws.addEventListener('message', e => {
+    const m = JSON.parse(e.data);
+    if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
+    if (m.method === 'Runtime.consoleAPICalled') {
+      const line = (m.params.args || []).map(a => a.value ?? '').join(' ');
+      const t = m.params.timestamp;
+      if (line.startsWith('[qa] ')) { try { p.state = JSON.parse(line.slice(5)); p.stateT = t; } catch { } }
+      else if (line.startsWith('[qa-ev] ')) p.events.push({ t, ev: line.slice(8) });
+      else if (line.startsWith('[qa-touch] ')) p.touches.push({ t, ev: line.slice(11) });
+      else if (/^\[(level-ready|live|attempt)\]/.test(line)) p.logs.push({ t, line: line.slice(0, 200) });
+    }
+    if (m.method === 'Runtime.exceptionThrown') p.exceptions.push((m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text || '').slice(0, 200));
+    if (m.method === 'Page.screencastFrame') {
+      p.cdp('Page.screencastFrameAck', { sessionId: m.params.sessionId });
+      if (p.frameSink) p.frameSink(m.params.data, m.params.metadata.timestamp * 1000);
+    }
+  });
+  await p.cdp('Runtime.enable'); await p.cdp('Page.enable'); await p.cdp('Network.enable');
+  await p.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "addEventListener('touchstart', () => console.log('[qa-touch] start'), true); addEventListener('touchend', () => console.log('[qa-touch] end'), true);" });
+  await p.cdp('Network.setBlockedURLs', { urls: ['*supabase.co*', '*googlesyndication*', '*doubleclick*'] });
+  await p.cdp('Emulation.setUserAgentOverride', { userAgent: UA, platform: 'iPhone' });
+  await p.cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: DPR, mobile: true });
+  await p.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  p.ev = async x => (await p.cdp('Runtime.evaluate', { expression: x, returnByValue: true })).result?.result?.value;
+  p.touch = (type, x, y) => p.cdp('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1, radiusX: 6, radiusY: 6, force: 1 }] });
+  p.tap = async (x, y) => { await p.touch('touchStart', x, y); await sleep(60); await p.touch('touchEnd'); };
+  p.shot = async file => {
+    const r = await p.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82, clip: { x: 0, y: 0, width: W, height: H, scale: 2 / DPR } });
+    if (r.result?.data) { fs.writeFileSync(file, Buffer.from(r.result.data, 'base64')); return true; }
+    p.shotFails = (p.shotFails || 0) + 1; return false;   // (tur1: a hung page times the capture out; the note says so)
+  };
+  p.close = async () => { try { await Promise.race([p.cdp('Page.close'), sleep(2000)]); } catch { } try { ws.close(); } catch { } };
+  return p;
+}
+
+const centreOf = (s, piece) => {
+  const pc = s.pc.find(q => q.i === piece); if (!pc) return null;
+  const [ox, oy, cell] = s.board; const xs = [], ys = [];
+  for (let k = 0; k < pc.c.length; k += 2) { xs.push(pc.c[k]); ys.push(pc.c[k + 1]); }
+  return { x: ox + (xs.reduce((a, b) => a + b, 0) / xs.length + .5) * cell, y: oy + (ys.reduce((a, b) => a + b, 0) / ys.length + .5) * cell, cell, cells: pc.c };
+};
+// the cell of the piece a player would put the finger on: the one nearest its middle, or for a pair the lesson's hand
+const grabPoint = (s, piece, hand) => {
+  const c = centreOf(s, piece); if (!c) return null;
+  if (hand) {
+    const [ox, oy, cell] = s.board;
+    for (let k = 0; k < c.cells.length; k += 2) { const x0 = ox + c.cells[k] * cell, y0 = oy + c.cells[k + 1] * cell; if (hand[0] >= x0 && hand[0] <= x0 + cell && hand[1] >= y0 && hand[1] <= y0 + cell) return { x: hand[0], y: hand[1], cell }; }
+  }
+  if (c.cells.length > 2) { const [ox, oy, cell] = s.board; return { x: ox + (c.cells[0] + .5) * cell, y: oy + (c.cells[1] + .5) * cell, cell }; }
+  return c;
+};
+
+async function gesture(p, style, at, dir, log) {
+  const [ux, uy] = DIRV[dir]; const cell = at.cell;
+  const g = { style, dir, down: Date.now(), touchAt: p.touches.length };
+  const tp = (type, x, y) => p.post('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1, radiusX: 6, radiusY: 6, force: 1 }] });
+  // the moves go out on the clock (no waiting for each answer): a flick is a flick
+  const path = (d, ms, k) => { const out = []; for (let i = 1; i <= k; i++) out.push([at.x + ux * d * i / k, at.y + uy * d * i / k, ms * i / k]); return out; };
+  tp('touchStart', at.x, at.y);
+  const t0 = Date.now();
+  const run = async pts => { for (const [x, y, t] of pts) { const wait = t - (Date.now() - t0); if (wait > 0) await sleep(wait); tp('touchMove', x, y); } };
+  if (style === 'hizli') await run(path(cell * 1.2, 60, 4));
+  else if (style === 'yavas') {
+    await sleep(120); const t1 = Date.now() - t0;
+    await run(path(cell * 1.5, 700, 28).map(([x, y, t]) => [x, y, t + t1]));
+    await p.cdp('Runtime.evaluate', { expression: '1' });
+    g.hold = Date.now(); log.mid = p.midShot ? await p.midShot() : null; await sleep(400);
+  } else await run(path(cell * 2, 150, 9));
+  tp('touchEnd'); g.up = Date.now();
+  await p.cdp('Runtime.evaluate', { expression: '1' });   // the queue is through
+  await sleep(30);
+  // the page's own times of the finger going down and up (its console clock)
+  const ts = p.touches.slice(g.touchAt);
+  const s0 = ts.find(x => x.ev === 'start'), e0 = ts.find(x => x.ev === 'end');
+  if (s0 && e0) { g.down = s0.t; g.up = e0.t; }
+  g.ms = Math.round(g.up - g.down);
+  return g;
+}
+
+/* One level in one style: the run's frames, key frames and notes. */
+async function playRun(base, lv, style, dir, port = PORT) {
+  fs.mkdirSync(dir, { recursive: true });
+  for (const f of fs.readdirSync(dir)) if (/^k\d+\.jpg$/.test(f)) fs.unlinkSync(path.join(dir, f));
+  const framesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-yeni-f-'));
+  const p = await newPage(port);
+  const run = { lv, style, steps: [], gestures: [], taps: [], outcome: null, notes: [], seconds: 0, exceptions: p.exceptions, earlyAdvance: 0, rewinds: 0, showSec: null, levelSec: null };
+  let kn = 0, fn = 0; const ftimes = [];
+  const key = async (note, file) => { const name = `k${String(++kn).padStart(2, '0')}.jpg`; const ok = await p.shot(path.join(dir, name)); run.notes.push({ k: name, t: +((Date.now() - t0) / 1000).toFixed(1), note, step: p.state?.lesson ? p.state.lesson.key : null, ...(ok ? {} : { noShot: true }) }); return name; };
+  // (tur1: was one global; with --paralel the other run's pushes took frames of this page under this label)
+  p.midShot = async () => key(style === 'yavas' ? 'Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.' : 'Parçayı itiyorum.');
+  const url = `${base}?c=qa&test=1&intro=0&qa=1&set=sl100&lv=${lv}${QUERY}`;
+  p.frameSink = (data, t) => { if (!fs.existsSync(framesDir)) return; fs.writeFileSync(path.join(framesDir, `f${String(fn++).padStart(5, '0')}.jpg`), Buffer.from(data, 'base64')); ftimes.push(t / 1000); };
+  await p.cdp('Page.navigate', { url });
+  let t0 = Date.now();
+  // the page up and the level on screen
+  for (let i = 0; i < 240; i++) {
+    await sleep(500);
+    if (await p.ev(`!!document.getElementById('rs-name')`)) await p.ev(`(function(){var i=document.getElementById('rs-name-in');i.value='Test';document.getElementById('rs-name-go').click();return 1})()`);
+    if (p.state && p.state.mode === 'play' && p.state.board) break;
+  }
+  await p.ev(`(function(){var s=document.createElement('style');s.textContent='#timing{display:none!important}';document.head.appendChild(s);return 1})()`);
+  if (!p.state || p.state.mode !== 'play') { run.outcome = 'acilmadi'; await p.close(); return run; }
+  await p.cdp('Page.startScreencast', { format: 'jpeg', quality: 70, maxWidth: W, maxHeight: H, everyNthFrame: 1 });
+  t0 = Date.now();
+  await sleep(1200);
+  await key('Bölüm açıldı; bekledim.');
+  let lastStep = '', stepSince = Date.now(), tappedStep = '', winAt = 0, randomTaps = 0, guard = 0;
+  while (Date.now() - t0 < MAXRUN) {
+    const s = p.state; guard++;
+    if (!s) { await sleep(100); continue; }
+    if (['win', 'loss', 'over', 'continue'].includes(s.mode) || s.mode === 'menu') {
+      if (s.mode === 'win') {
+        if (!winAt) { winAt = Date.now(); run.levelSec = +((winAt - t0) / 1000).toFixed(1); await sleep(2200); await key('Bölüm bitti; ekrana baktım.'); run.win = p.state.win || null; await sleep(1800); }
+        run.outcome = 'kazandi'; break;
+      }
+      if (s.mode === 'over') { await sleep(150); if (p.state.mode === 'over') { await sleep(1500); continue; } continue; }
+      run.outcome = s.mode === 'menu' ? 'menu' : 'kaybetti:' + s.mode;
+      await key('Bölüm bitti; ekrana baktım.');
+      break;
+    }
+    if (s.mode !== 'play' || !s.board) { await sleep(120); continue; }
+    // PM_130: the lesson's parts (show, then the practice) and a practice going back ("Try again!")
+    if (s.part === 'practice' && run.showSec == null) {
+      run.showSec = +((Date.now() - t0) / 1000).toFixed(1);
+      await sleep(1100); await key('Ekran değişti; bir an bekleyip baktım.'); run.practiceKey = run.notes[run.notes.length - 1].k;
+      continue;
+    }
+    if (s.rewinds > run.rewinds) { run.rewinds = s.rewinds; await key('“Tekrar dene!” çıktı, tahta başa döndü.'); }
+    if (s.rewinding) { await sleep(150); continue; }
+    // the impatient: now and then a tap somewhere (on the dark, the HUD, the board)
+    if (style === 'sabirsiz' && randomTaps < 6 && rnd() < .12) {
+      const x = 20 + rnd() * (W - 40), y = 120 + rnd() * (H - 260);
+      await p.tap(x, y); run.taps.push({ t: Date.now() - t0, x: Math.round(x), y: Math.round(y), why: 'rastgele' }); randomTaps++;
+      await sleep(150); continue;
+    }
+    const L = s.lesson;
+    // a booster chosen (a lesson's or not): the wand's zone, then its tick; the scissors' joint; the hammer's piece
+    // (a lesson step that shows its own hand for it goes first)
+    // (tur1: the wand's lesson keeps its "booster" step while the hand shows its area, then its OK: the hand first)
+    if (s.sel && !(L && L.shown && !L.done && L.hand && (L.tur === 'booster_hedef' || L.tur === 'booster'))) {
+      if (s.sel.b === 'wand' && s.sel.zones && s.sel.zones.length) {
+        if (s.sel.confirm) { await sleep(500); await p.tap(s.sel.confirm[0], s.sel.confirm[1]); await sleep(400); await key('Onay düğmesine dokundum.'); }
+        else { const z = s.sel.zones[0]; await sleep(500); await p.tap(z[1], z[2]); await sleep(400); await key('Bir bölgeye dokundum.'); }
+        await sleep(900); continue;
+      }
+      if (s.sel.b === 'scissors' && s.sel.joints && s.sel.joints.length) {
+        const j = s.sel.joints[0]; await sleep(700); await p.tap(j[0], j[1]); run.taps.push({ t: Date.now() - t0, why: 'eklem' });
+        await sleep(400); await key('Turuncu noktalardan birine dokundum.'); await sleep(900); continue;
+      }
+      if (s.sel.b === 'hammer') {
+        const target = s.sel.target != null ? s.sel.target : (s.best ? s.best[0] : (s.pc[0] && s.pc[0].i));
+        const c = target != null ? centreOf(s, target) : null;
+        if (c) { await sleep(700); await p.tap(c.x, c.y); run.taps.push({ t: Date.now() - t0, why: 'çekiç hedefi' }); await sleep(400); await key('Bir parçaya dokundum.'); await sleep(900); continue; }
+      }
+      await sleep(200); continue;
+    }
+    // level 1's guide: its intro goes on with a tap, its guided slide with the gesture, then free play
+    const G = s.guide;
+    if (G && !G.free) {
+      if (G.intro) {
+        const sig = 'guide-intro';
+        if (lastStep !== sig) { lastStep = sig; stepSince = Date.now(); run.steps.push({ t: +((Date.now() - t0) / 1000).toFixed(2), tur: 'rehber', key: 'intro', text: '' }); await sleep(GUIDE_READ); await key('Yeni bir şey çıktı; okudum, bekledim.'); continue; }
+        if (Date.now() - stepSince > (style === 'sabirsiz' ? 100 : 1200)) { await p.tap(W / 2, H * .62); run.taps.push({ t: Date.now() - t0, why: 'açıklamayı geçmek için dokunuş' }); stepSince = Date.now() + 2000; }
+        await sleep(200); continue;
+      }
+      if (G.wait || G.piece == null) { await sleep(150); continue; }
+      const sig = `guide-${G.piece}-${G.dir}`;
+      if (lastStep !== sig) { lastStep = sig; stepSince = Date.now(); run.steps.push({ t: +((Date.now() - t0) / 1000).toFixed(2), tur: 'rehber', key: sig, text: '' }); await sleep(GUIDE_READ); await key('Yeni bir şey çıktı; okudum, bekledim.'); continue; }
+      const at = grabPoint(s, G.piece);
+      if (!at) { await sleep(150); continue; }
+      await sleep(style === 'yavas' ? 900 : 450);
+      const g = await gesture(p, style, at, G.dir, {});
+      g.piece = G.piece; g.lesson = sig; g.guide = s.strips ? s.strips[1] : 0; run.gestures.push(g);
+      await sleep(220); await key(`Parmağı kaldırdım (${styleName(style)}, işaretli parça, ${dirName(G.dir)}).`);
+      await sleep(900); continue;
+    }
+    if (L) {
+      const sig = `${L.at}:${L.key}:${L.done}`;
+      if (sig !== lastStep) {
+        lastStep = sig; stepSince = Date.now();
+        if (!L.done) run.steps.push({ t: +((Date.now() - t0) / 1000).toFixed(2), at: L.at, of: L.of, tur: L.tur, key: L.key, text: L.text || '', button: !!L.button, tap: !!L.tap, gate: L.gate != null ? L.gate : null, scene: L.scene || null });
+        if (!L.done && L.shown) {
+          if (style === 'sabirsiz') {   // taps the box at once, twice
+            const b = L.box || [40, 300, 300, 120];
+            const gateAtTap = +((p.state && p.state.lesson && p.state.lesson.gate) || 0);   // the game's own "taps count in … s"
+            await p.tap(b[0] + b[2] / 2, b[1] + b[3] / 2); await sleep(90); await p.tap(W / 2, H * .55);
+            run.taps.push({ t: Date.now() - t0, why: 'kutu çıkar çıkmaz iki dokunuş' });
+            await sleep(250);
+            // PM_130 §2.1: a tap in the first 0.6 s does not go on (a step with a move never goes on from a tap)
+            const now = p.state && p.state.lesson;
+            // (tur1: was the tester's own clock from when it first saw the step, late by a frame or two: 0.63 s steps counted as early;
+            // now the game's gate: both taps (~0.21 s) fell before it opened and the step still went on)
+            if (now && (now.at !== L.at || now.done) && L.tur !== 'surukle' && L.tur !== 'hata' && gateAtTap > .25) run.earlyAdvance++;
+            await key('Kutu çıkar çıkmaz iki kez ekrana dokundum.');
+          } else { await sleep(650); await key('Yeni bir şey çıktı; okudum, bekledim.'); }
+          continue;
+        }
+      }
+      if (!L.shown || L.done) { await sleep(120); continue; }
+      const waited = Date.now() - stepSince;
+      // tur1: "serbest" is the player's own move (the lock's last move; the clock's "take a piece out now"), not a
+      // box to tap away: read it, then play the board like free play (no hand, so any piece that gets out)
+      if (L.tur === 'serbest' && !s.sel && !s.fx) {
+        if (waited < (style === 'sabirsiz' ? 300 : 900)) { await sleep(120); continue; }
+        let mv = L.move || s.best;
+        if (!mv) { const pc = s.pc.find(q => q.e && q.e.length && !q.n); if (pc) mv = [pc.i, pc.e[0]]; }
+        const at = mv ? grabPoint(s, mv[0]) : null;
+        if (!at) { await sleep(150); continue; }
+        await sleep(style === 'yavas' ? 700 : 300);
+        const g = await gesture(p, style, at, mv[1], {});
+        g.piece = mv[0]; g.lesson = L.key; g.guide = s.strips ? s.strips[1] : 0; run.gestures.push(g);
+        await sleep(220); await key(`Parmağı kaldırdım (${styleName(style)}, kendi seçtiğim parça, ${dirName(mv[1])}).`);
+        await sleep(570); continue;
+      }
+      if (L.tur === 'surukle' || L.tur === 'hata') {
+        const at = grabPoint(s, L.move[0], L.hand);
+        if (!at) { await sleep(150); continue; }
+        await sleep(style === 'yavas' ? 900 : 450);
+        const g = await gesture(p, style, at, L.move[1], {});
+        g.piece = L.move[0]; g.lesson = L.key; g.guide = s.strips ? s.strips[1] : 0; run.gestures.push(g);
+        await sleep(220); await key(`Parmağı kaldırdım (${styleName(style)}, işaretli parça, ${dirName(L.move[1])}).`);
+        await sleep(570);
+        continue;
+      }
+      if (L.tur === 'booster' && L.slot) { await sleep(600); await p.tap(L.slot[0], L.slot[1]); run.taps.push({ t: Date.now() - t0, why: 'yuva' }); await sleep(500); await key('Işıklı düğmeye dokundum.'); await sleep(400); continue; }
+      if ((L.tur === 'booster_hedef' || (L.tur === 'booster' && s.sel)) && L.hand) { await sleep(600); await p.tap(L.hand[0], L.hand[1]); run.taps.push({ t: Date.now() - t0, why: 'hedef' }); await sleep(600); await key('Elin gösterdiği yere dokundum.'); await sleep(1200); continue; }
+      // an explanation: its button if it has one, else a tap anywhere once it takes taps (or it goes on by itself)
+      if (L.button) { if (waited > 900) { await p.tap(L.button[0], L.button[1]); run.taps.push({ t: Date.now() - t0, why: 'düğme' }); await sleep(500); } else await sleep(150); continue; }
+      // PM_130: no button; a tap anywhere once the player has read it (the impatient: at once and again)
+      const read = style === 'sabirsiz' ? 300 : 1200;   // the plan's critique 7: read 1.2 s, the impatient at once
+      if (tappedStep !== sig && waited > read) {
+        tappedStep = sig; await p.tap(W / 2, H * .62); run.taps.push({ t: Date.now() - t0, why: 'açıklamayı geçmek için dokunuş' });
+        await sleep(450); continue;
+      }
+      if (waited > read + 1000 && tappedStep === sig) { tappedStep = ''; stepSince = Date.now() - read; }
+      await sleep(150); continue;
+    }
+    if (s.fx) { await sleep(200); continue; }
+    // free play: the careful player's move (a player who reads the board and the strips)
+    let move = s.best;
+    if (!move) { const pc = s.pc.find(q => q.e && q.e.length && !q.n); if (pc) move = [pc.i, pc.e[0]]; }
+    if (!move) { await sleep(200); continue; }
+    const at = grabPoint(s, move[0]);
+    if (!at) { await sleep(150); continue; }
+    await sleep(style === 'yavas' ? 700 : style === 'hizli' ? 250 : 420);
+    const before = p.state.moves;
+    const g = await gesture(p, style, at, move[1], {});
+    g.piece = move[0]; g.lesson = null; g.guide = s.strips ? s.strips[1] : 0; run.gestures.push(g);
+    if (run.gestures.filter(x => !x.lesson).length <= 2) { await sleep(220); await key(`Parmağı kaldırdım (${styleName(style)}, ${dirName(move[1])}).`); await sleep(280); }
+    else await sleep(500);
+    if (p.state.moves === before) { await sleep(300); }
+  }
+  if (!run.outcome) run.outcome = 'sure_doldu';
+  await p.cdp('Page.stopScreencast'); p.frameSink = null;
+  run.seconds = +((Date.now() - t0) / 1000).toFixed(1);
+  // the strips: for each gesture, when the first showed (after the finger went down) and when the last was gone
+  const evs = p.events;
+  for (const g of run.gestures) {
+    const born = evs.find(e => e.ev.startsWith('strip+') && e.t >= g.down - 5 && e.t <= g.up + 250);
+    const gone = evs.find(e => e.ev.startsWith('strip-') && e.t >= g.up - 5);
+    g.strip = !!born;
+    g.bornMs = born ? Math.round(born.t - g.down) : null;
+    g.afterMs = born && gone ? Math.round(gone.t - g.up) : null;
+    g.shownMs = born && gone ? Math.round(gone.t - born.t) : null;
+    // the strip's own: full after the release (ms), down to half (ms), white or red (the first strip released after the finger went up)
+    const hold = evs.find(e => e.ev.startsWith('strip-hold ') && e.t >= g.up - 5 && e.t <= g.up + 1500);
+    if (hold) { const [, full, half, kind] = hold.ev.split(' '); g.holdMs = +full; g.halfMs = +half; g.holdKind = kind; }
+  }
+  // the run's GIF (260 px, 8 fps), by the frames' own times
+  const gifDir = path.join(path.dirname(path.dirname(dir)), 'gif');
+  if (opt('gif', '1') !== '0' && ftimes.length > 2) {
+    fs.mkdirSync(gifDir, { recursive: true });
+    fs.writeFileSync(path.join(framesDir, 'times.json'), JSON.stringify(ftimes));
+    try { await run$('python', ['-I', path.join(ROOT, 'Tools/gif_encode.py'), framesDir, path.join(gifDir, `${lv}_${style}.gif`), opt('fps', '8'), opt('gifw', '260')]); run.gif = `gif/${lv}_${style}.gif`; } catch (e) { run.gif = 'hata: ' + e.message.slice(0, 80); }
+  }
+  run.frames = ftimes.length;
+  try { fs.rmSync(framesDir, { recursive: true, force: true }); } catch { }
+  fs.writeFileSync(path.join(dir, 'run.json'), JSON.stringify(run, null, 1));
+  fs.writeFileSync(path.join(dir, 'KARELER.md'), `# ${lv}. bölüm, ${styleName(style)}\n\n` + run.notes.map(n => `- ${n.k} (${n.t} sn): ${n.note}`).join('\n') + '\n');
+  await p.close();
+  return run;
+}
+const styleName = s => ({ hizli: 'hızlı fiske', duz: 'düz itiş', yavas: 'yavaş çekme', sabirsiz: 'sabırsız' })[s] || s;
+const dirName = d => ({ L: 'sola', R: 'sağa', U: 'yukarı', D: 'aşağı' })[d] || d;
+
+/* The blind watcher's set for a level: <= 18 frames over the four runs, renamed k01.., with what I did. */
+function summary(lv, runs, lvDir) {
+  const oz = path.join(lvDir, 'ozet');
+  fs.rmSync(oz, { recursive: true, force: true }); fs.mkdirSync(oz, { recursive: true });
+  const pick = [];
+  // a frame "while pushing" is real only with its own release right after it (tur1: with the old global hook the
+  // other run's pushes took frames of this page under that label)
+  const real = r => r.notes.filter((n, i) => {
+    if (n.noShot) return false;
+    if (!/itiyorum|basılı tutuyorum/.test(n.note)) return true;
+    const nx = r.notes[i + 1];
+    return !!nx && /kaldırdım/.test(nx.note) && nx.t - n.t < 2;
+  });
+  const main = runs.find(r => r.style === 'duz') || runs[0];
+  // (tur1, Codex 6: the cap cut the unaided practice off) the lesson's frames (<= 10), then the practice's first three
+  // and its last two (the win), then one frame from each other style (<= 3): <= 18
+  const mainNotes = real(main);
+  const firstFree = mainNotes.findIndex((n, i) => n.step == null && mainNotes.slice(0, i).some(m => m.step != null));
+  let lessonN = firstFree < 0 ? mainNotes : mainNotes.slice(0, firstFree);
+  let practiceN = firstFree < 0 ? [] : mainNotes.slice(firstFree);
+  if (practiceN.length > 5) practiceN = [...practiceN.slice(0, 3), ...practiceN.slice(-2)];
+  const others = [];
+  for (const r of runs) {
+    if (r === main) continue;
+    const firstRelease = real(r).find(n => /kaldırdım|basılı|dokundum/.test(n.note));
+    if (firstRelease) others.push({ style: r.style, ...firstRelease });
+  }
+  if (firstFree < 0 && lessonN.length > 15) lessonN = [...lessonN.slice(0, 12), ...lessonN.slice(-3)];
+  else if (firstFree >= 0 && lessonN.length > 10) lessonN = lessonN.slice(0, 10);
+  for (const n of [...lessonN, ...practiceN]) pick.push({ style: main.style, ...n });
+  pick.push(...others.slice(0, 3));
+  const chosen = pick.slice(0, 18);
+  const lines = [`# ${lv}. bölüm: kareler (ne yaptığım)`, ''];
+  chosen.forEach((c, i) => {
+    const name = `k${String(i + 1).padStart(2, '0')}.jpg`;
+    fs.copyFileSync(path.join(lvDir, c.style, c.k), path.join(oz, name));
+    lines.push(`- ${name}: [${styleName(c.style)} oynayışı, ${c.t} sn] ${c.note}`);
+  });
+  fs.writeFileSync(path.join(oz, 'KARELER.md'), lines.join('\n') + '\n');
+}
+
+function table(all) {
+  const L = ['# Yeni oyuncu testi: ölçümler', '', `Build: ${opt('site', opt('local', 'Builds/publish/br'))} ${opt('path', '')} · ${new Date().toISOString().slice(0, 16)} · 390×844, 3x, dokunmatik, iPhone ajanı`, '',
+    '| Bölüm | Tarz | Sonuç | Gösterme sn | Bölüm sn | Ders adımı | Erken geçen | Tekrar dene | Hareket | Şerit çıkan | Şerit HİÇ çıkmayan | Şerit doğuş ms (ort.) | Bırakınca kalma ms (ort. / en az) | Bırakınca tam opak ms (en az) | En uzun hareket sn | Hata |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
+  for (const r of all) {
+    const g = r.gestures.filter(x => !x.guide);
+    const shown = g.filter(x => x.strip);
+    const avg = a => a.length ? Math.round(a.reduce((s, v) => s + v, 0) / a.length) : '–';
+    const after = shown.filter(x => x.afterMs != null).map(x => x.afterMs);
+    L.push(`| ${r.lv} | ${styleName(r.style)} | ${r.outcome} | ${r.showSec ?? '–'} | ${r.levelSec ?? r.seconds} | ${r.steps.length} | ${r.earlyAdvance ?? 0} | ${r.rewinds ?? 0} | ${r.gestures.length} | ${shown.length}/${g.length} | ${g.length - shown.length} (%${g.length ? Math.round(100 * (g.length - shown.length) / g.length) : 0}) | ${avg(shown.map(x => x.bornMs))} | ${avg(after)} / ${after.length ? Math.min(...after) : '–'} | ${(h => h.length ? Math.min(...h) : '–')(g.filter(x => x.holdMs != null).map(x => x.holdMs))} | ${r.gestures.length ? (Math.max(...r.gestures.map(x => x.up - x.down)) / 1000).toFixed(1) : '–'} | ${r.exceptions.length} |`);
+  }
+  L.push('', '"Şerit çıkan": önceden çizili şerit olmayan hareketlerde, parmak inip kalktıktan 250 ms sonrasına kadar ekranda bir şerit (opaklık > %2) çizildi mi. Çizilmesi gözle görüldüğü anlamına gelmez (kısa, soluk olabilir); "HİÇ çıkmayan" o hareketlerde hiç şerit yok demek.',
+    'Kalma: parmak kalktıktan ekrandaki son şerit kaybolana kadar; sıradaki hareket 1 sn içinde başlarsa onun şeridiyle birleşir (üst sınır, şeridin kendi süresi değil).',
+    'Gösterme: bölüm açılışından uygulamanın başına (karartma kalktı); bölüm: açılıştan kazanmaya, oyuncunun okuma beklemeleri dahil. Erken geçen: 0,6 sn dolmadan bir dokunuşla geçen açıklama adımı (0 olmalı). Tekrar dene: uygulamada kaybedip başa dönme. En uzun hareket: parmak inişinden kalkışına (yavaş çekme ~1,3 sn; 3 sn üstü takılma).', '');
+  L.push('## Ders adımları ve yazılar', '');
+  for (const r of all) if (r.style === 'duz' && r.steps.length) {
+    L.push(`**${r.lv}. bölüm:**`);
+    for (const s of r.steps) L.push(`- ${s.t} sn · ${s.tur}${s.button ? ' (düğmeli)' : ''}${s.tap ? ' (dokun, ' + s.gate + ' sn sınır)' : ''}${s.scene ? ' · sahne ' + s.scene : ''}: "${s.text}"`);
+    L.push('');
+  }
+  L.push('## Kazanma ekranı (Jigo\'nun sözü)', '');
+  for (const r of all) if (r.style === 'duz') L.push(`- ${r.lv}. bölüm: ${r.win ? (r.win.say ? `"${r.win.say}" (kural ${r.win.rule})` : 'balon yok') : r.outcome}`);
+  return L.join('\n') + '\n';
+}
+
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true });
+  // --tablo: no play; olcum.md/json again from the run.json files already in <out>
+  if (args.includes('--tablo')) {
+    const all = [];
+    for (const d of fs.readdirSync(OUT)) if (/^\d+$/.test(d))
+      for (const style of STYLES) { const f = path.join(OUT, d, style, 'run.json'); if (fs.existsSync(f)) all.push(JSON.parse(fs.readFileSync(f, 'utf8'))); }
+    all.sort((a, b) => a.lv - b.lv || STYLES.indexOf(a.style) - STYLES.indexOf(b.style));
+    fs.writeFileSync(path.join(OUT, 'olcum.md'), table(all));
+    fs.writeFileSync(path.join(OUT, 'olcum.json'), JSON.stringify(all.map(r => ({ ...r, notes: undefined })), null, 1));
+    // and the blind watcher's frames again (the same pick from the same runs)
+    for (const lv of [...new Set(all.map(r => r.lv))]) summary(lv, all.filter(r => r.lv === lv), path.join(OUT, String(lv)));
+    console.log(`[yeni] tablo: ${all.length} koşu -> ${path.relative(ROOT, OUT)}`);
+    return;
+  }
+  const site = path.resolve(ROOT, opt('site', opt('local', 'Builds/publish/br')));
+  const server = await serve(site);
+  const base = `http://127.0.0.1:${server.address().port}/${opt('path', '')}`;
+  // --paralel N: the levels split over N headless Chromes (ports PORT, PORT+1 …), each playing its own in turn
+  const groups = Array.from({ length: Math.max(1, Math.min(+opt('paralel', 1), LEVELS.length)) }, () => []);
+  LEVELS.forEach((lv, i) => groups[i % groups.length].push(lv));
+  const all = [];
+  try {
+    await Promise.all(groups.map(async (lvs, gi) => {
+      const ch = await openChrome(PORT + gi);
+      try {
+        for (const lv of lvs) {
+          const lvDir = path.join(OUT, String(lv)); const runs = [];
+          for (const style of STYLES) {
+            const r = await playRun(base, lv, style, path.join(lvDir, style), ch.port);
+            runs.push(r); all.push(r);
+            const g = r.gestures.filter(x => !x.guide);
+            console.log(`[yeni] ${lv} ${style}: ${r.outcome} ${r.seconds} sn, ${r.steps.length} adım, ${r.gestures.length} hareket, şerit ${g.filter(x => x.strip).length}/${g.length}${r.exceptions.length ? ', HATA ' + r.exceptions.length : ''}`);
+          }
+          summary(lv, runs, lvDir);
+        }
+      } finally { await ch.close(); }
+    }));
+  } finally {
+    // --ekle: the other levels already in <out> (their run.json files) join the table, so a rerun of some levels keeps one olcum
+    if (args.includes('--ekle'))
+      for (const d of fs.readdirSync(OUT)) {
+        if (!/^\d+$/.test(d) || LEVELS.map(String).includes(d)) continue;
+        for (const style of STYLES) {
+          const f = path.join(OUT, d, style, 'run.json');
+          if (fs.existsSync(f)) all.push(JSON.parse(fs.readFileSync(f, 'utf8')));
+        }
+      }
+    all.sort((a, b) => a.lv - b.lv || STYLES.indexOf(a.style) - STYLES.indexOf(b.style));
+    fs.writeFileSync(path.join(OUT, 'olcum.md'), table(all));
+    fs.writeFileSync(path.join(OUT, 'olcum.json'), JSON.stringify(all.map(r => ({ ...r, notes: undefined })), null, 1));
+    server.close();
+  }
+  console.log(`[yeni] ${all.length} koşu -> ${path.relative(ROOT, OUT)}`);
+})().catch(e => { console.error('[yeni] HATA', e); process.exit(1); });

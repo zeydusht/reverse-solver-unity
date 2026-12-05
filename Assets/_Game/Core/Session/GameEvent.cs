@@ -62,7 +62,8 @@ namespace ReverseSolver.Core
         JointsReshuffled,
         BoosterUsed,     // Booster
         Finished,        // Outcome
-        Continued        // revived after a time or bomb loss
+        Continued,       // revived after a time or bomb loss
+        Rewound          // PM_130: a lesson's practice went back to its start (GameSession.Rewind)
     }
 
     /* One thing that happened in a session. Presentation listens to these; the

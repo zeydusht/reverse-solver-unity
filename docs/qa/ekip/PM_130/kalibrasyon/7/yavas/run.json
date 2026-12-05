@@ -1,0 +1,576 @@
+{
+ "lv": 7,
+ "style": "yavas",
+ "steps": [
+  {
+   "t": 1.32,
+   "at": 0,
+   "of": 4,
+   "tur": "goster",
+   "key": "chain_intro",
+   "text": "Bu ikisi **ZİNCİRLİ**. Birlikte hareket ederler.",
+   "button": true,
+   "tap": null,
+   "part": null
+  },
+  {
+   "t": 2.95,
+   "at": 1,
+   "of": 4,
+   "tur": "hata",
+   "key": "chain_try",
+   "text": "Bunu kaydırmayı dene.",
+   "button": false,
+   "tap": null,
+   "part": null
+  },
+  {
+   "t": 6.93,
+   "at": 2,
+   "of": 4,
+   "tur": "surukle",
+   "key": "chain_open",
+   "text": "Çıkamadı! Önce alttakinin **YOLUNU AÇ**.",
+   "button": false,
+   "tap": null,
+   "part": null
+  },
+  {
+   "t": 10.89,
+   "at": 3,
+   "of": 4,
+   "tur": "surukle",
+   "key": "chain_go",
+   "text": "Şimdi ikisi **BİRLİKTE** çıkar!",
+   "button": false,
+   "tap": null,
+   "part": null
+  }
+ ],
+ "gestures": [
+  {
+   "style": "yavas",
+   "dir": "R",
+   "down": 1796438643436.093,
+   "touchAt": 2,
+   "hold": 1796438644242,
+   "up": 1796438644784.402,
+   "ms": 1348,
+   "piece": 0,
+   "lesson": "chain_try",
+   "guide": 0,
+   "strip": true,
+   "bornMs": 199,
+   "afterMs": 462,
+   "shownMs": 1611
+  },
+  {
+   "style": "yavas",
+   "dir": "D",
+   "down": 1796438647384.034,
+   "touchAt": 4,
+   "hold": 1796438648199,
+   "up": 1796438648731.101,
+   "ms": 1347,
+   "piece": 14,
+   "lesson": "chain_open",
+   "guide": 0,
+   "strip": false,
+   "bornMs": null,
+   "afterMs": null,
+   "shownMs": null
+  },
+  {
+   "style": "yavas",
+   "dir": "R",
+   "down": 1796438651331.829,
+   "touchAt": 6,
+   "hold": 1796438652155,
+   "up": 1796438652698.59,
+   "ms": 1367,
+   "piece": 0,
+   "lesson": "chain_go",
+   "guide": 1,
+   "strip": true,
+   "bornMs": 195,
+   "afterMs": 161,
+   "shownMs": 1333
+  },
+  {
+   "style": "yavas",
+   "dir": "L",
+   "down": 1796438654381.038,
+   "touchAt": 8,
+   "hold": 1796438655195,
+   "up": 1796438655744.838,
+   "ms": 1364,
+   "piece": 1,
+   "lesson": null,
+   "guide": 0,
+   "strip": false,
+   "bornMs": null,
+   "afterMs": null,
+   "shownMs": null
+  },
+  {
+   "style": "yavas",
+   "dir": "U",
+   "down": 1796438657227.798,
+   "touchAt": 10,
+   "hold": 1796438658020,
+   "up": 1796438658627.529,
+   "ms": 1400,
+   "piece": 4,
+   "lesson": null,
+   "guide": 0,
+   "strip": false,
+   "bornMs": null,
+   "afterMs": null,
+   "shownMs": null
+  },
+  {
+   "style": "yavas",
+   "dir": "R",
+   "down": 1796438660127.341,
+   "touchAt": 12,
+   "hold": 1796438660938,
+   "up": 1796438661511.982,
+   "ms": 1385,
+   "piece": 3,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 180,
+   "afterMs": 162,
+   "shownMs": 1366
+  },
+  {
+   "style": "yavas",
+   "dir": "U",
+   "down": 1796438662761.447,
+   "touchAt": 14,
+   "hold": 1796438663583,
+   "up": 1796438664191.891,
+   "ms": 1430,
+   "piece": 2,
+   "lesson": null,
+   "guide": 0,
+   "strip": false,
+   "bornMs": null,
+   "afterMs": null,
+   "shownMs": null
+  },
+  {
+   "style": "yavas",
+   "dir": "R",
+   "down": 1796438665423.912,
+   "touchAt": 16,
+   "hold": 1796438666246,
+   "up": 1796438666772.901,
+   "ms": 1349,
+   "piece": 8,
+   "lesson": null,
+   "guide": 0,
+   "strip": false,
+   "bornMs": null,
+   "afterMs": null,
+   "shownMs": null
+  },
+  {
+   "style": "yavas",
+   "dir": "U",
+   "down": 1796438668024.386,
+   "touchAt": 18,
+   "hold": 1796438668830,
+   "up": 1796438669354.708,
+   "ms": 1330,
+   "piece": 7,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 179,
+   "afterMs": 164,
+   "shownMs": 1315
+  },
+  {
+   "style": "yavas",
+   "dir": "R",
+   "down": 1796438670589.972,
+   "touchAt": 20,
+   "hold": 1796438671413,
+   "up": 1796438671954.07,
+   "ms": 1364,
+   "piece": 11,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 197,
+   "afterMs": 163,
+   "shownMs": 1331
+  },
+  {
+   "style": "yavas",
+   "dir": "L",
+   "down": 1796438673204.717,
+   "touchAt": 22,
+   "hold": 1796438674009,
+   "up": 1796438674536.577,
+   "ms": 1332,
+   "piece": 12,
+   "lesson": null,
+   "guide": 0,
+   "strip": false,
+   "bornMs": null,
+   "afterMs": null,
+   "shownMs": null
+  },
+  {
+   "style": "yavas",
+   "dir": "D",
+   "down": 1796438675786.348,
+   "touchAt": 24,
+   "hold": 1796438676594,
+   "up": 1796438677100.948,
+   "ms": 1315,
+   "piece": 13,
+   "lesson": null,
+   "guide": 0,
+   "strip": false,
+   "bornMs": null,
+   "afterMs": null,
+   "shownMs": null
+  },
+  {
+   "style": "yavas",
+   "dir": "D",
+   "down": 1796438678351.269,
+   "touchAt": 26,
+   "hold": 1796438679158,
+   "up": 1796438679683.575,
+   "ms": 1332,
+   "piece": 9,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 181,
+   "afterMs": 164,
+   "shownMs": 1315
+  },
+  {
+   "style": "yavas",
+   "dir": "L",
+   "down": 1796438680933.492,
+   "touchAt": 28,
+   "hold": 1796438681738,
+   "up": 1796438682249.812,
+   "ms": 1316,
+   "piece": 5,
+   "lesson": null,
+   "guide": 0,
+   "strip": false,
+   "bornMs": null,
+   "afterMs": null,
+   "shownMs": null
+  },
+  {
+   "style": "yavas",
+   "dir": "U",
+   "down": 1796438683499.806,
+   "touchAt": 30,
+   "hold": 1796438684322,
+   "up": 1796438684847.594,
+   "ms": 1348,
+   "piece": 6,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 196,
+   "afterMs": 164,
+   "shownMs": 1316
+  },
+  {
+   "style": "yavas",
+   "dir": "U",
+   "down": 1796438686131.327,
+   "touchAt": 32,
+   "hold": 1796438686947,
+   "up": 1796438687529.06,
+   "ms": 1398,
+   "piece": 10,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 197,
+   "afterMs": 164,
+   "shownMs": 1365
+  }
+ ],
+ "taps": [
+  {
+   "t": 2450,
+   "why": "düğme"
+  }
+ ],
+ "outcome": "kazandi",
+ "notes": [
+  {
+   "k": "k01.jpg",
+   "t": 0.3,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": "chain_intro"
+  },
+  {
+   "k": "k02.jpg",
+   "t": 1.3,
+   "note": "Bölüm açıldı; bekledim.",
+   "step": "chain_intro"
+  },
+  {
+   "k": "k03.jpg",
+   "t": 2.1,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": "chain_intro"
+  },
+  {
+   "k": "k04.jpg",
+   "t": 3.7,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": "chain_try"
+  },
+  {
+   "k": "k05.jpg",
+   "t": 4.2,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": "chain_try"
+  },
+  {
+   "k": "k06.jpg",
+   "t": 5.6,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": "chain_try"
+  },
+  {
+   "k": "k07.jpg",
+   "t": 6.2,
+   "note": "Parmağı kaldırdım (yavaş çekme, işaretli parça, sağa).",
+   "step": "chain_open"
+  },
+  {
+   "k": "k08.jpg",
+   "t": 7.2,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": "chain_open"
+  },
+  {
+   "k": "k09.jpg",
+   "t": 7.7,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": "chain_open"
+  },
+  {
+   "k": "k10.jpg",
+   "t": 9.5,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": "chain_open"
+  },
+  {
+   "k": "k11.jpg",
+   "t": 10,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": "chain_open"
+  },
+  {
+   "k": "k12.jpg",
+   "t": 10.2,
+   "note": "Parmağı kaldırdım (yavaş çekme, işaretli parça, aşağı).",
+   "step": "chain_open"
+  },
+  {
+   "k": "k13.jpg",
+   "t": 11.7,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": "chain_go"
+  },
+  {
+   "k": "k14.jpg",
+   "t": 12.8,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": "chain_go"
+  },
+  {
+   "k": "k15.jpg",
+   "t": 13.5,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": "chain_go"
+  },
+  {
+   "k": "k16.jpg",
+   "t": 14.2,
+   "note": "Parmağı kaldırdım (yavaş çekme, işaretli parça, sağa).",
+   "step": "chain_go"
+  },
+  {
+   "k": "k17.jpg",
+   "t": 15.4,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k18.jpg",
+   "t": 16.5,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k19.jpg",
+   "t": 17.2,
+   "note": "Parmağı kaldırdım (yavaş çekme, sola).",
+   "step": null
+  },
+  {
+   "k": "k20.jpg",
+   "t": 18.2,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k21.jpg",
+   "t": 19.4,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k22.jpg",
+   "t": 20.1,
+   "note": "Parmağı kaldırdım (yavaş çekme, yukarı).",
+   "step": null
+  },
+  {
+   "k": "k23.jpg",
+   "t": 20.8,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k24.jpg",
+   "t": 22.3,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k25.jpg",
+   "t": 23.4,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k26.jpg",
+   "t": 25,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k27.jpg",
+   "t": 26,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k28.jpg",
+   "t": 27.6,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k29.jpg",
+   "t": 28.6,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k30.jpg",
+   "t": 30.2,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k31.jpg",
+   "t": 31.2,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k32.jpg",
+   "t": 32.8,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k33.jpg",
+   "t": 33.7,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k34.jpg",
+   "t": 35.4,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k35.jpg",
+   "t": 36.3,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k36.jpg",
+   "t": 37.9,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k37.jpg",
+   "t": 38.9,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k38.jpg",
+   "t": 40.5,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k39.jpg",
+   "t": 41.4,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k40.jpg",
+   "t": 43.1,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k41.jpg",
+   "t": 45.7,
+   "note": "Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.",
+   "step": null
+  },
+  {
+   "k": "k42.jpg",
+   "t": 51.6,
+   "note": "Bölüm bitti; ekrana baktım.",
+   "step": null
+  }
+ ],
+ "seconds": 53.4,
+ "exceptions": [],
+ "win": {
+  "say": "Ustalaşıyorsun!",
+  "rule": 5
+ },
+ "frames": 2849
+}

@@ -41,16 +41,7 @@ namespace ReverseSolver.Presentation
             P21WinView.DoubleOffer = OfferDoubleGold81;      // PM_81 R2
             P21WinView.Unlock126 = _slSet && !StartCards126 ? NextUnlock126() : null;   // PM_126 §7 (the &kazan=1 preview too)
             P21WinView.DoubleWatch = WatchDoubleGold81;
-            // PM_127 §3.7: Jigo's line, from how this level was played
-            P21WinView.SayRule127 = 0;
-            if (JigoSay127.On && P21WinArt)
-            {
-                var lv = _session.Level;
-                bool lesson = Guide82Level || lv.Lesson != null || lv.BoosterIntro != null || lv.Tutorial > 0 || lv.Role == "lesson" || lv.Role == "guide";
-                int rule = JigoSay127.Rule(lesson, lv.Hard, _session.Attempt, _session.Jams, _session.TimeLeft, lv.TimerSeconds, _session.Continues);
-                P21WinView.SayRule127 = rule;
-                P21WinView.SayPool127 = rule == 5 ? JigoSay127.PickPool(Random.value) : 0;
-            }
+            Jigo130(preview);   // PM_130 §3: Jigo's line only when a rule holds
             // PM_96 §4-5: the fanfare starts with the screen, on its second frame (the level's music cut in .15 s, the
             // lobby's back after it); the screen's events follow its beats
             P21WinView.PlayFanfare = true;

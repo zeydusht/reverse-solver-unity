@@ -1,0 +1,9 @@
+# PM_130: the tester's raw frames stay local (each run's ozet/ keeps the blind viewer's set; elestiri/ copies them)
+**/hizli/*.jpg
+**/duz/*.jpg
+**/yavas/*.jpg
+**/sabirsiz/*.jpg
+**/elestiri/*.jpg
+**/frames/
+# the tester's GIFs per style (~19 MB each, ~760 MB a round); the lesson GIFs for the PM are in docs/art/pmN/
+**/gif/

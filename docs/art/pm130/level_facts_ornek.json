@@ -1,0 +1,96 @@
+{
+ "format": 1,
+ "generated": "2026-12-05T09:01:14.301Z",
+ "source": "plays (publishable key, 36 rows; excluded_* lists not applied)",
+ "min_players": 30,
+ "levels": {
+  "L126C": {
+   "v": 1,
+   "players": 1,
+   "first": 1,
+   "first_win": 1,
+   "p10": 12,
+   "p50": 12
+  },
+  "S41": {
+   "v": 1,
+   "players": 1,
+   "first": 1,
+   "first_win": 0,
+   "p10": 7,
+   "p50": 7
+  },
+  "S42": {
+   "v": 2,
+   "players": 1,
+   "first": 1,
+   "first_win": 1,
+   "p10": 7,
+   "p50": 7
+  },
+  "S43": {
+   "v": 2,
+   "players": 1,
+   "first": 1,
+   "first_win": 1,
+   "p10": -1,
+   "p50": -1
+  },
+  "SL004": {
+   "v": 1,
+   "players": 1,
+   "first": 1,
+   "first_win": 0,
+   "p10": 10,
+   "p50": 10
+  },
+  "SL005": {
+   "v": 1,
+   "players": 1,
+   "first": 1,
+   "first_win": 0,
+   "p10": 19,
+   "p50": 19
+  },
+  "SL006": {
+   "v": 1,
+   "players": 1,
+   "first": 1,
+   "first_win": 1,
+   "p10": 8,
+   "p50": 8
+  },
+  "SL008": {
+   "v": 1,
+   "players": 1,
+   "first": 1,
+   "first_win": 0,
+   "p10": 47,
+   "p50": 47
+  },
+  "SL009": {
+   "v": 1,
+   "players": 1,
+   "first": 1,
+   "first_win": 0,
+   "p10": 43,
+   "p50": 43
+  },
+  "SL010": {
+   "v": 1,
+   "players": 1,
+   "first": 1,
+   "first_win": 0,
+   "p10": -1,
+   "p50": -1
+  },
+  "Z24": {
+   "v": 4,
+   "players": 1,
+   "first": 1,
+   "first_win": 0,
+   "p10": -1,
+   "p50": -1
+  }
+ }
+}

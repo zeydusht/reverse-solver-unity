@@ -1,6 +1,6 @@
 # Reverse Solver — BACKLOG
 
-Son güncelleme: 4 Aralık 2026 (Claude Code, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
+Son güncelleme: 5 Aralık 2026 (Claude Code, PM_130; önceki: PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
 
 Kurallar:
 - PM yalnız "PM" bölümünü, Claude Code yalnız "Mühendislik" bölümünü günceller.
@@ -48,6 +48,8 @@ Kurallar:
 | Playtest daveti: her davetli 1–2 kişiye iletsin mi, ek bir grup var mı? (cevap bekliyor) | Playtest'ten önce | 1 dk |
 | 4G kontrolü | Playtest'ten önce | 10 dk |
 | PM_107: telefonda dinle: 18. bölümde saat + kayma (tik-tak duyuluyor mu), 31. bölümde zincir, menüden Oyna'da dalış sesi; menüde yeni alt çubuk, altın ve koleksiyon | Boş vaktinde | ~10 dk |
+| PM_130: telefonda 9 ders linkini oyna (`magaza/?lang=tr&icerik=gomulu&lv=3|6|7|11|13|18|21|25|2`) ve PM'in 21 sorusuna bak (`docs/art/pm130/RAPOR.md` §4) | Boş vaktinde | ~20 dk |
+| PM_130: `docs/sql/022_v_level_facts.sql` için "çalıştır" (Jigo'nun gerçek veri kuralları bunu bekliyor) | Karar verince | 1 dk |
 | PM_116: renk önizlemesini izle (`docs/art/pm116/renk_yan_yana.mp4`, şimdiki \| canlı \| yavaş) ve `oyun_ici_karsilastirma.png`; birini seç (PM_115 düzeltmeleriyle birlikte yayınlanır) | Boş vaktinde | ~5 dk |
 
 ## PM
@@ -64,6 +66,9 @@ Kurallar:
 
 | İş | Durum | Tahmini süre |
 |---|---|---|
+| PM_130 kalan: 18'de donma bittiği an bir itiş yutuluyor (testçi 13 hareket, 12 çıkış) | 🔜 | ~1 sa |
+| PM_130 kalan: duvar dersi 1. adımda el duvarı %11,3 örtüyor (sınır %10); el booster çubuğunda (21), "Harika!" kenarda kırpık | 🔜 | ~1 sa |
+| PM_130 kalan (ekip aracı): kör izleyici seti uygulamanın ortasını atlıyor; her hedef değişimini alsın | 🔜 | ~30 dk |
 | Codex yorumları kontrol + commit (e640763; kod aynı, yalnızca yorum + yeni testler) | ✅ | |
 | SET40 v3: 12 yeni bölüm + v2 havuzu yeni eğriye dizildi (574a9ce) | ✅ | |
 | Tutorial eli (1–2), tanıtım kartında N, zor bölüm uyarısı, metinler Texts.cs | ✅ kod, build bekliyor | |
@@ -171,6 +176,7 @@ Koridor zafer geçişi V2 süreklilik düzeltmesi (2026-10-30): dış cephe kald
 | Tüm A/B seçimlerini tek yerde göster (`docs/art/SECIM.html`) | ✅ | |
 
 ## Bitenler (son 3 gün)
+- ✅ PM_130 (PM_128 + PM_129): kalite ekibi (Codex eleştirmen, yeni oyuncu testçisi 4 tarz, kör izleyici; kalibrasyon 3/3) + Bölüm B ekip akışıyla 2 turda (8 ders tahtası yeni, dokunarak geçme, uygulama/geri sarma, şerit güçlü uç, Jigo 6 kural, kazanma ekranı); kör izleyici 9/10 ders geçti; `magaza/` güncel; rapor `docs/art/pm130/RAPOR.md`; açık: değnek dersi, şeridin anlamı, ders süreleri, 18'de yutulan itiş — 5 Aralık
 - ✅ PM_115 + PM_116 p23'te (pm108-onizleme → pm83), canlı verify 4/4 — 28 Kasım
 - ✅ PM_117A gen1 önizlemesi `gen1/?set=gen1&c=gen1`, canlı verify 4/4 (dal pm117a) — 28 Kasım
 - ✅ PM_118 ad_offer + ad_paid + reklam satırlarında bölüm, canlı yazma 4/4 201 (dal olcum-oyuncu, push yok; iPhone doğrulaması açık) — 28 Kasım

@@ -1,0 +1,287 @@
+{
+ "lv": 1,
+ "style": "hizli",
+ "steps": [
+  {
+   "t": 1.32,
+   "tur": "rehber",
+   "key": "intro",
+   "text": ""
+  },
+  {
+   "t": 3.06,
+   "tur": "rehber",
+   "key": "guide-6-D",
+   "text": ""
+  },
+  {
+   "t": 5.63,
+   "tur": "rehber",
+   "key": "guide-8-R",
+   "text": ""
+  },
+  {
+   "t": 9.51,
+   "tur": "rehber",
+   "key": "guide-8-D",
+   "text": ""
+  }
+ ],
+ "gestures": [
+  {
+   "style": "hizli",
+   "dir": "D",
+   "down": 1796457962549.081,
+   "touchAt": 2,
+   "up": 1796457962617.475,
+   "ms": 68,
+   "piece": 6,
+   "lesson": "guide-6-D",
+   "guide": 1,
+   "strip": true,
+   "bornMs": 36,
+   "afterMs": 578,
+   "shownMs": 611
+  },
+  {
+   "style": "hizli",
+   "dir": "R",
+   "down": 1796457965081.181,
+   "touchAt": 4,
+   "up": 1796457965148.196,
+   "ms": 67,
+   "piece": 8,
+   "lesson": "guide-8-R",
+   "guide": 1,
+   "strip": true,
+   "bornMs": 34,
+   "afterMs": 130,
+   "shownMs": 163
+  },
+  {
+   "style": "hizli",
+   "dir": "D",
+   "down": 1796457968979.07,
+   "touchAt": 6,
+   "up": 1796457969046.589,
+   "ms": 68,
+   "piece": 8,
+   "lesson": "guide-8-D",
+   "guide": 1,
+   "strip": true,
+   "bornMs": 33,
+   "afterMs": 479,
+   "shownMs": 514
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796457970578.129,
+   "touchAt": 8,
+   "up": 1796457970645.782,
+   "ms": 68,
+   "piece": 0,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 32,
+   "afterMs": 480,
+   "shownMs": 515
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796457971561.985,
+   "touchAt": 10,
+   "up": 1796457971628.002,
+   "ms": 66,
+   "piece": 1,
+   "lesson": null,
+   "guide": 1,
+   "strip": true,
+   "bornMs": 1,
+   "afterMs": 480,
+   "shownMs": 545
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796457972544.993,
+   "touchAt": 12,
+   "up": 1796457972611.434,
+   "ms": 66,
+   "piece": 2,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 31,
+   "afterMs": 480,
+   "shownMs": 515
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796457973393.569,
+   "touchAt": 14,
+   "up": 1796457973460.551,
+   "ms": 67,
+   "piece": 3,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 32,
+   "afterMs": 480,
+   "shownMs": 515
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796457974260.047,
+   "touchAt": 16,
+   "up": 1796457974326.588,
+   "ms": 67,
+   "piece": 4,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 32,
+   "afterMs": 480,
+   "shownMs": 515
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796457975109.32,
+   "touchAt": 18,
+   "up": 1796457975176.153,
+   "ms": 67,
+   "piece": 5,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 32,
+   "afterMs": 480,
+   "shownMs": 515
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796457975959.698,
+   "touchAt": 20,
+   "up": 1796457976025.752,
+   "ms": 66,
+   "piece": 7,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 34,
+   "afterMs": 480,
+   "shownMs": 513
+  }
+ ],
+ "taps": [
+  {
+   "t": 2855,
+   "why": "açıklamayı geçmek için dokunuş"
+  }
+ ],
+ "outcome": "kazandi",
+ "notes": [
+  {
+   "k": "k01.jpg",
+   "t": 1.3,
+   "note": "Bölüm açıldı; bekledim.",
+   "step": null
+  },
+  {
+   "k": "k02.jpg",
+   "t": 2.1,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": null
+  },
+  {
+   "k": "k03.jpg",
+   "t": 3.8,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": null
+  },
+  {
+   "k": "k04.jpg",
+   "t": 4.7,
+   "note": "Parmağı kaldırdım (hızlı fiske, işaretli parça, aşağı).",
+   "step": null
+  },
+  {
+   "k": "k05.jpg",
+   "t": 6.4,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": null
+  },
+  {
+   "k": "k06.jpg",
+   "t": 7.2,
+   "note": "Parmağı kaldırdım (hızlı fiske, işaretli parça, sağa).",
+   "step": null
+  },
+  {
+   "k": "k07.jpg",
+   "t": 10.3,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": null
+  },
+  {
+   "k": "k08.jpg",
+   "t": 11.2,
+   "note": "Parmağı kaldırdım (hızlı fiske, işaretli parça, aşağı).",
+   "step": null
+  },
+  {
+   "k": "k09.jpg",
+   "t": 12.8,
+   "note": "Parmağı kaldırdım (hızlı fiske, yukarı).",
+   "step": null
+  },
+  {
+   "k": "k10.jpg",
+   "t": 13.8,
+   "note": "Parmağı kaldırdım (hızlı fiske, yukarı).",
+   "step": null
+  },
+  {
+   "k": "k11.jpg",
+   "t": 22.3,
+   "note": "Bölüm bitti; ekrana baktım.",
+   "step": null
+  }
+ ],
+ "seconds": 24.1,
+ "exceptions": [],
+ "earlyAdvance": 0,
+ "rewinds": 0,
+ "showSec": null,
+ "levelSec": 20,
+ "win": {
+  "say": "",
+  "rule": 0,
+  "bar": [
+   75,
+   596,
+   240,
+   52
+  ],
+  "next": [
+   59,
+   662,
+   272,
+   76
+  ],
+  "menu": [
+   97,
+   748,
+   196,
+   60
+  ]
+ },
+ "gif": "gif/1_hizli.gif",
+ "frames": 1366
+}

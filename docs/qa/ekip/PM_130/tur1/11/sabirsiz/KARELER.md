@@ -1,0 +1,22 @@
+# 11. bölüm, sabırsız
+
+- k01.jpg (2.1 sn): Parçayı itiyorum.
+- k02.jpg (0.1 sn): Parçayı itiyorum.
+- k03.jpg (1.3 sn): Bölüm açıldı; bekledim.
+- k04.jpg (2 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k05.jpg (2.7 sn): Parçayı itiyorum.
+- k06.jpg (3.7 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k07.jpg (4.9 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k08.jpg (5.2 sn): Parçayı itiyorum.
+- k09.jpg (5.8 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sola).
+- k10.jpg (7 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k11.jpg (7.7 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k12.jpg (7.8 sn): Parçayı itiyorum.
+- k13.jpg (8.7 sn): Parmağı kaldırdım (sabırsız, işaretli parça, aşağı).
+- k14.jpg (10.4 sn): Parçayı itiyorum.
+- k15.jpg (10.5 sn): Ekran değişti; bir an bekleyip baktım.
+- k16.jpg (11.4 sn): Parmağı kaldırdım (sabırsız, sağa).
+- k17.jpg (12.6 sn): Parmağı kaldırdım (sabırsız, aşağı).
+- k18.jpg (13 sn): Parçayı itiyorum.
+- k19.jpg (15.5 sn): Parçayı itiyorum.
+- k20.jpg (39 sn): Bölüm bitti; ekrana baktım.

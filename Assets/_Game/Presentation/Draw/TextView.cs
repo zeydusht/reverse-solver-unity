@@ -169,6 +169,8 @@ namespace ReverseSolver.Presentation
 
         /* Width of the laid-out text in points. */
         public float Width => _t.GetPreferredValues().x;
+        /* Height of the laid-out text in points (PM_130: the two-line balloon). */
+        public float Height => _t.GetPreferredValues().y;
 
         /* Fit profile names without wrapping, then shorten at the minimum size. */
         public TextView FitWidth(float widthPt, float minSizePt)

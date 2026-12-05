@@ -51,6 +51,17 @@ namespace ReverseSolver.Core
         /// </remarks>
         public Board Clone() => new Board(this);
 
+        /* PM_130 §2.1: back to an earlier copy of the same level, in place (the session's rewind keeps its Board). */
+        internal void CopyFrom(Board other)
+        {
+            if (other.Level != Level) throw new System.ArgumentException("another level's board");
+            System.Array.Copy(other._present, _present, _present.Length);
+            System.Array.Copy(other._owner, _owner, _owner.Length);
+            System.Array.Copy(other._v, _v, _v.Length);
+            System.Array.Copy(other._h, _h, _h.Length);
+            PresentCount = other.PresentCount;
+        }
+
         public bool IsPresent(int piece) => _present[piece];
 
         /* Present pieces in ascending index order, the order the web game's Set iterates in. */

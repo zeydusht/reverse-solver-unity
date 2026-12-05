@@ -24,13 +24,17 @@ namespace ReverseSolver.Presentation
         IEnumerator Start()
         {
             bool ios = Application.platform == RuntimePlatform.IPhonePlayer;
-            if (ios || Host.Current.Query("kaynak") == "live") yield return Live.Open(this, ios, ios ? 2.5f : 8f);
+            // PM_130 §5: &icerik=gomulu: the app's own copy instead of live/ (magaza/ shows new boards before they go live)
+            if ((ios || Host.Current.Query("kaynak") == "live") && !Embedded130) yield return Live.Open(this, ios, ios ? 2.5f : 8f);
             else Live.UseEmbeddedConfig();
             ContinueRules.DefaultStartCoins = Live.Config.StartCoins;
             StartGame();
             _started = true;
             AfterStart81();
+            StartCoroutine(LoadFacts130());   // PM_130 §3.3: Jigo's real numbers (quietly none)
         }
+
+        static bool Embedded130 => Host.Current.Query("icerik") == "gomulu";
 
         void AfterStart81()
         {
@@ -61,7 +65,7 @@ namespace ReverseSolver.Presentation
             _gen1Set = false;
             if (Host.Current.Query("set") == "gen1" && gen1 != null && !string.IsNullOrEmpty(gen1.text)) { json = gen1.text; _gen1Set = true; }
             else if (Live.Active) json = Live.Content?.LevelsJson;
-            else if (Host.Current.Query("set") == "sl100" || DefaultSl82()) json = Resources.Load<TextAsset>("Live/levels")?.text;
+            else if (Host.Current.Query("set") == "sl100" || DefaultSl82() || Embedded130) json = Resources.Load<TextAsset>("Live/levels")?.text;
             if (string.IsNullOrEmpty(json)) return null;
             try
             {

@@ -64,6 +64,37 @@ namespace ReverseSolver.Presentation
             Dir.U => Lang.T("Drag this piece up", "Bu parçayı yukarı çek"),
             _ => Lang.T("Drag this piece down", "Bu parçayı aşağı çek")
         };
+        /* PM_130 §3.2: Jigo's six lines; "**n**" is drawn bold royal blue. */
+        public static string JigoLine130(int rule, int n) => rule switch
+        {
+            1 => Lang.T($"Only **{n}%** of players beat this level on the first try!", $"Bu bölümü oyuncuların yalnız **%{n}**'{TrOf130(n)} ilk denemede geçiyor!"),
+            2 => Lang.T($"**{n}** levels in a row, first try!", $"**{n}** bölümdür üst üste ilk denemede!"),
+            3 => Lang.T("Hard level, **not a single bump**!", "Zor bölümü **hiç takılmadan** geçtin!"),
+            4 => Lang.T($"Got it on try **{n}**. You never gave up!", $"**{n}.** denemede geldi. Pes etmedin!"),
+            5 => Lang.T($"Faster than **{n}%** of players!", $"Oyuncuların **%{n}**'{TrFrom130(n)} hızlı bitirdin!"),
+            6 => Lang.T($"**{n}** paintings saved!", $"**{n}** tablo kurtuldu!"),
+            _ => ""
+        };
+
+        /* Turkish "of it" after a number (%4'ü, %35'i, %20'si, %10'u …): by how the number's last word ends. */
+        public static string TrOf130(int n)
+        {
+            n = System.Math.Abs(n);
+            if (n == 0) return "ı";
+            if (n % 100 == 0) return "ü";                                    // yüz
+            int ones = n % 10, tens = n % 100 / 10;
+            if (ones != 0) return new[] { "", "i", "si", "ü", "ü", "i", "sı", "si", "i", "u" }[ones];   // bir iki üç dört beş altı yedi sekiz dokuz
+            return new[] { "", "u", "si", "u", "ı", "si", "ı", "i", "i", "ı" }[tens];                  // on yirmi otuz kırk elli altmış yetmiş seksen doksan
+        }
+
+        /* "-ından / -inden …" after a number (%90'ından). */
+        public static string TrFrom130(int n)
+        {
+            string of = TrOf130(n);
+            string vowel = of.Substring(of.Length - 1);
+            return (of.Length > 1 ? of.Substring(0, of.Length - 1) : "") + vowel + "n" + (vowel == "ı" || vowel == "u" ? "dan" : "den");
+        }
+
         public static string TutorialCopy(string key) => key switch
         {
             "tap_scissors" => Lang.T("Tap the scissors", "Makası seç"),
@@ -76,26 +107,49 @@ namespace ReverseSolver.Presentation
             // {0}: the lock's or the bomb's number now
             "nail_lesson" => Lang.T("A **LOCKED** piece: the number\ndrops by 1 each move.", "**KİLİTLİ** parça: her hamlede\nsayı 1 azalır."),
             "nail_after" => Lang.T("See? **{0}** moves to go.", "Gördün mü? **{0}** hamle kaldı."),
-            "bomb_lesson" => Lang.T("**BOMB**! It counts down each move.\nGet it out before zero!", "**BOMBA**! Her hamlede sayısı 1 azalır.\nSıfır olmadan çıkar!"),
-            "bomb_try" => Lang.T("Slide a piece and\nwatch the **NUMBER**.", "Bir parça kaydır,\n**SAYIYI** izle."),
-            "bomb_go" => Lang.T("It dropped. Now take\nthe **BOMB** out!", "Sayı azaldı. Şimdi\n**BOMBAYI** çıkar!"),
+            // PM_130 §2: every lesson whole (show, then the player's own practice); the PM's lines, tap to go on
+            "lock_intro" => Lang.T("This piece is **LOCKED**.\nIt can't move until it opens.", "Bu parça **KİLİTLİ**.\nKilit açılmadan çıkamaz."),
+            "lock_try" => Lang.T("Try to push the **LOCKED** piece.", "**KİLİTLİ** parçayı itmeyi dene."),
+            "lock_try_stuck" => Lang.T("Locked! It opens at **0**.", "Kilitli! Sayı **0** olunca açılır."),
+            "lock_count" => Lang.T("The number drops by **1** each move.", "Her hamlede sayı **1 azalır**."),
+            "lock_again" => Lang.T("Once more. Watch the **NUMBER**.", "Bir daha çıkar, **SAYIYA** bak."),
+            "lock_last" => Lang.T("Last move: open the lock **yourself**!", "Son hamle: kilidi **sen** aç!"),
+            "lock_go" => Lang.T("**Unlocked!** Take it out.", "**Kilit açıldı!** Şimdi çıkar."),
+            "practice_lock" => Lang.T("Now open the other lock **yourself**!", "Şimdi diğer kilidi **sen** aç!"),
+            "bomb_lesson" => Lang.T("These are **BOMBS**. They count\ndown by **1** each move.", "Bunlar **BOMBA**. Her hamlede\nsayıları **1 azalır**."),
+            "bomb_rule" => Lang.T("Get the bomb piece out\nbefore it hits **0**!", "**0** olmadan bombalı parçayı\ntahtadan çıkarmalısın!"),
+            "bomb_try" => Lang.T("First **clear the way**\nfor the left bomb.", "Önce soldaki bombanın\n**yolunu aç**."),
+            "bomb_both" => Lang.T("See? **Both** dropped.", "Gördün mü? **İkisi de** azaldı."),
+            "bomb_go" => Lang.T("Its way is clear.\nTake the **BOMB** out!", "Yolu açık.\n**BOMBAYI** çıkar!"),
+            "practice_bomb" => Lang.T("Now save the right one!\nYou have **{0}** moves.", "Şimdi sağdakini sen kurtar!\n**{0}** hamlen var."),
             "chain_intro" => Lang.T("These two are **CHAINED**.\nThey move together.", "Bu ikisi **ZİNCİRLİ**.\nBirlikte hareket ederler."),
             "chain_try" => Lang.T("Try sliding this one.", "Bunu kaydırmayı dene."),
-            "chain_open" => Lang.T("Stuck! **CLEAR THE WAY**\nfor the other end first.", "Çıkamadı! Önce alttakinin\n**YOLUNU AÇ**."),
+            "chain_open" => Lang.T("Stuck! **CLEAR THE WAY**\nfor the other end first.", "Çıkamadı! Önce öbür ucun\n**YOLUNU AÇ**."),
             "chain_go" => Lang.T("Now they leave **TOGETHER**!", "Şimdi ikisi **BİRLİKTE** çıkar!"),
+            "practice_chain" => Lang.T("Now take out the other pair **yourself**!", "Şimdi diğer çifti **sen** çıkar!"),
             "wall_try" => Lang.T("Slide this one toward\nthe **WALL**.", "Bu parçayı **DUVARA**\ndoğru kaydır."),
             "wall_why" => Lang.T("The **WALL** stopped it!\nNo exit through a walled edge.", "**DUVAR** durdurdu!\nDuvarlı kenardan çıkış yok."),
-            "wall_go" => Lang.T("Take it out another way.", "Başka yönden çıkar."),
+            "wall_go" => Lang.T("Take it out where\nthere's **no wall**.", "**Duvarsız** yönden çıkar."),
+            "practice_wall" => Lang.T("Now take this one out **yourself**!", "Şimdi bunu **sen** çıkar!"),
             "lesson_scissors" => Lang.T("Tap the **SCISSORS**!", "**MAKASI** seç!"),
-            "lesson_scissors_target" => Lang.T("Tap the **JOINT** to cut it.", "Ayırmak için **EKLEMİ** kes."),
+            "lesson_scissors_target" => Lang.T("Cut this **JOINT**!", "Bu **EKLEMİ** kes!"),
+            "lesson_scissors_what" => Lang.T("The scissors **cut the link**\nbetween two pieces.", "Makas iki parçanın\n**bağlantısını keser**."),
+            "lesson_scissors_when" => Lang.T("Use it when a piece is\n**caught on a tab**.", "Bir parça çıkıntıya\n**takılınca** kullan."),
             "lesson_hammer" => Lang.T("Tap the **HAMMER**!", "**ÇEKİCİ** seç!"),
-            "lesson_hammer_target" => Lang.T("Tap a piece to **SMASH** it!", "Bir parçaya vur, **KIRILSIN**!"),
-            "lesson_clock" => P21BoosterArt
-                ? Lang.T($"The **CLOCK** freezes time for {GameSession.FreezeSeconds} s!", $"**SAAT** süreyi {GameSession.FreezeSeconds} sn dondurur!")
-                : Lang.T("The **CLOCK** adds 20 seconds!", "**SAAT** 20 saniye ekler!"),
-            "lesson_wand" => P21BoosterArt
-                ? Lang.T("The **WAND** changes\na region's joints!", "**DEĞNEK** bir bölgenin\nbağlantılarını değiştirir!")
-                : Lang.T("The **WAND** reshuffles the tabs!", "**DEĞNEK** çıkıntıları yeniden dizer!"),
+            "lesson_hammer_target" => Lang.T("Hit **this** piece!", "**Bu** parçaya vur!"),
+            "lesson_hammer_what" => Lang.T("The hammer breaks a piece\nin **one hit**.", "Çekiç bir parçayı\n**tek vuruşta kırar**."),
+            "lesson_hammer_when" => Lang.T("Use it when a piece in your\nway **won't come out**.", "Yolunu kapatan parça\n**çıkmıyorsa** kullan."),
+            "lesson_clock" => P21BoosterArt ? Lang.T("Tap the **CLOCK**!", "**SAATİ** seç!") : Lang.T("The **CLOCK** adds 20 seconds!", "**SAAT** 20 saniye ekler!"),
+            "lesson_clock_free" => Lang.T($"Time **stopped for {GameSession.FreezeSeconds} s**!\nTake pieces out now.", $"Süre **{GameSession.FreezeSeconds} sn durdu**!\nHemen parça çıkar."),
+            "lesson_clock_again" => Lang.T("Time is **running** again.", "Süre yeniden **akıyor**."),
+            "lesson_clock_when" => Lang.T("Use it when your\n**time runs low**.", "Süren **azalınca** kullan."),
+            "lesson_wand" => P21BoosterArt ? Lang.T("Tap the **WAND**!", "**DEĞNEĞİ** seç!") : Lang.T("The **WAND** reshuffles the tabs!", "**DEĞNEK** çıkıntıları yeniden dizer!"),
+            "lesson_wand_target" => Lang.T("Pick **this** area.", "**Bu** bölgeyi seç."),
+            "lesson_wand_confirm" => Lang.T("Now **confirm**.", "Şimdi **onayla**."),
+            "lesson_wand_what" => Lang.T("The wand **flips the tabs** in that\narea: stuck pieces slip free.", "Değnek bölgedeki çıkıntıların\n**yönünü çevirir**: sıkışan kurtulur."),
+            "lesson_wand_what_flat" => Lang.T("The wand **flattens the tabs** in that\narea: stuck pieces slip free.", "Değnek bölgedeki çıkıntıları\n**düzleştirir**: sıkışan kurtulur."),
+            "lesson_wand_when" => Lang.T("Use it when an area\nis **jammed**.", "Bir bölge **sıkışınca** kullan."),
+            "retry" => Lang.T("Try again!", "Tekrar dene!"),
             "lock_open" => Lang.T("Unlocked!", "Kilit açıldı!"),
             "bomb_clear" => Lang.T("Bomb cleared!", "Bomba söndü!"),
             "rule" => Lang.T("Pull every piece out\nwithout hitting other pieces!", "Tüm parçaları diğer parçalara\nçarpmadan dışarı çek!"),

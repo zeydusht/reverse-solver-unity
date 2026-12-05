@@ -167,6 +167,8 @@ namespace ReverseSolver.Presentation
         }
 
         public void Remove() { if (this != null) Destroy(gameObject); }
+        /* PM_130 §2.7: the chat box (the tap cue goes under it). */
+        public Rect ChatRect => _chatRect;
 
         public static void Banner(Transform world, Vector2 screen, float safeTop, float seconds)
         {

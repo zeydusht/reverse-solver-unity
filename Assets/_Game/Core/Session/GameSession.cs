@@ -98,12 +98,38 @@ namespace ReverseSolver.Core
             _events.AddRange(o._events);
             _clockCarry = o._clockCarry;
             ClockFreezesTime = o.ClockFreezesTime; FreezeLeft = o.FreezeLeft;
+            WandMustFree = o.WandMustFree; WandFlattens = o.WandFlattens; WandLessonFrees = o.WandLessonFrees;
             TestBoosterUnlock = o.TestBoosterUnlock; TestMode = o.TestMode;
         }
 
         /* A branch for search (solvers, Monte Carlo). Shares the random source,
            so only branch where no further draws matter, or pass a fresh one. */
         internal GameSession Clone() => new GameSession(this);
+
+        /* PM_130 §2.1: a lesson's practice has no loss: its start is marked, and a bomb or the clock ending it goes
+           back there (the board, the joints, the lock and fuse numbers, the clock, the moves, the stock). The
+           attempt goes on: the end that was undone leaves no record and no continue. */
+        public sealed class Mark { internal GameSession State; }
+        public int Rewinds { get; private set; }
+
+        public Mark MarkNow() => new Mark { State = new GameSession(this) };
+
+        public void Rewind(Mark mark)
+        {
+            if (mark?.State == null || mark.State.Level != Level) throw new ArgumentException("a mark of another session");
+            var o = mark.State;
+            Board.CopyFrom(o.Board);
+            TimeLeft = o.TimeLeft; ElapsedSeconds = o.ElapsedSeconds; Moves = o.Moves; Jams = o.Jams;
+            ClockStarted = o.ClockStarted; ValveCount = o.ValveCount; Continues = o.Continues; _continueSeconds = o._continueSeconds;
+            Outcome = Outcome.None; Record = null;
+            _nails.Clear(); foreach (var kv in o._nails) _nails[kv.Key] = kv.Value;
+            _bombs.Clear(); foreach (var kv in o._bombs) _bombs[kv.Key] = kv.Value;
+            Array.Copy(o._stock, _stock, 4);
+            Array.Copy(o._used, _used, 4);
+            _clockCarry = o._clockCarry; FreezeLeft = o.FreezeLeft;
+            Rewinds++;
+            Raise(GameEvent.Simple(EventKind.Rewound));
+        }
 
         // ---- queries ----------------------------------------------------------------
 

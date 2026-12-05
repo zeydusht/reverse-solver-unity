@@ -34,6 +34,13 @@ namespace ReverseSolver.Presentation
             new Vector2(195, 103) * Scale(width) + Vector2.up * TopOffset(width, safeTop);
         public static Vector2 TimePanelCenter(float width, float safeTop) =>
             new Vector2(324, 326f / 3) * Scale(width) + Vector2.up * TopOffset(width, safeTop);
+        /* PM_130 §2.6: the time panel's rectangle (the clock lesson's lit hole). */
+        public static Rect TimeRect(Vector2 screen, float safeTop)
+        {
+            var c = TimePanelCenter(screen.x, safeTop);
+            var size = new Vector2(113, 290f / 3) * Scale(screen.x);
+            return new Rect(c - size / 2, size);
+        }
         public static Vector2 ShieldRest(Vector2 center, float scale) => center + new Vector2(24, 30) * scale;
         public static Vector2 ShieldGrip(Vector2 center, float diameter, float turn) =>
             center + new Vector2(-.29f + .1f * turn, .20f) * diameter;

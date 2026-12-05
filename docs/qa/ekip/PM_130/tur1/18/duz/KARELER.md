@@ -1,0 +1,39 @@
+# 18. bölüm, düz itiş
+
+- k01.jpg (3.1 sn): Parçayı itiyorum.
+- k02.jpg (1.3 sn): Bölüm açıldı; bekledim.
+- k03.jpg (2.1 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k04.jpg (2.6 sn): Parçayı itiyorum.
+- k05.jpg (3.5 sn): Işıklı düğmeye dokundum.
+- k06.jpg (4.6 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k07.jpg (5.3 sn): Parçayı itiyorum.
+- k08.jpg (5.7 sn): Parmağı kaldırdım (düz itiş, kendi seçtiğim parça, yukarı).
+- k09.jpg (7.1 sn): Parmağı kaldırdım (düz itiş, kendi seçtiğim parça, sağa).
+- k10.jpg (8 sn): Parçayı itiyorum.
+- k11.jpg (8.5 sn): Parmağı kaldırdım (düz itiş, kendi seçtiğim parça, yukarı).
+- k12.jpg (9.9 sn): Parmağı kaldırdım (düz itiş, kendi seçtiğim parça, yukarı).
+- k13.jpg (10.6 sn): Parçayı itiyorum.
+- k14.jpg (11.3 sn): Parmağı kaldırdım (düz itiş, kendi seçtiğim parça, sağa).
+- k15.jpg (12.7 sn): Parmağı kaldırdım (düz itiş, kendi seçtiğim parça, sağa).
+- k16.jpg (13.1 sn): Parçayı itiyorum.
+- k17.jpg (14.1 sn): Parmağı kaldırdım (düz itiş, kendi seçtiğim parça, yukarı).
+- k18.jpg (15.4 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k19.jpg (15.7 sn): Parçayı itiyorum.
+- k20.jpg (17.1 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k21.jpg (18.3 sn): Parçayı itiyorum.
+- k22.jpg (19.3 sn): Ekran değişti; bir an bekleyip baktım.
+- k23.jpg (20.3 sn): Parmağı kaldırdım (düz itiş, yukarı).
+- k24.jpg (20.8 sn): Parçayı itiyorum.
+- k25.jpg (21.5 sn): Parmağı kaldırdım (düz itiş, sola).
+- k26.jpg (23.4 sn): Parçayı itiyorum.
+- k27.jpg (26 sn): Parçayı itiyorum.
+- k28.jpg (28.5 sn): Bölüm bitti; ekrana baktım.
+- k29.jpg (28.5 sn): Parçayı itiyorum.
+- k30.jpg (31.1 sn): Parçayı itiyorum.
+- k31.jpg (33.7 sn): Parçayı itiyorum.
+- k32.jpg (36.3 sn): Parçayı itiyorum.
+- k33.jpg (38.9 sn): Parçayı itiyorum.
+- k34.jpg (41.5 sn): Parçayı itiyorum.
+- k35.jpg (44 sn): Parçayı itiyorum.
+- k36.jpg (46.6 sn): Parçayı itiyorum.
+- k37.jpg (49.2 sn): Parçayı itiyorum.

@@ -255,6 +255,11 @@ namespace ReverseSolver.Presentation
             public int Mini;                                  // the chain's little scene (1, 2) or none
             public int MiniPair = -1, MiniOpener = -1; public Cell MiniEndA; public Dir MiniDir;
             public List<KeyValuePair<Cell, Dir>> Strips = new List<KeyValuePair<Cell, Dir>>();   // PM_127 §2.3: the step's path strips
+            // PM_130 §2: holes in the dark off the board (the clock's panel, a slot without its arrow, a wand's area),
+            // the dark's strength (a light dark: .35), no dark at all
+            public List<Rect> Holes = new List<Rect>();
+            public float VeilAlpha = Lesson127.VeilAlpha;
+            public bool NoVeil;
         }
 
         public Rect ButtonRect => _box != null && _box.HasButton ? _box.Button : Rect.zero;
@@ -280,7 +285,8 @@ namespace ReverseSolver.Presentation
             // 1. the dark (a hole only for a slot off the board) and the lit things over it
             var holes = new List<Hole>();
             if (plan.Slot.HasValue) holes.Add(new Hole(plan.Slot.Value, 14));
-            v.Veil(screen, holes, Lesson127.VeilAlpha);
+            foreach (var r in plan.Holes) holes.Add(new Hole(r, 12));
+            if (!plan.NoVeil) v.Veil(screen, holes, plan.VeilAlpha);
             board.Light127(v, plan.Lit, plan.Walls, Lesson127.LitOrder);
             board.Guide127(v, plan.Strips, Lesson127.LitOrder - 1);   // PM_127 §2.3: over the dark, under the lit pieces
             foreach (var r in plan.Half)
@@ -299,6 +305,7 @@ namespace ReverseSolver.Presentation
             }
             if (plan.Walls) lit.AddRange(board.WallRects127());
             if (plan.Slot.HasValue) lit.Add(plan.Slot.Value);
+            lit.AddRange(plan.Holes);
             v._litBounds = Bounds(lit, board);
             // 2. the hand (on the board) or the arrow (to a slot off it)
             var keepOff = new List<Rect>(lit);
@@ -333,7 +340,9 @@ namespace ReverseSolver.Presentation
                 keepOff.Add(v._mini.Frame);
             }
             else if (keepMini != null) Destroy(keepMini.gameObject);
-            // 4. the box, right above or below the lit things, never over them or the hand
+            // 4. the box, right above or below the lit things, never over them or the hand; nor (PM_130 tur 1, blind
+            // watchers on 11 and 25) over the numbers the step is about (bombs, locks, rings, walls) or the booster's title
+            keepOff.AddRange(plan.Avoid);
             var size = LessonBox127.Measure(screen, plan.Text, out _);
             var center = PlaceBox(screen, v._litBounds, keepOff, size, plan.Button, top, plan.Bottom);
             v._box = LessonBox127.Make(v.transform, screen, plan.Text, center, plan.Button);

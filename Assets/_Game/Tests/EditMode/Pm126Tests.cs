@@ -70,7 +70,7 @@ namespace ReverseSolver.Core.Tests
             CollectionAssert.AreEquivalent(new[] { "lock", "chain", "bomb", "wall" }, lessons.Keys);
             foreach (var l in lessons.Values)
             {
-                Assert.That(l.Pieces.Count, Is.LessThanOrEqualTo(20), $"{l.Id}: small");
+                Assert.That(l.Pieces.Count, Is.LessThanOrEqualTo(l.Lesson == "bomb" ? 25 : 20), $"{l.Id}: small");   // PM_130 §2.4: the bomb lesson 5×5
                 Assert.IsTrue(GreedySolver.Solve(l).Solved, $"{l.Id}: GreedySolver solves it");
                 Assert.That(l.TimerSeconds, Is.GreaterThanOrEqualTo(3 * l.Pieces.Count), $"{l.Id}: generous time (3 s a piece)");
             }

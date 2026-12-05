@@ -134,10 +134,15 @@ namespace ReverseSolver.Presentation
             Tweens.Run(sel, SelectionInSeconds, Pose, () => Pose(1));
         }
 
+        /* PM_130 tur 1 (blind watcher on 25: the lesson's box cut the "Magic Wand!" title): where the selection's title
+           badge and its line stand, for the lesson's box to keep off. Empty with no title. */
+        public Rect TitleArea { get; private set; }
+
         void SelectionBuild(Booster? selected, int zone, bool[] valid)
         {
             if (_selected == selected && _zone == zone && _language == Lang.Revision) return;
             _selected = selected; _zone = zone; _language = Lang.Revision;
+            TitleArea = default;
             if (_selection != null)
             {
                 var old = _selection;
@@ -189,6 +194,7 @@ namespace ReverseSolver.Presentation
                 string hintText = b == Booster.Wand && zone == WandRegion.WholeBoard ? Texts.WholeBoardHint : Texts.BoosterHint21(b);
                 var hint = TextView.Create(_selection, "instruction", hintText, 13 * scale, Palette.Cream, order: Order + 3);
                 hint.transform.localPosition = Draw.W(_screen.x / 2, top + 94 * scale);
+                TitleArea = Rect.MinMaxRect(_screen.x / 2 - 150 * scale, top + 31 * scale, _screen.x / 2 + 150 * scale, top + 106 * scale);
             }
             var button = _bar.RectOf(b);
             Art54.Place(_selection, Art54.Bodies[1], button.center, button.size, Order + 1);

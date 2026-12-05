@@ -24,6 +24,13 @@ namespace ReverseSolver.Presentation
         public int mini;
         public float sure;
         public bool devam, ovgu;
+        /* PM_130 §2: a lesson's little scene or on-board loop ("bomba" the bomb's box, "kilit" the locked piece trying
+           to slide, "titre" the bomb badges' shake), a "hata" step's wait after the jam (bekle, s), the light dark of a
+           move the player picks alone (hafif) or no dark (acik). Tur "serbest": the player plays alone (the step ends on
+           a removal, or on the clock lesson when the freeze is over); "kural": a line to tap away (booster lessons). */
+        public string sahne;
+        public float bekle;
+        public bool hafif, acik;
     }
 
     [Serializable]
@@ -43,7 +50,8 @@ namespace ReverseSolver.Presentation
             var result = new List<TutorialStep>();
             foreach (var step in steps ?? Array.Empty<TutorialStep>())
                 // PM_126 §5: a lesson (its show and its chosen moves) only on the level's first start
-                if (step.slot == slot && (step.tur != "goster" && string.IsNullOrEmpty(step.secim) || firstVisit)) result.Add(step);
+                // PM_130: the player's own move of a lesson (serbest, no booster) is part of the show too
+                if (step.slot == slot && (step.tur != "goster" && string.IsNullOrEmpty(step.secim) && !(step.tur == "serbest" && string.IsNullOrEmpty(step.booster)) || firstVisit)) result.Add(step);
             result.Sort((a, b) => a.adim.CompareTo(b.adim));
             return result;
         }
@@ -73,88 +81,13 @@ namespace ReverseSolver.Presentation
             return false;
         }
 
-        // ---- PM_126 §5: the lessons' moves, found on the board ----
+        // ---- PM_126 §5 / PM_130: the lessons' moves, found on the board (Core LessonPick: the same picks as the
+        // lesson boards' generator and checks) ----
 
-        /* A free piece that is not the lesson's obstacle (no lock, no bomb, one cell) and can leave now: the
-           solution's order first. */
-        public static bool LessonFree(GameSession s, out Move move)
-        {
-            var b = s.Board; var l = s.Level;
-            bool Plain(int p) => b.IsPresent(p) && s.NailAt(p) == 0 && !l.Bombs.ContainsKey(p) && l.Pieces[p].Length == 1;
-            foreach (var m in l.Solution)
-                if (Plain(m.Piece) && s.Probe(m.Piece, m.Dir).Exit) { move = m; return true; }
-            for (int p = 0; p < l.Pieces.Count; p++)
-                if (Plain(p)) { var ways = TravelRule.ExitDirs(b, p); if (ways.Count > 0) { move = new Move(p, ways[0]); return true; } }
-            move = default;
-            return false;
-        }
-
-        /* PM_127 §3.3: the bomb lesson's free move: a plain piece that can leave now and after which the bomb's piece
-           can leave (the step after takes it out); else any free one. */
-        public static bool LessonFreeForBomb(GameSession s, out Move move)
-        {
-            var b = s.Board; var l = s.Level;
-            int bomb = -1;
-            for (int p = 0; p < l.Pieces.Count; p++) if (b.IsPresent(p) && s.FuseAt(p) > 0) { bomb = p; break; }
-            bool Plain(int p) => b.IsPresent(p) && s.NailAt(p) == 0 && !l.Bombs.ContainsKey(p) && l.Pieces[p].Length == 1;
-            if (bomb >= 0)
-            {
-                var order = new List<int>();
-                foreach (var m in l.Solution) if (!order.Contains(m.Piece)) order.Add(m.Piece);
-                for (int p = 0; p < l.Pieces.Count; p++) if (!order.Contains(p)) order.Add(p);
-                foreach (int p in order)
-                {
-                    if (!Plain(p)) continue;
-                    var ways = TravelRule.ExitDirs(b, p);
-                    if (ways.Count == 0) continue;
-                    var after = b.Clone(); after.Remove(p);
-                    if (TravelRule.ExitDirs(after, bomb).Count > 0 && s.NailAt(bomb) == 0) { move = new Move(p, ways[0]); return true; }
-                }
-            }
-            return LessonFree(s, out move);
-        }
-
-        /* The chained pair and the way where one end is free and the other is stopped by a single piece that can
-           leave now (opener); with that piece gone the pair leaves that way. */
-        public static bool LessonChain(GameSession s, out Move jam, out int opener)
-        {
-            var b = s.Board; var l = s.Level;
-            jam = default; opener = -1;
-            for (int pair = 0; pair < l.Pieces.Count; pair++)
-            {
-                if (l.Pieces[pair].Length < 2 || !b.IsPresent(pair)) continue;
-                foreach (var d in DirExt.All)
-                {
-                    var lim = TravelRule.Limit(b, pair, d);
-                    if (lim.Exit || lim.Blocker < 0 || l.Pieces[lim.Blocker].Length > 1 || !TravelRule.CanExit(b, lim.Blocker)) continue;
-                    var after = b.Clone(); after.Remove(lim.Blocker);
-                    if (!TravelRule.Limit(after, pair, d).Exit) continue;
-                    jam = new Move(pair, d); opener = lim.Blocker;
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        /* A piece on a sealed lane that only the wall stops (it would leave that way) and that can leave another
-           way now. */
-        public static bool LessonWall(GameSession s, out Move jam, out Move escape)
-        {
-            var b = s.Board; var l = s.Level;
-            jam = escape = default;
-            foreach (var kv in l.Sealed)
-                for (int p = 0; p < l.Pieces.Count; p++)
-                {
-                    if (!b.IsPresent(p) || s.NailAt(p) > 0) continue;
-                    var lim = TravelRule.Limit(b, p, kv.Key);
-                    if (lim.Exit || !lim.Hard || lim.Blocker >= 0) continue;
-                    var ways = TravelRule.ExitDirs(b, p);
-                    if (ways.Count == 0) continue;
-                    jam = new Move(p, kv.Key); escape = new Move(p, ways[0]);
-                    return true;
-                }
-            return false;
-        }
+        public static bool LessonFree(GameSession s, out Move move) => LessonPick.Free(s, out move);
+        public static bool LessonFreeForBomb(GameSession s, out Move move) => LessonPick.FreeForBomb(s, out move);
+        public static bool LessonChain(GameSession s, out Move jam, out int opener) => LessonPick.Chain(s, out jam, out opener);
+        public static bool LessonWall(GameSession s, out Move jam, out Move escape) => LessonPick.Wall(s, out jam, out escape);
 
         public static bool BoosterOf(string id, out Booster booster)
         {
@@ -173,11 +106,16 @@ namespace ReverseSolver.Presentation
                 if (session.Board.IsPresent(m.Piece) && !order.Contains(m.Piece)) order.Add(m.Piece);
             for (int p = 0; p < session.Level.Pieces.Count; p++)
                 if (session.Board.IsPresent(p) && !order.Contains(p)) order.Add(p);
+            // PM_130 §2.6: the lesson's target is the one the board was built for: the hammer's piece whose breaking
+            // frees the most, the scissors' cut that frees a piece
             if (booster == Booster.Hammer)
             {
+                piece = LessonPick.HammerTarget(session);
+                if (piece >= 0) return true;
                 foreach (int p in order) if (session.NailAt(p) > 0) { piece = p; return true; }
                 if (order.Count > 0) { piece = order[0]; return true; }
             }
+            if (booster == Booster.Scissors && LessonPick.ScissorsJoint(session, out piece, out joint)) return true;
             if (booster == Booster.Scissors)
                 foreach (int p in order)
                     for (int y = 0; y < session.Level.Height; y++)

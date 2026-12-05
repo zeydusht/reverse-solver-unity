@@ -166,6 +166,7 @@ namespace ReverseSolver.Presentation
             if (Host.Current is TestHost wrapped) Host.Current = wrapped.Inner;   // static: no domain reload between Play sessions
             _testMode = LaunchPlan.TestMode(Host.Current.Query("c"), Host.Current.Query("test"));
             LinkAcici.TestPlay = _testMode;   // PM_106_EK: no real tab or mail app opens in test play
+            ReadQa130();   // PM_130: &qa=1, the new player's tester reads the screen from the console
             // PM_72: test play keeps its writes in memory and sends nothing; free continues
             if (_testMode) { Host.Current = new TestHost(Host.Current); _continueRules = new ContinueRules(new[] { 0, 0, 0 }); }
             string jamTap = Host.Current.Query("takilmatitresim");   // PM_72: Zeyd's switch for the jam tap (default on)
@@ -216,9 +217,7 @@ namespace ReverseSolver.Presentation
             BoardView.Rubber = QueryFloat("lastik", 2, 0, 3);                 // PM_93 §1, PM_94 §2: 1, 1.5, 2 (0: PM_75's knock); PM_95: Zeyd chose 2
             BoardView.RubberSeconds = QueryFloat("lastiksure", -1, .1f, 3);
             BoardView.RubberLog = Host.Current.Query("lastiklog") == "1";
-            PathStrip127.ReadFlags(Host.Current.Query("yol"), Host.Current.Query("ipucuok"), Host.Current.Query("yoltasma"));   // PM_127 §2.3: &yol=0 / ders, &ipucuok=1, &yoltasma=1
-            JigoSay127.On = Host.Current.Query("jigosoz") != "0";                                  // PM_127 §3.7
-            JigoSay127.ForcedRule = int.TryParse(Host.Current.Query("jigosozkural"), out int say127) ? say127 : JigoSay127.ForcedRule;
+            PathStrip127.ReadFlags(Host.Current.Query("yol"), Host.Current.Query("yoltasma"));   // PM_127 §2.3: &yol=0 / ders; PM_130 §1: &yoltasma=0
             Dive75.Arrive91 = Host.Current.Query("dalis91") != "0";      // PM_91: &dalis91=0 the PM_90 timing
             Dive75.TouchMax = QueryFloat("degme", .025f, 0, .1f);         // PM_91 §2: the touch on arrival (share of the size)
             Hud54.TimeBarOn = Host.Current.Query("surebar") == "1";            // PM_89 §2
@@ -663,6 +662,7 @@ namespace ReverseSolver.Presentation
             _session.TestMode = _testMode;
             _session.ClockFreezesTime = P21Boosters;
             _session.WandFlattens = Host.Current.Query("degnek") != "eski";   // PM_76: the wand flattens a piece's tabs when nothing else frees one
+            _session.WandLessonFrees = _slSet;   // PM_130 §2.6: the wand's lesson frees pieces as a real use does
             _rowId = _telemetry.NewRowId();
             Perf("session");
             if (!_previewWins) _save.Store(_log);                                 // the attempt counter, before anything can go wrong
@@ -750,7 +750,8 @@ namespace ReverseSolver.Presentation
             if (_slSet) slot = ScriptSlot82(_session.Level);   // PM_82: by what the level teaches
             _tutorialSteps = _redesignSet && !PlayOverride.Active && !P21Prelude && !P21OpeningLesson && !P21StoryLevel
                 ? _tutorialScript.ForSlot(slot, firstVisit) : new List<TutorialStep>();
-            _tutorialSteps.RemoveAll(step => (step.tur == "booster" || step.tur == "booster_hedef") &&
+            // PM_130 §2.6: a booster's whole lesson (its "what happened" and "when" steps too) goes when it is learnt
+            _tutorialSteps.RemoveAll(step => !string.IsNullOrEmpty(step.booster) &&
                 (!TutorialScript.BoosterOf(step.booster, out var b) || _inventory == null || _inventory.Trained(b) || !_session.IsUnlocked(b)));
             _tutorialAt = 0;
             _tutorialUntil = -1;
@@ -782,7 +783,7 @@ namespace ReverseSolver.Presentation
             while (TutorialActive)
             {
                 var step = _tutorialSteps[_tutorialAt];
-                bool valid = step.tur == "kural" || (step.tur == "goster" && TutorialScript.ObstacleOf(_session.Level, step.engel, out _, out _));
+                bool valid = step.tur == "kural" || step.tur == "serbest" || (step.tur == "goster" && TutorialScript.ObstacleOf(_session.Level, step.engel, out _, out _));
                 if (step.tur == "surukle")
                     valid = (string.IsNullOrEmpty(step.secim) ? TutorialScript.MoveOf(_session.Level, step, out _tutorialMove) : LessonMove126(step.secim, false, out _tutorialMove)) &&
                         (_tutorialUntil >= 0 || (_session.Board.IsPresent(_tutorialMove.Piece) && _session.NailAt(_tutorialMove.Piece) == 0 && _session.Probe(_tutorialMove.Piece, _tutorialMove.Dir).Exit));
@@ -814,8 +815,10 @@ namespace ReverseSolver.Presentation
                 {
                     // PM_127: the lessons' language v2
                     var keep = _keepMini127; _keepMini127 = null;
+                    SceneBefore130(step);   // PM_130 §2.4: the bomb's little scene
                     _plan127 = Plan127(step, booster);
                     _spotlight = TutorialSpotlight.Lesson(_world, _screen, _board, _plan127, keep);
+                    SceneAfter130(step, keep == null);   // PM_130 §2.1: the tap's wait, the scene's start
                     if (_tutorialUntil >= 0)
                     {
                         if (step.tur == "hata") _spotlight.Stuck(); else _spotlight.Success(LastLessonStep127);
@@ -827,6 +830,7 @@ namespace ReverseSolver.Presentation
                 _tutorialAt++;
             }
             if (_keepMini127 != null) { Destroy(_keepMini127.gameObject); _keepMini127 = null; }
+            EndBombMini130();
             _bar?.ShowTutorial(false);
         }
 
@@ -874,6 +878,29 @@ namespace ReverseSolver.Presentation
                         }
                     return false;
                 case "serbest_bomba": return TutorialScript.LessonFreeForBomb(_session, out move);
+                case "kilit1":
+                {
+                    // PM_130 §2.2: the lock that the show opens (its geometric way out: tried while locked, taken after)
+                    int k = K1_130;
+                    if (k < 0 || !_session.Board.IsPresent(k)) return false;
+                    var kw = TravelRule.ExitDirs(_session.Board, k);
+                    if (jam) { move = new Move(k, kw.Count > 0 ? kw[0] : Dir.U); return true; }
+                    if (_session.NailAt(k) > 0 || kw.Count == 0) return false;
+                    move = new Move(k, kw[0]); return true;
+                }
+                case "bomba1_acici":
+                {
+                    int b1 = B1_130;
+                    return b1 >= 0 && LessonPick.BombOpener(_session, b1, out move);
+                }
+                case "bomba1":
+                {
+                    int b1 = B1_130;
+                    if (b1 < 0 || !_session.Board.IsPresent(b1) || _session.NailAt(b1) > 0) return false;
+                    var bw1 = TravelRule.ExitDirs(_session.Board, b1);
+                    if (bw1.Count == 0) return false;
+                    move = new Move(b1, bw1[0]); return true;
+                }
                 case "duvar_kacis":
                     if (_lessonPiece126 < 0 || !_session.Board.IsPresent(_lessonPiece126)) return false;
                     var outWays = TravelRule.ExitDirs(_session.Board, _lessonPiece126);
@@ -1384,7 +1411,7 @@ namespace ReverseSolver.Presentation
             if (e.Kind == EventKind.Jammed && TutorialActive && _tutorialSteps[_tutorialAt].tur == "hata" &&
                 _tutorialUntil < 0 && e.Piece == _tutorialMove.Piece)
             {
-                _tutorialUntil = Time.unscaledTime + 1.2f;   // PM_127: the next step comes by itself
+                JammedStep130(_tutorialSteps[_tutorialAt]);   // PM_127: the next step comes by itself; PM_130: after `bekle`
                 _spotlight?.Stuck();
             }
             if (e.Kind == EventKind.TimeAdded) _hud?.ShowTimeBonus(e.Value);
@@ -1397,6 +1424,7 @@ namespace ReverseSolver.Presentation
                     if (!_testMode)
                     {
                         _inventory.Complete(e.Booster);
+                        if (_slSet) _inventory.Grant(e.Booster, 1);   // PM_130 §2.6: one more, to try it again
                         _session.SetStock(e.Booster, _inventory.Stock(e.Booster));
                     }
                     _trainingUse = null;
@@ -1414,6 +1442,12 @@ namespace ReverseSolver.Presentation
                     _tutorialUntil = Time.unscaledTime + .3f;
                     LessonDone127(_tutorialSteps[_tutorialAt]);
                 }
+                else if (TutorialActive && _tutorialSteps[_tutorialAt].tur == "serbest" && string.IsNullOrEmpty(_tutorialSteps[_tutorialAt].booster) && _tutorialUntil < 0)
+                {
+                    _tutorialUntil = Time.unscaledTime + .3f;   // PM_130 §2.2: the player's own move
+                    LessonDone127(_tutorialSteps[_tutorialAt]);
+                }
+                else if (!TutorialActive) DismissTask130();
                 else if (_session.Level.Tutorial > 0) ShowTutorialStep();
             }
             // Codex sounds (preview art only; silent when Art is off)
@@ -1442,7 +1476,7 @@ namespace ReverseSolver.Presentation
                 else if (e.ByHammer && !bomb && BoosterSounds102.On(BoosterSounds102.Part.CekicVurus)) { if (!last) Haptics.Play(Haptics.Kind.Light); }
                 else ExitSound(bomb, last, false, lastTap: false);
             }
-            if (e.Kind == EventKind.NailFreed && _session.Level.Lesson == "lock") LessonToast126(e.Piece, Texts.TutorialCopy("lock_open"));   // PM_126 §5
+            if (e.Kind == EventKind.NailFreed && _session.Level.Lesson == "lock" && !TutorialActive) LessonToast126(e.Piece, Texts.TutorialCopy("lock_open"));   // PM_126 §5 (PM_130: the show's box says it)
             if (e.Kind == EventKind.PieceRemoved && _session.Level.Lesson == "bomb" && _session.Level.Bombs.ContainsKey(e.Piece)) LessonToast126(e.Piece, Texts.TutorialCopy("bomb_clear"));
             if (P21JuiceView.Enabled && e.Kind == EventKind.NailFreed)
             {
@@ -1458,6 +1492,7 @@ namespace ReverseSolver.Presentation
             else if (e.Kind == EventKind.Finished && e.Outcome == Outcome.Bomb && PlaySfx105(Sfx105.Kind.Patlama, 1f)) { PlaySoundLater("loss", PatlamaLead105); Music.Duck(true); Mix107.Bang(); }   // PM_105: the bang, then the loss
             else if (e.Kind == EventKind.Finished && e.Outcome != Outcome.Quit) { PlaySound("loss"); Music.Duck(true); }   // PM_96: the level's music at 40 % under the loss
             if (e.Kind != EventKind.Finished) return;
+            if (LossRewinds130(e)) return;   // PM_130 §2.1: a lesson's practice is never lost
             Debug.Log($"[input] flick={_flickInputs} drag={_dragInputs}");
             if (ContinueEnabled && (e.Outcome == Outcome.Time || e.Outcome == Outcome.Bomb))
                 _continueOffer = _continueRules.Offer(e.Outcome == Outcome.Time ? ContinueKind.Time : ContinueKind.Bomb,
@@ -2209,6 +2244,7 @@ namespace ReverseSolver.Presentation
             }
             if (_debug != null) UpdateDebug();
             if (_fpsLabel != null) UpdateFpsLabel();
+            TickQa130();
         }
         bool _debugCorridor;
         LossView74 _loss74;
@@ -2225,7 +2261,7 @@ namespace ReverseSolver.Presentation
             if (!_session.IsOver && _card == null && _list == null && _continuePanel == null && !_pageHidden && !Ads.Showing)
                 _playReal126 += Time.unscaledDeltaTime;
             if (!_session.IsOver && !_pageHidden && !Ads.Showing) _perf126.Add(Time.unscaledDeltaTime);   // PM_126 §18
-            if (_session.IsOver || P21ClockPaused || _introOpen || _card != null || _list != null ||
+            if (_session.IsOver || P21ClockPaused || LessonClockHeld130 || _rewindAt130 >= 0 || _introOpen || _card != null || _list != null ||
                 _celebration != null || _win21 != null || _continuePanel != null || P21Boosters && _pageHidden || Ads.Showing) return;
             bool guidedPause = TutorialActive || _tutorialClockHold;
             if (guidedPause && !(P21Boosters && (_session.ClockStarted || _session.FreezeLeft > 0 ||
@@ -2395,7 +2431,7 @@ namespace ReverseSolver.Presentation
                     int piece = _drag.Piece;
                     _drag.Cancel();
                     if (_zeydbotSet) WriteMove("touch", piece, null, (int)((Time.unscaledTime - _pressAt) * 1000));
-                    _board.FadeDragStrips127();   // too short a pull: no move was tried, so no red
+                    _board.CancelStrips127();   // too short a pull: no move was tried, so no strip and no red
                     _board.EndDrag(piece, DragRelease.SnappedBack, Dir.U, 0);
                 }
             }
@@ -2418,7 +2454,7 @@ namespace ReverseSolver.Presentation
         {
             var limit = _drag.Limit;
             int piece; Dir dir;
-            if (cancelled) _board.FadeDragStrips127();
+            if (cancelled) _board.CancelStrips127();
             var result = cancelled ? _drag.Abort(out piece, out dir) : _drag.Release(out piece, out dir);
             if (_zeydbotSet && result != DragRelease.Exited && piece >= 0)
                 WriteMove("touch", piece, null, (int)((Time.unscaledTime - _pressAt) * 1000));
@@ -2581,6 +2617,8 @@ namespace ReverseSolver.Presentation
             }
 
             PressHint84();   // PM_84: a touch takes the hint away
+            PressLesson130();   // PM_130 §2.1: a touch takes the practice's box away
+            if (_rewindAt130 >= 0) return;   // "Try again!": the board is going back
             DismissHardRibbon82();   // PM_86 §6: a touch closes the hard level's ribbon at once
             if (PressBooster21(pt)) return;
             if (P21StoryLevel && _p21View != null && _p21View.DismissStory(pt))
@@ -2597,21 +2635,22 @@ namespace ReverseSolver.Presentation
                 if (_lessonWaiting127 || _spotlight == null && !_introOpen) return;   // PM_127: the lesson is about to start
                 if (_tutorialUntil >= 0)
                 {
-                    if (_tutorialSteps[_tutorialAt].tur == "hata") NextScriptedTutorial();
+                    if (_tutorialSteps[_tutorialAt].tur == "hata" && PressAfterJam130()) NextScriptedTutorial();
                     return;
                 }
                 var step = _tutorialSteps[_tutorialAt];
                 if (step.tur == "booster" || step.tur == "booster_hedef")
                 { TapTutorialBooster(pt, step); return; }
+                if (step.tur == "serbest") { PressFree130(pt); return; }   // PM_130: the player's own move
                 if (step.tur != "surukle" && step.tur != "hata")
                 {
-                    // PM_127 §2.1: a "Devam" step goes on only from its button; a short word goes on by itself (a tap hurries it)
-                    if (step.devam && !(_spotlight != null && _spotlight.ButtonRect.Contains(pt))) { _spotlight?.Restart(); return; }
-                    if (step.devam) { Haptics.Button(); UiSounds.Request(UiSounds.Kind.Tick); }
-                    NextScriptedTutorial(); return;
+                    // PM_130 §2.1: no button; a tap anywhere goes on once the box has been read (a short word also goes by itself)
+                    PressTapStep130();
+                    return;
                 }
                 int target = _board.GrabAt(pt, out bool tutorialOutside);
                 if (target != _tutorialMove.Piece) { _spotlight?.Restart(); return; }
+                if (step.tur == "hata") PressLocked130(target);   // PM_130 §2.2: the lock's rattle as it refuses
                 _tutorialPress = pt;
                 if (_drag.Press(target, pt.x, pt.y, Time.unscaledTimeAsDouble, tutorialOutside))
                 { BeginGesture(pt); }
