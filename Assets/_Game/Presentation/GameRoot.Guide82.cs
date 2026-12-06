@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ReverseSolver.Core;
 using UnityEngine;
 
@@ -26,7 +27,7 @@ namespace ReverseSolver.Presentation
         GuideSpot83 _guideSpot83;    // PM_83: the dark with the lit way (steps 2–5)
         float GuideChatTop83 => Hud54.TopBottom(_screen, _safe.y);
 
-        bool Guide82Level => _slSet && !_gen1Set && _index == 0;
+        bool Guide82Level => _slSet && !_gen1Set && _index == 0 && !LessonsOff132;
         bool Guide82 => Guide82Level && !_guideFree82;
 
         (int Step, int Piece, Dir? Direction, bool Blocked) Guide82Slide => _p21Action switch
@@ -36,19 +37,23 @@ namespace ReverseSolver.Presentation
             _ => (5, 8, Dir.D, false),
         };
 
-        string Guide82Text => _guideIntro82
-            ? Lang.T("Hi, I'm Jigo! The Count trapped my friends in this painting.", "Merhaba, ben Jigo! Kont arkadaşlarımı bu tabloya hapsetti.")
-            : _p21Action switch
+        // PM_131 §4.1: the texts (no place words: the glove, the strip and the light show which piece)
+        string Guide82Text => GuideLine131(_guideIntro82, _guideStuck131, _p21Action);
+        public static string GuideLine131(bool intro, bool stuck, int action) => intro
+            ? Lang.T("Hi, I'm Jigo! The Count trapped\nmy friends in this painting.", "Selam, ben Jigo! Kont arkadaşlarımı\nbu tabloya hapsetti.")
+            : stuck ? Lang.T("Stuck! The **TAB** hits its neighbour.", "Takıldı! **ÇIKINTI** komşuya çarpıyor.")
+            : action switch
             {
-                0 => Lang.T("Slide this piece down to save a Jiggle!", "Bu parçayı aşağı kaydır, bir Jiggle'ı kurtar!"),
-                1 => Lang.T("Great, you saved a Jiggle! Now try pushing this one right.", "Harika, bir Jiggle kurtuldu! Şimdi şunu sağa itmeyi dene."),
-                _ => Lang.T("Push it down, where nothing blocks it.", "Bunu hiçbir yere çarpmadan aşağı itmen lazım."),
+                0 => Lang.T("Slide this piece down\nto save a Jiggle!", "Bu parçayı aşağı kaydır,\nbir Jiggle'ı kurtar!"),
+                1 => Lang.T("Try sliding this one right.", "Bunu sağa kaydırmayı dene."),
+                _ => Lang.T("Now slide it **down**: no tab gets caught.", "Şimdi **aşağı** kaydır, çıkıntı takılmaz."),
             };
 
         void ResetGuide82()
         {
             _guideIntro82 = Guide82Level; _guideFree82 = _guideLast82 = false;
             _guideIntroAt130 = -1;
+            _guideStuck131 = false; _guideStuckAt131 = _guideFreeAt131 = -1;
             _guideIdleAt82 = Time.unscaledTime; _guideHintAt82 = -1; _guideLastAt82 = -1;
             ResetHint84();
             GuideSpot83.ReadFlag(Host.Current.Query("el"));
@@ -57,15 +62,18 @@ namespace ReverseSolver.Presentation
             _session.TutorialMove = true;
         }
 
-        /* The view for the current step (GameRoot.BuildP21Tutorial calls this on level 1 of sl100). */
+        /* The view for the current step (GameRoot.BuildP21Tutorial calls this on level 1 of sl100). PM_131 §4.1: the
+           lessons' own language from the first tap: the dark (78 %) at once, Jigo in the lesson box, the lit piece,
+           its strip and the glove; the stuck step with the red contact and its little scene. */
         void BuildGuide82()
         {
             RemoveGuideHand82();
             RemoveSpot83();
+            RemoveGuideLesson131();
             if (_board == null || _session.IsOver && !_guideLast82) return;
             if (_guideIntro82)
             {
-                _p21View = P21TutorialView.Story(_world, _screen, _safe.w, _board, -1, Guide82Text, true, GuideChatTop83);
+                ShowGuideLesson131();
                 if (_guideIntroAt130 < 0) _guideIntroAt130 = Time.unscaledTime;
                 return;
             }
@@ -75,29 +83,72 @@ namespace ReverseSolver.Presentation
                     _guideLast82 ? Lang.T("You saved all the Jiggles!", "Bütün Jiggle'lar kurtuldu!") : Lang.T("Awesome! Now save the rest yourself!", "Süpersin! Kalan Jiggle'ları sen kurtar!"), true, GuideChatTop83);
                 return;
             }
-            var slide = Guide82Slide;
-            _p21View = P21TutorialView.Guided(_world, _screen, _safe.w, _board, slide.Piece, Guide82Text, slide.Direction, GuideBoxTop127(slide.Piece, slide.Direction), GuideSpot83.Variant == "c");
-            if (slide.Direction.HasValue && _session.Board.IsPresent(slide.Piece))
-                _guideSpot83 = GuideSpot83.Show(_world, _screen, _board, new Move(slide.Piece, slide.Direction.Value));
-            ShowGuideHand82();   // PM_127: no arrow on the board; the hand at once
+            ShowGuideLesson131();
             _hud?.PauseTutorialTime();
         }
 
-        /* PM_127 §3.6: the guided step's box right above (or below) its lit piece, clear of the hand. */
-        float GuideBoxTop127(int piece, Dir? dir)
+        // ---- PM_131 §4.1 ----
+        TutorialSpotlight _guideLesson131;
+        StuckMini131 _stuckMini131;
+        bool _guideStuck131;
+        float _guideStuckAt131 = -1, _guideFreeAt131 = -1;
+
+        /* The step in the lessons' language (TutorialSpotlight.Lesson): Jigo's box, the dark, what it lights. */
+        void ShowGuideLesson131()
         {
-            if (!dir.HasValue || !_session.Board.IsPresent(piece)) return GuideChatTop83;
-            float s = _board.Cell;
-            var c = _session.Level.Pieces[piece][0];
-            var lit = new Rect(_board.Origin + new Vector2(c.X - .2f, c.Y - .2f) * s, Vector2.one * s * 1.4f);
-            var plan = new TutorialSpotlight.Plan { HandOn = true, HandDir = dir.Value, HandCell = lit.center };
-            var tip = TutorialSpotlight.ChooseTip(_screen, plan, s, s * .8f, out var travel, out bool mirror);
-            var keep = Hand127.Covered(tip, travel, s * .8f, mirror); keep.Add(lit);
-            float width = Mathf.Min(_screen.x * .86f, 366);
-            var centre = TutorialSpotlight.PlaceBox(_screen, lit, keep, new Vector2(width, P21TutorialView.ChatClearance - 10), false,
-                GuideChatTop83, _screen.y - _safe.w - 8);
-            return centre.y - (P21TutorialView.ChatClearance - 10) / 2 - 10;
+            RemoveGuideLesson131();
+            var plan = new TutorialSpotlight.Plan { Text = Guide82Text, Jigo = true };
+            plan.Avoid = Important127();
+            if (_guideIntro82) plan.Button = true;
+            else if (_guideStuck131)
+            {
+                // the jammed piece and the neighbour it hit lit; the red at the contact (Contact131); the scene in band 1
+                var slide = Guide82Slide;
+                plan.Button = true;
+                plan.Lit.Add(slide.Piece);
+                var limit = TravelRule.Limit(_session.Board, slide.Piece, Dir.R);
+                if (limit.Blocker >= 0) plan.Lit.Add(limit.Blocker);
+                var b = Bands131();
+                if (Layout131.PlaceScene(b, StuckMini131.Size(_screen), ChainMini127.MinHeight, new List<Rect>(), out var frame, out _))
+                {
+                    _stuckMini131 = StuckMini131.Show(_world, frame, _board, slide.Piece, Dir.R, Dir.D);
+                    plan.Scene = frame;
+                }
+            }
+            else
+            {
+                var slide = Guide82Slide;
+                if (slide.Direction.HasValue && _session.Board.IsPresent(slide.Piece))
+                {
+                    var move = new Move(slide.Piece, slide.Direction.Value);
+                    plan.Lit.Add(move.Piece);
+                    plan.Strips = _board.StripLanes127(move.Piece, move.Dir);
+                    plan.HandOn = true; plan.HandDir = move.Dir; plan.HandPiece = move.Piece;
+                    plan.HandCell = CellCenter127(_session.Level.Pieces[move.Piece][0]);
+                }
+            }
+            Protect131(plan);
+            if (_stuckMini131 != null) plan.Scene = _stuckMini131.Frame;
+            // PM_132 tur 2 (664: the box met the scene by 1 px): the box keeps 3 px off it
+            if (plan.Scene.width > 0) plan.Avoid.Add(new Rect(plan.Scene.x - 3, plan.Scene.y - 3, plan.Scene.width + 6, plan.Scene.height + 6));
+            _guideLesson131 = TutorialSpotlight.Lesson(_world, _screen, _board, plan);
+            _guideHandShown131 = plan.HandOn;
         }
+
+        void RemoveGuideLesson131()
+        {
+            if (_guideLesson131 != null) Destroy(_guideLesson131.gameObject);
+            _guideLesson131 = null;
+            if (_stuckMini131 != null) Destroy(_stuckMini131.gameObject);
+            _stuckMini131 = null;
+            if (_guideCue130 != null) Destroy(_guideCue130.gameObject);
+            _guideCue130 = null;
+        }
+
+        bool _guideHandShown131;
+        public TutorialSpotlight GuideLesson131 => _guideLesson131;
+        public bool GuideStuck131 => _guideStuck131;
+        public Rect StuckMiniRect131 => _stuckMini131 != null ? _stuckMini131.Frame : Rect.zero;
 
         void ShowGuideHand82(float delay = 0)
         {
@@ -108,11 +159,8 @@ namespace ReverseSolver.Presentation
             var move = new Move(slide.Piece, slide.Direction.Value);
             switch (GuideSpot83.Variant)
             {
-                case "e":   // PM_85: p20's glove; PM_127 §2.1: ~0.8 of a piece, one piece's length the way out and back
-                    var plan = new TutorialSpotlight.Plan { HandOn = true, HandDir = move.Dir, HandCell = _board.Origin + new Vector2(
-                        _session.Level.Pieces[move.Piece][0].X + .5f, _session.Level.Pieces[move.Piece][0].Y + .5f) * _board.Cell };
-                    var tip = TutorialSpotlight.ChooseTip(_screen, plan, _board.Cell, _board.Cell * .8f, out var travel, out bool mirror);
-                    _guideHand82 = Hand127.Show(_world, tip, travel, _board.Cell * .8f, Lesson127.HandOrder, mirror);
+                case "e":   // PM_131: the lesson's own glove (TutorialSpotlight), back on
+                    if (_guideLesson131 != null) { _guideLesson131.ShowHand(true); _guideLesson131.Hand?.Restart(); }
                     break;
                 case "a":   // TASK41's white glove
                     _guideHand82 = Task41Hand.Show(_world, _board, _screen, move, 3345);
@@ -128,6 +176,7 @@ namespace ReverseSolver.Presentation
 
         void RemoveGuideHand82()
         {
+            _guideLesson131?.ShowHand(false);
             if (_guideHand82 is TutorialHand t) t.Remove();
             else if (_guideHand82 != null) Destroy(_guideHand82.gameObject);
             _guideHand82 = null;
@@ -141,8 +190,9 @@ namespace ReverseSolver.Presentation
         }
 
         /* PM_83 test: the guide's dark is on (steps 2–5) / which hand shows. */
-        public bool GuideDark83 => _guideSpot83 != null && _guideSpot83.Darkened;
-        public string GuideHand83 => _guideHand82 == null ? "none" : _guideHand82 is TutorialHand ? "d" : _guideHand82 is Hand127 ? "e" : "a";
+        public bool GuideDark83 => _guideLesson131 != null && _guideLesson131.VeilObject != null || _guideSpot83 != null && _guideSpot83.Darkened;
+        public string GuideHand83 => _guideLesson131 != null && _guideLesson131.Hand != null && _guideLesson131.Hand.gameObject.activeSelf ? "e"
+            : _guideHand82 == null ? "none" : _guideHand82 is TutorialHand ? "d" : _guideHand82 is Hand127 ? "e" : "a";
 
         /* A press on level 1: the intro goes on with a tap; while a step waits, the hand rests and comes back after 4 s. */
         bool PressGuide82(Vector2 pt)
@@ -158,39 +208,61 @@ namespace ReverseSolver.Presentation
                 BuildGuide82();
                 return true;
             }
+            if (_guideFreeAt131 >= 0) return true;   // "Great!" in the box, then free play
+            if (_guideStuck131)
+            {
+                // PM_131 §4.1: the stuck step goes on with a tap once its scene has played once
+                if (Time.unscaledTime < _guideStuckAt131 + StuckMini131.Loop) return true;
+                Haptics.Button(); UiSounds.Request(UiSounds.Kind.Tick);
+                _guideStuck131 = false;
+                _p21AdvanceAt = Time.unscaledTime;   // TickP21Tutorial: the next step (down)
+                return true;
+            }
             RemoveGuideHand82();
             if (!Guide82) return false;
             int target = _board.GrabAt(pt, out _);
             if (target >= 0 && target != Guide82Slide.Piece)
             {
-                _p21View?.Feedback(false, Lang.T("Try this one first!", "Önce bunu dene!"));
+                _guideLesson131?.Say131(Lang.T("Try this one first!", "Önce bunu dene!"));
                 _guideHintAt82 = Time.unscaledTime + 1.4f;   // the step's own line comes back
             }
             return false;   // the step machine handles the drag (PressP21Tutorial)
         }
 
         bool GuideTapOpen130 => _guideIntroAt130 >= 0 && Time.unscaledTime >= _guideIntroAt130 + TapGate130;
-        public float GuideGateLeft130 => _guideIntro82 && _guideIntroAt130 >= 0 ? Mathf.Max(0, _guideIntroAt130 + TapGate130 - Time.unscaledTime) : 0;
+        public float GuideGateLeft130 => _guideIntro82 && _guideIntroAt130 >= 0 ? Mathf.Max(0, _guideIntroAt130 + TapGate130 - Time.unscaledTime)
+            : _guideStuck131 ? Mathf.Max(0, _guideStuckAt131 + StuckMini131.Loop - Time.unscaledTime) : 0;
 
         void TickGuide82()
         {
             TickGuideLast82();
             if (!Guide82Level || _session == null || _session.IsOver || _board == null) return;
-            // PM_130 §2.7: once a tap goes on, the faint finger under the box
-            if (_guideIntro82 && GuideTapOpen130 && _guideCue130 == null && _p21View != null)
-                _guideCue130 = TapCue130.Show(_p21View.transform, new Vector2(_p21View.ChatRect.center.x, _p21View.ChatRect.yMax + 8), Lesson127.BoxOrder + 6);
+            // PM_130 §2.7, PM_131 §4.1: once a tap goes on (the intro, the stuck step), the beating finger under the box
+            bool tapStep = _guideIntro82 && GuideTapOpen130 || _guideStuck131 && Time.unscaledTime >= _guideStuckAt131 + StuckMini131.Loop;
+            if (tapStep && _guideCue130 == null && _guideLesson131 != null && _guideLesson131.ButtonRect.width > 0)
+                _guideCue130 = TapCue130.Show(_guideLesson131.transform, _guideLesson131.ButtonRect.center + new Vector2(0, -12), Lesson127.BoxOrder + 6);
             if (_guideHintAt82 >= 0 && Time.unscaledTime >= _guideHintAt82 && Guide82 && !_guideIntro82)
             {
                 _guideHintAt82 = -1;
-                _p21View?.StoryText(Guide82Text);
+                _guideLesson131?.Say131(Guide82Text);
+            }
+            // "Great!" over: free play
+            if (_guideFreeAt131 >= 0 && Time.unscaledTime >= _guideFreeAt131)
+            {
+                _guideFreeAt131 = -1;
+                _guideFree82 = true;
+                _hint84At = Time.unscaledTime + 1.6f;   // PM_84: the first free move shows a piece at once
+                RemoveGuideHand82();
+                BuildGuide82();
+                return;
             }
             bool dragging = _drag != null && _drag.Active;
             if (dragging) _guideIdleAt82 = Time.unscaledTime;
-            // 4 s without a move: the hand again
-            if (Guide82 && !_guideIntro82 && _guideHand82 == null && !dragging && _p21AdvanceAt < 0 && Time.unscaledTime - _guideIdleAt82 > 4)
+            // PM_131 §2: the glove is always there, off only while a finger holds a piece
+            if (_guideLesson131 != null && _guideHandShown131 && Guide82 && !_guideIntro82 && !_guideStuck131 && _p21AdvanceAt < 0)
             {
-                ShowGuideHand82();
-                _guideIdleAt82 = Time.unscaledTime;
+                bool on = !dragging;
+                if (_guideLesson131.Hand != null && _guideLesson131.Hand.gameObject.activeSelf != on) { _guideLesson131.ShowHand(on); if (on) _guideLesson131.Hand.Restart(); }
             }
         }
 

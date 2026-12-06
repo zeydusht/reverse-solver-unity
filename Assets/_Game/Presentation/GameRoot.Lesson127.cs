@@ -44,18 +44,21 @@ namespace ReverseSolver.Presentation
         /* Called every frame while playing. */
         void TickLesson127()
         {
+            TickContact131();
             if (_diving) _lessonReadyAt127 = Time.unscaledTime + .3f;
             if (_lessonWaiting127 && !_diving && Time.unscaledTime >= _lessonReadyAt127)
             {
                 _lessonWaiting127 = false;
                 if (TutorialActive) ShowScriptedTutorial();
             }
-            if (TutorialActive && _lessonAutoAt127 > 0 && Time.unscaledTime >= _lessonAutoAt127 && _tutorialUntil < 0)
+            if (TutorialActive && _lessonAutoAt127 > 0 && Time.unscaledTime >= _lessonAutoAt127 && _tutorialUntil < 0 &&
+                !(_drag != null && _drag.Active) && _pendingExits.Count == 0)   // PM_131 tur 3: not under a moving piece
             {
                 _lessonAutoAt127 = -1;
                 NextScriptedTutorial();
             }
             TickLesson130();
+            TickHammer132();
         }
 
         /* The step's spotlight waits for the board (true: not yet). */
@@ -70,10 +73,10 @@ namespace ReverseSolver.Presentation
         void LessonDone127(TutorialStep step)
         {
             bool last = LastLessonStep127;
-            var at = _spotlight != null ? _spotlight.LitBounds : new Rect(_board.Origin, _board.Size);
-            _spotlight?.Success(last);
-            if (step.ovgu || step.tur == "booster" || step.tur == "booster_hedef")
-                Praise127.Show(_world, at.center, _screen);   // over the lit things (the box sits right above them)
+            // PM_131 §2: "Great!" in the step's own box for 0.8 s, then the next step (a booster's: at its effect, EffectStarts130)
+            bool praise = step.ovgu && step.tur != "booster" && step.tur != "booster_hedef";
+            _spotlight?.Success(last, praise);
+            if (praise && _tutorialUntil >= 0) _tutorialUntil = Mathf.Max(_tutorialUntil, Time.unscaledTime + TutorialSpotlight.PraiseSeconds131);
         }
 
         /* The lesson's counter: the lock's moves left, or the bomb's. */
@@ -139,7 +142,17 @@ namespace ReverseSolver.Presentation
                 if (_session.NailAt(p) > 0) list.Add(new Rect(c0 - Vector2.one * s * .3f, Vector2.one * s * .6f));
                 if (_session.FuseAt(p) > 0) list.Add(new Rect(c0 - Vector2.one * s * .25f, Vector2.one * s * .5f));
                 if (l.Pieces[p].Length > 1)
+                {
                     foreach (var c in l.Pieces[p]) list.Add(new Rect(CellCenter127(c) - Vector2.one * s * .27f, Vector2.one * s * .54f));
+                    // PM_131 tur 1: the links between the two cells too (the box sat on them)
+                    for (int k = 1; k < l.Pieces[p].Length; k++)
+                    {
+                        Vector2 a = CellCenter127(l.Pieces[p][k - 1]), b = CellCenter127(l.Pieces[p][k]);
+                        if ((b - a).magnitude <= s * 1.05f) continue;
+                        Vector2 u = (b - a).normalized; a += u * s * .5f; b -= u * s * .5f;
+                        list.Add(Rect.MinMaxRect(Mathf.Min(a.x, b.x) - s * .16f, Mathf.Min(a.y, b.y) - s * .16f, Mathf.Max(a.x, b.x) + s * .16f, Mathf.Max(a.y, b.y) + s * .16f));
+                    }
+                }
             }
             list.AddRange(_board.WallRects127());
             return list;
@@ -154,6 +167,7 @@ namespace ReverseSolver.Presentation
             else if (string.IsNullOrEmpty(step.secim) && step.tur == "surukle") text = Texts.TutorialDrag(_tutorialMove.Dir);
             if (step.metinAnahtari == "lesson_wand_what" && _session.WandFlattened.Count > 0) text = Texts.TutorialCopy("lesson_wand_what_flat");   // PM_130 §2.6: what it really did
             if (text.Contains("{0}")) text = string.Format(text, Counter127(step));
+            if (text.Contains("{dir}")) text = text.Replace("{dir}", Texts.Toward131(_tutorialMove.Dir));   // PM_131 §4.4
             plan.Text = text;
             plan.StuckText = Texts.TutorialCopy(step.metinAnahtari + "_stuck");
             plan.Button = TapStep130(step);   // PM_130 §2.1: no button, the tap cue's spot under the box
@@ -225,6 +239,7 @@ namespace ReverseSolver.Presentation
                     plan.Strips = new List<KeyValuePair<Cell, Dir>> { new KeyValuePair<Cell, Dir>(hand, _tutorialMove.Dir) };
                 }
             }
+            if (move) plan.HandPiece = _tutorialMove.Piece;
             if (step.tur == "booster")
                 plan.Slot = _bar.RectOf(booster);
             if (step.tur == "booster_hedef")
@@ -244,8 +259,20 @@ namespace ReverseSolver.Presentation
                 {
                     plan.Lit.Add(_boosterTarget);
                     plan.HandCell = CellCenter127(l.Pieces[_boosterTarget][0]);
+                    plan.HandPiece = _boosterTarget;
                 }
             }
+            if (step.tur == "booster_ret" && _hammerBomb132 >= 0 && _session.Board.IsPresent(_hammerBomb132))
+            {
+                plan.HandOn = true; plan.HandTap = true;
+                plan.Lit.Add(_hammerBomb132);
+                plan.HandCell = CellCenter127(l.Pieces[_hammerBomb132][0]);
+                plan.HandPiece = _hammerBomb132;
+            }
+            // PM_131 §4.7: the scissors' slot and joint steps as Zeyd approved them (PM_124)
+            plan.OldLook = booster == Booster.Scissors && (step.tur == "booster" || step.tur == "booster_hedef");
+            if (plan.OldLook && step.tur == "booster") { plan.HandOn = true; plan.HandTap = true; plan.HandCell = plan.Slot.Value.center; }
+            Protect131(plan);
             return plan;
         }
     }

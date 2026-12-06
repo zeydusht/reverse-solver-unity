@@ -40,6 +40,8 @@ namespace ReverseSolver.Core
         public bool WandFlattens { get; set; } = true;
         /* PM_76: the joints the last wand use turned flat (the view melts those tabs away). */
         public IReadOnlyList<(int x, int y, bool vertical)> WandFlattened { get; private set; } = new List<(int, int, bool)>();
+        /* PM_131 §4.8: every joint the last wand use changed (flattened ones too); the view shows the old tabs a moment. */
+        public IReadOnlyList<(int x, int y, bool vertical)> WandChanged { get; private set; } = new List<(int, int, bool)>();
 
         HashSet<int> FreeNow(Board board)
         {
@@ -73,13 +75,16 @@ namespace ReverseSolver.Core
             if (arrangement == null) return CommandResult.NoArrangement;
             var before = FreeNow(Board);
             var flattened = new List<(int, int, bool)>();
+            var changed = new List<(int, int, bool)>();
             foreach (var j in arrangement)
             {
                 int was = j.vertical ? Board.VJoint(j.x, j.y) : Board.HJoint(j.x, j.y);
                 if (was != 0 && j.value == 0) flattened.Add((j.x, j.y, j.vertical));
+                if (was != j.value) changed.Add((j.x, j.y, j.vertical));
                 if (j.vertical) Board.SetVJoint(j.x, j.y, j.value); else Board.SetHJoint(j.x, j.y, j.value);
             }
             WandFlattened = flattened;
+            WandChanged = changed;
             var freed = new List<int>();
             foreach (int p in FreeNow(Board)) if (!before.Contains(p)) freed.Add(p);
             WandFreed = freed;
@@ -99,7 +104,7 @@ namespace ReverseSolver.Core
             foreach (int p in Board.PresentPieces())
             {
                 bool full = true;
-                foreach (var c in Level.Pieces[p]) if (!region.Contains(c)) { full = false; break; }
+                foreach (var c in Board.CellsOf(p)) if (!region.Contains(c)) { full = false; break; }
                 if (full) inside.Add(p);
             }
             var joints = new List<(int x, int y, bool vertical, int value)>();
@@ -170,7 +175,7 @@ namespace ReverseSolver.Core
             foreach (int p in Board.PresentPieces())
             {
                 bool inside = true;
-                foreach (var c in Level.Pieces[p]) if (!region.Contains(c)) { inside = false; break; }
+                foreach (var c in Board.CellsOf(p)) if (!region.Contains(c)) { inside = false; break; }
                 if (!inside) continue;
                 var joints = PieceJoints(p);
                 if (joints.Count == 0) continue;
@@ -201,7 +206,7 @@ namespace ReverseSolver.Core
         List<(int x, int y, bool vertical, Cell other)> PieceJoints(int piece)
         {
             var list = new List<(int, int, bool, Cell)>();
-            var cells = Level.Pieces[piece];
+            var cells = Board.CellsOf(piece);
             foreach (var c in cells)
                 foreach (var side in DirExt.All)
                 {
@@ -247,7 +252,7 @@ namespace ReverseSolver.Core
             foreach (int p in Board.PresentPieces())
             {
                 bool full = true;
-                foreach (var c in Level.Pieces[p]) if (!region.Contains(c)) { full = false; break; }
+                foreach (var c in Board.CellsOf(p)) if (!region.Contains(c)) { full = false; break; }
                 if (full) inside.Add(p);
             }
             var pieces = new List<int>(inside);
@@ -299,7 +304,7 @@ namespace ReverseSolver.Core
            facing side hollow. `work` is a scratch copy of the board; it is restored before returning. */
         List<(int x, int y, bool vertical, int value)> FreeingFlips(Board work, WandRegion region, HashSet<int> inside, int p, Dir d)
         {
-            var cells = Level.Pieces[p];
+            var cells = Board.CellsOf(p);
             Dir perpA = d.IsVertical() ? Dir.L : Dir.U, perpB = d.IsVertical() ? Dir.R : Dir.D;
             var flips = new List<(int x, int y, bool vertical, int value)>();
             var original = new List<(int x, int y, bool vertical, int value)>();

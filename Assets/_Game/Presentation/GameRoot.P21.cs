@@ -23,6 +23,7 @@ namespace ReverseSolver.Presentation
             int remaining = _session.NailAt(e.Piece);
             if (remaining <= 0 || _board == null) return;
             _board.WarnLocked(e.Piece);
+            if (TutorialActive) return;   // PM_131 tur 5 (blind viewer on 3): a lesson's step has its own box; one text at a time
             if (!_p21LockHints.TryShow(remaining)) return;
             _p21LockBubble?.Remove();
             _p21LockBubble = P21TutorialView.Show(_world, _screen, _board, -1, Texts.LockWarning(remaining), null);
@@ -196,11 +197,10 @@ namespace ReverseSolver.Presentation
                 RecordP21Step("jam");
                 if (Guide82)
                 {
-                    // PM_82 step 4: the reason, a short red glow where they touch, time to read it
-                    _p21View?.Feedback(false, Lang.T("Oops! It bumped into its neighbor. A stuck piece can't get out.", "Olmadı! Yanındaki parçaya çarptı. Takılan parça çıkamaz."));
-                    JamGlow82(e.Piece, slide.Direction ?? Dir.R);
-                    _guideSpot83?.HideTrail();   // PM_83: the dark stays for step 4, the arrow goes
-                    _p21AdvanceAt = Time.unscaledTime + 2.6f;
+                    // PM_131 §4.1: the stuck step: the red contact (Contact131, at the touch), the little scene in band 1,
+                    // "Stuck! The TAB hits its neighbour."; a tap goes on once the scene has played
+                    _guideStuck131 = true; _guideStuckAt131 = Time.unscaledTime;
+                    BuildGuide82();
                     return;
                 }
                 _p21View?.Feedback(false, Lang.T("Blocked! Pieces can't pass through each other.", "Takıldı! Parçalar birbirinin içinden geçemez."));
@@ -211,12 +211,16 @@ namespace ReverseSolver.Presentation
                 RecordP21Step("exit");
                 if (Guide82 && _p21Action >= 2)
                 {
-                    // PM_82 step 6: the hand goes, free play
-                    _guideFree82 = true;
-                    _hint84At = Time.unscaledTime + 1.6f;   // PM_84: the first free move shows a piece at once
-                    RemoveGuideHand82();
+                    // PM_82 step 6: the hand goes, free play; PM_131 §2: "Great!" in the box for 0.8 s first
+                    _guideLesson131?.Success(true, true);
+                    _guideFreeAt131 = Time.unscaledTime + TutorialSpotlight.PraiseSeconds131;
                     _p21View?.Remove();
-                    BuildGuide82();
+                    return;
+                }
+                if (Guide82)
+                {
+                    _guideLesson131?.Success(false, true);   // PM_131 §2: "Great!" in the box
+                    _p21AdvanceAt = Time.unscaledTime + TutorialSpotlight.PraiseSeconds131;
                     return;
                 }
                 if (_p21Step == 4)

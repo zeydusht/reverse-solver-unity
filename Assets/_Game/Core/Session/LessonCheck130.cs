@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -248,6 +249,8 @@ namespace ReverseSolver.Core
             double show = 1.5 + 1.5 + 1.5 + 1.6 + 1.6;
             switch (kind)
             {
+                case "hammer" when s.Level.Bombs.Count > 0: return Hammer132(s);
+                case "clock" when b.PresentCount >= 12 && s.Level.Nails.Count + s.Level.Bombs.Count > 0: return Clock132(s);
                 case "hammer":
                 {
                     int t = LessonPick.HammerTarget(s);
@@ -300,11 +303,107 @@ namespace ReverseSolver.Core
                     Target = q;
                     if (s.UseWandRegion(q) != CommandResult.Ok) return Fail("değnek olmadı");
                     Note = $"bölge {q}: {s.WandFreed.Count} parça açıldı ({hard} tanesi değneksiz >= 2 hamle)";
+                    if (s.Level.Nails.Count + s.Level.Bombs.Count > 0)
+                    {   // PM_132 §3 (tur 1): after the wand a level is left, and a second region for the player's own use
+                        string still = StillALevel(s);
+                        if (still != null) return Fail(still);
+                        if (LessonPick.WandQuadrant(s, out int again) < 0 || again < 1) return Fail("uygulamada ikinci sıkışık bölge yok");
+                    }
                     show += 1.5;   // the confirm step
                     break;
                 }
             }
             Finish(s, show);
+            return this;
+        }
+
+        /* After a booster lesson the level is still a level (PM_132 §3): >= 8 pieces, a lock or a bomb, >= 2 that
+           cannot leave now. */
+        string StillALevel(GameSession s)
+        {
+            var b = s.Board;
+            if (b.PresentCount < 8) return $"dersten sonra {b.PresentCount} parça (>= 8)";
+            bool obstacle = false; int stuck = 0;
+            foreach (int p in b.PresentPieces())
+            {
+                if (s.NailAt(p) > 0 || s.FuseAt(p) > 0) obstacle = true;
+                if (!TravelRule.CanExit(b, p)) stuck++;
+            }
+            if (!obstacle) return "dersten sonra engel yok";
+            if (stuck < 2) return $"dersten sonra {stuck} sıkışık parça (>= 2)";
+            return null;
+        }
+
+        /* ---- PM_132 §3.1 hammer: a bomb (6-8) whose way one piece closes (>= 4 moves to open otherwise); the hammer
+           is refused on the bomb, breaks the closer, the bomb leaves. The practice: a lock and a second bomb whose way
+           a piece closes again (the hammer or 3-4 moves). ---- */
+        public int Bomb1 = -1, Closer1 = -1, Bomb2 = -1, Dig2 = -1;
+        LessonCheck130 Hammer132(GameSession s)
+        {
+            var b = s.Board;
+            if (!LessonPick.HammerBomb(s, out int bomb, out int closer)) return Fail("bombanın önünde kırılacak tek parça yok");
+            int fuse = s.FuseAt(bomb);
+            if (fuse < 6 || fuse > 8) return Fail($"bomba {fuse} (6-8 olmalı)");
+            if (LessonPick.HammerTarget(s) != closer) return Fail("çekiç hedefi bombanın önündeki parça değil");
+            int dig = LessonPick.Dig(s, bomb, 3);
+            if (dig <= 3) return Fail($"bombanın yolu {dig} hamlede açılıyor (>= 4 olmalı)");
+            if (s.HammerRefusal(bomb) != 1) return Fail("çekiç bombayı reddetmiyor");
+            s.FreeUse = Booster.Hammer;
+            if (s.UseHammer(bomb) != CommandResult.Unbreakable) return Fail("çekiç bombayı kırdı");
+            if (s.UseHammer(closer) != CommandResult.Ok) return Fail("çekiç olmadı");
+            var ways = TravelRule.ExitDirs(b, bomb);
+            if (ways.Count == 0 || !Exit(s, bomb, ways[0])) return Fail("kırınca bomba çıkamadı");
+            ShowMoves = 2; Bomb1 = bomb; Closer1 = closer; Target = closer;
+            if (s.IsOver) return Fail("gösterme bitmeden bölüm bitti");
+            string still = StillALevel(s);
+            if (still != null) return Fail(still);
+            int locks = 0, b2 = -1;
+            foreach (int p in b.PresentPieces()) { if (s.NailAt(p) > 0) locks++; if (s.FuseAt(p) > 0) b2 = p; }
+            if (locks == 0) return Fail("uygulamada kilit yok");
+            if (!LessonPick.HammerBomb(s, out int bomb2, out _) || bomb2 != b2) return Fail("ikinci bombanın önünde kırılacak tek parça yok");
+            int dig2 = LessonPick.Dig(s, b2, 4);
+            if (dig2 < 3 || dig2 > 4) return Fail($"ikinci bomba {dig2} hamlede açılıyor (3-4 olmalı)");
+            if (s.FuseAt(b2) < dig2 + 3) return Fail($"ikinci bombanın sayısı {s.FuseAt(b2)}, {dig2} hamleye dar");
+            Bomb2 = b2; Dig2 = dig2;
+            if (!Finish(s, 2.5 + 1.5 + 2.7 + 1.5 + 1.6)) return this;
+            Note = $"bomba {bomb} ({fuse}), kapatan {closer}, normalde >= 4 hamle; uygulama {b.PresentCount} parça, {locks} kilit, ikinci bomba {b2} ({s.FuseAt(b2)}) {dig2} hamle ya da çekiç";
+            return this;
+        }
+
+        /* ---- PM_132 §3.2 clock: >= 12 pieces, a lock or a bomb; the timer is 0.8 of a human-paced bot (1.6 s a
+           move). The lesson: "time runs out" (2.5 s, running), the freeze (10 s of the bot's moves), "time runs again"
+           (2.4 s, running). At the practice the bot cannot finish on what is left, it can with the second clock and
+           3 s to spare. Lose and the practice rewinds (from the third try 10 s more). ---- */
+        public const double ClockPace = 1.6, ClockSqueeze = .8, ClockReadRun = 2.5, ClockAgainRun = 2.4;
+        public static int TightTimer(int botMoves) => (int)Math.Round(ClockSqueeze * botMoves * ClockPace);
+        public double ClockLeft, ClockNeed;
+        LessonCheck130 Clock132(GameSession s)
+        {
+            var b = s.Board; var l = s.Level;
+            if (b.PresentCount < 12) return Fail($"{b.PresentCount} parça (>= 12)");
+            if (l.Nails.Count == 0 && l.Bombs.Count == 0) return Fail("kilit ya da bomba yok");
+            var bot = SmartPlayer.PlayFrom(s.Clone());
+            if (bot.Verdict != SmartVerdict.Won) return Fail("bot bitiremiyor: " + bot);
+            int n = bot.Moves.Count;
+            if (Math.Abs(l.TimerSeconds - TightTimer(n)) > 1) return Fail($"süre {l.TimerSeconds}, {TightTimer(n)} olmalı (bot {n} hamle)");
+            s.FreeUse = Booster.Clock;
+            if (s.UseClock() != CommandResult.Ok || s.FreezeLeft < GameSession.FreezeSeconds - 1e-6) return Fail("saat donmadı");
+            int frozen = (int)(GameSession.FreezeSeconds / ClockPace);
+            for (int i = 0; i < frozen && !s.IsOver; i++)
+            {
+                var m = SmartPlayer.PlayFrom(s.Clone()).Moves;
+                if (m.Count == 0 || !Exit(s, m[0].Piece, m[0].Dir)) return Fail("donmada bot hamle bulamadı");
+            }
+            if (s.IsOver) return Fail("donmada bölüm bitti");
+            string still = StillALevel(s);
+            if (still != null) return Fail(still);
+            var rest = SmartPlayer.PlayFrom(s.Clone());
+            ClockLeft = l.TimerSeconds - ClockReadRun - ClockAgainRun;
+            ClockNeed = rest.Moves.Count * ClockPace;
+            if (ClockNeed <= ClockLeft) return Fail($"saatsiz rahat: {ClockNeed:0.#} sn iş, {ClockLeft:0.#} sn var");
+            if (ClockNeed > ClockLeft + GameSession.FreezeSeconds - 3) return Fail($"saatle de dar: {ClockNeed:0.#} sn iş, {ClockLeft:0.#}+10 sn var");
+            if (!Finish(s, ClockReadRun + 1.5 + ClockAgainRun)) return this;   // the freeze is the player's own play
+            Note = $"süre {l.TimerSeconds} sn (bot {n} hamle × 1,6 × 0,8); uygulamada {ClockNeed:0.#} sn iş, {ClockLeft:0.#} sn var: saatsiz yetmez, saatle {ClockLeft + 10 - ClockNeed:0.#} sn artar";
             return this;
         }
     }

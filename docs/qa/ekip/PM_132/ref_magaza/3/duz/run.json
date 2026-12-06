@@ -1,0 +1,52 @@
+{
+ "lv": 3,
+ "style": "duz",
+ "steps": [
+  {
+   "t": 2.46,
+   "at": 0,
+   "of": 6,
+   "tur": "goster",
+   "key": "lock_intro",
+   "text": "Bu parça **KİLİTLİ**. Kilit açılmadan çıkamaz.",
+   "button": false,
+   "tap": true,
+   "gate": 0,
+   "scene": "kilit"
+  }
+ ],
+ "gestures": [],
+ "taps": [
+  {
+   "t": 4714,
+   "why": "açıklamayı geçmek için dokunuş"
+  }
+ ],
+ "outcome": "sure_doldu",
+ "notes": [
+  {
+   "k": "k01.jpg",
+   "t": 2.5,
+   "note": "Bölüm açıldı; bekledim.",
+   "step": "lock_intro"
+  },
+  {
+   "k": "k02.jpg",
+   "t": 3.3,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": "lock_intro"
+  }
+ ],
+ "seconds": 5.4,
+ "exceptions": [],
+ "earlyAdvance": 0,
+ "rewinds": 0,
+ "showSec": null,
+ "levelSec": null,
+ "h": 844,
+ "touch": [],
+ "audit": [],
+ "layout": {},
+ "fonts": [],
+ "frames": 86
+}

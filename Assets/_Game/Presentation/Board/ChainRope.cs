@@ -85,8 +85,21 @@ namespace ReverseSolver.Presentation
             _sim.Advance(Time.unscaledDeltaTime, a, b);
             Measure();
             Layout();
-            if (!broken) return;
-            float alpha = 1 - Mathf.InverseLerp(ChainTuning.Hang, ChainTuning.BreakLife, age);
+            if (!broken)
+            {
+                if (Fade != _tinted) { _tinted = Fade; Tint(Fade); }
+                return;
+            }
+            Tint(1 - Mathf.InverseLerp(ChainTuning.Hang, ChainTuning.BreakLife, age));
+        }
+
+        /* PM_131 tur 5 (the chain's little scene: its pieces faded, the rope stayed whole under the caption): the
+           rope's alpha while it holds. */
+        public float Fade = 1;
+        float _tinted = 1;
+
+        void Tint(float alpha)
+        {
             for (int i = 0; i < _links.Count; i++)
             {
                 var c = _links[i].color; c.a = alpha; _links[i].color = c;

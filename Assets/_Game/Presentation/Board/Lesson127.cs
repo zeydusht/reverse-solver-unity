@@ -76,50 +76,91 @@ namespace ReverseSolver.Presentation
         public Rect Rect, Button;
         public bool HasButton;
         TextView _text;
-        Button75.View _button;
 
-        public static Vector2 Measure(Vector2 screen, string text, out float fontPt)
+        /* PM_131 §2: at most two lines, at least 17 pt (20 pt when it fits); Jigo's face takes the box's left (level 1). */
+        public const float MinPt = 17, JigoWidth = 50;
+        /* The words' side room: 18 pt a side; in Jigo's box 12 (his face takes the left). */
+        static float Pad131(bool jigo) => jigo ? 24 : 36;
+        public static Vector2 Measure(Vector2 screen, string text, out float fontPt, bool jigo = false)
         {
-            float maxW = screen.x * .86f;
+            float maxW = MaxWidth131(screen, jigo);
+            float side = jigo ? JigoWidth : 0;
             fontPt = 20;
             var probe = new GameObject("lesson box probe").transform;
             var t = TextView.Create(probe, "probe", Lesson127.Mark(text), fontPt, Lesson127.Ink);
             var tmp = t.GetComponent<TextMeshPro>();
             var size = tmp.GetPreferredValues(Lesson127.Mark(text));
-            while (size.x > maxW - 36 && fontPt > 14) { fontPt -= 1; t.SizePt = fontPt; size = tmp.GetPreferredValues(Lesson127.Mark(text)); }
+            while (size.x > maxW - Pad131(jigo) - side && fontPt > MinPt) { fontPt -= 1; t.SizePt = fontPt; size = tmp.GetPreferredValues(Lesson127.Mark(text)); }
             Object.DestroyImmediate(probe.gameObject);
-            return new Vector2(Mathf.Min(maxW, Mathf.Max(190, size.x + 40)), size.y + 28);
+            return new Vector2(Mathf.Min(maxW, Mathf.Max(190, size.x + Pad131(jigo) + 4 + side)), Mathf.Max(jigo ? 62 : 0, size.y + 26));
         }
 
-        public static LessonBox127 Make(Transform parent, Vector2 screen, string text, Vector2 center, bool button)
+        /* The box's widest: 86 % of the screen (330 pt at least); Jigo's box, with his face beside the words, the
+           whole width but the 8 pt edges. */
+        public static float MaxWidth131(Vector2 screen, bool jigo) =>
+            jigo ? screen.x - 2 * Layout131.Edge : Mathf.Min(screen.x - 2 * Layout131.Edge, Mathf.Max(screen.x * .86f, 330));
+
+        /* PM_131 §2's check: the size the box gives the text, its lines, and whether it fits the box at that size. */
+        public static (float pt, int lines, bool fits) Check131(Vector2 screen, string text, bool jigo = false)
+        {
+            Measure(screen, text, out float pt, jigo);
+            float room = MaxWidth131(screen, jigo) - Pad131(jigo) - (jigo ? JigoWidth : 0);
+            var probe = new GameObject("lesson box check").transform;
+            var t = TextView.Create(probe, "probe", Lesson127.Mark(text), pt, Lesson127.Ink);
+            var size = t.GetComponent<TextMeshPro>().GetPreferredValues(Lesson127.Mark(text));
+            Object.DestroyImmediate(probe.gameObject);
+            int lines = 1;
+            foreach (char c in text) if (c == '\n') lines++;
+            return (pt, lines, size.x <= room + .5f);
+        }
+
+        /* The box for text and, when the step changes its words later (its "stuck" line), for those too. */
+        public static Vector2 MeasureBoth(Vector2 screen, string text, string alt, out float fontPt, bool jigo = false)
+        {
+            var size = Measure(screen, text, out fontPt, jigo);
+            if (string.IsNullOrEmpty(alt)) return size;
+            var other = Measure(screen, alt, out _, jigo);
+            return Vector2.Max(size, other);
+        }
+
+        public static LessonBox127 Make(Transform parent, Vector2 screen, string text, Vector2 center, bool button, bool jigo = false, string alt = null, bool sideCue = false)
         {
             var b = new LessonBox127();
-            var size = Measure(screen, text, out float font);
+            var size = MeasureBoth(screen, text, alt, out float font, jigo);
             b.Root = new GameObject("lesson box").transform;
             b.Root.SetParent(parent, false);
             b.Rect = new Rect(center - size / 2, size);
             Lesson127.Panel(b.Root, b.Rect, Lesson127.BoxOrder);
+            float side = jigo ? JigoWidth : 0;
+            if (jigo)
+            {
+                var face = Resources.Load<Sprite>("Art/yeni/tutorial/Speech/jigo-avatar");
+                if (face != null)
+                {
+                    var r = Draw.Child<SpriteRenderer>(b.Root, "jigo");
+                    r.sprite = face; r.sortingOrder = Lesson127.BoxOrder + 3;
+                    r.transform.localPosition = Draw.W(b.Rect.xMin + 6 + 21, center.y);
+                    r.transform.localScale = new Vector3(42 / face.bounds.size.x, 49 / face.bounds.size.y, 1);
+                }
+            }
+            b._center = center + new Vector2(side / 2, 0);
+            b._font = font;
             b._text = TextView.Create(b.Root, "lesson text", Lesson127.Mark(text), font, Lesson127.Ink, order: Lesson127.BoxOrder + 3);
-            b._text.transform.localPosition = Draw.W(center + new Vector2(0, button && !TapCue ? -6 : 0));
+            b._text.transform.localPosition = Draw.W(b._center);
             b.HasButton = button;
-            if (button && TapCue)
-            {
-                // PM_130 §2.1: no button; the spot under the box where the tap cue (TapCue130) beats
-                b.Button = new Rect(center.x - 22, b.Rect.yMax + 2, 44, 30);
-            }
-            else if (button)
-            {
-                var bc = new Vector2(center.x, b.Rect.yMax + 4);
-                b._button = Button75.Main(b.Root, bc, new Vector2(172, 54), Lang.T("Continue", "Devam"), Lesson127.BoxOrder + 5);
-                b.Button = b._button.Rect;
-            }
+            // PM_130 §2.1, PM_131: no button; the spot at the box's lower edge where the tap cue (TapCue130) beats
+            if (button) b.Button = new Rect(center.x - 16, b.Rect.yMax - 2, 32, 32);
+            // PM_131 tur 4 (390 x 664): no room under the box: the spot at its right, the finger level with the words
+            if (button && sideCue) b.Button = new Rect(b.Rect.xMax + 1, b.Rect.center.y - 16, 32, 32);
             return b;
         }
 
-        /* The whole footprint: the box and the button under it. */
-        public Rect Footprint => HasButton ? Rect.MinMaxRect(Rect.xMin, Rect.yMin, Rect.xMax, Button.yMax) : Rect;
+        /* The whole footprint: the box and the button under it (or beside it). */
+        public Rect Footprint => HasButton ? Rect.MinMaxRect(Rect.xMin, Mathf.Min(Rect.yMin, Button.yMin), Mathf.Max(Rect.xMax, Button.xMax), Mathf.Max(Rect.yMax, Button.yMax)) : Rect;
 
-        public static float FootHeight(Vector2 size, bool button) => size.y + (button ? TapCue ? 33 : 29 : 0);
+        public static float FootHeight(Vector2 size, bool button) => size.y + (button ? 30 : 0);
+        /* The room a tap cue beside the box takes (the spot and a point to spare). */
+        public const float SideCue = 34;
 
         /* PM_130 §2.1: a tap anywhere goes on; the box keeps a small spot under it for the beating finger. */
         public static bool TapCue = true;
@@ -128,6 +169,26 @@ namespace ReverseSolver.Presentation
         {
             if (_text == null) return;
             _text.Text = Lesson127.Mark(text);
+            _text.SizePt = _font; _text.FitWidth(Rect.width - 36, MinPt);
+        }
+
+        Vector2 _center;
+        float _font = 20;
+
+        /* PM_131 §2: "Great!" in the box itself for 0.8 s (a pop and the tick; no flying word). */
+        public void Praise()
+        {
+            if (_text == null) return;
+            _text.Text = "<b><color=#2456D6>" + Lang.T("Great!", "Harika!") + "</color></b>";
+            _text.SizePt = Mathf.Max(_font, 24);
+            _text.FitWidth(Rect.width - 36, MinPt);
+        }
+
+        public void TickPraise(float k)
+        {
+            if (_text == null) return;
+            float pop = k < .18f ? Mathf.Lerp(.6f, 1.12f, k / .18f) : k < .32f ? Mathf.Lerp(1.12f, 1, (k - .18f) / .14f) : 1;
+            _text.transform.localScale = Vector3.one * pop;
         }
 
         public void Offset(Vector2 by) { if (Root != null) Root.localPosition = Draw.W(by) - Draw.W(0, 0); }
@@ -147,14 +208,14 @@ namespace ReverseSolver.Presentation
         public float Height { get; private set; }
         public static readonly Vector2 TipInArt = new Vector2(128f / 256, 6f / 360);
 
-        public static Hand127 Show(Transform parent, Vector2 tip, Vector2 travel, float height, int order, bool mirror = false)
+        public static Hand127 Show(Transform parent, Vector2 tip, Vector2 travel, float height, int order, bool mirror = false, bool flip = false)
         {
             var up = Resources.Load<Sprite>("Art/hand-glove-back");
             var h = new GameObject("PM127 hand").AddComponent<Hand127>();
             h.transform.SetParent(parent, false);
             h._tip = tip; h._travel = travel; h.Height = height; h._born = Time.unscaledTime;
             h._pivot = new GameObject("pivot").transform; h._pivot.SetParent(h.transform, false);
-            h._pivot.localRotation = Quaternion.Euler(0, 0, mirror ? -Lean : Lean);   // near the right edge: the wrist to the lower left
+            h._pivot.localRotation = Quaternion.Euler(0, 0, (mirror ? -Lean : Lean) + (flip ? 180 : 0));   // near the right edge: the wrist to the lower left; flip: from above (PM_131 tur 1: a push down onto a wall over the bar)
             if (up != null)
             {
                 h._up = up; h._down = Resources.Load<Sprite>("Art/hand-glove-back-press") ?? up;
@@ -171,11 +232,11 @@ namespace ReverseSolver.Presentation
         }
 
         /* Where the glove covers (layout points), over the whole slide: the rotated art's box at its start and end. */
-        public static Rect Footprint(Vector2 tip, Vector2 travel, float height, bool mirror = false)
+        public static Rect Footprint(Vector2 tip, Vector2 travel, float height, bool mirror = false, bool flip = false)
         {
             float w = height * 256f / 360f;
             var corners = new[] { new Vector2(-w / 2, -.02f * height), new Vector2(w / 2, -.02f * height), new Vector2(-w / 2, height), new Vector2(w / 2, height) };
-            float lean = mirror ? Lean : -Lean;
+            float lean = (mirror ? Lean : -Lean) + (flip ? 180 : 0);
             float c = Mathf.Cos(lean * Mathf.Deg2Rad), s = Mathf.Sin(lean * Mathf.Deg2Rad);   // y down: the wrist to the lower right (mirror: left)
             float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
             foreach (var at in new[] { tip, tip + travel })
@@ -189,11 +250,11 @@ namespace ReverseSolver.Presentation
 
         /* The glove's own covered area near the fingertip, in layout points: the finger is narrow (about a third of
            the art's width for its top third), the palm wide; the drawn box is a fair upper bound for its lower part. */
-        public static List<Rect> Covered(Vector2 tip, Vector2 travel, float height, bool mirror = false)
+        public static List<Rect> Covered(Vector2 tip, Vector2 travel, float height, bool mirror = false, bool flip = false)
         {
             var list = new List<Rect>();
             float w = height * 256f / 360f;
-            float lean = mirror ? Lean : -Lean;
+            float lean = (mirror ? Lean : -Lean) + (flip ? 180 : 0);
             float c = Mathf.Cos(lean * Mathf.Deg2Rad), s = Mathf.Sin(lean * Mathf.Deg2Rad);
             foreach (var at in new[] { tip, tip + travel * .5f, tip + travel })
             {
@@ -292,6 +353,9 @@ namespace ReverseSolver.Presentation
     public sealed class ChainMini127 : MonoBehaviour
     {
         const float Loop = 2.4f;
+        /* PM_132 §4: scene 3 tells it whole on the step tapped through: A slides its own free way, the chain pulls
+           taut, B is stuck so both come back; then B's way opens and both go out that way together. */
+        public const float Part1 = 1.7f, Loop3 = Part1 + Loop;
         PieceView _a, _b, _c;
         Transform _aEnd, _bEnd;
         Vector2 _dir;
@@ -302,14 +366,20 @@ namespace ReverseSolver.Presentation
         public Rect Frame => _frame;
         BoardView _board;
         bool _imaged;
+        ChainRope _rope;
+        float _roomAB = 2.2f, _roomC = 2.2f;
 
-        public static ChainMini127 Show(Transform parent, Vector2 screen, float top, BoardView board, int pair, Cell endA, int opener, Dir dir, int scene)
+        /* PM_131 §2: the scene's box (in band 1 or 3, never on the board): at most 240 x 150, at least 180 x 110. */
+        public const float MinHeight = 110;
+        public static Vector2 Size(Vector2 screen) => new Vector2(Mathf.Clamp(screen.x * .62f, 180, 240), 150);
+
+        public static ChainMini127 Show(Transform parent, Rect frame, BoardView board, int pair, Cell endA, int opener, Dir dir, int scene)
         {
             var v = new GameObject("PM127 chain scene").AddComponent<ChainMini127>();
             v.transform.SetParent(parent, false);
             v._born = Time.unscaledTime; v._scene = scene; v._dir = new Vector2(dir.Dx(), dir.Dy());
-            var size = new Vector2(Mathf.Min(240, screen.x * .62f), 150);
-            v._frame = new Rect(new Vector2(screen.x / 2 - size.x / 2, top), size);
+            var size = frame.size;
+            v._frame = frame;
             Lesson127.Panel(v.transform, v._frame, Lesson127.MiniOrder);
             var level = board.Session.Level;
             var cells = level.Pieces[pair];
@@ -321,12 +391,18 @@ namespace ReverseSolver.Presentation
             var cs = new[] { endA, endB, level.Pieces[opener][0] };
             int x0 = int.MaxValue, y0 = int.MaxValue, x1 = int.MinValue, y1 = int.MinValue;
             foreach (var c in cs) { x0 = Mathf.Min(x0, c.X); y0 = Mathf.Min(y0, c.Y); x1 = Mathf.Max(x1, c.X); y1 = Mathf.Max(y1, c.Y); }
-            float cell = v._cell = Mathf.Min(46, (size.y - 34) / (y1 - y0 + 1), (size.x - 60) / (x1 - x0 + 2.2f));
+            // PM_131 tur 1: the cells (and their tabs) inside the frame, over its caption (a piece stood on the frame's rim)
+            var area = Rect.MinMaxRect(frame.xMin + 8, frame.yMin + 8, frame.xMax - 8, frame.yMax - 34);
+            int cols = x1 - x0 + 1, rows = y1 - y0 + 1;
+            float cell = v._cell = Mathf.Min(64, area.height / (rows + .6f), (size.x - 60) / (cols + 1.2f));
             var group = new GameObject("scene").transform;
             group.SetParent(v.transform, false);
             var sg = group.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
             sg.sortingOrder = Lesson127.MiniOrder + 3;
-            var middle = v._frame.center - v._dir * cell * .55f - new Vector2(0, 14);   // the line goes under, inside the frame
+            var middle = area.center - v._dir * cell * .55f;   // the line goes under, inside the frame
+            float hw = cols * cell / 2 + .3f * cell, hh = rows * cell / 2 + .3f * cell;
+            middle.x = Mathf.Clamp(middle.x, area.xMin + hw, Mathf.Max(area.xMin + hw, area.xMax - hw));
+            middle.y = Mathf.Clamp(middle.y, area.yMin + hh, Mathf.Max(area.yMin + hh, area.yMax - hh));
             var origin = middle - new Vector2((x0 + x1 + 1) / 2f, (y0 + y1 + 1) / 2f) * cell;
             group.localPosition = Draw.W(origin);
             var image = board.Image;
@@ -343,9 +419,28 @@ namespace ReverseSolver.Presentation
             v._aEnd.localPosition = Draw.W((endA.X + .5f) * cell, (endA.Y + .5f) * cell);
             v._bEnd = new GameObject("end B").transform; v._bEnd.SetParent(v._b.transform, false);
             v._bEnd.localPosition = Draw.W((endB.X + .5f) * cell, (endB.Y + .5f) * cell);
+            int chainNo = 0;   // PM_131 tur 1: the board's own chain (its colour), not always the first one's
+            for (int i = 0; i < pair; i++) if (level.Pieces[i].Length > 1) chainNo++;
             var rope = ChainView.BuildT28(group, new Vector2((endA.X + .5f) * cell, (endA.Y + .5f) * cell), new Vector2((endB.X + .5f) * cell, (endB.Y + .5f) * cell),
-                cell, 0, 200, new Vector2(-1e4f, -1e4f), new Vector2(1e4f, 1e4f));
+                cell, chainNo, 200, new Vector2(-1e4f, -1e4f), new Vector2(1e4f, 1e4f));
             rope.Follow(v._aEnd, v._bEnd);
+            v._rope = rope;
+            // PM_131 tur 5 (blind viewer on 7: the pair went out over the caption, "so●a"): the way out ends at the
+            // scene's own area (over the caption), each piece gone by its edge
+            float Room(params Cell[] cs2)
+            {
+                float best = float.MaxValue;
+                foreach (var c in cs2)
+                {
+                    var lo = origin + new Vector2(c.X, c.Y) * cell - Vector2.one * cell * .2f;   // the tabs too
+                    var hi = origin + new Vector2(c.X + 1, c.Y + 1) * cell + Vector2.one * cell * .2f;
+                    float r = v._dir.x > 0 ? area.xMax - hi.x : v._dir.x < 0 ? lo.x - area.xMin : v._dir.y > 0 ? area.yMax - hi.y : lo.y - area.yMin;
+                    best = Mathf.Min(best, r);
+                }
+                return Mathf.Clamp(best / cell + .55f, .6f, 2.2f);   // gone a little before its tabs reach the edge
+            }
+            v._roomAB = Room(endA, endB);
+            v._roomC = Room(level.Pieces[opener]);
             v._caption = TextView.Create(v.transform, "scene line", "", 15, Lesson127.Ink, order: Lesson127.MiniOrder + 2);
             v._caption.transform.localPosition = Draw.W(v._frame.center.x, v._frame.yMax - 19);
             v.SetScene(scene);
@@ -355,10 +450,9 @@ namespace ReverseSolver.Presentation
         public void SetScene(int scene)
         {
             _scene = scene; _born = Time.unscaledTime;
-            if (_caption != null)
-                _caption.Text = scene == 1 ? Lang.T("One end stuck: both stay", "Bir ucu takılınca ikisi de kalır")
-                    : Lang.T("Clear the way, then both go", "Önce yolu aç, sonra ikisi çıkar");
-            if (_caption != null) { _caption.SizePt = 15; _caption.FitWidth(_frame.width - 22, 11); }
+            _captionPart = -1;
+            Caption(scene == 2 ? 2 : 1);
+            if (_caption != null) { _caption.SizePt = 15; _caption.FitWidth(_frame.width - 18, 12); }
             Tick();
         }
 
@@ -373,6 +467,16 @@ namespace ReverseSolver.Presentation
             Tick();
         }
 
+        int _captionPart = -1;
+        void Caption(int part)
+        {
+            if (_caption == null || part == _captionPart) return;
+            _captionPart = part;
+            _caption.Text = part == 1 ? Lang.T("One end stuck: both stay.", "Bir ucu takılırsa ikisi de kalır.")
+                : Lang.T("Clear the way, then both go.", "Önce yolu aç, sonra ikisi çıkar.");
+            _caption.SizePt = 15; _caption.FitWidth(_frame.width - 18, 12);
+        }
+
         static float Out(float k) => 1 - (1 - k) * (1 - k);
 
         void Place(PieceView pv, float along, float alpha)
@@ -384,8 +488,10 @@ namespace ReverseSolver.Presentation
 
         void Tick()
         {
-            float t = (Time.unscaledTime - _born) % Loop;
-            if (_scene == 1)
+            float t = (Time.unscaledTime - _born) % (_scene == 3 ? Loop3 : Loop);
+            int part = _scene == 3 ? (t < Part1 ? 1 : 2) : _scene;
+            if (_scene == 3) { Caption(part); if (part == 2) t -= Part1; }
+            if (part == 1)
             {
                 float a = 0, b = 0;
                 if (t > .2f && t < .7f) a = .4f * Out((t - .2f) / .5f);                       // A slides
@@ -396,16 +502,18 @@ namespace ReverseSolver.Presentation
                 }
                 if (t > .45f && t < 1.0f) b = .05f * Mathf.Sin((t - .45f) * 50) * (1 - (t - .45f) / .55f);   // B shakes on C
                 Place(_a, a, 1); Place(_b, b, 1); Place(_c, 0, 1);
+                if (_rope != null) _rope.Fade = 1;
             }
             else
             {
                 float c = 0, ab = 0, fadeC = 1, fadeAB = 1;
-                if (t > .2f) c = 2.6f * Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - .2f) / .55f));
-                if (t > .95f) ab = 2.6f * Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - .95f) / .6f));
-                fadeC = 1 - Mathf.Clamp01((c - 1.2f) / 1.0f);
-                fadeAB = 1 - Mathf.Clamp01((ab - 1.2f) / 1.0f);
+                if (t > .2f) c = _roomC * Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - .2f) / .55f));
+                if (t > .95f) ab = _roomAB * Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - .95f) / .6f));
+                fadeC = 1 - Mathf.Clamp01((c - _roomC * .4f) / (_roomC * .6f));
+                fadeAB = 1 - Mathf.Clamp01((ab - _roomAB * .4f) / (_roomAB * .6f));
                 if (t > 2.0f) { c = ab = 0; fadeC = fadeAB = Mathf.Clamp01((t - 2.0f) / .3f); }
                 Place(_a, ab, fadeAB); Place(_b, ab, fadeAB); Place(_c, c, fadeC);
+                if (_rope != null) _rope.Fade = fadeAB;
             }
         }
     }

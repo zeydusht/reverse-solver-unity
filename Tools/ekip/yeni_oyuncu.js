@@ -24,7 +24,8 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = path.resolve(ROOT, opt('out', 'docs/qa/ekip/deneme'));
 const LEVELS = opt('lv', '2').split(',').map(Number);
 const STYLES = opt('tarz', 'hizli,duz,yavas,sabirsiz').split(',');
-const W = 390, H = 844, DPR = 3, PORT = +opt('port', 9391);
+// PM_131 §1: --boy 664 plays on Safari's real height (390 x 664 with its bars)
+const W = 390, H = +opt('boy', 844), DPR = 3, PORT = +opt('port', 9391);
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
 const QUERY = opt('query', '&lang=tr');
@@ -74,14 +75,25 @@ async function newPage(port = PORT) {
   });
   ws.addEventListener('close', () => { for (const [, f] of pend) f({ error: 'closed' }); pend.clear(); });
   p.post = (method, params = {}) => { const i = ++id; ws.send(JSON.stringify({ id: i, method, params })); };
-  p.touches = [];
+  p.touches = []; p.dokun = []; p.grabs = []; p.fonts = []; p.audits = new Map(); p.layout = {};
   ws.addEventListener('message', e => {
     const m = JSON.parse(e.data);
     if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }
     if (m.method === 'Runtime.consoleAPICalled') {
       const line = (m.params.args || []).map(a => a.value ?? '').join(' ');
       const t = m.params.timestamp;
-      if (line.startsWith('[qa] ')) { try { p.state = JSON.parse(line.slice(5)); p.stateT = t; } catch { } }
+      if (line.startsWith('[qa] ')) {
+        try {
+          p.state = JSON.parse(line.slice(5)); p.stateT = t;
+          // PM_131 §1: the zero-tolerance layout audit, as the game measures it (each overlap once per step)
+          const st = p.state.lesson ? p.state.lesson.key : p.state.part === 'practice' ? 'uygulama' : p.state.guide ? 'rehber' : null;
+          for (const a of [...(p.state.aud || []), ...(p.state.taud || [])]) { const k = (st || '-') + ' · ' + a.replace(/ \d+x\d+$| \d+$/, ''); if (!p.audits.has(k)) p.audits.set(k, { step: st, item: a }); }
+          if (st && p.state.mine) p.layout[st] = { where: p.state.where, mine: p.state.mine };   // the step's own rectangles (last seen)
+        } catch { }
+      }
+      else if (line.startsWith('[qa-dokun] ')) { try { p.dokun.push({ t, ...JSON.parse(line.slice(11)) }); } catch { } }
+      else if (line.startsWith('[qa-dokun-grab] ')) p.grabs.push({ t, piece: +line.slice(16) });
+      else if (line.startsWith('[qa-font] ')) { if (!p.fonts.includes(line.slice(0, 200))) p.fonts.push(line.slice(0, 200)); }
       else if (line.startsWith('[qa-ev] ')) p.events.push({ t, ev: line.slice(8) });
       else if (line.startsWith('[qa-touch] ')) p.touches.push({ t, ev: line.slice(11) });
       else if (/^\[(level-ready|live|attempt)\]/.test(line)) p.logs.push({ t, line: line.slice(0, 200) });
@@ -159,13 +171,26 @@ async function playRun(base, lv, style, dir, port = PORT) {
   fs.mkdirSync(dir, { recursive: true });
   for (const f of fs.readdirSync(dir)) if (/^k\d+\.jpg$/.test(f)) fs.unlinkSync(path.join(dir, f));
   const framesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-yeni-f-'));
+  // PM_132 §1: the same level with no lesson (&ders=0): where its board stands. Measured first, in its own
+  // page, closed before the lesson page opens (a second tab left the lesson page in the background: tur1 stalled)
+  const url = `${base}?c=qa&test=1&intro=0&qa=1&set=sl100&lv=${lv}${QUERY}`;
+  let base0 = null;
+  if (opt('kiyas', '1') !== '0') {
+    const q = await newPage(port);
+    await q.cdp('Page.navigate', { url: url + '&ders=0' });
+    for (let i = 0; i < 240; i++) {
+      await sleep(500);
+      if (await q.ev(`!!document.getElementById('rs-name')`)) await q.ev(`(function(){var i=document.getElementById('rs-name-in');i.value='Test';document.getElementById('rs-name-go').click();return 1})()`);
+      if (q.state && q.state.mode === 'play' && q.state.board) { await sleep(900); base0 = q.state.board.slice(0, 3); break; }
+    }
+    await q.close();
+  }
   const p = await newPage(port);
-  const run = { lv, style, steps: [], gestures: [], taps: [], outcome: null, notes: [], seconds: 0, exceptions: p.exceptions, earlyAdvance: 0, rewinds: 0, showSec: null, levelSec: null };
+  const run = { lv, style, steps: [], gestures: [], taps: [], outcome: null, notes: [], seconds: 0, exceptions: p.exceptions, earlyAdvance: 0, rewinds: 0, showSec: null, levelSec: null, h: H };
   let kn = 0, fn = 0; const ftimes = [];
   const key = async (note, file) => { const name = `k${String(++kn).padStart(2, '0')}.jpg`; const ok = await p.shot(path.join(dir, name)); run.notes.push({ k: name, t: +((Date.now() - t0) / 1000).toFixed(1), note, step: p.state?.lesson ? p.state.lesson.key : null, ...(ok ? {} : { noShot: true }) }); return name; };
   // (tur1: was one global; with --paralel the other run's pushes took frames of this page under this label)
   p.midShot = async () => key(style === 'yavas' ? 'Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.' : 'Parçayı itiyorum.');
-  const url = `${base}?c=qa&test=1&intro=0&qa=1&set=sl100&lv=${lv}${QUERY}`;
   p.frameSink = (data, t) => { if (!fs.existsSync(framesDir)) return; fs.writeFileSync(path.join(framesDir, `f${String(fn++).padStart(5, '0')}.jpg`), Buffer.from(data, 'base64')); ftimes.push(t / 1000); };
   await p.cdp('Page.navigate', { url });
   let t0 = Date.now();
@@ -177,6 +202,7 @@ async function playRun(base, lv, style, dir, port = PORT) {
   }
   await p.ev(`(function(){var s=document.createElement('style');s.textContent='#timing{display:none!important}';document.head.appendChild(s);return 1})()`);
   if (!p.state || p.state.mode !== 'play') { run.outcome = 'acilmadi'; await p.close(); return run; }
+  run.board0 = base0;
   await p.cdp('Page.startScreencast', { format: 'jpeg', quality: 70, maxWidth: W, maxHeight: H, everyNthFrame: 1 });
   t0 = Date.now();
   await sleep(1200);
@@ -186,6 +212,17 @@ async function playRun(base, lv, style, dir, port = PORT) {
     const s = p.state; guard++;
     if (!s) { await sleep(100); continue; }
     if (['win', 'loss', 'over', 'continue'].includes(s.mode) || s.mode === 'menu') {
+      if (s.mode === 'win' && opt('sandik', '0') === '1') {
+        // PM_132 §5: the chest: does it wait for a tap? (a skip tap up top, a wait, then a tap on the chest)
+        run.levelSec = +((Date.now() - t0) / 1000).toFixed(1);
+        await sleep(300); await key('Bölüm bitti; ilk an.');
+        await p.tap(W / 2, H * .1); run.taps.push({ t: Date.now() - t0, why: 'girişi geçmek için üstte dokunuş' });
+        await sleep(500); await key('Girişi geçmek için ekranın üstüne bir kez dokundum.');
+        await sleep(2500); await key('Dokunmadan 3 sn bekledim.');
+        await p.tap(W / 2, H * .46); run.taps.push({ t: Date.now() - t0, why: 'sandığa dokunuş' });
+        await sleep(400); await key('Sandığa dokundum.'); await sleep(1600); await key('Bekledim.');
+        run.outcome = 'kazandi'; break;
+      }
       if (s.mode === 'win') {
         if (!winAt) { winAt = Date.now(); run.levelSec = +((winAt - t0) / 1000).toFixed(1); await sleep(2200); await key('Bölüm bitti; ekrana baktım.'); run.win = p.state.win || null; await sleep(1800); }
         run.outcome = 'kazandi'; break;
@@ -203,6 +240,11 @@ async function playRun(base, lv, style, dir, port = PORT) {
       continue;
     }
     if (s.rewinds > run.rewinds) { run.rewinds = s.rewinds; await key('“Tekrar dene!” çıktı, tahta başa döndü.'); }
+    if (base0 && s.board && s.mode === 'play') {
+      const d = Math.max(Math.abs(s.board[0] - base0[0]), Math.abs(s.board[1] - base0[1]), Math.abs(s.board[2] - base0[2]) * 4);
+      if (d > (run.boardShift || 0)) { run.boardShift = +d.toFixed(1); run.boardShiftAt = s.lesson ? s.lesson.key : (s.part || 'oyun'); }
+    }
+    if (s.hammerNo != null) run.hammerNo = s.hammerNo;
     if (s.rewinding) { await sleep(150); continue; }
     // the impatient: now and then a tap somewhere (on the dark, the HUD, the board)
     if (style === 'sabirsiz' && randomTaps < 6 && rnd() < .12) {
@@ -214,7 +256,7 @@ async function playRun(base, lv, style, dir, port = PORT) {
     // a booster chosen (a lesson's or not): the wand's zone, then its tick; the scissors' joint; the hammer's piece
     // (a lesson step that shows its own hand for it goes first)
     // (tur1: the wand's lesson keeps its "booster" step while the hand shows its area, then its OK: the hand first)
-    if (s.sel && !(L && L.shown && !L.done && L.hand && (L.tur === 'booster_hedef' || L.tur === 'booster'))) {
+    if (s.sel && !(L && L.shown && !L.done && L.hand && (L.tur === 'booster_hedef' || L.tur === 'booster_ret' || L.tur === 'booster'))) {
       if (s.sel.b === 'wand' && s.sel.zones && s.sel.zones.length) {
         if (s.sel.confirm) { await sleep(500); await p.tap(s.sel.confirm[0], s.sel.confirm[1]); await sleep(400); await key('Onay düğmesine dokundum.'); }
         else { const z = s.sel.zones[0]; await sleep(500); await p.tap(z[1], z[2]); await sleep(400); await key('Bir bölgeye dokundum.'); }
@@ -225,7 +267,7 @@ async function playRun(base, lv, style, dir, port = PORT) {
         await sleep(400); await key('Turuncu noktalardan birine dokundum.'); await sleep(900); continue;
       }
       if (s.sel.b === 'hammer') {
-        const target = s.sel.target != null ? s.sel.target : (s.best ? s.best[0] : (s.pc[0] && s.pc[0].i));
+        const target = s.sel.target != null ? s.sel.target : s.ppiece != null ? s.ppiece : (s.best ? s.best[0] : (s.pc[0] && s.pc[0].i));
         const c = target != null ? centreOf(s, target) : null;
         if (c) { await sleep(700); await p.tap(c.x, c.y); run.taps.push({ t: Date.now() - t0, why: 'çekiç hedefi' }); await sleep(400); await key('Bir parçaya dokundum.'); await sleep(900); continue; }
       }
@@ -234,9 +276,10 @@ async function playRun(base, lv, style, dir, port = PORT) {
     // level 1's guide: its intro goes on with a tap, its guided slide with the gesture, then free play
     const G = s.guide;
     if (G && !G.free) {
-      if (G.intro) {
-        const sig = 'guide-intro';
-        if (lastStep !== sig) { lastStep = sig; stepSince = Date.now(); run.steps.push({ t: +((Date.now() - t0) / 1000).toFixed(2), tur: 'rehber', key: 'intro', text: '' }); await sleep(GUIDE_READ); await key('Yeni bir şey çıktı; okudum, bekledim.'); continue; }
+      if (G.intro || G.stuck) {
+        // PM_131 §4.1: the stuck step ("Takıldı!") goes on with a tap, like the intro; a push there is not a guided push
+        const sig = G.intro ? 'guide-intro' : 'guide-stuck';
+        if (lastStep !== sig) { lastStep = sig; stepSince = Date.now(); run.steps.push({ t: +((Date.now() - t0) / 1000).toFixed(2), tur: 'rehber', key: G.intro ? 'intro' : 'stuck', text: '' }); await sleep(GUIDE_READ); await key('Yeni bir şey çıktı; okudum, bekledim.'); continue; }
         if (Date.now() - stepSince > (style === 'sabirsiz' ? 100 : 1200)) { await p.tap(W / 2, H * .62); run.taps.push({ t: Date.now() - t0, why: 'açıklamayı geçmek için dokunuş' }); stepSince = Date.now() + 2000; }
         await sleep(200); continue;
       }
@@ -300,7 +343,7 @@ async function playRun(base, lv, style, dir, port = PORT) {
         continue;
       }
       if (L.tur === 'booster' && L.slot) { await sleep(600); await p.tap(L.slot[0], L.slot[1]); run.taps.push({ t: Date.now() - t0, why: 'yuva' }); await sleep(500); await key('Işıklı düğmeye dokundum.'); await sleep(400); continue; }
-      if ((L.tur === 'booster_hedef' || (L.tur === 'booster' && s.sel)) && L.hand) { await sleep(600); await p.tap(L.hand[0], L.hand[1]); run.taps.push({ t: Date.now() - t0, why: 'hedef' }); await sleep(600); await key('Elin gösterdiği yere dokundum.'); await sleep(1200); continue; }
+      if ((L.tur === 'booster_hedef' || L.tur === 'booster_ret' || (L.tur === 'booster' && s.sel)) && L.hand) { await sleep(600); await p.tap(L.hand[0], L.hand[1]); run.taps.push({ t: Date.now() - t0, why: 'hedef' }); await sleep(600); await key('Elin gösterdiği yere dokundum.'); await sleep(1200); continue; }
       // an explanation: its button if it has one, else a tap anywhere once it takes taps (or it goes on by itself)
       if (L.button) { if (waited > 900) { await p.tap(L.button[0], L.button[1]); run.taps.push({ t: Date.now() - t0, why: 'düğme' }); await sleep(500); } else await sleep(150); continue; }
       // PM_130: no button; a tap anywhere once the player has read it (the impatient: at once and again)
@@ -313,6 +356,31 @@ async function playRun(base, lv, style, dir, port = PORT) {
       await sleep(150); continue;
     }
     if (s.fx) { await sleep(200); continue; }
+    // PM_132 §3: the booster lesson's practice: once, by the player's own choice (the clock once time runs low)
+    if (s.pb && s.pslot && !run.ownUse && s.pstock > 0 && !s.sel && (s.pb !== 'clock' || s.time <= 9)) {
+      await sleep(style === 'sabirsiz' ? 200 : 700);
+      await p.tap(s.pslot[0], s.pslot[1]); run.ownUse = { b: s.pb, t: +((Date.now() - t0) / 1000).toFixed(1), time: s.time };
+      run.taps.push({ t: Date.now() - t0, why: 'kendi booster kullanımı' });
+      await sleep(500); await key('Uygulamada güçlendiriciyi kendim seçtim.'); await sleep(300); continue;
+    }
+    // PM_132 §2 (--cekic 1, a normal level such as 30): the hammer on a bomb, a lock (both refused) and one end of
+    // a chain (that end breaks, "Zincir koptu!"), a frame after each
+    if (opt('cekic', '0') === '1' && !run.hammerDone && !s.lesson && s.bar && s.bar.hammer) {
+      run.hammerDone = true; run.hammerHits = [];
+      await sleep(900);
+      const cellPt = (q, k = 0) => ({ x: s.board[0] + (q.c[k] + .5) * s.board[2], y: s.board[1] + (q.c[k + 1] + .5) * s.board[2] });
+      await p.tap(s.bar.hammer[0], s.bar.hammer[1]); run.taps.push({ t: Date.now() - t0, why: 'çekiç' });
+      await sleep(700); await key('Çekici seçtim.');
+      for (const [pick, note] of [[q => q.f, 'Bombaya vurdum.'], [q => q.n, 'Kilitli parçaya vurdum.'], [q => q.c.length > 2 && !q.n && !q.f, 'Zincirli parçanın bir ucuna vurdum.']]) {
+        const q = p.state.pc.find(pick); if (!q) { run.hammerHits.push({ note, missing: true }); continue; }
+        const pt = cellPt(q); const left = p.state.left, no = p.state.hammerNo;
+        await p.tap(pt.x, pt.y); run.taps.push({ t: Date.now() - t0, x: Math.round(pt.x), y: Math.round(pt.y), why: note });
+        await sleep(450); await key(note); await sleep(1300);
+        run.hammerHits.push({ note, piece: q.i, refused: (p.state.hammerNo || 0) > (no || 0), left: [left, p.state.left], still: !!p.state.pc.find(x => x.i === q.i) });
+        await key('Bekledim.');
+      }
+      continue;
+    }
     // free play: the careful player's move (a player who reads the board and the strips)
     let move = s.best;
     if (!move) { const pc = s.pc.find(q => q.e && q.e.length && !q.n); if (pc) move = [pc.i, pc.e[0]]; }
@@ -343,6 +411,19 @@ async function playRun(base, lv, style, dir, port = PORT) {
     const hold = evs.find(e => e.ev.startsWith('strip-hold ') && e.t >= g.up - 5 && e.t <= g.up + 1500);
     if (hold) { const [, full, half, kind] = hold.ev.split(' '); g.holdMs = +full; g.halfMs = +half; g.holdKind = kind; }
   }
+  // PM_131 §1, the touch test: every guided push pressed the piece's middle; the game's own log says what lay over
+  // that point and whether a drag began. Over something and no drag of the wanted piece: the lesson swallowed it.
+  run.touch = [];
+  for (const g of run.gestures) {
+    if (!g.lesson) continue;
+    const d = p.dokun.find(x => x.t >= g.down - 30 && x.t <= g.down + 400);
+    const grab = p.grabs.find(x => x.t >= g.down - 30 && x.t <= g.down + 400);
+    const swallowed = !grab || (d && d.want >= 0 && grab.piece !== d.want);
+    run.touch.push({ step: g.lesson, piece: g.piece, over: d ? d.over : null, want: d ? d.want : null, grab: grab ? grab.piece : null, swallowed });
+  }
+  run.audit = [...p.audits.values()];
+  run.layout = p.layout;
+  run.fonts = p.fonts;
   // the run's GIF (260 px, 8 fps), by the frames' own times
   const gifDir = path.join(path.dirname(path.dirname(dir)), 'gif');
   if (opt('gif', '1') !== '0' && ftimes.length > 2) {
@@ -403,13 +484,13 @@ function summary(lv, runs, lvDir) {
 
 function table(all) {
   const L = ['# Yeni oyuncu testi: ölçümler', '', `Build: ${opt('site', opt('local', 'Builds/publish/br'))} ${opt('path', '')} · ${new Date().toISOString().slice(0, 16)} · 390×844, 3x, dokunmatik, iPhone ajanı`, '',
-    '| Bölüm | Tarz | Sonuç | Gösterme sn | Bölüm sn | Ders adımı | Erken geçen | Tekrar dene | Hareket | Şerit çıkan | Şerit HİÇ çıkmayan | Şerit doğuş ms (ort.) | Bırakınca kalma ms (ort. / en az) | Bırakınca tam opak ms (en az) | En uzun hareket sn | Hata |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
+    '| Bölüm | Tarz | Sonuç | Gösterme sn | Bölüm sn | Ders adımı | Erken geçen | Tekrar dene | Hareket | Şerit çıkan | Şerit HİÇ çıkmayan | Şerit doğuş ms (ort.) | Bırakınca kalma ms (ort. / en az) | Bırakınca tam opak ms (en az) | En uzun hareket sn | Hata | Yutulan dokunuş | Yerleşim çakışması | Font | Tahta kayması pt (ders=0 ile) | Kendi booster | Çekiç reddi |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
   for (const r of all) {
     const g = r.gestures.filter(x => !x.guide);
     const shown = g.filter(x => x.strip);
     const avg = a => a.length ? Math.round(a.reduce((s, v) => s + v, 0) / a.length) : '–';
     const after = shown.filter(x => x.afterMs != null).map(x => x.afterMs);
-    L.push(`| ${r.lv} | ${styleName(r.style)} | ${r.outcome} | ${r.showSec ?? '–'} | ${r.levelSec ?? r.seconds} | ${r.steps.length} | ${r.earlyAdvance ?? 0} | ${r.rewinds ?? 0} | ${r.gestures.length} | ${shown.length}/${g.length} | ${g.length - shown.length} (%${g.length ? Math.round(100 * (g.length - shown.length) / g.length) : 0}) | ${avg(shown.map(x => x.bornMs))} | ${avg(after)} / ${after.length ? Math.min(...after) : '–'} | ${(h => h.length ? Math.min(...h) : '–')(g.filter(x => x.holdMs != null).map(x => x.holdMs))} | ${r.gestures.length ? (Math.max(...r.gestures.map(x => x.up - x.down)) / 1000).toFixed(1) : '–'} | ${r.exceptions.length} |`);
+    L.push(`| ${r.lv} | ${styleName(r.style)} | ${r.outcome} | ${r.showSec ?? '–'} | ${r.levelSec ?? r.seconds} | ${r.steps.length} | ${r.earlyAdvance ?? 0} | ${r.rewinds ?? 0} | ${r.gestures.length} | ${shown.length}/${g.length} | ${g.length - shown.length} (%${g.length ? Math.round(100 * (g.length - shown.length) / g.length) : 0}) | ${avg(shown.map(x => x.bornMs))} | ${avg(after)} / ${after.length ? Math.min(...after) : '–'} | ${(h => h.length ? Math.min(...h) : '–')(g.filter(x => x.holdMs != null).map(x => x.holdMs))} | ${r.gestures.length ? (Math.max(...r.gestures.map(x => x.up - x.down)) / 1000).toFixed(1) : '–'} | ${r.exceptions.length} | ${(r.touch || []).filter(x => x.swallowed).length}/${(r.touch || []).length} | ${(r.audit || []).length} | ${(r.fonts || []).length} | ${r.board0 ? (r.boardShift ? `**${r.boardShift}** (${r.boardShiftAt})` : '0') : '–'} | ${r.ownUse ? `${r.ownUse.b} @${r.ownUse.t} sn` : '–'} | ${r.hammerNo ?? 0} |`);
   }
   L.push('', '"Şerit çıkan": önceden çizili şerit olmayan hareketlerde, parmak inip kalktıktan 250 ms sonrasına kadar ekranda bir şerit (opaklık > %2) çizildi mi. Çizilmesi gözle görüldüğü anlamına gelmez (kısa, soluk olabilir); "HİÇ çıkmayan" o hareketlerde hiç şerit yok demek.',
     'Kalma: parmak kalktıktan ekrandaki son şerit kaybolana kadar; sıradaki hareket 1 sn içinde başlarsa onun şeridiyle birleşir (üst sınır, şeridin kendi süresi değil).',
@@ -420,6 +501,23 @@ function table(all) {
     for (const s of r.steps) L.push(`- ${s.t} sn · ${s.tur}${s.button ? ' (düğmeli)' : ''}${s.tap ? ' (dokun, ' + s.gate + ' sn sınır)' : ''}${s.scene ? ' · sahne ' + s.scene : ''}: "${s.text}"`);
     L.push('');
   }
+  // PM_131 §1: the three zero-tolerance checks, every finding listed (KRİTİK: a swallowed touch, a missing letter;
+  // a layout overlap of the lesson's own things is KRİTİK on a lit piece, its way, the hand or a box, else ÖNEMLİ)
+  L.push('## PM_131 sıfır tolerans: dokunma, yerleşim, font', '');
+  let any = false;
+  for (const r of all) {
+    for (const t of (r.touch || []).filter(x => x.swallowed)) { any = true; L.push(`- KRİTİK dokunma: ${r.lv}. bölüm ${styleName(r.style)}, adım ${t.step}: parça ${t.piece} basıldı, sürükleme başlamadı (üstte: ${(t.over || []).join(', ') || '–'}; tutulan ${t.grab ?? 'yok'})`); }
+    for (const f of (r.fonts || [])) { any = true; L.push(`- KRİTİK font: ${r.lv}. bölüm ${styleName(r.style)}: ${f}`); }
+  }
+  const seen = new Set();
+  for (const r of all) for (const a of (r.audit || [])) {
+    const k = r.lv + '|' + a.step + '|' + a.item.replace(/ \d+x\d+$| \d+$/, '');
+    if (seen.has(k)) continue; seen.add(k); any = true;
+    const crit = /x(lit|path|hand|box)\d*\b|^hand/.test(a.item);
+    L.push(`- ${crit ? 'KRİTİK' : 'ÖNEMLİ'} yerleşim: ${r.lv}. bölüm, adım ${a.step || '–'}: ${a.item}`);
+  }
+  if (!any) L.push('- Bulgu yok (yutulan dokunuş 0, yerleşim çakışması 0, eksik harf 0).');
+  L.push('');
   L.push('## Kazanma ekranı (Jigo\'nun sözü)', '');
   for (const r of all) if (r.style === 'duz') L.push(`- ${r.lv}. bölüm: ${r.win ? (r.win.say ? `"${r.win.say}" (kural ${r.win.rule})` : 'balon yok') : r.outcome}`);
   return L.join('\n') + '\n';

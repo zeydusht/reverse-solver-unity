@@ -24,7 +24,11 @@ namespace ReverseSolver.Presentation
         public static string QaSay130 = "";
         public static int QaRule130;
 
-        void ReadQa130() => PathStrip127.QaLog = _qa130 = Host.Current.Query("qa") == "1";
+        void ReadQa130()
+        {
+            PathStrip127.QaLog = TextView.QaFont = _qa130 = Host.Current.Query("qa") == "1";
+            Contact131.ReadFlag(Host.Current.Query("carpma"));   // PM_131 §4.2: &carpma=0, no red contact
+        }
 
         void TickQa130()
         {
@@ -35,6 +39,20 @@ namespace ReverseSolver.Presentation
             string mode = _mode == Mode.Menu ? "menu" : _win21 != null ? "win" : _loss74 != null ? "loss" : _continuePanel != null ? "continue"
                 : _diving ? "dive" : _card != null ? "card" : _session != null && _session.IsOver ? "over" : "play";
             sb.Append("{\"mode\":\"").Append(mode).Append("\",\"scr\":[").Append(F(_screen.x)).Append(',').Append(F(_screen.y)).Append(']');
+            // PM_131 §5, §6: the pause, an open card's buttons and panel, the menu's bar (the tester's screenshots)
+            if (_mode == Mode.Playing && _bar != null && UseHud54) sb.Append(",\"pause\":").Append(Layout131.R(_bar.PauseRect));
+            if (_card != null)
+            {
+                sb.Append(",\"card\":\"").Append(_cardKind).Append("\",\"panel\":").Append(Layout131.R(_card.PanelRect)).Append(",\"cbtn\":[");
+                for (int i = 0; i < _card.Buttons.Count; i++)
+                {
+                    if (i > 0) sb.Append(',');
+                    var (r, id) = _card.Buttons[i];
+                    sb.Append("[\"").Append(id).Append("\",").Append(Layout131.R(r).Substring(1));
+                }
+                sb.Append(']');
+            }
+            if (_mode == Mode.Menu && _tabs != null) sb.Append(",\"strip\":").Append(Layout131.R(_tabs.StripRect131)).Append(",\"face\":").Append(Layout131.R(_tabs.FaceRect131));
             int strips = 0, guide = 0; bool red = false;
             if (_mode == Mode.Playing && _session != null)
             {
@@ -82,13 +100,14 @@ namespace ReverseSolver.Presentation
                     }
                 }
                 sb.Append(",\"best\":").Append(_qaBest130);
+                sb.Append(",\"hammerNo\":").Append(HammerRefusals132);   // PM_132 §2
                 if (_hint84 != null) sb.Append(",\"hint\":").Append(_hint84.Piece);
                 // level 1's guide (GameRoot.Guide82): its intro (a tap goes on), its guided slide, or free play
                 if (Guide82Level)
                 {
                     var gs = Guide82Slide;
                     sb.Append(",\"guide\":{\"intro\":").Append(_guideIntro82 ? 1 : 0).Append(",\"free\":").Append(_guideFree82 ? 1 : 0)
-                      .Append(",\"wait\":").Append(_p21AdvanceAt >= 0 ? 1 : 0);
+                      .Append(",\"wait\":").Append(_p21AdvanceAt >= 0 ? 1 : 0).Append(",\"stuck\":").Append(_guideStuck131 ? 1 : 0);
                     if (!_guideIntro82 && !_guideFree82 && gs.Direction.HasValue)
                         sb.Append(",\"piece\":").Append(gs.Piece).Append(",\"dir\":\"").Append(gs.Direction.Value).Append('"');
                     QaGuide130(sb);
@@ -117,6 +136,7 @@ namespace ReverseSolver.Presentation
                     sb.Append('}');
                 }
                 QaPractice130(sb);
+                QaLayout131(sb);   // PM_131 §1: the zero-tolerance audit
                 if (_selected21.HasValue)
                 {
                     sb.Append(",\"sel\":{\"b\":\"").Append(_selected21.Value.Id()).Append('"');

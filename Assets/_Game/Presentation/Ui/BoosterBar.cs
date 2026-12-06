@@ -19,6 +19,7 @@ namespace ReverseSolver.Presentation
         readonly float _screenWidth;
         readonly BoosterBar54 _t54;
         public BarAction HitAction(Vector2 pt) => _t54?.HitAction(pt) ?? BarAction.None;
+        public Rect PauseRect => _t54?.PauseRect ?? Rect.zero;
         readonly TextView _prompt;
         readonly List<Slot> _slots = new List<Slot>();
 
@@ -205,6 +206,7 @@ namespace ReverseSolver.Presentation
         }
 
         public Rect RectOf(Booster b) => _t54 != null ? _t54.RectOf(b) : _slots.Find(s => s.B == b).Rect;
+        public void Pulse(Booster b, float seconds) => _t54?.Pulse(b, seconds);   // PM_132 §3
         public void ShowScissorsInSlot(bool show) => _t54?.ShowScissorsInSlot(show);
         public void ShowInSlot(Booster b, bool show) => _t54?.ShowInSlot(b, show);
 

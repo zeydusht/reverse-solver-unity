@@ -112,8 +112,9 @@ namespace ReverseSolver.Presentation
             {
                 piece = LessonPick.HammerTarget(session);
                 if (piece >= 0) return true;
-                foreach (int p in order) if (session.NailAt(p) > 0) { piece = p; return true; }
-                if (order.Count > 0) { piece = order[0]; return true; }
+                // PM_132 §2: never a piece the hammer refuses (a bomb, a lock)
+                foreach (int p in order) if (session.NailAt(p) > 0 && session.HammerRefusal(p) == 0) { piece = p; return true; }
+                foreach (int p in order) if (session.HammerRefusal(p) == 0) { piece = p; return true; }
             }
             if (booster == Booster.Scissors && LessonPick.ScissorsJoint(session, out piece, out joint)) return true;
             if (booster == Booster.Scissors)

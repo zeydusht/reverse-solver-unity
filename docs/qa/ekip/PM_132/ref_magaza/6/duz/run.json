@@ -1,0 +1,58 @@
+{
+ "lv": 6,
+ "style": "duz",
+ "steps": [
+  {
+   "t": 1.65,
+   "at": 0,
+   "of": 4,
+   "tur": "booster",
+   "key": "lesson_scissors",
+   "text": "**MAKASI** seç!",
+   "button": false,
+   "tap": false,
+   "gate": 0,
+   "scene": null
+  }
+ ],
+ "gestures": [],
+ "taps": [
+  {
+   "t": 3635,
+   "why": "yuva"
+  }
+ ],
+ "outcome": "sure_doldu",
+ "notes": [
+  {
+   "k": "k01.jpg",
+   "t": 1.6,
+   "note": "Bölüm açıldı; bekledim.",
+   "step": "lesson_scissors"
+  },
+  {
+   "k": "k02.jpg",
+   "t": 2.5,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": "lesson_scissors"
+  },
+  {
+   "k": "k03.jpg",
+   "t": 4.3,
+   "note": "Işıklı düğmeye dokundum.",
+   "step": "lesson_scissors"
+  }
+ ],
+ "seconds": 4.7,
+ "exceptions": [],
+ "earlyAdvance": 0,
+ "rewinds": 0,
+ "showSec": null,
+ "levelSec": null,
+ "h": 844,
+ "touch": [],
+ "audit": [],
+ "layout": {},
+ "fonts": [],
+ "frames": 173
+}

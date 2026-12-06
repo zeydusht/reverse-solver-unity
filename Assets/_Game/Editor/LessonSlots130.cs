@@ -37,10 +37,17 @@ namespace ReverseSolver.EditorTools
             new Spec { Kind = "lock", Id = "L130K", Slot = 3, W = 4, H = 4, Lesson = "lock" },
             new Spec { Kind = "chain", Id = "L130Z", Slot = 7, W = 4, H = 5, Lesson = "chain" },
             new Spec { Kind = "bomb", Id = "L130B", Slot = 11, W = 5, H = 5, Lesson = "bomb" },
+            // PM_131 §4.5: the bomb lesson on at most 16 pieces (the old 5x5 is only made with -rsOnly L130B)
+            new Spec { Kind = "bomb", Id = "L131B", Slot = 11, W = 4, H = 4, Lesson = "bomb" },
+            new Spec { Kind = "chain", Id = "L131Z", Slot = 7, W = 4, H = 4, Lesson = "chain" },   // PM_131 tur 1: shorter, its chains two cells long (the scene and the box fit)
             new Spec { Kind = "wall", Id = "L130D", Slot = 21, W = 4, H = 5, Lesson = "wall" },
             new Spec { Kind = "hammer", Id = "L130C", Slot = 13, W = 4, H = 4 },
             new Spec { Kind = "clock", Id = "L130S", Slot = 18, W = 3, H = 4, Timer = 30 },
             new Spec { Kind = "wand", Id = "L130G", Slot = 25, W = 4, H = 4 },
+            // PM_132 §3: after the booster a level is left (>= 8 pieces, a lock or a bomb); the player uses it alone too
+            new Spec { Kind = "hammer", Id = "L132C", Slot = 13, W = 5, H = 5 },   // a bomb (6-8) closed by one piece; a lock and a second bomb
+            new Spec { Kind = "clock", Id = "L132S", Slot = 18, W = 4, H = 4 },    // 16 pieces and a lock, the timer 0.8 of the bot
+            new Spec { Kind = "wand", Id = "L132G", Slot = 25, W = 4, H = 4 },     // tur 1: the wand board with a lock (after the wand a level is left)
         };
 
         public static void Make()
@@ -50,7 +57,7 @@ namespace ReverseSolver.EditorTools
             var lines = new List<string>();
             foreach (var spec in Specs)
             {
-                if (only != null && !only.Split(',').Contains(spec.Kind)) continue;
+                if (only != null ? !only.Split(',').Any(o => o == spec.Kind || o == spec.Id) : spec.Id == "L130B" || spec.Id.StartsWith("L132")) continue;
                 try { lines.Add(Search(spec)); }
                 catch (Exception e) { Debug.Log("[ders130] HATA " + e.Message); }
             }
@@ -104,7 +111,8 @@ namespace ReverseSolver.EditorTools
                     var picks = Enumerable.Range(0, W * H).OrderBy(_ => rng.Next()).Take(4).ToArray();
                     (int x, int y) P(int i) => (picks[i] % W, picks[i] / W);
                     int Dist((int x, int y) p, (int x, int y) q) => Math.Abs(p.x - q.x) + Math.Abs(p.y - q.y);
-                    if (Dist(P(0), P(1)) < 2 || Dist(P(2), P(3)) < 2 || Dist(P(0), P(1)) > 3 || Dist(P(2), P(3)) > 3) return (null, null);
+                    int maxD = spec.Id == "L131Z" ? 2 : 3;
+                    if (Dist(P(0), P(1)) < 2 || Dist(P(2), P(3)) < 2 || Dist(P(0), P(1)) > maxD || Dist(P(2), P(3)) > maxD) return (null, null);
                     // merge 1 into 0 and 3 into 2 (cells list is in board order: remove the higher index first)
                     var merges = new[] { (picks[0], picks[1]), (picks[2], picks[3]) };
                     var keep = new List<List<(int, int)>>();
@@ -112,6 +120,24 @@ namespace ReverseSolver.EditorTools
                     for (int i = 0; i < W * H; i++) byIndex[i] = new List<(int, int)> { (i % W, i / W) };
                     foreach (var (p, q) in merges) { byIndex[Math.Min(p, q)].AddRange(byIndex[Math.Max(p, q)]); byIndex.Remove(Math.Max(p, q)); }
                     cells = byIndex.OrderBy(kv => kv.Key).Select(kv => kv.Value).ToList();
+                    break;
+                }
+                case "hammer" when spec.Id == "L132C":
+                {
+                    var picks = Enumerable.Range(0, W * H).OrderBy(_ => rng.Next()).Take(3).ToArray();
+                    int f1 = 6 + rng.Next(3), f2 = f1 + 2 + rng.Next(4);
+                    bombs = $"{{\"{Math.Min(picks[0], picks[1])}\":{(picks[0] < picks[1] ? f1 : f2)},\"{Math.Max(picks[0], picks[1])}\":{(picks[0] < picks[1] ? f2 : f1)}}}";
+                    nails = $"{{\"{picks[2]}\":{4 + rng.Next(4)}}}";
+                    break;
+                }
+                case "wand" when spec.Id == "L132G":
+                {
+                    nails = $"{{\"{rng.Next(W * H)}\":{6 + rng.Next(5)}}}";
+                    break;
+                }
+                case "clock" when spec.Id == "L132S":
+                {
+                    nails = $"{{\"{rng.Next(W * H)}\":{8 + rng.Next(5)}}}";
                     break;
                 }
                 case "wall":
@@ -130,6 +156,8 @@ namespace ReverseSolver.EditorTools
             var play = SmartPlayer.Play(level);
             if (play.Verdict != SmartVerdict.Won || play.Valves > 0) { Count(fails, "akıllı oyuncu bitirmiyor"); return (null, null); }
             string solution = "[" + string.Join(",", play.Moves.Select(m => $"{{\"piece\":{m.Piece},\"dir\":\"{m.Dir}\"}}")) + "]";
+            bool tight = spec.Id == "L132S";
+            if (tight) timer = LessonCheck130.TightTimer(SmartPlayer.PlayFrom(new GameSession(level, 1, "lesson", new Mulberry32(1)) { ClockFreezesTime = true, TutorialMove = true }).Moves.Count);
             json = Json(spec, cells, v, h, sealedJson, nails, bombs, timer, solution);
             level = Parse(json);
             // the lock's unguided move: every choice the player can make must keep the practice good
@@ -141,7 +169,7 @@ namespace ReverseSolver.EditorTools
                 if (!r.Ok) { Count(fails, r.Why); return (null, null); }
                 first ??= r;
             }
-            if (spec.Timer <= 0)
+            if (spec.Timer <= 0 && !tight)
             {
                 timer = Math.Max(45, (int)Math.Ceiling(Math.Max(3 * LessonCheck130.MoveSeconds * first.PracticeMoves, 3 * level.Pieces.Count) / 5.0) * 5);
                 json = Json(spec, cells, v, h, sealedJson, nails, bombs, timer, solution);

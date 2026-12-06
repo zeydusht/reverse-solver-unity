@@ -66,6 +66,7 @@ namespace ReverseSolver.Core.Tests
         {
             var s = new GameSession(level, 1, "test", rng);
             s.ClockOnFirstMove = false;   // the web game's clock: these scenarios replay the web code
+            s.HammerOldRule = true;       // PM_132: the web game's hammer broke any piece whole
             for (int i = 0; i < steps.Count; i++)
             {
                 var step = steps[i];

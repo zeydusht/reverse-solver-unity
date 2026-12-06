@@ -1,0 +1,35 @@
+# 3. bölüm, yavaş çekme
+
+- k01.jpg (1.9 sn): Bölüm açıldı; bekledim.
+- k02.jpg (3.4 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k03.jpg (6.8 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k04.jpg (16.7 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k05.jpg (18.1 sn): Parmağı kaldırdım (yavaş çekme, işaretli parça, sağa).
+- k06.jpg (20.7 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k07.jpg (24.6 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k08.jpg (25.7 sn): Parmağı kaldırdım (yavaş çekme, işaretli parça, sola).
+- k09.jpg (27.3 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k10.jpg (30.4 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k11.jpg (31.4 sn): Parmağı kaldırdım (yavaş çekme, işaretli parça, sağa).
+- k12.jpg (32.9 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k13.jpg (34.9 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k14.jpg (36.4 sn): Parmağı kaldırdım (yavaş çekme, işaretli parça, sağa).
+- k15.jpg (37.8 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k16.jpg (40 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k17.jpg (41.2 sn): Parmağı kaldırdım (yavaş çekme, işaretli parça, sağa).
+- k18.jpg (43.2 sn): Ekran değişti; bir an bekleyip baktım.
+- k19.jpg (45.7 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k20.jpg (47.3 sn): Parmağı kaldırdım (yavaş çekme, yukarı).
+- k21.jpg (49.8 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k22.jpg (51.3 sn): Parmağı kaldırdım (yavaş çekme, sola).
+- k23.jpg (53.6 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k24.jpg (56.4 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k25.jpg (59.2 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k26.jpg (62 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k27.jpg (64.9 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k28.jpg (67.9 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k29.jpg (73.8 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k30.jpg (77.1 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k31.jpg (80.1 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k32.jpg (82.8 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k33.jpg (86.2 sn): Bölüm bitti; ekrana baktım.

@@ -139,6 +139,9 @@ namespace ReverseSolver.Core.Tests
             var s = New("L09");                         // hammer 2, nails on 31..33
             int nailed = s.Nails.First(n => n.Value > 0).Key;
             Assert.That(s.TryExit(nailed, Dir.D), Is.EqualTo(CommandResult.Pinned));
+            Assert.That(s.UseHammer(nailed), Is.EqualTo(CommandResult.Unbreakable), "PM_132 §2: not a locked piece");
+            Assert.That(s.Moves, Is.Zero, "a refusal is no move");
+            s.HammerOldRule = true;                     // &cekiceski=1
             Assert.That(s.UseHammer(nailed), Is.EqualTo(CommandResult.Ok));
             Assert.That(s.Board.IsPresent(nailed), Is.False);
             Assert.That(s.Moves, Is.EqualTo(1), "a hammer blow is a move");

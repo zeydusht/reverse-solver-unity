@@ -15,7 +15,7 @@ namespace ReverseSolver.Presentation
 
         readonly Vector2 _screen;
         readonly int _order;
-        readonly float _w;
+        float _w;
         readonly List<System.Func<float, float>> _rows = new List<System.Func<float, float>>();
         readonly Transform _content;
         readonly string _t23;
@@ -72,6 +72,14 @@ namespace ReverseSolver.Presentation
         ShapeView _veil;
         /* PM_66: the pause panel hides the board completely (no peeking while the clock is stopped). */
         public Card OpaqueVeil(Vector4 color) { _veil.Fill(color); return this; }
+        /* PM_131 §5: a small question panel: its width, the veil (black, this opaque) and a quicker open. */
+        float _openFor;
+        public Card Small131(float width, float veilAlpha, float openSeconds)
+        {
+            _w = width; _veil.Fill(Draw.Rgba(0, 0, 0, veilAlpha)); _openFor = openSeconds;
+            return this;
+        }
+        public Rect PanelRect => new Rect(Left, Top, _w, Height);
         /* PM_65: in the p21/p22 game the ribboned T23 panels give way to the approved cream panel with a blue frame. */
         const string CreamPanel = "devam_v2/panel";
         bool Cream => T23 && Art.P21Gameplay && Art.Get(CreamPanel) != null;
@@ -344,7 +352,8 @@ namespace ReverseSolver.Presentation
             }
             Height = h;
             Top = top;
-            PanelMotion76.Open(Root, new Vector2(_screen.x / 2, top + h / 2));   // PM_76: a soft open
+            var motion = PanelMotion76.Open(Root, new Vector2(_screen.x / 2, top + h / 2));   // PM_76: a soft open
+            if (motion != null && _openFor > 0) motion.OpenFor = _openFor;
             return this;
         }
 

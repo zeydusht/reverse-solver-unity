@@ -1,0 +1,70 @@
+{
+ "lv": 7,
+ "style": "duz",
+ "steps": [
+  {
+   "t": 1.4,
+   "at": 0,
+   "of": 4,
+   "tur": "goster",
+   "key": "chain_intro",
+   "text": "Bu ikisi **ZİNCİRLİ**. Birlikte hareket ederler.",
+   "button": false,
+   "tap": true,
+   "gate": 0.94,
+   "scene": null
+  },
+  {
+   "t": 3.46,
+   "at": 1,
+   "of": 4,
+   "tur": "hata",
+   "key": "chain_try",
+   "text": "Bunu kaydırmayı dene.",
+   "button": false,
+   "tap": false,
+   "gate": 0,
+   "scene": null
+  }
+ ],
+ "gestures": [],
+ "taps": [
+  {
+   "t": 2998,
+   "why": "açıklamayı geçmek için dokunuş"
+  }
+ ],
+ "outcome": "sure_doldu",
+ "notes": [
+  {
+   "k": "k01.jpg",
+   "t": 1.4,
+   "note": "Bölüm açıldı; bekledim.",
+   "step": "chain_intro"
+  },
+  {
+   "k": "k02.jpg",
+   "t": 2.2,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": "chain_intro"
+  },
+  {
+   "k": "k03.jpg",
+   "t": 4.4,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": "chain_try"
+  }
+ ],
+ "seconds": 4.5,
+ "exceptions": [],
+ "earlyAdvance": 0,
+ "rewinds": 0,
+ "showSec": null,
+ "levelSec": null,
+ "h": 844,
+ "touch": [],
+ "audit": [],
+ "layout": {},
+ "fonts": [],
+ "frames": 137
+}

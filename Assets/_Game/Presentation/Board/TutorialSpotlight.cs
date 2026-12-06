@@ -227,7 +227,7 @@ namespace ReverseSolver.Presentation
             return holes;
         }
 
-        // ---- PM_127: the lessons' language v2 (Lesson127) ----
+        // ---- PM_127: the lessons' language v2 (Lesson127); PM_131: their places (Layout131) ----
 
         Hand127 _hand;
         LessonBox127 _box;
@@ -235,10 +235,20 @@ namespace ReverseSolver.Presentation
         BoardView _board;
         readonly List<ShapeView> _patches = new List<ShapeView>();
         Rect _litBounds;
-        float _success = -1, _nudge = -1;
+        float _success = -1, _nudge = -1, _praiseFor;
         Vector3 _boxHome;
         string _stuckText;
         bool _last;
+        // PM_131 §4.7: the scissors' approved look (PM_124): the gold ring round the slot, the cream line, the old glove
+        ShapeView _ring;
+        Vector3 _ringHome;
+        TextView _line;
+        Vector3 _lineHome;
+        Transform _finger;
+        SpriteRenderer _glove;
+        Sprite _up, _down;
+        Vector2 _fingerAt;
+        float _phase;
 
         /* Everything a lesson step shows, worked out by GameRoot (Plan127). */
         public sealed class Plan
@@ -258,12 +268,23 @@ namespace ReverseSolver.Presentation
             // PM_130 §2: holes in the dark off the board (the clock's panel, a slot without its arrow, a wand's area),
             // the dark's strength (a light dark: .35), no dark at all
             public List<Rect> Holes = new List<Rect>();
+            public List<Rect> Rounds = new List<Rect>();   // PM_131 tur 1: those of the holes that are round buttons (a round light)
             public float VeilAlpha = Lesson127.VeilAlpha;
             public bool NoVeil;
+            // PM_131: the bands and what the step's own things must leave clear (named for the audit); the piece the
+            // glove is on (its tip may lie on it and its way); a scene already up (the bomb's) that the box keeps off;
+            // the box under band 1 only (band1 false: the scene took it); the scissors' approved look; Jigo in the box
+            public Bands131 Bands;
+            public List<Layout131.Item> Protect = new List<Layout131.Item>();
+            public int HandPiece = -1;
+            public Rect Scene;
+            public bool OldLook, Jigo;
+            public Rect Forbid;                               // the glove never goes here (the booster bar)
+            public Rect Reserve;                              // tur 2: the box's place in band 3, kept for it before the glove is placed
         }
 
         public Rect ButtonRect => _box != null && _box.HasButton ? _box.Button : Rect.zero;
-        public Rect BoxRect => _box != null ? _box.Footprint : Rect.zero;
+        public Rect BoxRect => _box != null ? _box.Footprint : _line != null ? LineRect : Rect.zero;
         public Rect LitBounds => _litBounds;
         public Hand127 Hand => _hand;
         public ChainMini127 Mini => _mini;
@@ -271,8 +292,15 @@ namespace ReverseSolver.Presentation
         public List<int> LitPieces { get; private set; } = new List<int>();
         public bool LitWalls { get; private set; }
         public Rect? SlotRect { get; private set; }
+        /* PM_131 §1: the audit's findings (empty: clean) and where the box went (1 band 1, 2 the board's dark, 3 band 3). */
+        public List<string> Audit131 { get; private set; } = new List<string>();
+        public int BoxWhere131 { get; private set; }
+        public List<Layout131.Item> Mine131 { get; private set; } = new List<Layout131.Item>();
+        public bool Praising131 => _praiseFor > 0 && _success >= 0 && _success < _praiseFor;
+        Rect _lineRect;
+        Rect LineRect => _lineRect;
         public void ShowBox(bool on) { if (_box != null && _box.Root != null) _box.Root.gameObject.SetActive(on); }
-        public void ShowHand(bool on) { if (_hand != null) _hand.gameObject.SetActive(on); }
+        public void ShowHand(bool on) { if (_hand != null) _hand.gameObject.SetActive(on); if (_finger != null) _finger.gameObject.SetActive(on); }
         public void ShowArrow(bool on) { foreach (var a in GetComponentsInChildren<GuideArrow85>(true)) a.gameObject.SetActive(on); }
 
         public static TutorialSpotlight Lesson(Transform parent, Vector2 screen, BoardView board, Plan plan, ChainMini127 keepMini = null)
@@ -282,12 +310,23 @@ namespace ReverseSolver.Presentation
             v._board = board;
             v.LitPieces = new List<int>(plan.Lit); v.LitWalls = plan.Walls; v.SlotRect = plan.Slot;
             float s = board.Cell;
-            // 1. the dark (a hole only for a slot off the board) and the lit things over it
+            var bands = plan.Bands ?? Layout131.Bands(screen, Vector4.zero, board);
+            var mine = new List<Layout131.Item>();
+            var protect = new List<Layout131.Item>(plan.Protect);
+            // 1. the dark (a hole only for what is off the board) and the lit things over it
             var holes = new List<Hole>();
-            if (plan.Slot.HasValue) holes.Add(new Hole(plan.Slot.Value, 14));
-            foreach (var r in plan.Holes) holes.Add(new Hole(r, 12));
-            if (!plan.NoVeil) v.Veil(screen, holes, plan.VeilAlpha);
-            board.Light127(v, plan.Lit, plan.Walls, Lesson127.LitOrder);
+            if (plan.Slot.HasValue)
+            {
+                // PM_131 §2: a round button gets a round light, its edge on the button's own outline
+                var slot = plan.Slot.Value;
+                holes.Add(Circle(slot.center, Mathf.Max(slot.width, slot.height) + 4));
+            }
+            foreach (var r in plan.Holes) holes.Add(plan.Rounds.Contains(r) ? Circle(r.center, Mathf.Max(r.width, r.height) + 4) : new Hole(r, 12));
+            if (plan.OldLook && plan.HandTap && !plan.Slot.HasValue)
+                foreach (int p in plan.Lit)
+                    if (p >= 0 && board.Session.Board.IsPresent(p)) PieceHoles(holes, board.Origin, s, board.Session.Level.Pieces[p]);
+            if (!plan.NoVeil) v.Veil(screen, holes, plan.OldLook ? .6f : plan.VeilAlpha);
+            if (!plan.OldLook) board.Light127(v, plan.Lit, plan.Walls, Lesson127.LitOrder);
             board.Guide127(v, plan.Strips, Lesson127.LitOrder - 1);   // PM_127 §2.3: over the dark, under the lit pieces
             foreach (var r in plan.Half)
             {
@@ -307,48 +346,249 @@ namespace ReverseSolver.Presentation
             if (plan.Slot.HasValue) lit.Add(plan.Slot.Value);
             lit.AddRange(plan.Holes);
             v._litBounds = Bounds(lit, board);
+            foreach (var r in plan.Holes) protect.Add(new Layout131.Item("hole", r));
             // 2. the hand (on the board) or the arrow (to a slot off it)
-            var keepOff = new List<Rect>(lit);
-            if (plan.HandOn)
+            var keepOff = new List<Rect>();
+            foreach (var it in protect) keepOff.Add(it.Rect);
+            if (plan.OldLook) { keepOff.AddRange(plan.Avoid); OldLook131(v, screen, board, plan, bands, mine, keepOff); }   // tur 1: its line keeps off a title too
+            else if (plan.HandOn)
             {
                 float height = s * .8f;
-                var tip = ChooseTip(screen, plan, s, height, out var travel, out bool mirror);
-                v._hand = Hand127.Show(v.transform, tip, travel, height, Lesson127.HandOrder, mirror);
-                keepOff.AddRange(Hand127.Covered(tip, travel, height, mirror));
+                // PM_131 §4.4 (tur 2, chain): when the box will go under the board (a scene over it), its
+                // place in band 3 is kept first and the glove keeps off it if it can (it pushed down into it); a scene's
+                // lesson only (the wand's confirm keeps its glove under Değiştir!)
+                plan.Reserve = Rect.zero;
+                bool sceneOver = plan.Mini > 0 && plan.MiniPair >= 0 || plan.Scene.width > 0 && plan.Scene.yMax <= bands.Band1.yMax + 1;
+                if (sceneOver)
+                {
+                    var size0 = LessonBox127.MeasureBoth(screen, plan.Text, plan.StuckText, out _, plan.Jigo);
+                    var keep0 = new List<Rect>(keepOff); keep0.AddRange(plan.Avoid);
+                    if (plan.Scene.width > 0) keep0.Add(plan.Scene);
+                    var c0 = PlaceFoot131(bands, size0, plan.Button, keep0, v._litBounds.center, out int where0, out _, out var foot0, false, true);
+                    if (where0 == 3)
+                    {
+                        // the lowest clean place (over the bar's gap): the glove's slide keeps the band's top
+                        var low = new Rect(c0.x - foot0.x / 2, bands.Band3.yMax - foot0.y, foot0.x, foot0.y);
+                        bool clean = true; foreach (var k in keep0) if (k.Overlaps(low)) { clean = false; break; }
+                        plan.Reserve = clean ? low : new Rect(c0 - foot0 / 2, foot0);
+                    }
+                }
+                var tip = ChooseTip(screen, plan, s, height, out var travel, out bool mirror, out bool flip);
+                v._hand = Hand127.Show(v.transform, tip, travel, height, Lesson127.HandOrder, mirror, flip);
+                foreach (var c in Hand127.Covered(tip, travel, height, mirror, flip)) { keepOff.Add(c); mine.Add(new Layout131.Item("hand", c)); }
             }
             if (plan.Slot.HasValue)
             {
                 var slot = plan.Slot.Value;
-                var end = new Vector2(slot.center.x, slot.yMin - 10);
-                var start = end - new Vector2(0, Mathf.Max(48, slot.height));
-                GuideArrow85.Show(v.transform, start, end, Mathf.Min(20, slot.width * .3f), Lesson127.ArrowOrder, GuideArrow85.Mode.Nudge);
-                keepOff.Add(Rect.MinMaxRect(slot.center.x - 24, start.y - 6, slot.center.x + 24, end.y));
-                var tagAt = new Vector2(slot.center.x, slot.yMax - 4);
-                var tag = ShapeView.Create(v.transform, "free tag", new Vector2(64, 20), 2, Lesson127.ArrowOrder + 1).Radius(10)
-                    .Fill(Draw.Hex("#3FA34D")).Stroke(Draw.Hex("#FFF6D8"), 1.5f);
-                tag.transform.localPosition = Draw.W(tagAt);
-                var tagText = TextView.Create(v.transform, "free", Lang.T("Free", "Ücretsiz"), 12, Palette.Cream, order: Lesson127.ArrowOrder + 2);
-                tagText.transform.localPosition = Draw.W(tagAt);
+                if (!plan.OldLook)
+                {
+                    var end = new Vector2(slot.center.x, slot.yMin - 10);
+                    float len = Mathf.Max(48, slot.height);
+                    // PM_132 tur 2 (664: the arrow met a badge in the board's last row): shorter, down to 30
+                    while (len > 30 && Layout131.Hits(Rect.MinMaxRect(slot.center.x - 24, end.y - len - 6, slot.center.x + 24, end.y), plan.Avoid)) len -= 4;
+                    var start = end - new Vector2(0, len);
+                    GuideArrow85.Show(v.transform, start, end, Mathf.Min(20, slot.width * .3f), Lesson127.ArrowOrder, GuideArrow85.Mode.Nudge);
+                    var arrow = Rect.MinMaxRect(slot.center.x - 24, start.y - 6, slot.center.x + 24, end.y);
+                    keepOff.Add(arrow); mine.Add(new Layout131.Item("arrow", arrow));
+                }
+                var pill = FreePill131(v.transform, slot);
+                keepOff.Add(pill);
+                protect.Add(new Layout131.Item("pill", pill));   // the audit: nothing of the lesson's on "Free"
+                protect.Add(new Layout131.Item("slot", slot));
             }
-            // 3. the chain's little scene under the HUD
-            float top = plan.Top;
+            // 3. a little scene: in band 1 (or 3), never on the board (PM_131 §2)
+            bool band1 = true;
             if (plan.Mini > 0 && plan.MiniPair >= 0 && plan.MiniOpener >= 0)
             {
+                Layout131.PlaceScene(bands, ChainMini127.Size(screen), ChainMini127.MinHeight, keepOff, out var frame, out int where);
                 if (keepMini != null) { keepMini.transform.SetParent(v.transform, false); keepMini.SetScene(plan.Mini); v._mini = keepMini; }
-                else v._mini = ChainMini127.Show(v.transform, screen, plan.Top + 4, board, plan.MiniPair, plan.MiniEndA, plan.MiniOpener, plan.MiniDir, plan.Mini);
-                top = v._mini.Frame.yMax + 10;
+                else v._mini = ChainMini127.Show(v.transform, frame, board, plan.MiniPair, plan.MiniEndA, plan.MiniOpener, plan.MiniDir, plan.Mini);
                 keepOff.Add(v._mini.Frame);
+                mine.Add(new Layout131.Item("mini", v._mini.Frame));
+                if (v._mini.Frame.yMax <= bands.Band1.yMax + 1) band1 = false;
             }
             else if (keepMini != null) Destroy(keepMini.gameObject);
-            // 4. the box, right above or below the lit things, never over them or the hand; nor (PM_130 tur 1, blind
-            // watchers on 11 and 25) over the numbers the step is about (bombs, locks, rings, walls) or the booster's title
+            if (plan.Scene.width > 0) { keepOff.Add(plan.Scene); if (plan.Scene.yMax <= bands.Band1.yMax + 1) band1 = false; }
+            // 4. the box: band 1, a dark empty part of the board, band 3 (PM_131 §2); never on a lit thing, the hand,
+            // a scene, a badge, a strip or its way out
             keepOff.AddRange(plan.Avoid);
-            var size = LessonBox127.Measure(screen, plan.Text, out _);
-            var center = PlaceBox(screen, v._litBounds, keepOff, size, plan.Button, top, plan.Bottom);
-            v._box = LessonBox127.Make(v.transform, screen, plan.Text, center, plan.Button);
-            v._boxHome = v._box.Root.localPosition;
+            void PlaceBox()
+            {
+            if (!plan.OldLook)
+            {
+                var size = LessonBox127.MeasureBoth(screen, plan.Text, plan.StuckText, out _, plan.Jigo);
+                var near = v._litBounds.center;
+                // a scene over the board, or no dark: the box under it
+                var c = PlaceFoot131(bands, size, plan.Button, keepOff, near, out int where, out bool side, out var foot, band1, !band1 || plan.NoVeil, !plan.NoVeil);
+                v.BoxWhere131 = where;
+                // PM_131 tur 5 (blind viewer on 25: "Şimdi onayla." on the lit board's last row): a tap with no dark and
+                // no clean place keeps no box; the glove on its button and the title's line say it
+                if (!(plan.NoVeil && plan.HandTap && where == 0))
+                {
+                    var center = side ? new Vector2(c.x - LessonBox127.SideCue / 2, c.y) : new Vector2(c.x, c.y - foot.y / 2 + size.y / 2);
+                    v._box = LessonBox127.Make(v.transform, screen, plan.Text, center, plan.Button, plan.Jigo, plan.StuckText, side);
+                    v._boxHome = v._box.Root.localPosition;
+                    mine.Add(new Layout131.Item("box", v._box.Footprint));
+                }
+            }
+            }
+            PlaceBox();
             v._stuckText = plan.StuckText;
+            // 5. the audit (PM_131 §1): mine against theirs, the HUD, the bar and the screen's edges
+            // PM_132 tur 2: a scene on the dark board of a tapped step may stand on the badges under the dark (not on
+            // a lit piece's): those are "darkbadge"
+            var theirs = new List<Layout131.Item>(protect);
+            foreach (var r in plan.Avoid)
+            {
+                bool litBadge = false;
+                foreach (var l in lit) if (l.Overlaps(r)) { litBadge = true; break; }
+                theirs.Add(new Layout131.Item(litBadge || plan.NoVeil ? "badge" : "darkbadge", r));
+            }
+            theirs.Add(new Layout131.Item("hud", new Rect(0, 0, screen.x, bands.HudBottom)));
+            theirs.Add(new Layout131.Item("bar", Rect.MinMaxRect(0, bands.BarTop, screen.x, screen.y)));
+            if (plan.Scene.width > 0) theirs.Add(new Layout131.Item("scene", plan.Scene));
+            var everything = new List<Layout131.Item>(theirs);
+            foreach (var m in mine) if (m.Name != "hand") theirs.Add(m);   // the box against the hand, the scene...
+            var allow = new HashSet<string> { "hand|lit" + plan.HandPiece, "hand|path" + plan.HandPiece, "arrow|slot", "hand|slot", "box|box", "mini|mini" };
+            if (plan.HandTap) { foreach (int p in plan.Lit) allow.Add("hand|lit" + p); allow.Add("hand|hole"); }
+            if (plan.HandTap && plan.Slot.HasValue) allow.Add("hand|bar");   // a slot's tap: the glove on the button in the bar
+            if (plan.Slot.HasValue) { allow.Add("arrow|bar"); allow.Add("hole|bar"); }
+            // PM_132 §1: a scene stands on the dark board of a step tapped through (nothing under it is touched)
+            if (v._mini != null) foreach (var it in protect) allow.Add("mini|" + it.Name);
+            allow.Add("mini|darkbadge");
+            v.Mine131 = mine;
+            v.Audit131 = Layout131.Audit(mine, theirs, screen, bands.Safe, allow);
+            // PM_132 tur 2 (664, the chain's first step: the box over a lit piece beside the scene): no clean place for
+            // both, the scene goes (its moves are shown by the next steps' hand) and the box takes the place
+            if (v._mini != null && keepMini == null && v.Audit131.Exists(a => a.StartsWith("box") || a.StartsWith("mini")))
+            {
+                var sceneFrame = v._mini.Frame;
+                Destroy(v._mini.gameObject); v._mini = null;
+                if (v._box != null) { Destroy(v._box.Root.gameObject); v._box = null; }
+                mine.RemoveAll(m => m.Name == "mini" || m.Name == "box");
+                theirs.RemoveAll(m => m.Name == "mini" || m.Name == "box");
+                keepOff.Remove(sceneFrame);
+                band1 = !(plan.Scene.width > 0 && plan.Scene.yMax <= bands.Band1.yMax + 1);
+                PlaceBox();
+                foreach (var m in mine) if (m.Name == "box") theirs.Add(m);
+                v.Mine131 = mine;
+                v.Audit131 = Layout131.Audit(mine, theirs, screen, bands.Safe, allow);
+            }
             return v;
+        }
+
+        /* PM_131 §3: "Free" under a round booster button, a small green pill centred on it (its own font, 12 pt). */
+        const float PillH131 = 19;
+        static float PillTop131(Rect slot) => slot.yMax - 1 - PillH131 / 2;
+        static Rect FreePill131(Transform parent, Rect slot)
+        {
+            string text = Lang.T("Free", "Ücretsiz");
+            var label = TextView.Create(parent, "free", text, 12, Palette.Cream, order: Lesson127.ArrowOrder + 2);
+            float w = Mathf.Max(52, label.Width + 16), h = PillH131;
+            var at = new Vector2(slot.center.x, slot.yMax - 1);
+            var pill = ShapeView.Create(parent, "free pill", new Vector2(w, h), 2, Lesson127.ArrowOrder + 1).Radius(h / 2)
+                .Fill(Draw.Hex("#3FA34D")).Stroke(Draw.Hex("#FFF6D8"), 1.5f);
+            pill.transform.localPosition = Draw.W(at);
+            label.transform.localPosition = Draw.W(at + new Vector2(0, -.5f));
+            return new Rect(at - new Vector2(w, h) / 2, new Vector2(w, h));
+        }
+
+        /* PM_131 §4.7: the scissors' lesson as Zeyd approved it (PM_124/126): a bright gold ring round the slot and
+           the cream ribbon coming down onto it, the glove pressing, the cream line over the bar (or under the board);
+           on its joint: the two cells lit, the glove on the joint. New only: the round light, the "Free" pill. */
+        /* PM_131 tur 4 (390 x 664): the box's place with its tap cue under it; when that fits nowhere clean (or a
+           scene wants the box under the board and only the cue keeps it out), with the cue beside it. */
+        public static Vector2 PlaceFoot131(Bands131 bands, Vector2 size, bool button, List<Rect> keep, Vector2 near, out int where, out bool side,
+            out Vector2 foot, bool band1, bool band3First, bool onBoard = true)
+        {
+            side = false;
+            foot = new Vector2(size.x, LessonBox127.FootHeight(size, button));
+            var c = Layout131.PlaceBox(bands, foot, keep, near, out where, band1, band3First, onBoard);
+            if (!button || where != 0 && !(band3First && where != 3)) return c;
+            var footS = new Vector2(size.x + LessonBox127.SideCue, size.y);
+            var cS = Layout131.PlaceBox(bands, footS, keep, near, out int whereS, band1, band3First, onBoard);
+            if (whereS == 0 || where != 0 && whereS != 3) return c;
+            side = true; foot = footS; where = whereS;
+            return cS;
+        }
+
+        static void OldLook131(TutorialSpotlight v, Vector2 screen, BoardView board, Plan plan, Bands131 bands, List<Layout131.Item> mine, List<Rect> keepOff)
+        {
+            float s = board.Cell;
+            Vector2 at;
+            Rect button = plan.Slot ?? new Rect(plan.HandCell - Vector2.one * s * .5f, Vector2.one * s);
+            if (plan.Slot.HasValue)
+            {
+                float d = Mathf.Max(button.width, button.height) + 8;
+                v._ring = ShapeView.Create(v.transform, "Ring", Vector2.one * (d + 22), 3, Lesson127.ArrowOrder - 2).Radius((d + 22) / 2)
+                    .Fill(Vector4.zero).Stroke(Draw.Rgba(255, 214, 90, .4f), 7);
+                var inner = ShapeView.Create(v._ring.transform, "RingInner", Vector2.one * (d + 6), 3, Lesson127.ArrowOrder - 2).Radius((d + 6) / 2)
+                    .Fill(Vector4.zero).Stroke(Draw.Rgba(255, 232, 130, 1), 4);
+                inner.transform.localPosition = Vector3.zero;
+                v._ring.transform.localPosition = Draw.W(button.center);
+                v._ringHome = v._ring.transform.localPosition;
+                var from = button.center - new Vector2(0, d / 2 + 78);
+                var to = button.center - new Vector2(0, d / 2 + 10);
+                GuideArrow85.Show(v.transform, from, to, Mathf.Min(22, d * .3f), Lesson127.ArrowOrder, GuideArrow85.Mode.Nudge);
+                var arrow = Rect.MinMaxRect(button.center.x - 26, from.y - 6, button.center.x + 26, to.y);
+                keepOff.Add(arrow); mine.Add(new Layout131.Item("arrow", arrow));
+                at = button.center - new Vector2(0, button.height * .17f);
+            }
+            else at = plan.HandCell;
+            // the old glove (1.85 cells, its tip on the spot), as small as the screen's bottom asks; on a slot it stays
+            // on the button, over the "Free" pill (PM_131 tur 1: the glove hid "Ücretsiz")
+            // PM_131 tur 4 (390 x 664): on a joint in the board's last row the glove stops over the bar's gap
+            float size = s * 1.85f, room = Mathf.Min(screen.y - bands.Safe.w - 4, bands.BarTop - Layout131.BarGap) - at.y;
+            size = Mathf.Max(40, Mathf.Min(size, room * 360f / 356f));
+            if (plan.Slot.HasValue) size = Mathf.Max(30, PillTop131(button) - 2 - at.y);
+            v._finger = new GameObject("FingerPivot").transform;
+            v._finger.SetParent(v.transform, false);
+            v._up = Resources.Load<Sprite>("Art/hand-glove-back");
+            v._down = Resources.Load<Sprite>("Art/hand-glove-back-press") ?? v._up;
+            if (v._up != null)
+            {
+                v._glove = Draw.Child<SpriteRenderer>(v._finger, "glove");
+                v._glove.sprite = v._up; v._glove.sortingOrder = Lesson127.HandOrder;
+                float k = size / v._up.bounds.size.y;
+                v._glove.transform.localScale = new Vector3(k, k, 1);
+                v._glove.transform.localPosition = Draw.W(0, size * 176 / 360) - Draw.W(0, 0);
+            }
+            v._fingerAt = at;
+            var glove = new Rect(at.x - size * 128f / 360, at.y - 10, size * 256f / 360, size + 10);
+            mine.Add(new Layout131.Item("hand", glove));
+            keepOff.Add(glove);
+            v.Animate131(0);
+            // the line: over the bar or under the board, cream (the step's words)
+            string text = Lesson127.Plain(plan.Text);
+            v._line = TextView.Create(v.transform, "Instruction", text, 24, Palette.Cream, order: Lesson127.BoxOrder).Instruction().FitWidth(screen.x - 32, 17);
+            float y = Mathf.Min(button.yMin - 38, board.Origin.y + board.Size.y + 38);
+            if (!plan.Slot.HasValue) y = board.Origin.y + board.Size.y + 38;
+            var lineSize = new Vector2(Mathf.Min(screen.x - 32, v._line.Width), 32);
+            v._lineRect = new Rect(new Vector2(screen.x / 2, y) - lineSize / 2, lineSize);
+            if (Layout131.Hits(v._lineRect, keepOff))
+            {
+                // on the joint's own row: under the board, else over it
+                foreach (float yy in new[] { board.Origin.y + board.Size.y + 38, Mathf.Max(board.Origin.y - 38, bands.HudBottom + Layout131.Gap + lineSize.y / 2) })   // PM_132 tur 2 (664): not into the HUD
+                {
+                    var r = new Rect(new Vector2(screen.x / 2, yy) - lineSize / 2, lineSize);
+                    if (!Layout131.Hits(r, keepOff)) { y = yy; v._lineRect = r; break; }
+                }
+            }
+            v._line.transform.localPosition = Draw.W(screen.x / 2, y);
+            v._lineHome = v._line.transform.localPosition;
+            mine.Add(new Layout131.Item("box", v._lineRect));
+            v.BoxWhere131 = y > board.Origin.y + board.Size.y ? 3 : 1;
+        }
+
+        void Animate131(float phase)
+        {
+            if (_finger == null) return;
+            float lift = Mathf.Clamp01((phase - .8f) / .2f);
+            _finger.localPosition = Draw.W(_fingerAt + new Vector2(0, -10 * (1 - Mathf.Clamp01(phase / .15f)) - 10 * lift));
+            _finger.localScale = Vector3.one * (phase < .2f ? Mathf.Lerp(1, .9f, phase / .2f) : Mathf.Lerp(.9f, 1, lift));
+            if (_glove == null) return;
+            _glove.color = new Color(1, 1, 1, 1 - Mathf.Clamp01((phase - .8f) / .2f));
+            _glove.sprite = phase >= .1f && phase < .8f ? _down : _up;
         }
 
         static Rect Bounds(List<Rect> rects, BoardView board)
@@ -359,42 +599,54 @@ namespace ReverseSolver.Presentation
             return b;
         }
 
-        /* Above the lit things if it fits under `top`, else below (over `bottom`); 14 pt from them; the first place
-           that touches nothing lit, the hand or the little scene. */
-        public static Vector2 PlaceBox(Vector2 screen, Rect lit, List<Rect> keepOff, Vector2 size, bool button, float top, float bottom)
-        {
-            float foot = LessonBox127.FootHeight(size, button);
-            const float gap = 14;
-            float above = lit.yMin - gap - foot, below = lit.yMax + gap;
-            float reachTop = lit.yMin, reachBottom = lit.yMax;
-            foreach (var r in keepOff) { reachTop = Mathf.Min(reachTop, r.yMin); reachBottom = Mathf.Max(reachBottom, r.yMax); }
-            foreach (float y in new[] { above, below, reachTop - gap - foot, reachBottom + gap })
-            {
-                if (y < top || y + foot > bottom) continue;
-                var r = new Rect(screen.x / 2 - size.x / 2, y, size.x, foot);
-                if (!Lesson127.Overlaps(r, keepOff)) return new Vector2(screen.x / 2, y + size.y / 2);
-            }
-            // nothing clean: the side with more room
-            float yy = lit.yMin - top > bottom - lit.yMax ? Mathf.Max(top, above) : Mathf.Min(bottom - foot, below);
-            return new Vector2(screen.x / 2, yy + size.y / 2);
-        }
-
-        /* The fingertip: the piece's leading edge (its middle, or a third to either side) or its middle, the one that
-           keeps the glove off the locks, bomb numbers, chain rings and walls; it slides one piece's length the way out,
-           kept on the screen. */
-        public static Vector2 ChooseTip(Vector2 screen, Plan plan, float s, float height, out Vector2 travel, out bool mirror)
+        /* PM_131 §2: the glove starts on the piece's middle and slides the way out (one piece's length, shorter where
+           the slide would run onto a wall, a lock or a bomb's number); never into the booster bar, the HUD or off the
+           screen. The candidates off the middle (a third to either side, the leading edge) only when the middle
+           cannot keep clear. */
+        public static Vector2 ChooseTip(Vector2 screen, Plan plan, float s, float height, out Vector2 travel, out bool mirror, out bool flip)
         {
             var p = plan.HandCell;
             var d = new Vector2(plan.HandDir.Dx(), plan.HandDir.Dy());
             var n = new Vector2(-d.y, d.x);
             var candidates = plan.HandTap
-                ? new[] { p, p + new Vector2(s * .22f, s * .22f), p + new Vector2(-s * .22f, s * .22f) }
-                : new[] { p + d * s * .36f, p + d * s * .36f + n * s * .28f, p + d * s * .36f - n * s * .28f, p, p + n * s * .28f, p - n * s * .28f };
-            Vector2 best = candidates[0], bestTravel = Vector2.zero; float bestScore = float.MaxValue; bool bestMirror = false;
-            foreach (bool mir in new[] { false, true })
-            foreach (var tip in candidates)
-            foreach (float reach in plan.HandTap ? new[] { 0f } : new[] { 1f, .7f, .45f })   // shorter when the full slide runs onto a wall or a lock
+                ? new[] { p, p + new Vector2(s * .22f, s * .22f), p + new Vector2(-s * .22f, s * .22f), p + new Vector2(0, s * .32f), p + new Vector2(s * .3f, s * .32f), p + new Vector2(-s * .3f, s * .32f) }
+                : new[] { p, p + n * s * .28f, p - n * s * .28f, p + d * s * .36f, p + d * s * .36f + n * s * .28f, p + d * s * .36f - n * s * .28f,
+                    p + n * s * .4f, p - n * s * .4f, p + d * s * .2f + n * s * .4f, p + d * s * .2f - n * s * .4f };   // PM_131: still on the piece, off its badge and its neighbours
+            // PM_131 tur 4 (wand's "Change!" at 390 x 664, small cells): a tap's spots by its own button too, still on it
+            if (plan.HandTap && plan.Holes.Count > 0)
             {
+                var h = plan.Holes[0];
+                var more = new List<Vector2>(candidates)
+                {
+                    p + new Vector2(h.width * .42f, h.height * .22f), p + new Vector2(-h.width * .42f, h.height * .22f), p + new Vector2(0, h.height * .38f)
+                };
+                candidates = more.ToArray();
+            }
+            Vector2 best = candidates[0], bestTravel = Vector2.zero; float bestScore = float.MaxValue; bool bestMirror = false, bestFlip = false;
+            var hard = new List<Rect>(plan.Avoid);
+            if (plan.Forbid.width > 0) hard.Add(plan.Forbid);
+            if (plan.Bands != null) hard.Add(new Rect(0, 0, screen.x, plan.Bands.HudBottom));
+            // PM_131 §2 (tur 4, chain at 390 x 664): the glove never goes into the booster bar, but to tap a slot
+            if (plan.Bands != null && !(plan.HandTap && plan.Slot.HasValue))
+                hard.Add(Rect.MinMaxRect(0, plan.Bands.BarTop, screen.x, Mathf.Max(screen.y, plan.Bands.BarTop + 1)));
+            // PM_131 tur 1 (chain): a scene goes in band 1 after the hand; the hand keeps out of it (it went under the scene)
+            if (plan.Bands != null && (plan.Mini > 0 && plan.MiniPair >= 0 || plan.Scene.width > 0))
+                hard.Add(plan.Scene.width > 0 ? plan.Scene : plan.Bands.Band1);
+            if (plan.Reserve.width > 0) hard.Add(plan.Reserve);
+            // PM_131 tur 2 (lock): the other lit pieces and their ways too (the cuff sat on the lock's piece)
+            foreach (var it in plan.Protect)
+            {
+                if (it.Name == "lit" + plan.HandPiece || it.Name == "path" + plan.HandPiece) continue;
+                if (plan.HandTap && it.Name.StartsWith("lit")) continue;
+                hard.Add(it.Rect);
+            }
+            float bottom = screen.y - (plan.Bands != null ? plan.Bands.Safe.w : 0);
+            for (int ci = 0; ci < candidates.Length; ci++)
+            foreach (bool fl in new[] { false, true })
+            foreach (bool mir in new[] { false, true })
+            foreach (float reach in plan.HandTap ? new[] { 0f } : new[] { 1f, .7f, .45f, .3f })   // shorter when the full slide runs onto a wall or a lock
+            {
+                var tip = candidates[ci];
                 var t = Vector2.zero;
                 if (!plan.HandTap)
                 {
@@ -402,47 +654,78 @@ namespace ReverseSolver.Presentation
                     {
                         Dir.L => tip.x - 14, Dir.R => screen.x - 14 - tip.x, Dir.U => tip.y - 14, _ => screen.y - 14 - tip.y
                     };
-                    t = d * Mathf.Clamp(room, s * .35f, s) * reach;
+                    t = d * Mathf.Min(Mathf.Max(room, s * .2f), s) * reach;   // PM_131: at the screen's edge a shorter slide, not past it
                 }
-                float score = (1 - reach) * .03f;
-                foreach (var c in Hand127.Covered(tip, t, height, mir))
-                    foreach (var a in plan.Avoid)
+                float score = (1 - reach) * .03f + ci * .02f;
+                foreach (var c in Hand127.Covered(tip, t, height, mir, fl))
+                    foreach (var a in hard)
                     {
-                        var x = Rect.MinMaxRect(Mathf.Max(c.xMin, a.xMin), Mathf.Max(c.yMin, a.yMin), Mathf.Min(c.xMax, a.xMax), Mathf.Min(c.yMax, a.yMax));
-                        if (x.width > 0 && x.height > 0) score += x.width * x.height / Mathf.Max(1, a.width * a.height);
+                        float area = Layout131.Area(c, a);
+                        if (area > 0) score += 10 + area / Mathf.Max(1, a.width * a.height);   // PM_131: zero tolerance
                     }
-                // the glove off the screen (at the start or the slide's end): what is cut off, as a share of its width
-                var f0 = Hand127.Footprint(tip, Vector2.zero, height, mir);
-                float cut = Mathf.Max(0, f0.xMax - screen.x) + Mathf.Max(0, -f0.xMin);
-                score += cut / Mathf.Max(1, f0.width) * 2;
-                var f = Hand127.Footprint(tip, t, height, mir);
-                if (f.xMax > screen.x || f.xMin < 0 || f.yMax > screen.y) score += .05f;
+                var f = Hand127.Footprint(tip, t, height, mir, fl);
+                float cut = Mathf.Max(0, f.xMax - screen.x) + Mathf.Max(0, -f.xMin) + Mathf.Max(0, f.yMax - bottom);
+                if (cut > 0) score += 10 + cut / Mathf.Max(1, f.width);
                 if (mir) score += .01f;   // the usual lean when it makes no difference
-                if (score < bestScore - 1e-4f) { bestScore = score; best = tip; bestTravel = t; bestMirror = mir; }
+                if (fl) score += .05f;   // from above only when the usual way covers something
+                if (score < bestScore - 1e-4f) { bestScore = score; best = tip; bestTravel = t; bestMirror = mir; bestFlip = fl; }
             }
-            travel = bestTravel; mirror = bestMirror;
+            travel = bestTravel; mirror = bestMirror; flip = bestFlip;
             return best;
         }
 
         /* The step's move was made: the hand goes; on the lesson's last step the dark lifts (0.25 s) and the lit things
-           go back under it. */
-        public void Success(bool last = true)
+           go back under it. PM_131 §2: praise: "Great!" in the step's own box for 0.8 s first (no flying word). */
+        public void Success(bool last = true, bool praise = false)
         {
             _last = last;
             _success = 0;
+            _praiseFor = praise && (_box != null || _line != null) ? PraiseSeconds131 : 0;
             if (_hand != null) _hand.gameObject.SetActive(false);
-            if (last && _mini != null) _mini.gameObject.SetActive(false);
+            if (_finger != null) _finger.gameObject.SetActive(false);
+            foreach (var a in GetComponentsInChildren<GuideArrow85>(true)) a.FadeOut();
+            if (_ring != null) _ring.gameObject.SetActive(false);
+            if (_praiseFor > 0)
+            {
+                _box?.Praise();
+                if (_line != null) { _line.Text = Lang.T("Great!", "Harika!"); _line.FitWidth(_lineRect.width + 40, 17); }
+                UiSounds.Request(UiSounds.Kind.Tick);
+            }
+            if (last && _mini != null && _praiseFor <= 0) _mini.gameObject.SetActive(false);
+        }
+
+        public const float PraiseSeconds131 = .8f;
+
+        /* A booster's effect starts: the dark, the hand and the arrow go at once, the box says "Great!" for 0.8 s and
+           goes (PM_131 §2); the effect plays in the open. */
+        public void EffectPraise131()
+        {
+            if (VeilObject != null) VeilObject.SetActive(false);
+            if (_board != null) { _board.ClearLight127(this); _board = null; }
+            foreach (var p in _patches) if (p != null) p.gameObject.SetActive(false);
+            Success(true, true);
+            _veilAlpha = 0;
+            Destroy(gameObject, PraiseSeconds131 + .3f);
+        }
+
+        /* PM_131 §4.1: another line in the same box (a wrong piece: "Try this one first!", then the step's own again). */
+        public void Say131(string text)
+        {
+            _box?.SetText(text);
+            if (_line != null) _line.Text = Lesson127.Plain(text);
+            _nudge = 0;
         }
 
         /* A jam the step asked for: the hand goes, the box says why (or stays). */
         public void Stuck()
         {
             if (_hand != null) _hand.gameObject.SetActive(false);
-            if (!string.IsNullOrEmpty(_stuckText)) _box?.SetText(_stuckText);
+            if (_finger != null) _finger.gameObject.SetActive(false);
+            if (!string.IsNullOrEmpty(_stuckText)) { _box?.SetText(_stuckText); if (_line != null) _line.Text = Lesson127.Plain(_stuckText); }
         }
 
         /* A tap where the lesson does not want one: the hand starts over and the box shakes. */
-        public void Restart() { if (_hand != null) _hand.Restart(); _nudge = 0; Haptics.Button(); }
+        public void Restart() { if (_hand != null) _hand.Restart(); _phase = 0; Animate131(0); _nudge = 0; Haptics.Button(); }
 
         /* The little scene goes on with the next step (it is not built again). */
         public ChainMini127 TakeMini()
@@ -464,20 +747,29 @@ namespace ReverseSolver.Presentation
 
         void Update()
         {
-            if (_nudge >= 0 && _box != null)
+            if (_nudge >= 0)
             {
                 _nudge += Time.unscaledDeltaTime;
                 float k = Mathf.Clamp01(_nudge / .35f);
                 float dx = Mathf.Sin(k * Mathf.PI * 8) * 7 * (1 - k);
-                _box.Root.localPosition = _boxHome + new Vector3(dx, 0, 0);
+                var off = Draw.W(dx, 0) - Draw.W(0, 0);
+                if (_box != null) _box.Root.localPosition = _boxHome + off;
+                if (_ring != null) _ring.transform.localPosition = _ringHome + off;
+                if (_line != null) _line.transform.localPosition = _lineHome + off;
                 if (k >= 1) _nudge = -1;
             }
-            if (_success < 0 || !_last) return;
+            if (_ring != null && _success < 0) _ring.transform.localScale = Vector3.one * (1 + .06f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2 / 1.2f));
+            if (_finger != null && _success < 0) { _phase = (_phase + Time.unscaledDeltaTime) % 1.6f; Animate131(_phase / 1.6f); }
+            if (_success < 0) return;
             _success += Time.unscaledDeltaTime;
-            float fade = 1 - Mathf.Clamp01(_success / .25f);
+            if (_praiseFor > 0) _box?.TickPraise(_success / _praiseFor);
+            if (!_last) return;
+            float fade = 1 - Mathf.Clamp01((_success - _praiseFor) / .25f);
             if (_veilMaterial != null) _veilMaterial.SetVector("_Color", new Vector4(0, 0, 0, _veilAlpha * fade));
             foreach (var p in _patches) if (p != null) p.Alpha(fade);
             if (_box != null && _box.Root != null) _box.Root.gameObject.SetActive(fade > 0);
+            if (_line != null) _line.Alpha = fade;
+            if (_mini != null && fade <= 0) _mini.gameObject.SetActive(false);
             if (fade <= 0 && _board != null) { _board.ClearLight127(this); _board = null; }
         }
     }

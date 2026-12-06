@@ -70,6 +70,7 @@ namespace ReverseSolver.Core.Tests
         public void HammerArmsThenBreaksATappedPiece()
         {
             var s = Session("L09");                       // hammer 2, unlocked at 9; nails present
+            s.HammerOldRule = true;                       // PM_132 §2: the old rule (a locked piece breaks); Pm132Tests has the new
             var bar = new BoosterControls(s);
             int nailed = s.Nails.First(n => n.Value > 0).Key;
             Assert.That(bar.TapPiece(nailed), Is.EqualTo(CommandResult.Ok), "not armed: ignored");

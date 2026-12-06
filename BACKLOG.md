@@ -1,6 +1,6 @@
 # Reverse Solver — BACKLOG
 
-Son güncelleme: 5 Aralık 2026 (Claude Code, PM_130; önceki: PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
+Son güncelleme: 6 Aralık 2026 (Claude Code, PM_132 önizleme; önceki: PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
 
 Kurallar:
 - PM yalnız "PM" bölümünü, Claude Code yalnız "Mühendislik" bölümünü günceller.
@@ -66,6 +66,12 @@ Kurallar:
 
 | İş | Durum | Tahmini süre |
 |---|---|---|
+| PM_132: önizleme `p132/` hazır, durum BİTMEDİ (tur 3 doldu, 3 KRİTİK açık); yayın PM onayından sonra (`docs/art/pm132/ONIZLEME_HAZIR.md`) | ⛔ PM onayı | |
+| PM_132 açık KRİTİK: bomba patlaması minide patlama olarak okunmuyor; değnek uygulamasında sıkışanın kurtulması görülmüyor; saat uygulaması (20 sn) yavaş çekene dar (5 tekrar) | 🔜 PM kararı | ~2 sa |
+| PM_132 açık ÖNEMLİ: §7.5 saat donmasında eksik şerit (18'de 1/17, 1/45); 13'te ret cümlesi yerleşmiyor; gösterme 23–25 sn; buz sayacı küçük; 664'te 2 küçük çakışma | 🔜 | ~2 sa |
+| ~~PM_131: önizleme `p131/`~~ PM_132 ile geçildi (p131 `magaza/`'ya taşınmayacak) | ✅ | |
+| PM_131 açık (tasarım): değneğin önce/sonra resmi 664'te seçilmiyor; şerit soluk, kısa harekette bazen yok | 🔜 | ~2 sa |
+| PM_131 açık (PM sorusu): makas/çekiç derslerinde yardımsız kullanım adımı; 664'te mini sahneli derslerde tahta %60 (sınır %85) | ⛔ PM | |
 | PM_130 kalan: 18'de donma bittiği an bir itiş yutuluyor (testçi 13 hareket, 12 çıkış) | 🔜 | ~1 sa |
 | PM_130 kalan: duvar dersi 1. adımda el duvarı %11,3 örtüyor (sınır %10); el booster çubuğunda (21), "Harika!" kenarda kırpık | 🔜 | ~1 sa |
 | PM_130 kalan (ekip aracı): kör izleyici seti uygulamanın ortasını atlıyor; her hedef değişimini alsın | 🔜 | ~30 dk |

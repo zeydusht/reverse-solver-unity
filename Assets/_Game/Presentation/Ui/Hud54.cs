@@ -24,6 +24,8 @@ namespace ReverseSolver.Presentation
         public void ShowClockPortrait(bool showing) { _portrait?.Visible(!showing); _live?.Visible(!showing); }
         bool _frozen, _untimed;
         public void SetFrozen(bool frozen) { _frozen = frozen; }
+        bool _alarm;
+        public void SetAlarm(bool alarm) { _alarm = alarm; }   // PM_132 §3.2: "Time is running out!"
         int _lastLeft = -1, _lastTime = -1;
         int _language;
 
@@ -201,8 +203,8 @@ namespace ReverseSolver.Presentation
                 _lastTime = t;
                 _clock.Text = $"{t / 60}:{t % 60:00}";
             }
-            _clock.Color = _frozen ? Draw.Hex("#D8F5FF") : t <= JigoMood.WorriedSeconds ? Palette.Coral : Palette.Cream;
-            float pulse = !_frozen && t <= JigoMood.WorriedSeconds ? 1 + PulseAmount * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2) : 1;
+            _clock.Color = _frozen ? Draw.Hex("#D8F5FF") : t <= JigoMood.WorriedSeconds || _alarm ? Palette.Coral : Palette.Cream;
+            float pulse = !_frozen && (t <= JigoMood.WorriedSeconds || _alarm) ? 1 + (_alarm ? 3 : 1) * PulseAmount * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2) : 1;
             _clock.transform.localScale = Vector3.one * pulse;
         }
 

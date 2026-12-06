@@ -101,7 +101,7 @@ namespace ReverseSolver.Core.Tests
         {
             string root = File.ReadAllText("Assets/_Game/Presentation/GameRoot.cs");
             StringAssert.Contains("PathStrip127.ReadFlags(Host.Current.Query(\"yol\"), Host.Current.Query(\"yoltasma\"));", root);
-            StringAssert.Contains("_board.StripsOff = BoosterSelection21 || BoosterBusy21;", root);
+            StringAssert.Contains("_board.StripsOff = BoosterSelection21 || BoosterBusy21 && _effect21 != Booster.Clock;", root);
             string win = File.ReadAllText("Assets/_Game/Presentation/GameRoot.Win21.cs");
             StringAssert.Contains("Jigo130(preview);", win);
             string view = File.ReadAllText("Assets/_Game/Presentation/Ui/P21WinView.cs");

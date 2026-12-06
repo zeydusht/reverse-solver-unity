@@ -1,0 +1,96 @@
+{
+ "lv": 11,
+ "style": "duz",
+ "steps": [],
+ "gestures": [
+  {
+   "style": "duz",
+   "dir": "U",
+   "down": 1796554058808,
+   "touchAt": 0,
+   "up": 1796554058958,
+   "ms": 150,
+   "piece": 1,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 47,
+   "afterMs": 327,
+   "shownMs": 430,
+   "holdMs": 318,
+   "halfMs": 416,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "U",
+   "down": 1796554060054.583,
+   "touchAt": 2,
+   "up": 1796554060221.969,
+   "ms": 167,
+   "piece": 5,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 48,
+   "afterMs": 313,
+   "shownMs": 432,
+   "holdMs": 316,
+   "halfMs": 416,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "R",
+   "down": 1796554061287.853,
+   "touchAt": 4,
+   "up": 1796554061437.383,
+   "ms": 150,
+   "piece": 3,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 30,
+   "afterMs": 313,
+   "shownMs": 432,
+   "holdMs": 318,
+   "halfMs": 416,
+   "holdKind": "white\n"
+  }
+ ],
+ "taps": [],
+ "outcome": "sure_doldu",
+ "notes": [
+  {
+   "k": "k01.jpg",
+   "t": 1.3,
+   "note": "Bölüm açıldı; bekledim.",
+   "step": null
+  },
+  {
+   "k": "k02.jpg",
+   "t": 2.3,
+   "note": "Parmağı kaldırdım (düz itiş, yukarı).",
+   "step": null
+  },
+  {
+   "k": "k03.jpg",
+   "t": 3.5,
+   "note": "Parmağı kaldırdım (düz itiş, yukarı).",
+   "step": null
+  }
+ ],
+ "seconds": 4.9,
+ "exceptions": [],
+ "earlyAdvance": 0,
+ "rewinds": 0,
+ "showSec": null,
+ "levelSec": null,
+ "h": 844,
+ "hammerNo": 0,
+ "touch": [],
+ "audit": [],
+ "layout": {},
+ "fonts": [],
+ "frames": 266
+}

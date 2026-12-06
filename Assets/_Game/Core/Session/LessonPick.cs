@@ -59,11 +59,27 @@ namespace ReverseSolver.Core
                     if (lim.Exit || lim.Blocker < 0 || l.Pieces[lim.Blocker].Length > 1 || !TravelRule.CanExit(b, lim.Blocker)) continue;
                     var after = b.Clone(); after.Remove(lim.Blocker);
                     if (!TravelRule.Limit(after, pair, d).Exit) continue;
+                    if (!ChainOnlyReason(s, pair, d, lim.Blocker)) continue;
                     jam = new Move(pair, d); opener = lim.Blocker;
                     return true;
                 }
             }
             return false;
+        }
+
+        /* PM_132 §4 (Zeyd: "it tries to slide it down; down it never goes, chain or no chain"): the move the lesson shows
+           fails for the chain alone. With the chain cut, one end (A) leaves `d` by itself and the other (B) is stopped
+           by the opener. */
+        public static bool ChainOnlyReason(GameSession s, int pair, Dir d, int opener)
+        {
+            var cells = s.Board.CellsOf(pair);
+            if (cells.Length != 2) return false;
+            var split = s.Level.SplitForScene(pair);
+            var sb = new Board(split);
+            for (int p = 0; p < s.Level.Pieces.Count; p++) if (!s.Board.IsPresent(p)) sb.Remove(p);
+            int a = pair, b2 = split.Pieces.Count - 1;   // cells[0] keeps the pair's index, cells[1] is appended
+            bool AFree(int x, int y) => TravelRule.Limit(sb, x, d).Exit && TravelRule.Limit(sb, y, d).Blocker == opener;
+            return AFree(a, b2) || AFree(b2, a);
         }
 
         /* A piece on a sealed lane that only the wall stops (it would leave that way) and that can leave another
@@ -177,11 +193,14 @@ namespace ReverseSolver.Core
            solution's order); a piece that cannot leave itself first. */
         public static int HammerTarget(GameSession s)
         {
+            // PM_132 §3.1: the hammer lesson's board: the piece that closes the (first) bomb's way
+            if (HammerBomb(s, out _, out int closer)) return closer;
             var b = s.Board;
             var before = new HashSet<int>(TravelRule.FreePieces(b));
             int best = -1, bestScore = int.MinValue;
             foreach (int p in Order(s))
             {
+                if (s.HammerRefusal(p) > 0) continue;   // PM_132 §2: not a bomb, not a lock
                 var after = b.Clone(); after.Remove(p);
                 int freed = 0;
                 foreach (int q in TravelRule.FreePieces(after)) if (!before.Contains(q) && s.NailAt(q) == 0) freed++;
@@ -189,6 +208,31 @@ namespace ReverseSolver.Core
                 if (score > bestScore) { bestScore = score; best = p; }
             }
             return best;
+        }
+
+        /* PM_132 §3.1: a bomb that cannot leave, its way closed by one piece the hammer may break (no bomb, no lock):
+           gone, the bomb leaves that way. Of several, the one with the fewest moves left (the lesson's; the practice's
+           second bomb starts higher), then the board's order. */
+        public static bool HammerBomb(GameSession s, out int bomb, out int closer)
+        {
+            bomb = closer = -1;
+            var b = s.Board;
+            int bestFuse = int.MaxValue;
+            foreach (int p in b.PresentPieces())
+            {
+                int fuse = s.FuseAt(p);
+                if (fuse <= 0 || fuse >= bestFuse || TravelRule.CanExit(b, p)) continue;
+                foreach (var d in DirExt.All)
+                {
+                    int q = TravelRule.Limit(b, p, d).Blocker;
+                    if (q < 0 || !b.IsPresent(q) || s.HammerRefusal(q) > 0) continue;
+                    var after = b.Clone(); after.Remove(q);
+                    if (!TravelRule.Limit(after, p, d).Exit) continue;
+                    bomb = p; closer = q; bestFuse = fuse;
+                    break;
+                }
+            }
+            return bomb >= 0;
         }
 
         public static int FreedBy(GameSession s, int removed)

@@ -60,6 +60,7 @@ namespace ReverseSolver.Presentation
         }
 
         public Rect RectOf(Booster b) => _slots[(int)b].Rect;
+        public Rect PauseRect => _pause;   // PM_131: the tester opens the pause (and the quit question) by it
         public void ShowScissorsInSlot(bool show) => _slots[(int)Booster.Scissors].Icon.enabled = show;
         public void ShowInSlot(Booster b, bool show) => _slots[(int)b].Icon.enabled = show;   // PM_75: the hammer flies home too
         public Booster? Hit(Vector2 pt)
@@ -76,6 +77,33 @@ namespace ReverseSolver.Presentation
         }
 
         public void Notice(string text, float seconds) { _notice = text; _noticeUntil = Time.unscaledTime + seconds; }
+
+        /* PM_132 §3: a booster lesson's practice: its slot beats gently for a while ("Now you use it!"). */
+        float _pulseUntil, _pulseFor; Transform _pulseBody, _pulseIcon; Vector3 _bodyBase, _iconBase;
+        public void Pulse(Booster b, float seconds)
+        {
+            EndPulse();
+            var s = _slots[(int)b];
+            if (s == null || s.Body == null) return;
+            _pulseUntil = Time.unscaledTime + seconds; _pulseFor = seconds;
+            _pulseBody = s.Body.transform; _bodyBase = _pulseBody.localScale;
+            _pulseIcon = s.Icon != null ? s.Icon.transform : null; if (_pulseIcon != null) _iconBase = _pulseIcon.localScale;
+        }
+        void EndPulse()
+        {
+            if (_pulseBody != null) _pulseBody.localScale = _bodyBase;
+            if (_pulseIcon != null) _pulseIcon.localScale = _iconBase;
+            _pulseBody = _pulseIcon = null;
+        }
+        void TickPulse()
+        {
+            if (_pulseBody == null) return;
+            float left = _pulseUntil - Time.unscaledTime;
+            if (left <= 0) { EndPulse(); return; }
+            float k = .5f - .5f * Mathf.Cos((_pulseFor - left) * Mathf.PI * 2 / .7f);
+            _pulseBody.localScale = _bodyBase * (1 + .08f * k);
+            if (_pulseIcon != null) _pulseIcon.localScale = _iconBase * (1 + .08f * k);
+        }
 
         string _lastPrompt;
         bool _lastQuiet;
@@ -94,6 +122,7 @@ namespace ReverseSolver.Presentation
             {
                 _pressedUntil = 0; _pauseBody.sprite = Art.Get(Art54.Settings[0]);
             }
+            TickPulse();
             for (int i = 0; i < 4; i++)
             {
                 var b = (Booster)i; var s = _slots[i];

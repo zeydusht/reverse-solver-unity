@@ -1,0 +1,46 @@
+{
+ "lv": 1,
+ "style": "duz",
+ "steps": [
+  {
+   "t": 1.64,
+   "tur": "rehber",
+   "key": "intro",
+   "text": ""
+  }
+ ],
+ "gestures": [],
+ "taps": [
+  {
+   "t": 4216,
+   "why": "açıklamayı geçmek için dokunuş"
+  }
+ ],
+ "outcome": "sure_doldu",
+ "notes": [
+  {
+   "k": "k01.jpg",
+   "t": 1.6,
+   "note": "Bölüm açıldı; bekledim.",
+   "step": null
+  },
+  {
+   "k": "k02.jpg",
+   "t": 3.6,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": null
+  }
+ ],
+ "seconds": 4.4,
+ "exceptions": [],
+ "earlyAdvance": 0,
+ "rewinds": 0,
+ "showSec": null,
+ "levelSec": null,
+ "h": 844,
+ "touch": [],
+ "audit": [],
+ "layout": {},
+ "fonts": [],
+ "frames": 57
+}

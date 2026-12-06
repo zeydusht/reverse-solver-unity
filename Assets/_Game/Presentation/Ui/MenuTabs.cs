@@ -192,6 +192,10 @@ namespace ReverseSolver.Presentation
             return old != null && MenuUi.T48 ? MenuUi.Put48(root, old, Vector2.zero, Vector2.one, order, true) : null;
         }
 
+        public const float Bleed131 = 24;
+        /* The strip's and the chosen face's drawn rectangles (the tests and &qa=1: they reach the screen's edges). */
+        public Rect StripRect131 { get; private set; }
+        public Rect FaceRect131 { get; private set; }
         public MenuTabs(Transform root, Vector2 screen, Vector4 safe, MenuTab selected, int order, int TrophyBadge = 0)
         {
             Root = new GameObject("tabs").transform; Root.SetParent(root, false); root = Root;
@@ -200,8 +204,11 @@ namespace ReverseSolver.Presentation
             var strip = Part(root, "strip", order, true);
             if (strip != null)
             {
-                strip.size = new Vector2(screen.x + 2, screen.y - Top + 6);
-                strip.transform.localPosition = Draw.W(screen.x / 2, (Top - 6 + screen.y) / 2);
+                // PM_131 §6 (Zeyd: the menu showed under and beside the bar): the strip's rounded corners go past the
+                // screen's sides and bottom (Bleed131), so it covers them to the last pixel, home indicator included
+                strip.size = new Vector2(screen.x + 2 + 2 * Bleed131, screen.y - Top + 6 + Bleed131);
+                strip.transform.localPosition = Draw.W(screen.x / 2, (Top - 6 + screen.y + Bleed131) / 2);
+                StripRect131 = new Rect(screen.x / 2 - strip.size.x / 2, Top - 6, strip.size.x, strip.size.y);
             }
             else MenuUi.Sprite21(root, "tabbar-bg", new Vector2((screen.x + 1) / 2, (Top + screen.y + 2f / 3) / 2), new Vector2(screen.x + 1, screen.y - Top + 2f / 3), order, true);
             _glow = Part(root, "glow", order + 1, false);
@@ -256,8 +263,12 @@ namespace ReverseSolver.Presentation
             _edges[sel] = left; _edges[sel + 1] = right;
             if (_face != null)
             {
-                _face.size = new Vector2(faceW, faceH);
-                _face.transform.localPosition = Draw.W(fx, _bottom - faceH / 2);
+                // PM_131 §6: at the screen's ends the face runs past the edge, and always past the bottom
+                float drawL = left <= .5f ? left - Bleed131 : left, drawR = right >= _width - .5f ? right + Bleed131 : right;
+                float drawH = faceH + Bleed131;
+                _face.size = new Vector2(drawR - drawL, drawH);
+                _face.transform.localPosition = Draw.W((drawL + drawR) / 2, _bottom + Bleed131 - drawH / 2);
+                FaceRect131 = Rect.MinMaxRect(drawL, _bottom + Bleed131 - drawH, drawR, _bottom + Bleed131);
             }
             if (_glow != null)
             {

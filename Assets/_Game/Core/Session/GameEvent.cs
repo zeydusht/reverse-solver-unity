@@ -44,7 +44,8 @@ namespace ReverseSolver.Core
         Locked,          // booster not unlocked on this level
         OutOfStock,      // booster count is zero
         NotAJoint,       // scissors: not a tabbed joint between two different pieces
-        NoArrangement    // wand: no solvable arrangement found; nothing spent
+        NoArrangement,   // wand: no solvable arrangement found; nothing spent
+        Unbreakable      // PM_132: the hammer on a bomb's piece or a locked piece; nothing spent, the hammer stays armed
     }
 
     public enum EventKind
@@ -63,7 +64,9 @@ namespace ReverseSolver.Core
         BoosterUsed,     // Booster
         Finished,        // Outcome
         Continued,       // revived after a time or bomb loss
-        Rewound          // PM_130: a lesson's practice went back to its start (GameSession.Rewind)
+        Rewound,         // PM_130: a lesson's practice went back to its start (GameSession.Rewind)
+        HammerRefused,   // PM_132: Piece; Value 1 a bomb's piece, 2 a locked piece (nothing spent)
+        ChainBroken      // PM_132: Piece, Value = the broken end's cell index (y * width + x); the piece keeps its other cells
     }
 
     /* One thing that happened in a session. Presentation listens to these; the
@@ -92,6 +95,7 @@ namespace ReverseSolver.Core
         internal static GameEvent Jam(int piece) => new GameEvent(EventKind.Jammed, piece);
         internal static GameEvent Simple(EventKind kind) => new GameEvent(kind);
         internal static GameEvent ForPiece(EventKind kind, int piece) => new GameEvent(kind, piece);
+        internal static GameEvent ForPiece(EventKind kind, int piece, int value) => new GameEvent(kind, piece, value: value);
         internal static GameEvent Time(EventKind kind, int value) => new GameEvent(kind, value: value);
         internal static GameEvent Cut(int x, int y, bool vertical) => new GameEvent(EventKind.JointCut, x: x, y: y, vertical: vertical);
         internal static GameEvent Used(Booster b) => new GameEvent(EventKind.BoosterUsed, booster: b);

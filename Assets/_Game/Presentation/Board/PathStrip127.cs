@@ -47,6 +47,13 @@ namespace ReverseSolver.Presentation
            the band's black edge on its long sides, fading with it. */
         ShapeView _tailEdgeA, _tailEdgeB;
         public const float TailBoost = 1.4f, TailMax = .65f;
+        /* PM_131 §4.11 (Zeyd: the lesson's way should feel like a way, not a lamp): in lessons and hints a soft light
+           flows over the strip from the piece to the edge, .9 s a round, 30 % of its length, no arrow. Normal play's
+           strip has none. */
+        public const float ShineSeconds = .9f, ShineLength = .3f, ShineAlpha = .5f;
+        Transform _shine;
+        ShapeView _shineBack, _shineFront;
+        public bool Shines => _shine != null && _shine.gameObject.activeSelf;
         Vector2 _start, _axis;      // the leading edge's middle (board layout) and the way
         float _length, _inside, _width, _born, _shown = -1, _fadeAt = -1, _fadeFor;
         bool _pulse, _red;
@@ -126,6 +133,15 @@ namespace ReverseSolver.Presentation
                     s._tailEdgeB.transform.localPosition = Draw.W(new Vector2(cell / 2 - .5f, 0));
                 }
             }
+            if (pulse)
+            {
+                s._shine = new GameObject("shine").transform;
+                s._shine.SetParent(s.transform, false);
+                s._shine.localRotation = Quaternion.Euler(0, 0, dir switch { Dir.R => 90, Dir.L => -90, Dir.U => 180, _ => 0 });
+                var clear = Draw.Rgba(255, 255, 255, 0);
+                s._shineBack = ShapeView.Create(s._shine, "shine back", Vector2.one, 1, order).Radius(0).Gradient(clear, White);
+                s._shineFront = ShapeView.Create(s._shine, "shine front", Vector2.one, 1, order).Radius(0).Gradient(White, clear);
+            }
             s.Update();
             return s;
         }
@@ -145,7 +161,15 @@ namespace ReverseSolver.Presentation
             Debug.Log($"[qa-ev] strip-hold {Mathf.RoundToInt(full * 1000)} {Mathf.RoundToInt((now - ReleasedAt) * 1000)} {(_red ? "red" : "white")}");
         }
 
-        public int Order { set { if (_shape != null) _shape.SortingOrder = value; if (_tail != null) _tail.SortingOrder = value; } }
+        public int Order
+        {
+            set
+            {
+                if (_shape != null) _shape.SortingOrder = value;
+                if (_tail != null) _tail.SortingOrder = value;
+                if (_shineBack != null) { _shineBack.SortingOrder = value; _shineFront.SortingOrder = value; }
+            }
+        }
 
         /* Fade out (an exit, a turn, a release): .15 s; red: the way was shut, .4 s in red. */
         public void FadeOut(bool red = false)
@@ -215,12 +239,32 @@ namespace ReverseSolver.Presentation
             if (Released) QaReleased(now, top, a);
             Opacity = a;
             _shape.Alpha(a);
+            Shine131(now, a);
             if (_tail != null)
             {
                 float ta = _red ? a : Mathf.Min(a * TailBoost, TailMax);
                 _tail.Alpha(ta);
                 if (_tailEdgeA != null) { float ea = _red ? 0 : a; _tailEdgeA.Alpha(ea); _tailEdgeB.Alpha(ea); }
             }
+        }
+
+        /* The flowing light: its middle runs from the piece's edge to the strip's end, fading in and out on the way. */
+        void Shine131(float now, float a)
+        {
+            if (_shine == null) return;
+            float len = _length * ShineLength;
+            bool on = !_red && _fadeAt < 0 && _shown > len && a > .01f;
+            _shine.gameObject.SetActive(on);
+            if (!on) return;
+            float t = Mathf.Repeat(now - _born, ShineSeconds) / ShineSeconds;
+            float mid = Mathf.Lerp(len / 2, _shown - len / 2, t);
+            _shine.localPosition = Draw.W(_start + _axis * mid);
+            _shineBack.Resize(new Vector2(_width, len / 2), 1);
+            _shineFront.Resize(new Vector2(_width, len / 2), 1);
+            _shineBack.transform.localPosition = Draw.W(new Vector2(0, -len / 4));
+            _shineFront.transform.localPosition = Draw.W(new Vector2(0, len / 4));
+            float k = ShineAlpha * Mathf.Sin(t * Mathf.PI) * Mathf.Clamp01(a / WhiteAlpha);
+            _shineBack.Alpha(k); _shineFront.Alpha(k);
         }
     }
 }

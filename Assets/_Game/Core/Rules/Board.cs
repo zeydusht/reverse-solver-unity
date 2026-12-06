@@ -14,6 +14,8 @@ namespace ReverseSolver.Core
 
         readonly bool[] _present;
         readonly int[] _owner;          // cell index -> piece, -1 when empty
+        /* PM_132 §2: a piece's cells now; the level's until the hammer breaks one end of a chained piece. */
+        readonly Cell[][] _cells;
         readonly int[,] _v, _h;
 
         public int PresentCount { get; private set; }
@@ -23,10 +25,12 @@ namespace ReverseSolver.Core
             Level = level;
             _present = new bool[level.Pieces.Count];
             _owner = new int[level.CellCount];
+            _cells = new Cell[level.Pieces.Count][];
             for (int i = 0; i < _owner.Length; i++) _owner[i] = -1;
             for (int p = 0; p < level.Pieces.Count; p++)
             {
                 _present[p] = true;
+                _cells[p] = level.Pieces[p];
                 foreach (var c in level.Pieces[p]) _owner[c.Y * level.Width + c.X] = p;
             }
             PresentCount = level.Pieces.Count;
@@ -39,6 +43,7 @@ namespace ReverseSolver.Core
             Level = other.Level;
             _present = (bool[])other._present.Clone();
             _owner = (int[])other._owner.Clone();
+            _cells = (Cell[][])other._cells.Clone();
             _v = (int[,])other._v.Clone();
             _h = (int[,])other._h.Clone();
             PresentCount = other.PresentCount;
@@ -57,6 +62,7 @@ namespace ReverseSolver.Core
             if (other.Level != Level) throw new System.ArgumentException("another level's board");
             System.Array.Copy(other._present, _present, _present.Length);
             System.Array.Copy(other._owner, _owner, _owner.Length);
+            System.Array.Copy(other._cells, _cells, _cells.Length);
             System.Array.Copy(other._v, _v, _v.Length);
             System.Array.Copy(other._h, _h, _h.Length);
             PresentCount = other.PresentCount;
@@ -84,7 +90,23 @@ namespace ReverseSolver.Core
             if (!_present[piece]) return;
             _present[piece] = false;
             PresentCount--;
-            foreach (var c in Level.Pieces[piece]) _owner[c.Y * Level.Width + c.X] = -1;
+            foreach (var c in _cells[piece]) _owner[c.Y * Level.Width + c.X] = -1;
+        }
+
+        /// <summary>The piece's cells now (a chained piece the hammer broke keeps only its other ends).</summary>
+        public Cell[] CellsOf(int piece) => _cells[piece];
+
+        /* PM_132 §2: one end of a chained piece breaks; the piece keeps its other cells (one left: a plain piece). */
+        internal void BreakCell(int piece, Cell cell)
+        {
+            var old = _cells[piece];
+            if (!_present[piece] || old.Length < 2) return;
+            var keep = new Cell[old.Length - 1];
+            int k = 0;
+            foreach (var c in old) if (!(c.X == cell.X && c.Y == cell.Y) && k < keep.Length) keep[k++] = c;
+            if (k != keep.Length) return;   // not one of its cells
+            _cells[piece] = keep;
+            _owner[cell.Y * Level.Width + cell.X] = -1;
         }
 
         public int VJoint(int x, int y) => _v[y, x];

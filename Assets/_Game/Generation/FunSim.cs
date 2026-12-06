@@ -326,10 +326,15 @@ namespace ReverseSolver.Generation
                     if (opt.BombHammer && lit >= 0 && s.FuseAt(lit) <= HammerFuse && !isFree[lit] && Usable(s, Booster.Hammer)
                         && reach.NextDouble() < attention)
                     {
-                        at.BombHammers++;
-                        moveSum += p.Speed * (MoveBase + MovePerLook);
-                        if (Hammer(s, at, lit, p.Speed * (MoveBase + MovePerLook), moveTimes)) break;
-                        continue;
+                        // PM_132 §2: the bomb's piece can't be broken: the piece that closes its way
+                        int hit = s.HammerRefusal(lit) > 0 ? HammerTarget(s, cache, isFree) : lit;
+                        if (hit >= 0)
+                        {
+                            at.BombHammers++;
+                            moveSum += p.Speed * (MoveBase + MovePerLook);
+                            if (Hammer(s, at, hit, p.Speed * (MoveBase + MovePerLook), moveTimes)) break;
+                            continue;
+                        }
                     }
                 }
 
@@ -386,7 +391,7 @@ namespace ReverseSolver.Generation
                 }
                 var dirs = TravelRule.ExitDirs(s.Board, pick);
                 // a free piece can still be refused (chain end held); before the first move the clock never starts, so guard the loop
-                if (s.TryExit(pick, dirs[(int)(rng.NextDouble() * dirs.Count)]) != CommandResult.Ok)
+                if (dirs.Count == 0 || s.TryExit(pick, dirs[(int)(rng.NextDouble() * dirs.Count)]) != CommandResult.Ok)
                 {
                     continue;
                 }
@@ -408,7 +413,7 @@ namespace ReverseSolver.Generation
             moveTimes.Add(seconds);
             s.Tick(seconds);
             if (s.IsOver) return true;
-            s.UseHammer(piece);
+            if (s.UseHammer(piece) != CommandResult.Ok) return s.IsOver;   // PM_132 §2: refused (a bomb, a lock)
             at.Hammers++;
             at.Removed.Add(piece);
             return s.IsOver;
@@ -421,7 +426,9 @@ namespace ReverseSolver.Generation
            the most pieces (then the lowest index). */
         static int HammerTarget(GameSession s, Cache cache, bool[] isFree)
         {
-            var stuck = s.Board.PresentPieces().Where(x => !isFree[x]).ToList();
+            // PM_132: not a bomb's or a locked piece; not a chained one either (its end would break and the piece stay: the
+            // free-piece cache is keyed by the pieces present, so the sim's players break whole pieces only)
+            var stuck = s.Board.PresentPieces().Where(x => !isFree[x] && s.HammerRefusal(x) == 0 && s.Board.CellsOf(x).Length == 1).ToList();
             int bomb = Target(s);
             var tier = new List<int>();
             if (bomb >= 0)

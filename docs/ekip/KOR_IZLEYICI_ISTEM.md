@@ -5,7 +5,7 @@ Ana Claude her ders bölümü için **ayrı** bir alt ajan açar (taze bağlam, 
 ```
 Rolün ve kuralların şu dosyada: <kök>/.claude/agents/yeni-oyuncu.md — önce onu oku ve tam uygula (üstteki tools/model satırları seni ilgilendirmez).
 Sonra YALNIZ şu klasörü oku: <kök>/docs/qa/ekip/PM_N/<koşu>/<bölüm>/ozet/
-  1. KARELER.md (karelerde SENİN ne yaptığın; oyunun ne yaptığını karelerden çıkar)
+  1. KARELER.md (karelerde SENİN ne yaptığın ve dokunma kaydın; oyunun ne yaptığını karelerden çıkar)
   2. k01.jpg, k02.jpg, … sırayla, hepsini.
 Başka hiçbir dosyayı açma, klasörün dışına çıkma.
 Bölümün amacı (tek cümle): "<ör. Bu bölüm bombayı öğretiyor.>"

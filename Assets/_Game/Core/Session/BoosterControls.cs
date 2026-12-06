@@ -85,11 +85,12 @@ namespace ReverseSolver.Core
 
         public void CancelAsk() => Asking = null;
 
-        /* With the hammer armed, tapping a piece breaks it. */
-        public CommandResult TapPiece(int piece)
+        /* With the hammer armed, tapping a piece breaks it (PM_132: `cell` the tapped end of a chained piece; a
+           bomb's or locked piece refuses and the hammer stays armed). */
+        public CommandResult TapPiece(int piece, int cell = -1)
         {
             if (Armed != Booster.Hammer) return CommandResult.Ok;
-            var r = _s.UseHammer(piece);
+            var r = _s.UseHammer(piece, cell);
             if (r == CommandResult.Ok) Disarm();
             return r;
         }

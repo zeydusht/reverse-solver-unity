@@ -176,8 +176,8 @@ namespace ReverseSolver.Presentation
             int chainNo = 0;
             for (int i = 0; i < l.Pieces.Count; i++)
             {
-                var cells = l.Pieces[i];
-                if (!Session.Board.IsPresent(i)) { if (cells.Length > 1) chainNo++; continue; }
+                var cells = Session.Board.CellsOf(i);   // PM_132: a chain the hammer broke is a plain piece now
+                if (!Session.Board.IsPresent(i) || cells.Length < l.Pieces[i].Length) { if (l.Pieces[i].Length > 1) chainNo++; if (!Session.Board.IsPresent(i)) continue; }
                 bool chained = cells.Length > 1;
                 var pv = PieceView.Create(transform, Session.Board, i, S, HomeOrder(i));
                 _pieces[i] = pv;
@@ -619,8 +619,12 @@ namespace ReverseSolver.Presentation
             return !l.Exit && l.Hard && l.Blocker < 0;
         }
 
+        /* PM_131 §4.2: the moment a stuck piece touches what stops it (the red contact, GameRoot.Contact131). */
+        public System.Action<int, Dir> Touched131;
+
         void Knock(int piece, Dir dir, int blocker)
         {
+            Touched131?.Invoke(piece, dir);
             LastContactWall = blocker < 0 && StopsAtWall(piece, dir);
             LastContactChained = IsChained(piece);
             if (blocker >= 0) FlashBlocker(blocker);
@@ -863,7 +867,7 @@ namespace ReverseSolver.Presentation
                 }
                 else
                 {
-                    if (!knocked) { knocked = true; if (gap) Knock(piece, dir, blocker); else if (blocker >= 0) FlashBlocker(blocker); }
+                    if (!knocked) { knocked = true; if (gap) Knock(piece, dir, blocker); else { if (blocker >= 0) FlashBlocker(blocker); Touched131?.Invoke(piece, dir); } }
                     float c = t - slide;
                     if (c < squashIn + hold)
                     {
@@ -1167,6 +1171,9 @@ namespace ReverseSolver.Presentation
                     _nails.Remove(e.Piece);
                     _bombs.Remove(e.Piece);
                     break;
+                case EventKind.ChainBroken:
+                    BreakChainEnd132(e.Piece, e.Value);
+                    break;
                 case EventKind.NailsTicked:
                     RefreshNails();
                     foreach (var n in _nails.Values) n.Tick();
@@ -1190,6 +1197,8 @@ namespace ReverseSolver.Presentation
                 case EventKind.JointsReshuffled:
                     // PM_76: tabs the wand flattened melt away in light (the old outlines fade over the new ones)
                     if (e.Kind == EventKind.JointsReshuffled && Session.WandFlattened.Count > 0) MeltTabs(Session.WandFlattened);
+                    // PM_131 §4.8: tabs the wand turned (not flattened) leave a faint copy of the old outline for .6 s
+                    if (e.Kind == EventKind.JointsReshuffled) OldTabs131();
                     // PM_130 tur 1 (blind watcher on 6: "kesilen bağ görünmüyor"): the cut tab melts the same way, so the
                     // scissors' work is seen, not only read
                     if (e.Kind == EventKind.JointCut) MeltTabs(new[] { (e.X, e.Y, e.Vertical) });
@@ -1212,6 +1221,33 @@ namespace ReverseSolver.Presentation
            lesson the light stays on each changed joint, pulsing, this long after its swell, while "what happened" is
            read. Set by GameRoot at each booster's effect (0 outside the lessons). */
         public static float MeltLinger130;
+        public const float OldTabsSeconds131 = .6f, OldTabsAlpha131 = .4f;
+        public float OldTabsShownAt131 { get; private set; } = -1;
+        void OldTabs131()
+        {
+            var touched = new System.Collections.Generic.HashSet<int>();
+            var flat = new System.Collections.Generic.HashSet<(int, int, bool)>(Session.WandFlattened);
+            foreach (var (x, y, vertical) in Session.WandChanged)
+            {
+                if (flat.Contains((x, y, vertical))) continue;
+                int pa = Session.Board.PieceAt(vertical ? new Cell(x - 1, y) : new Cell(x, y - 1)), pb = Session.Board.PieceAt(new Cell(x, y));
+                if (pa >= 0) touched.Add(pa);
+                if (pb >= 0) touched.Add(pb);
+            }
+            if (touched.Count == 0) return;
+            OldTabsShownAt131 = Time.unscaledTime;
+            foreach (int piece in touched)
+            {
+                if (!_pieces.TryGetValue(piece, out var pv)) continue;
+                var ghost = pv.Ghost(transform, HomeOrder(piece) + 2, ownMesh: true);
+                var mesh = ghost.GetComponent<MeshFilter>().sharedMesh;
+                PieceView.SetGhostAlpha(ghost, OldTabsAlpha131);
+                Tweens.Run(ghost, OldTabsSeconds131, t =>
+                {
+                    if (ghost != null) PieceView.SetGhostAlpha(ghost, OldTabsAlpha131 * (1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((t - .55f) / .45f))));
+                }, () => { if (ghost != null) Destroy(ghost.gameObject); if (mesh != null) Destroy(mesh); });
+            }
+        }
         void MeltTabs(System.Collections.Generic.IReadOnlyList<(int x, int y, bool vertical)> joints)
         {
             var touched = new System.Collections.Generic.HashSet<int>();
@@ -1274,6 +1310,30 @@ namespace ReverseSolver.Presentation
 
         /* PM_74: the hammer's piece cracks (BoosterFx74 draws the cracks and the shards) and pops away. */
         public static bool Shatter74;
+        /* PM_132 §2: the hammer on a chained piece: the hit end breaks (its own view, popped), the chain snaps (its
+           links scatter), the other end stays where it is as a plain piece. */
+        void BreakChainEnd132(int piece, int cellIndex)
+        {
+            var l = Session.Level;
+            if (!_pieces.TryGetValue(piece, out var old) || old == null) return;
+            var hit = new Cell(cellIndex % l.Width, cellIndex / l.Width);
+            if (_ropes.TryGetValue(piece, out var rope)) { if (rope != null) rope.Break(transform); _ropes.Remove(piece); }
+            var whole = l.Pieces[piece];
+            if (whole.Length == 2)
+            {
+                var split = new Board(l.SplitForScene(piece));
+                int shardIndex = whole[0].Equals(hit) ? piece : split.Level.Pieces.Count - 1;
+                var shard = PieceView.Create(transform, split, shardIndex, Cell, old.SortingOrder);
+                if (_image != null) shard.SetImage(_image, _imageMix);
+                if (_animatedBoosters && !Shatter74) HammerFall(shard); else HammerPop(shard);
+            }
+            _pieces.Remove(piece);
+            Destroy(old.gameObject);
+            var pv = PieceView.Create(transform, Session.Board, piece, Cell, HomeOrder(piece));
+            if (_image != null) pv.SetImage(_image, _imageMix);
+            _pieces[piece] = pv;
+        }
+
         void HammerPop(PieceView pv)
         {
             _pieces.Remove(pv.Index); _ropes.Remove(pv.Index);

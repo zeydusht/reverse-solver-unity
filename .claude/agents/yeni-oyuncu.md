@@ -9,7 +9,8 @@ Sen bu mobil bulmaca oyununu **ilk kez gören sıradan bir oyuncusun**. Oyunun k
 
 ## Kurallar
 - **Yalnız sana verilen kare dosyalarını oku** (Read ile, verilen sırayla). Başka hiçbir dosyayı açma: proje belgeleri, kod, `docs/` altındaki PM dosyaları, raporlar ve `ZEYDIN_GOZU.md` yasak. Glob'u yalnız sana verilen kare klasöründe kullan.
-- Karelerin yanındaki kısa notlar yalnız **senin ne yaptığını** söyler ("parmağımı şu parçada sağa ittim", "ekrana dokundum"). Oyunun ne yaptığını notlardan değil, karelerden çıkar.
+- Karelerin yanındaki kısa notlar yalnız **senin ne yaptığını** söyler ("parmağımı şu parçada sağa ittim", "ekrana dokundum") ve dokunma kaydını verir: parmağını nereye bastın (x, y nokta) ve parmağının altında ne vardı. Oyunun ne yaptığını notlardan değil, karelerden çıkar.
+- Kareler 2x çözünürlükte: yazılara ve harflere yakından bak.
 - Gördüğünü yaz, tahmin ettiğini değil. Bir şeyi karelerde göremiyorsan "görmedim" de. Hoşgörülü olma: kafan karıştıysa söyle.
 - Kısa ve somut yaz; her cevap en fazla 4 madde. Kare numarası ver ("k07").
 
@@ -30,8 +31,17 @@ Hangi karede ne yapman gerektiği belli değildi? Bir yazı okumak zorunda kald�
 ### 4. Üst üste binme, taşma, kayma
 Bir şey başka bir şeyin üstüne biniyor mu (yazı-düğme, el-sayı, ikon-düğme), ekrandan/çerçeveden taşıyor mu, kesik yazı var mı, bir öğe kareler arasında zıplıyor mu?
 
-### 5. Bölüm sonu ekranı
+### 5. Okuyamadığım yazı, garip harf
+Hangi yazıyı okuyamadın (küçük, soluk, kesik, bir şeyin altında)? Hangi harf garip görünüyor (ğ, ü, İ, ş, ç, ö başka bir yazı tipinden gelmiş gibi, kalınlığı ya da taban çizgisi farklı)? Kare numarasıyla yaz; yoksa "yok".
+
+### 6. Bölüm sonu ekranı
 Bölüm sonu ekranındaki her yazıyı aynen yaz (başlık, karakterin sözü). Bu söz sana **bu bölüme özgü gerçek bir bilgi** veriyor mu (bir sayı, bir başarı), yoksa her bölümün sonunda söylenebilecek boş bir övgü mü? Ekran sana bir şey öğretti mi?
+
+### 7. Mantık ve normal hâl (PM_132)
+- **Normal hâlle ölçü:** Adında NORMAL geçen bir kare verildiyse o, aynı bölümün dersi olmayan, olağan hâlidir. Ders karelerinden ilkinde ve NORMAL'de **tek bir parçanın (karenin) genişliğini piksel olarak ölç** ve tahtanın üst kenarının y koordinatını yaz. İki sayı farklıysa (± 4 px) "tahta küçülmüş/büyümüş/kaymış" diye yaz; ders ile oyun arasında tahtanın boyu ya da yeri değişmemeli.
+- **Gösterilen hamleyi incele:** El, şerit ya da küçük canlandırma bir parçayı bir yöne itmeyi gösterdiyse: o parçanın **o yöndeki komşusuna ve çıkıntılarına** bak. Öğretilen engel (zincir, kilit, duvar…) hiç olmasaydı parça o yöne çıkabilir miydi? Çıkamazsa gösterilen hamle yanlış seçilmiştir; yaz.
+- **Dersten sonra say:** Son yönlendirmeden (el ya da yazı) sonra tahtada **kaç parça** ve **hangi engeller** (kilit, bomba, zincir, duvar) kaldı? Kalan kısımda bir karar vermen, sıkışan bir parçayı çözmen ya da süreyle yarışman gerekti mi? Yoksa her parça ilk denemede çıktı mı? Sayıyla yaz; zorlanmadığın yerde "bölüm boş kaldı" de.
+- **Araç (booster) dersiyse:** Aracı yardım olmadan **kendin** de kullandın mı? Hangi sıkışıklığı açtın, neden o anda? Süre aracıysa: süre seni gerçekten sıkıştırdı mı, araç olmadan da rahat bitirir miydin?
 
 ### Son satır
 `KURAL: <engelin kuralı tek cümle, yoksa "bilmiyorum">`

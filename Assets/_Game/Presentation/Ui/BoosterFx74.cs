@@ -765,8 +765,9 @@ namespace ReverseSolver.Presentation
             var idea = ClockStyle;
             float touch = ClockTouchFor(idea), end = ClockEndFor(idea);
             var slot = _bar.RectOf(Booster.Clock);
-            float big = 92 * _s;
-            var over = panel + new Vector2(0, -6 * _s);
+            // PM_131 §4.10: it rings under the "Time" pill, not over it (92 pt over the box's middle hid the word)
+            float big = 72 * _s;
+            var over = panel + new Vector2(0, 22 * _s);   // PM_132 §3.2: clear of the "Time" word
             var clockSprite = Get("saat/clock_big", "Clock/Layers/flying-clock");
             bool handsOn = Get("saat/hand_long") != null && clockSprite != null && clockSprite.name.Contains("clock_big");
             if (age < end)
@@ -808,13 +809,13 @@ namespace ReverseSolver.Presentation
                 {
                     float t = OutCubic(Span(age, 0, ClockArrive));
                     point = Vector2.Lerp(slot.center, over, t) - Vector2.up * (Mathf.Sin(t * Mathf.PI) * 120 * _s) + Vector2.right * (Mathf.Sin(t * Mathf.PI) * -40 * _s);
-                    scale = Mathf.Lerp(.6f, 1.12f, t); angle = Mathf.Lerp(-25, 8, t);
+                    scale = Mathf.Lerp(.6f, 1f, t); angle = Mathf.Lerp(-25, 8, t);
                 }
                 else if (age < touch + .22f)
                 {
                     // rings: a fast wobble that settles
                     float t = Span(age, ClockArrive, touch + .22f);
-                    point = over; scale = Mathf.Lerp(1.12f, 1, OutCubic(t));
+                    point = over; scale = Mathf.Lerp(1f, .92f, OutCubic(t));
                     angle = 12 * Mathf.Sin(t * Mathf.PI * 9) * (1 - t);
                 }
                 else
@@ -937,7 +938,39 @@ namespace ReverseSolver.Presentation
            breaks into shards with a crackle and a light tap. The box wears a frosted rim while frozen that thaws away. */
         public static bool Frost89Allowed = true;   // &buzbar=0: the PM_74 glaze and chip
         bool Frost89On => Frost89Allowed && Get89("track") != null && Get89("fill") != null;
-        const float FrostW = 100, FrostH = 14, FrostCrack = .32f, FrostBreak = .62f, FrostIn = .22f;
+        /* PM_131 §4.10: the bar right under the Time box, as wide as it, ~10 pt; at the thaw the box glows .5 s. */
+        /* PM_132 §3.2: the crack takes 0.4 s; the box turns ice blue; a big countdown (a snowflake and the seconds)
+           under the bar. */
+        const float FrostW = 113, FrostH = 10, FrostCrack = .4f, FrostBreak = .7f, FrostIn = .22f, ThawGlow = .5f;
+        ShapeView _iceTint;
+        SpriteRenderer _cdFlake;
+        TextView _cdText;
+        int _cdShown = -1;
+        public static Vector2 CountdownCenter(Vector2 panel, float s) => FrostBarCenter(panel, s) + new Vector2(0, FrostH / 2 + 20) * s;
+
+        void Countdown132(Vector2 panel, double freezeLeft, float alpha)
+        {
+            if (_iceTint == null)
+            {
+                _iceTint = ShapeView.Create(_root, "fx ice tint", new Vector2(113, 290f / 3) * _s, 2, Order + 1).Radius(16 * _s)
+                    .Fill(Draw.Rgba(150, 222, 255, .28f)).Stroke(Draw.Hex("#BFEFFF"), 3 * _s);
+                _cdFlake = Layer("fx countdown flake", Order + 3);
+                _cdText = TextView.Create(_root, "fx countdown", "", 30 * _s, Draw.Hex("#E8FAFF"), order: Order + 4).Heading(Draw.Hex("#0B2A4A"));
+            }
+            bool on = alpha > .01f;
+            _iceTint.gameObject.SetActive(on); _cdText.gameObject.SetActive(on);
+            if (!on) { _cdFlake.enabled = false; _cdShown = -1; return; }
+            _iceTint.transform.localPosition = Draw.W(panel); _iceTint.Alpha(alpha);
+            var c = CountdownCenter(panel, _s);
+            int left = Mathf.Max(0, Mathf.CeilToInt((float)freezeLeft));
+            if (left != _cdShown) { _cdShown = left; _cdText.Text = left.ToString(); }
+            float tick = 1 + .12f * Mathf.Clamp01(1 - ((float)freezeLeft - Mathf.Floor((float)freezeLeft)) * 4);   // a small beat on each second
+            _cdText.transform.localPosition = Draw.W(c + new Vector2(12 * _s, 0));
+            _cdText.transform.localScale = Vector3.one * tick;
+            _cdText.Alpha = alpha;
+            Paint(_cdFlake, Get("saat/snowflake", "Boosters/Hammer/impact/03"), c + new Vector2(-20 * _s, 0), Vector2.one * 26 * _s, alpha, Time.unscaledTime * 40, new Color(.86f, .96f, 1f));
+        }
+        ShapeView _thawGlow;
         SpriteRenderer _fTrack, _fFill, _fCrack, _fPanel;
         readonly SpriteRenderer[] _fGlint = new SpriteRenderer[3];
         float _fShownAt = -1, _fBreakAt = -1, _fPeak = 1, _fPanelA;
@@ -949,7 +982,7 @@ namespace ReverseSolver.Presentation
             return sprite;
         }
 
-        public static Vector2 FrostBarCenter(Vector2 panel, float s) => panel + new Vector2(0, 290f / 6 - .5f) * s;
+        public static Vector2 FrostBarCenter(Vector2 panel, float s) => panel + new Vector2(0, 290f / 6 + 2 + FrostH / 2) * s;
         Vector2 FrostBarCenter(Vector2 panel) => FrostBarCenter(panel, _s);
 
         static void Sliced(SpriteRenderer r, Sprite sp, Vector2 point, Vector2 size, float alpha)
@@ -993,6 +1026,7 @@ namespace ReverseSolver.Presentation
                 }
                 _fPanelA = Mathf.Clamp01((now - _fShownAt) / .25f);
                 Paint(_fPanel, Get89("panel_frost"), panel, new Vector2(113.3f, 97.3f) * _s, _fPanelA * .95f);
+                Countdown132(panel, freezeLeft, _fPanelA);
                 return;
             }
             if (_fWas)
@@ -1004,6 +1038,7 @@ namespace ReverseSolver.Presentation
             }
             if (_fBreakAt < 0) { HideFrost(); return; }
             float t = now - _fBreakAt;
+            Countdown132(panel, 0, 1 - Span(t, 0, FrostCrack));
             if (t >= FrostBreak + .3f) { HideFrost(); _fBreakAt = -1; return; }
             _fFill.enabled = false;
             foreach (var g in _fGlint) g.enabled = false;
@@ -1024,6 +1059,13 @@ namespace ReverseSolver.Presentation
                     Spawn(Get89("shard_" + (1 + i % 6)), p, v, Random.Range(-420, 420), Random.Range(7, 12) * _s, 4 * _s, Random.Range(.55f, .8f), 900 * _s, .6f, Color.white);
                 }
             }
+            // PM_131 §4.10: the box glows warm for .5 s as the time runs again
+            if (_thawGlow == null)
+                _thawGlow = ShapeView.Create(_root, "fx thaw glow", new Vector2(113 + 10, 290f / 3 + 10) * _s, 8 * _s, Order + 1)
+                    .Radius(16 * _s).Fill(Draw.Rgba(255, 226, 122, 0)).Stroke(Draw.Hex("#FFE27A"), 5 * _s);
+            float glow = t < ThawGlow ? Mathf.Sin(Mathf.Clamp01(t / ThawGlow) * Mathf.PI) : 0;
+            _thawGlow.gameObject.SetActive(glow > .01f);
+            if (glow > .01f) { _thawGlow.transform.localPosition = Draw.W(panel); _thawGlow.Alpha(glow * .9f); }
             // the box's rim thaws: it fades and lifts a hair
             float thaw = Span(t, 0, .45f);
             Paint(_fPanel, Get89("panel_frost"), panel - new Vector2(0, 2 * thaw) * _s, new Vector2(113.3f, 97.3f) * _s * (1 + .02f * thaw), _fPanelA * .95f * (1 - thaw));
@@ -1031,6 +1073,8 @@ namespace ReverseSolver.Presentation
 
         void HideFrost()
         {
+            if (_thawGlow != null) _thawGlow.gameObject.SetActive(false);
+            if (_iceTint != null) Countdown132(Vector2.zero, 0, 0);
             if (_fTrack == null) return;
             _fTrack.enabled = _fFill.enabled = _fCrack.enabled = _fPanel.enabled = false;
             foreach (var g in _fGlint) g.enabled = false;

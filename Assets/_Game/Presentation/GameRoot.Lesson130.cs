@@ -21,7 +21,7 @@ namespace ReverseSolver.Presentation
        (BombMini130), "both dropped" (BoardView.ShakeBombs130). */
     public sealed partial class GameRoot
     {
-        public const float TapGate130 = .6f, SceneGate130 = BombMini130.Loop, LockGate130 = 1.6f;
+        public const float TapGate130 = .6f, SceneGate130 = 2.4f, LockGate130 = 1.6f;
         float _stepShownAt130 = -1, _stepGate130 = TapGate130, _jamAt130 = -1, _lockShakeAt130 = -1;
         TapCue130 _cue130;
         BombMini130 _bombMini130;
@@ -39,7 +39,9 @@ namespace ReverseSolver.Presentation
         int _wandZone130 = -1;
 
         /* A level that teaches (an obstacle or a booster) on sl100. */
-        bool LessonLevel130 => _slSet && _session?.Level != null && (_session.Level.Lesson != null || _session.Level.BoosterIntro != null);
+        bool LessonLevel130 => _slSet && !LessonsOff132 && _session?.Level != null && (_session.Level.Lesson != null || _session.Level.BoosterIntro != null);
+        /* PM_132 §1: &ders=0 opens a lesson level as plain play (the board's size and place to compare with). */
+        static bool LessonsOff132 => Host.Current.Query("ders") == "0";
         public bool Practice130 => _practice130;
         public bool Rewinding130 => _rewindAt130 >= 0;
 
@@ -76,6 +78,7 @@ namespace ReverseSolver.Presentation
             DismissTask130();
             _taskAt130 = _retryAt130 = _rewindAt130 = -1;
             _practicePiece130 = -1; _practiceKey130 = null;
+            _practiceBooster132 = null; _boosterTaskShown132 = false;
             _freeBefore130.Clear(); _wandZone130 = -1;
         }
 
@@ -90,7 +93,12 @@ namespace ReverseSolver.Presentation
                 if (_bombMini130 == null)
                 {
                     int b1 = B1_130;
-                    if (b1 >= 0) { _bombMini130 = BombMini130.Show(_world, _screen, Hud54.TopBottom(_screen, _safe.y) + 4, _board, b1); _bombMiniNew130 = true; }
+                    if (b1 >= 0)
+                    {
+                        // PM_131 §2: in band 1 (or 3), never on the board
+                        Layout131.PlaceScene(Bands131(), BombMini130.Size(_screen), ChainMini127.MinHeight, Important127(), out var frame, out _);
+                        _bombMini130 = BombMini130.Show(_world, frame, _board, b1); _bombMiniNew130 = true;
+                    }
                 }
             }
             else EndBombMini130();
@@ -109,7 +117,8 @@ namespace ReverseSolver.Presentation
             _stepShownAt130 = now;
             _jamAt130 = -1;
             _stepGate130 = TapGate130;
-            if (_bombMiniNew130 || step.mini > 0 && newMini) _stepGate130 = SceneGate130;   // one whole loop of the scene
+            if (_bombMiniNew130) _stepGate130 = BombMini130.Loop;   // one whole loop of the scene (PM_131: 3.0 s)
+            else if (step.mini > 0 && newMini) _stepGate130 = step.mini == 3 ? ChainMini127.Loop3 : SceneGate130;
             if (step.sahne == "kilit") { _stepGate130 = LockGate130; _lockShakeAt130 = now + .35f; }
             if (step.sahne == "titre" && _board != null) _board.ShakeBombs130();
             if (Host.Debug) Debug.Log($"[ders] adim {step.slot}.{step.adim} {step.tur} {step.metinAnahtari} kapi {_stepGate130:0.0}");
@@ -141,7 +150,7 @@ namespace ReverseSolver.Presentation
                 var step = _tutorialSteps[_tutorialAt];
                 // the tap cue, once a tap goes on
                 if (TapStep130(step) && step.sure <= 0 && _cue130 == null && TapOpen130 && _spotlight.ButtonRect.width > 0)
-                    _cue130 = TapCue130.Show(_spotlight.transform, _spotlight.ButtonRect.center + new Vector2(0, 4), Lesson127.BoxOrder + 6);
+                    _cue130 = TapCue130.Show(_spotlight.transform, _spotlight.ButtonRect.center + new Vector2(0, -12), Lesson127.BoxOrder + 6);
                 // the lock tries to slide and rattles, again and again
                 if (step.sahne == "kilit" && _lockShakeAt130 >= 0 && now >= _lockShakeAt130)
                 {
@@ -150,9 +159,10 @@ namespace ReverseSolver.Presentation
                     if (k >= 0 && _session.Board.IsPresent(k) && _board != null) { _board.LockTry130(k, LockDir130()); PlaySfx105(Sfx105.Kind.KilitDokun, .6f); }
                 }
                 // the clock lesson's free part ends with the freeze
+                // PM_131 §4.10: a push begun in the freeze finishes as a push (it was swallowed by the next step's tap)
                 if (step.tur == "serbest" && step.booster == "clock" && _tutorialUntil < 0 && now > _stepShownAt130 + .5f &&
-                    _session.FreezeLeft <= 0 && !BoosterBusy21)
-                    _tutorialUntil = now + .2f;
+                    _session.FreezeLeft <= 0 && !BoosterBusy21 && !(_drag != null && _drag.Active) && _pendingExits.Count == 0)
+                { _tutorialUntil = now + .2f; _graceUntil131 = now + .2f + FreeGrace131Seconds; }
             }
             if (LessonLevel130 && _mark130 == null && !TutorialActive && !_diving && _board != null && !_introOpen) BeginPractice130();
             if (_taskAt130 >= 0 && now >= _taskAt130) { _taskAt130 = -1; ShowTask130(); }
@@ -163,9 +173,20 @@ namespace ReverseSolver.Presentation
         bool LessonClockHeld130 => LessonLevel130 && TutorialActive && _session.FreezeLeft <= 0 && !ClockLessonRuns130(_tutorialSteps[_tutorialAt]);
         /* The clock lesson's clock runs in the player's own play and on "Time runs again."; the "when to use it" box
            holds it like every other line (tur 1: a slow reader lost ~2 s there and came to the practice with 20 s). */
-        static bool ClockLessonRuns130(TutorialStep st) => st.booster == "clock" && (st.tur == "serbest" || st.metinAnahtari == "lesson_clock_again");
+        static bool ClockLessonRuns130(TutorialStep st) => st.booster == "clock" && (st.tur == "serbest" || st.metinAnahtari == "lesson_clock_again" || st.metinAnahtari == "lesson_clock_intro" ||
+            st.metinAnahtari == "lesson_clock");   // PM_132 §3.2 (tur 1): "Choose the CLOCK!" ran stopped; no lesson pause in this lesson
 
         // ---- presses ----
+
+        /* PM_131 §4.10 (tur 1: the push right at the freeze's end was still swallowed: the next step's box came up under
+           the finger, its gate and its tap took the press): a press up to 0.45 s after the free part ends is a move. */
+        public const float FreeGrace131Seconds = .45f;
+        float _graceUntil131 = -1;
+        bool FreeGrace131 => TutorialActive && (_graceUntil131 > Time.unscaledTime || _tutorialUntil >= 0 && _tutorialSteps[_tutorialAt].tur == "serbest");
+        /* Tur 3 (impatient: a push 0.7 s after the freeze was the box's tap): "Time runs again." lights the clock, not the
+           board (no dark), goes by itself, and a press on a piece while it shows is a move. */
+        bool ClockAgainPiece131(Vector2 pt) => TutorialActive && _tutorialUntil < 0 && _board != null &&
+            _tutorialSteps[_tutorialAt].metinAnahtari == "lesson_clock_again" && _board.GrabAt(pt, out _) >= 0;
 
         /* A press anywhere on a level: the practice's box goes. */
         void PressLesson130() => DismissTask130();
@@ -184,7 +205,7 @@ namespace ReverseSolver.Presentation
         {
             if (_session.IsOver || _boosters.BlocksDrag) return;
             int piece = _board.GrabAt(pt, out bool outside);
-            if (piece >= 0 && _session.NailAt(piece) > 0) { _board.Clang(piece); PlaySfx105(Sfx105.Kind.KilitDokun, 1f); }
+            if (piece >= 0 && _session.NailAt(piece) > 0) { _board.Clang(piece); QaGrab131(piece); Contact131.LockRing(_world, _board, piece); PlaySfx105(Sfx105.Kind.KilitDokun, 1f); }
             if (piece >= 0 && _drag.Press(piece, pt.x, pt.y, Time.unscaledTimeAsDouble, outside)) BeginGesture(pt);
         }
 
@@ -192,7 +213,8 @@ namespace ReverseSolver.Presentation
         void PressLocked130(int piece)
         {
             if (piece < 0 || _session.NailAt(piece) <= 0) return;
-            _board.Clang(piece);
+            _board.Clang(piece); QaGrab131(piece);   // the touch reached the locked piece: it rattles
+            Contact131.LockRing(_world, _board, piece);   // PM_131 §4.3: the lock shakes with a red ring
             PlaySfx105(Sfx105.Kind.KilitDokun, 1f);
         }
 
@@ -219,27 +241,48 @@ namespace ReverseSolver.Presentation
                 case "bomb": key = "practice_bomb"; piece = LessonPick.Bomb1(_session); break;
                 case "chain": key = "practice_chain"; piece = LessonPick.OtherPair(_session, -1); break;
                 case "wall": key = "practice_wall"; piece = LessonPick.WallPiece2(_session, out _); break;
+                default:
+                    // PM_132 §3: after a booster lesson the player uses it once alone (not forced): the task box once,
+                    // by the stuck piece (hammer, scissors) or the slot (clock, wand); the slot pulses for 2 s
+                    if (_session.Level.BoosterIntro != null && TutorialScript.BoosterOf(_session.Level.BoosterIntro.Id, out var bb))
+                    {
+                        _practiceBooster132 = bb;
+                        key = "practice_" + bb.Id();
+                        piece = bb == Booster.Hammer && LessonPick.HammerBomb(_session, out _, out int closer) ? closer
+                            : bb == Booster.Scissors && LessonPick.ScissorsJoint(_session, out int cut, out _) ? cut : -1;
+                    }
+                    break;
             }
+            if (_boosterTaskShown132) key = null;
             _practicePiece130 = piece;
-            _practiceKey130 = taught && piece >= 0 ? key : null;
-            if (_practiceKey130 != null) _taskAt130 = Time.unscaledTime + .9f;   // after "Great!"
+            _practiceKey130 = taught && (piece >= 0 || _practiceBooster132.HasValue) ? key : null;
+            if (_practiceKey130 != null) _taskAt130 = Time.unscaledTime + .5f;   // after "Great!" (in the box, PM_131)
             if (Host.Debug) Debug.Log($"[ders] uygulama bolum {_session.Level.Number} parca {piece} kutu {_practiceKey130 ?? "-"}");
         }
 
         void ShowTask130()
         {
             DismissTask130();
-            if (_practiceKey130 == null || _board == null || _session.IsOver || _practicePiece130 < 0 || !_session.Board.IsPresent(_practicePiece130)) return;
+            if (_practiceKey130 == null || _board == null || _session.IsOver) return;
+            bool onSlot = _practiceBooster132.HasValue && (_practicePiece130 < 0 || !_session.Board.IsPresent(_practicePiece130));
+            if (!onSlot && (_practicePiece130 < 0 || !_session.Board.IsPresent(_practicePiece130))) return;
             string text = Texts.TutorialCopy(_practiceKey130);
             if (text.Contains("{0}")) text = string.Format(text, _session.FuseAt(_practicePiece130));
-            var rect = PieceRect130(_practicePiece130);
-            float top = Hud54.TopBottom(_screen, _safe.y) + 6, bottom = _screen.y - _safe.w - 6;
-            if (_bar != null) bottom = Mathf.Min(bottom, Hud54.ButtonsTop(_screen, _safe.w) - 6);
-            var l = _session.Level;
-            var boardRect = new Rect(_board.Origin - Vector2.one * 6, new Vector2(l.Width, l.Height) * _board.Cell + Vector2.one * 12);
-            _task130 = LessonNote130.Task(_world, _screen, text, rect, top, bottom, boardRect);
-            _board.GlowFreed(new[] { _practicePiece130 });
+            var rect = onSlot ? _bar.RectOf(_practiceBooster132.Value) : PieceRect130(_practicePiece130);
+            _task130 = LessonNote130.Task(_world, _screen, text, rect, Bands131(), TaskKeep131(onSlot ? -1 : _practicePiece130));   // PM_131 §2
+            if (!onSlot) _board.GlowFreed(new[] { _practicePiece130 });
+            if (_practiceBooster132.HasValue)
+            {
+                _bar.Pulse(_practiceBooster132.Value, PracticePulse132);
+                _boosterTaskShown132 = true; _practiceKey130 = null;   // once (a rewind does not bring it back)
+            }
         }
+
+        /* PM_132 §3: the booster lessons' practice */
+        public const float PracticePulse132 = 2f;
+        Booster? _practiceBooster132;
+        bool _boosterTaskShown132;
+        public Booster? PracticeBooster132 => _practiceBooster132;
 
         void DismissTask130()
         {
@@ -284,10 +327,12 @@ namespace ReverseSolver.Presentation
             return true;
         }
 
+        public const int ExtraSeconds131 = 10;
         void RewindNow130()
         {
             if (_mark130 == null || _session == null) return;
-            _session.Rewind(_mark130);
+            // PM_131 §4.12: from the third rewind on the practice starts with 10 s more
+            _session.Rewind(_mark130, _session.Rewinds >= 2 ? ExtraSeconds131 : 0);
             _inventory?.Apply(_session);   // what is in stock now (a booster spent in the try stays spent)
             Music.Duck(false);
             _pendingExits.Clear();
@@ -335,6 +380,14 @@ namespace ReverseSolver.Presentation
                 Top = Hud54.TopBottom(_screen, _safe.y) + 6, Bottom = _screen.y - _safe.w - 6,
             };
             plan.Holes.Add(target);
+            // PM_131 §4.8: the box off the "Magic Wand!" title, the glove off the "Change!" word
+            if (_boosterView21.TitleArea.width > 0) plan.Avoid.Add(_boosterView21.TitleArea);
+            if (confirm)
+            {
+                var c = _boosterView21.ConfirmRect;
+                plan.Avoid.Add(new Rect(c.center - new Vector2(c.width * .42f, c.height * .3f), new Vector2(c.width * .84f, c.height * .6f)));
+            }
+            Protect131(plan);
             _plan127 = plan;
             _spotlight = TutorialSpotlight.Lesson(_world, _screen, _board, plan);
             _stepShownAt130 = Time.unscaledTime;
@@ -358,6 +411,11 @@ namespace ReverseSolver.Presentation
                 if (j.HasValue && j.Value.x == _boosterJoint.x && j.Value.y == _boosterJoint.y && j.Value.vertical == _boosterJoint.vertical) return false;
                 _spotlight?.Restart(); return true;
             }
+            if (b == Booster.Hammer && _tutorialSteps[_tutorialAt].tur == "booster_ret")
+            {   // PM_132 §3.1 "Hit the bomb.": only the bomb (PressBooster21 refuses it), once
+                if (_tutorialUntil < 0 && _board.PieceAt(point) == _hammerBomb132) return false;
+                _spotlight?.Restart(); return true;
+            }
             if (b == Booster.Hammer && _boosterTarget >= 0)
             {
                 if (_board.PieceAt(point) == _boosterTarget) return false;
@@ -378,7 +436,7 @@ namespace ReverseSolver.Presentation
         {
             BoardView.MeltLinger130 = LessonLevel130 && TutorialActive && (b == Booster.Scissors || b == Booster.Wand) ? 4f : 0f;
             _freeBefore130 = new HashSet<int>(TravelRule.FreePieces(_session.Board));
-            if (_trainingUse == b && _spotlight != null) { Destroy(_spotlight.gameObject); _spotlight = null; }
+            if (_trainingUse == b && _spotlight != null) { _spotlight.EffectPraise131(); _spotlight = null; }   // PM_131 §2: "Great!" in its box
             // the clock lesson: the freeze takes over from the lesson's pause, and the timer runs when it ends (it
             // does not wait for a first move; "Time runs again." is true at that moment)
             if (b == Booster.Clock && LessonLevel130) _session.ClockOnFirstMove = false;
@@ -422,14 +480,29 @@ namespace ReverseSolver.Presentation
             switch (token)
             {
                 case "kilit1": Lit(K1_130); break;
+                case "cekic_bomba":   // PM_132 §3.1: the bomb and the one piece that closes its way
+                    if (LessonPick.HammerBomb(_session, out int hb, out int hc)) { Lit(hb); Lit(hc); }
+                    break;
+                case "saat_kirmizi":   // PM_132 §3.2: the time panel, red and pulsing (Hud.SetAlarm)
+                {
+                    var tr = Hud54.TimeRect(_screen, _safe.y); float tsc = Hud54.Scale(_screen.x);
+                    plan.Holes.Add(Rect.MinMaxRect(tr.xMin, tr.yMin, tr.xMax, tr.yMax + 14 * tsc));
+                    break;
+                }
                 case "bomba_hepsi": foreach (var kv in _session.Bombs) Lit(kv.Key); break;
                 case "kesilen": foreach (int p in CutPieces130()) Lit(p); foreach (int p in Freed130()) { Lit(p); Way(p); } break;
                 case "acilan":
                     var freed = booster == Booster.Wand && _session.WandFreed.Count > 0 ? new List<int>(_session.WandFreed) : Freed130();
                     foreach (int p in freed) { Lit(p); Way(p); }
                     break;
-                case "saat": plan.Holes.Add(Hud54.TimeRect(_screen, _safe.y)); break;
-                case "slot": if (_bar != null) plan.Holes.Add(_bar.RectOf(booster)); break;
+                case "saat":
+                {
+                    // PM_131 §4.10: the box and the ice bar under it
+                    var t = Hud54.TimeRect(_screen, _safe.y); float sc = Hud54.Scale(_screen.x);
+                    plan.Holes.Add(Rect.MinMaxRect(t.xMin, t.yMin, t.xMax, t.yMax + 14 * sc));
+                    break;
+                }
+                case "slot": if (_bar != null) { plan.Holes.Add(_bar.RectOf(booster)); plan.Rounds.Add(_bar.RectOf(booster)); } break;   // a round light on the round button
             }
         }
 
@@ -471,6 +544,13 @@ namespace ReverseSolver.Presentation
             if (_practicePiece130 >= 0) sb.Append(",\"ppiece\":").Append(_practicePiece130);
             if (_task130 != null) sb.Append(",\"task\":1");
             if (_rewindAt130 >= 0) sb.Append(",\"rewinding\":1");
+            // PM_132 §3: the booster lesson's practice: which booster, its slot, how many the player has
+            if (_practiceBooster132.HasValue && _bar != null)
+            {
+                var r = _bar.RectOf(_practiceBooster132.Value);
+                sb.Append(",\"pb\":\"").Append(_practiceBooster132.Value.Id()).Append("\",\"pslot\":[").Append(r.center.x.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)).Append(',').Append(r.center.y.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))
+                  .Append("],\"pstock\":").Append(_session.Stock(_practiceBooster132.Value));
+            }
         }
     }
 }

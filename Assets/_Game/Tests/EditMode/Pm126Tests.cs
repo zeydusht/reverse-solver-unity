@@ -123,7 +123,9 @@ namespace ReverseSolver.Core.Tests
             Assert.That(fan.beats[plan[5]], Is.LessThanOrEqualTo(1.5f), "Menu (the later button) by 1.5 s");
             Assert.That(P21WinView.CoinStart83, Is.LessThan(.2f), "the gold leaves as the lid opens");
             string src = File.ReadAllText("Assets/_Game/Presentation/Ui/P21WinView.cs");
-            StringAssert.Contains("bool chestWait = false;", src, "the buttons do not wait for the chest");
+            // PM_132 §5 (Zeyd: "it didn't make me tap"): with a chest the buttons wait for its one tap; without, on their beats
+            StringAssert.Contains("bool chestWait = _c83 != null;", src, "the buttons wait for the chest's tap");
+            StringAssert.Contains("_c83Rect.Contains(point)) PressChest83(point)", src, "the entrance's skip opens it only on the chest");
             StringAssert.Contains("_c83Taps = 3;", src, "one tap opens it");
         }
 

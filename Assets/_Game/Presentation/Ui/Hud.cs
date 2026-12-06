@@ -12,6 +12,7 @@ namespace ReverseSolver.Presentation
         public Transform Root => _root;   // PM_74: the dive slides it in
         readonly Hud54 _t54;
         public void SetFrozen(bool frozen) => _t54?.SetFrozen(frozen);
+        public void SetAlarm(bool alarm) => _t54?.SetAlarm(alarm);
         public void ShowClockShield(bool away) => _t54?.ShowClockShield(away);
         public void ShowClockPortrait(bool showing) => _t54?.ShowClockPortrait(showing);
         public void OnEvent(ReverseSolver.Core.GameEvent e, ReverseSolver.Core.GameSession session) => _t54?.OnEvent(e, session);

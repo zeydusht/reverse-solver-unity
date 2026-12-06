@@ -48,7 +48,7 @@ namespace ReverseSolver.Core.Tests
             string live = File.ReadAllText("Assets/_Game/Presentation/GameRoot.Live81.cs");
             StringAssert.Contains("if (Host.Current.Query(\"set\") == \"gen1\" && gen1 != null", live);
             string guide = File.ReadAllText("Assets/_Game/Presentation/GameRoot.Guide82.cs");
-            StringAssert.Contains("bool Guide82Level => _slSet && !_gen1Set && _index == 0;", guide);
+            StringAssert.Contains("bool Guide82Level => _slSet && !_gen1Set && _index == 0 && !LessonsOff132;", guide);
             StringAssert.Contains("bool HintLevel84 => _slSet && !_gen1Set &&", guide);
         }
     }

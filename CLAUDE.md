@@ -65,14 +65,15 @@ Bağımlılık tek yönlü: **Core ← Presentation ← Platform**.
 ## Çalışma kuralları (14 Kasım'dan beri, Zeyd Max planda)
 - **Kodu ve ağır işleri kendin yap.** `codex exec`'i yalnız görsel üretimi ve eleştirmen (`Tools/ekip/elestir.ps1`) için kullan: her zaman `< /dev/null` ile ve `timeout 1800` altında çalıştır, çıktı kısa olsun.
 
-## Kalite ekibi (PM_130, her görevde; ayrıntı `docs/ekip/AKIS.md`)
+## Kalite ekibi (PM_130 + PM_131, her görevde; ayrıntı `docs/ekip/AKIS.md`)
 1. PM dosyasını oku, 10–20 satırlık uygulama planı yaz: `docs/tartisma/PM_N_plan_taslak.md`.
 2. **Plan eleştirisi:** `powershell -NoProfile -ExecutionPolicy Bypass -File Tools/ekip/elestir.ps1 -Gorev PM_MESAJ_N -Tur plan -Plan <taslak>` (Codex, salt okunur). Her maddeye aynı dosyada `KABUL (ne yapıldı)` ya da `RET (neden)`; sessiz geçilen madde olmaz. Planı güncelle.
 3. Yapım + kendi testlerin.
-4. **Yeni oyuncu testi:** `node Tools/ekip/yeni_oyuncu.js` (4 tarz: hızlı fiske, düz itiş, yavaş çekme, sabırsız) + kör izleyici (`.claude/agents/yeni-oyuncu.md`, her ders bölümü için ayrı; yalnız kareler ve tek cümlelik amaç, PM dosyası yok). Kuralı kendi cümlesiyle söyleyemediği ders **kaldı**.
-5. **Sonuç eleştirisi:** `elestir.ps1 -Tur sonuc -Kareler <klasör> -Ek <ölçümler>`.
-6. KRİTİK ve ÖNEMLİ maddeleri düzelt, 4–5'i tekrarla; **en fazla 2 tur**, kalanlar rapora.
-7. **Rapor:** "Ekip ne buldu?" (madde → sonuç tablosu, kör izleyicinin 4 cevabı), "PM'e sorular" (kapsamı ya da Zeyd'in kararını değiştiren öneriler buraya, uygulanmaz), Codex çağrı sayısı ve süresi (`docs/tartisma/codex_cagrilar.csv`).
+4. **Yeni oyuncu testi:** `node Tools/ekip/yeni_oyuncu.js` (4 tarz: hızlı fiske, düz itiş, yavaş çekme, sabırsız) + **dokunma testi** (her rehberli adımda parçanın ortasına basıp iter; üstteki ders öğesi dokunmayı yutarsa KRİTİK) + **yerleşim denetimi** (kutu, mini sahne, Harika, el, görev kutusu; aydınlık parça, şerit, yol, zincir, rozet, booster çubuğu, HUD, ekran kenarıyla kesişme **0 px**) + **font testi** (eksik/yedek glif KRİTİK) + kör izleyici (`.claude/agents/yeni-oyuncu.md`, her ders bölümü için ayrı; yalnız 2x kareler, dokunma kaydı ve tek cümlelik amaç, PM dosyası yok). Kuralı kendi cümlesiyle söyleyemediği ders **kaldı**.
+5. **Sonuç eleştirisi:** `elestir.ps1 -Tur sonuc -Kareler <klasör> -Ek <ölçümler>`; her ders adımı Toon Blast karesiyle yan yana (`docs/qa/pm127/toonblast/`), adım başına tek satır.
+6. KRİTİK ve ÖNEMLİ maddeleri düzelt, 4–5'i tekrarla. **KRİTİK/ÖNEMLİ kalmadan teslim yok**; tur sınırı **5**, 5. turda kalan varsa durum "BİTMEDİ" ve nedeni. "Kalan" listesiyle teslim yok.
+7. **PM bakışı:** `dersler.png` hazır olunca `docs/art/pmN/ONIZLEME_HAZIR.md` yaz ve **dur**; yayın PM onayından sonra (onay Zeyd'in yapıştırdığı mesajla gelir).
+8. **Rapor:** "Ekip ne buldu?" (madde → sonuç tablosu, kör izleyicinin 4 cevabı), "PM'e sorular" (kapsamı ya da Zeyd'in kararını değiştiren öneriler buraya, uygulanmaz), Codex çağrı sayısı ve süresi (`docs/tartisma/codex_cagrilar.csv`).
 - **Tamamlandı tanımı `docs/ZEYDIN_GOZU.md`.** Her yeni Zeyd geri bildirimi oraya bir satır olarak eklenir.
 - Atlanabilir yalnız belge, veri sorgusu ya da tek satırlık düzeltme görevlerinde; raporda "ekip atlandı: neden".
 - Bu kural için alt ajan (kör izleyici) açmak serbesttir; "Subagent açma" kuralı onu kapsamaz.

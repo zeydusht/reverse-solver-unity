@@ -474,7 +474,7 @@ namespace ReverseSolver.Presentation
             group.localPosition = Draw.W(centre) * (1 - s);
         }
         bool _nextShown, _menuShown;
-        bool _buttonsUp126 => true;   // PM_126 §9: the buttons no longer wait for the chest
+        bool _buttonsUp126 => _c83 == null;   // PM_126 §9: no wait without a chest; PM_132 §5: with one they come once it is open
 
         void TickB(float now)
         {
@@ -535,7 +535,9 @@ namespace ReverseSolver.Presentation
             }
             Shown(Ev.Gold, uGold, clock);
             // Next, then Menu (PM_83: they waited for the chest; PM_126 §9: on their own beats, by 1.45 s, chest or not)
-            bool chestWait = false;
+            // PM_132 §5: the chest waits for one tap ("Tap the chest!", a gentle wobble); the buttons come once its rewards
+            // have landed (a button pressed first opened it unseen)
+            bool chestWait = _c83 != null;   // TickChest83 brings them in once the chest is done
             float uNext = chestWait ? -1 : Since(clock, Ev.Next), uMenu = chestWait ? -1 : Since(clock, Ev.Menu);
             Pop(_bButtons, AtB(195, NextY), uNext);
             Pop(_bMenuGroup, AtB(195, MenuY), uMenu);
@@ -594,8 +596,8 @@ namespace ReverseSolver.Presentation
                 // PM_73: a tap finishes the entrance (PM_96: the fanfare plays on); PM_99: a button already shown acts at once
                 bool shownButton = _nextShown && _nextRect.Contains(point) || _menuShown && _menuRect.Contains(point);
                 _bSkip = true;
-                // PM_126 §9: the same tap opens the chest (a tap finishes it all)
-                if (!shownButton) { if (_c83 != null && !_c83Done && _c83Taps < 3) PressChest83(point); return; }
+                // PM_132 §5 (Zeyd: "it didn't make me tap"): the tap that skips the entrance opens the chest only on it
+                if (!shownButton) { if (_c83 != null && !_c83Done && _c83Taps < 3 && _c83Rect.Contains(point)) PressChest83(point); return; }
                 _started = Time.unscaledTime - 1;
             }
             if (Time.unscaledTime - _started < .25f) return;

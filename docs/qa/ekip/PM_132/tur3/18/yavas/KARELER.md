@@ -1,0 +1,64 @@
+# 18. bölüm, yavaş çekme
+
+- k01.jpg (1.3 sn): Bölüm açıldı; bekledim.
+- k02.jpg (2.1 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k03.jpg (4 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k04.jpg (5.8 sn): Işıklı düğmeye dokundum.
+- k05.jpg (7.2 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k06.jpg (9.2 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k07.jpg (10.1 sn): Parmağı kaldırdım (yavaş çekme, kendi seçtiğim parça, sağa).
+- k08.jpg (12.6 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k09.jpg (13.6 sn): Parmağı kaldırdım (yavaş çekme, kendi seçtiğim parça, sağa).
+- k10.jpg (17.2 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k11.jpg (18.2 sn): Parmağı kaldırdım (yavaş çekme, kendi seçtiğim parça, sola).
+- k12.jpg (20.1 sn): Ekran değişti; bir an bekleyip baktım.
+- k13.jpg (21.8 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k14.jpg (22.6 sn): Parmağı kaldırdım (yavaş çekme, aşağı).
+- k15.jpg (24.6 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k16.jpg (25.4 sn): Parmağı kaldırdım (yavaş çekme, aşağı).
+- k17.jpg (27.1 sn): Uygulamada güçlendiriciyi kendim seçtim.
+- k18.jpg (29.1 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k19.jpg (31.9 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k20.jpg (34.5 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k21.jpg (37.1 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k22.jpg (39.7 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k23.jpg (42.4 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k24.jpg (45.4 sn): “Tekrar dene!” çıktı, tahta başa döndü.
+- k25.jpg (47.2 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k26.jpg (50 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k27.jpg (52.7 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k28.jpg (55.5 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k29.jpg (59.3 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k30.jpg (63.8 sn): “Tekrar dene!” çıktı, tahta başa döndü.
+- k31.jpg (65.4 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k32.jpg (68.1 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k33.jpg (70.8 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k34.jpg (73.5 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k35.jpg (76.3 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k36.jpg (78.9 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k37.jpg (80 sn): “Tekrar dene!” çıktı, tahta başa döndü.
+- k38.jpg (81.7 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k39.jpg (84.3 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k40.jpg (87.1 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k41.jpg (89.9 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k42.jpg (92.7 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k43.jpg (95.5 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k44.jpg (98.3 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k45.jpg (101.1 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k46.jpg (103.9 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k47.jpg (108.5 sn): “Tekrar dene!” çıktı, tahta başa döndü.
+- k48.jpg (110.3 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k49.jpg (114.7 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k50.jpg (117.4 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k51.jpg (119.9 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k52.jpg (122.5 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k53.jpg (125.2 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k54.jpg (127.9 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k55.jpg (131 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k56.jpg (135.4 sn): “Tekrar dene!” çıktı, tahta başa döndü.
+- k57.jpg (137.1 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k58.jpg (139.8 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k59.jpg (142.4 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k60.jpg (145.1 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k61.jpg (147.7 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.
+- k62.jpg (150.5 sn): Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.

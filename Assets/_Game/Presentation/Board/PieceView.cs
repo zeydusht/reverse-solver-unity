@@ -33,7 +33,7 @@ namespace ReverseSolver.Presentation
         {
             var v = Draw.Child<PieceView>(parent, $"Piece {index}");
             v.Index = index;
-            v.Cells = board.Level.Pieces[index];
+            v.Cells = index < board.Level.Pieces.Count ? board.CellsOf(index) : board.Level.Pieces[index];   // PM_132: a broken chain's end
             v._cell = cell;
             v._r = v.GetComponent<MeshRenderer>();
             v._r.sharedMaterial = Materials.Piece;

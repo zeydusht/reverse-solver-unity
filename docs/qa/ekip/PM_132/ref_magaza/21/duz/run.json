@@ -1,0 +1,78 @@
+{
+ "lv": 21,
+ "style": "duz",
+ "steps": [
+  {
+   "t": 1.37,
+   "at": 0,
+   "of": 3,
+   "tur": "hata",
+   "key": "wall_try",
+   "text": "Bu parçayı **DUVARA** doğru kaydır.",
+   "button": false,
+   "tap": false,
+   "gate": 0,
+   "scene": null
+  }
+ ],
+ "gestures": [
+  {
+   "style": "duz",
+   "dir": "D",
+   "down": 1796553396675,
+   "touchAt": 0,
+   "up": 1796553396826,
+   "ms": 151,
+   "piece": 19,
+   "lesson": "wall_try",
+   "guide": 1,
+   "strip": true,
+   "bornMs": 167,
+   "afterMs": null,
+   "shownMs": null
+  }
+ ],
+ "taps": [],
+ "outcome": "sure_doldu",
+ "notes": [
+  {
+   "k": "k01.jpg",
+   "t": 1.4,
+   "note": "Bölüm açıldı; bekledim.",
+   "step": "wall_try"
+  },
+  {
+   "k": "k02.jpg",
+   "t": 2.2,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": "wall_try"
+  },
+  {
+   "k": "k03.jpg",
+   "t": 3.3,
+   "note": "Parmağı kaldırdım (düz itiş, işaretli parça, aşağı).",
+   "step": "wall_try"
+  }
+ ],
+ "seconds": 4.3,
+ "exceptions": [],
+ "earlyAdvance": 0,
+ "rewinds": 0,
+ "showSec": null,
+ "levelSec": null,
+ "h": 844,
+ "touch": [
+  {
+   "step": "wall_try",
+   "piece": 19,
+   "over": null,
+   "want": null,
+   "grab": null,
+   "swallowed": true
+  }
+ ],
+ "audit": [],
+ "layout": {},
+ "fonts": [],
+ "frames": 121
+}

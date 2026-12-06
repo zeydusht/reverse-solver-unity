@@ -70,6 +70,9 @@ Yapımcı (başka bir yapay zekâ) bu görevi uygulamadan önce bir plan yazdı.
 - Yardımlar (yol şeridi, el, ışık, ok): her hareket tarzında **gözle** fark ediliyor mu? Ölçümde "çıktı" demek "görüldü" demek değil: kaç hareketin kaçında hiç yok, kaç ms ve hangi opaklıkta kalıyor, kör izleyici fark etti mi? Hızlı ya da düz itişte görünmeyen yardım yok sayılır.
 - Sözler ve yazılar (ders kutusu, övgü, kazanma ekranındaki karakter sözü): oyuncuya o ana özgü gerçek bir bilgi veriyor mu? Ölçüm tablosundaki metin listelerini bölümler arasında karşılaştır; her bölümde çıkan ya da bilgi taşımayan söz varsa madde yap.
 - Dersler: engelin sonucu (kurala uyulmazsa ne olur) oyuncuya **gösteriliyor** mu, yoksa yalnız yazılıyor mu? Oyuncu engeli yardımsız en az bir kez kendisi çözüyor mu? Kör izleyici kuralı yalnız ekrandaki yazıyı tekrarlayarak söylüyorsa ders yarımdır.
+- (PM_132) Önce/sonra: adı NORMAL geçen kareler aynı bölümün bugünkü mağaza ya da ders dışı hâlidir. Her dersin karelerini onunla yan yana kıyasla: tahtanın boyu, konumu, rengi ya da yazılar istenmeden değişmiş mi? Değişen her şey madde.
+- (PM_132) Mantık: gösterilen hamle (el, şerit, mini sahne), öğretilen engel olmasa çalışır mıydı? Başarısızlığın tek sebebi öğretilen engel mi?
+- (PM_132) Dersten sonra bölümde gerçek bir iş (düşünmeyi gerektiren sıkışık parça, engel) kalıyor mu, yoksa tahta bomboş mu? Booster dersinde oyuncu booster'ı kendi başına da kullanıyor mu?
 "@
 }
 
@@ -95,7 +98,7 @@ N. [KRİTİK|ÖNEMLİ|KÜÇÜK] <bulgu, tek cümle> — Gerekçe: <tek cümle> (
 - KRİTİK: Zeyd telefonu eline aldığında 2 dakikada bulacağı temel eksik.
 - ÖNEMLİ: oyuncunun anlamasını ya da görmesini belirgin biçimde bozar.
 - KÜÇÜK: cila.
-Kapsamı ya da Zeyd'in bir kararını değiştiren öneriyi madde yapma; varsa en sona "KAPSAM DIŞI: <öneri>" satırı ekle (en fazla 2).
+Oyun kuralını, ekonomiyi ya da Zeyd'in açıkça onayladığı bir şeyi değiştiren öneriyi madde yapma; varsa en sona "KAPSAM DIŞI: <öneri>" satırı ekle (en fazla 2). Oyuncunun deneyimini bozan bir eksik, görevde yazmasa da maddedir (KRİTİK/ÖNEMLİ), kapsam dışı değil.
 Türkçe yaz. Emin olmadığın şeyi madde yapma.
 "@
 [IO.File]::WriteAllText($promptFile, $prompt, (New-Object System.Text.UTF8Encoding($false)))

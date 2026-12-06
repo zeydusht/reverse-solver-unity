@@ -1,0 +1,22 @@
+# PM_131_plan: Codex eleştirisi (plan)
+
+- Tarih: 2026-12-05 22:42 · süre 102 sn · Codex çıkışı 0 · token 51.722
+- Girdiler: docs/PM_MESAJ_131.md, docs/ZEYDIN_GOZU.md, docs/tartisma/PM_131_plan_taslak.md, docs/qa/pm131/zincir_ders_yazi_ustunde.png,docs/art/pm130/RAPOR.md
+
+## Eleştiri (Codex, değiştirilmeden)
+
+1. [KRİTİK] Kabul planı, doğru hamlenin yapılmasını oyuncunun ne yapacağını kendisinin anlamasından ayırmıyor — Gerekçe: Önceden belirlenmiş hamleleri yapan testçi başarılı olurken karelere bakan izleyici kuralı yalnız yazıdan okuyabilir; önceki bomba dersinde bu durum “geçti” sayılmıştı (Kanıt: docs/tartisma/PM_131_plan_taslak.md, madde 1 ve 11; docs/art/pm130/RAPOR.md, §3.2).
+2. [ÖNEMLİ] Kilitteki K2 dışında zincir ve duvarın yardımsız uygulamasını başlangıcından çözümüne kadar doğrulayacak kabul kanıtı tanımlanmıyor — Gerekçe: Önceki raporda uygulamanın ortasının kayıtlarda eksik kaldığı belirtiliyor; yalnız rehberli adımları görmek oyuncunun engeli kendi başına çözebildiğini kanıtlamıyor (Kanıt: docs/tartisma/PM_131_plan_taslak.md, madde 8 ve 11; docs/art/pm130/RAPOR.md, §3.1).
+3. [ÖNEMLİ] Dört hareket tarzını çalıştırmak, şeridin hızlı fiske ve düz itişte parmak kalktıktan sonra en az 0,3 saniye gerçekten görüldüğünü doğrulayan bir kabul ölçütüne bağlanmıyor — Gerekçe: Önceki ölçüm 304 ms ile geçerken parmak kalkışından ölçülen görünürlük 278 ms’ye düşmüş; aynı ölçüm oyuncunun gördüğünden farklı bir şeyi geçirebilir (Kanıt: docs/tartisma/PM_131_plan_taslak.md, madde 11; docs/art/pm130/RAPOR.md, §2.5; docs/ZEYDIN_GOZU.md, §2).
+4. [ÖNEMLİ] Bomba planında 3 saniyelik döngü var fakat patlamanın en az 0,8 saniye görünmesi ve kabul karesinin patlama anını içermesi şartı yok — Gerekçe: Önceki koşuda döngünün ortasından alınan kare patlamayı kaçırdığı hâlde ders geçmişti; toplam döngüyü uzatmak bu kör noktayı tek başına kapatmıyor (Kanıt: docs/tartisma/PM_131_plan_taslak.md, madde 8; docs/PM_MESAJ_131.md, §4.5; docs/art/pm130/RAPOR.md, §4, soru 20).
+5. [ÖNEMLİ] Sıfır kesişme denetimi, elin ve ışığın açık renkli resimde seçilmesini ya da aydınlığın parçanın gerçek şekline oturmasını ölçmüyor — Gerekçe: Öğelerin dikdörtgenleri birbirine değmeden de hedef belirsiz kalabilir; plandaki açık ışık düzeltmesi yalnız booster yuvasının yuvarlaklığına yönelik (Kanıt: docs/tartisma/PM_131_plan_taslak.md, madde 1, 3 ve 5; docs/ZEYDIN_GOZU.md, §4).
+6. [ÖNEMLİ] Font planı, Türkçe harf içermeyen yazılarda Lilita/Counter’ı koruyarak istenen tek font varlığı yerine metne göre font değiştirmeyi sürdürüyor — Gerekçe: Eksik glif ve yedek font testleri geçse bile bütün oyun yazılarının aynı fonttan çizilmesi şartı karşılanmıyor (Kanıt: docs/tartisma/PM_131_plan_taslak.md, madde 2; docs/PM_MESAJ_131.md, §3).
+
+## Cevaplar (yapımcı: Claude Code)
+
+1. KABUL: kör izleyicinin 1. cevabında "sonucu karelerde gördüm mü, yoksa yalnız yazıdan mı okudum" ayrımı artık geçme ölçütü: takılma (kilit, zincir, çıkıntı, duvar) ve patlama (bomba) karelerde görülmediyse ders **kaldı** sayılır (`KOR_IZLEYICI_ISTEM.md`). Testçi rehberli hamleyi elin gösterdiği yere göre yapar (oyunun önerdiği hamleyi okumaz), uygulama kısmında yalnız ışık/şerit/ipucunun gösterdiğini oynar.
+2. KABUL: kör izleyicinin kare seçimi uygulamanın başından sonuna (ilk kare, engelle ilgili her hamle, kazanma; ≤ 8 kare) alınır; zincir, duvar, kilit ve bombada yardımsız çözüm karelerde baştan sona görünür. Ölçüm tablosuna "uygulama: hamle / yardımsız bitti mi" sütunu.
+3. KABUL: ölçüt parmak kalkışından ölçülür: her tarzda (fiske ve düz itiş dahil) şerit parmak kalktıktan sonra ≥ 300 ms tam opak kalır; tablo bu sütunla en az değeri verir, 300'ün altı ÖNEMLİ.
+4. KABUL: bomba mini sahnesi 3,0 sn döngü, patlama + "Bölüm biter!" ≥ 0,8 sn ekranda; oyun `&qa=1` ile sahnenin anını yazar, testçi patlama anında ayrı bir kare alır ve kör izleyiciye o kare gider.
+5. KABUL: yerleşim denetimine iki piksel ölçüsü eklenir: (a) aydınlık alan parçanın kendi şekli (PM_127 §4 kare kontrolü; yuvarlak düğmede daire, köşede açık alan yok), (b) el görünür: elli ve elsiz karenin farkı açık renkli resimde de eşiğin üstünde. Toon Blast kıyasında el ve ışık ayrıca sorulur.
+6. KISMEN KABUL: harf taşıyan **bütün** yazılar tek font varlığına (Baloo 2 ExtraBold) geçer: gövde, başlık ve menü afişleri (Nunito Black'teki `TitleFont` da Baloo olur), Lilita'daki İngilizce kelimeler dahil. RET (kısmi): yalnız rakamdan oluşan sayaçlar (HUD'daki parça sayısı ve süre, rozet sayıları) Lilita'da kalır: harf içermiyor, Zeyd'in onayladığı sayaç görünüşü; rapora ve PM'e sorulara yazılır.

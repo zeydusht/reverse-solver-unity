@@ -93,7 +93,7 @@ namespace ReverseSolver.Core
         public static TravelLimit Limit(Board b, int piece, Dir dir)
         {
             var l = b.Level;
-            var cells = l.Pieces[piece];
+            var cells = b.CellsOf(piece);
             Dir perpA = dir.IsVertical() ? Dir.L : Dir.U;
             Dir perpB = dir.IsVertical() ? Dir.R : Dir.D;
             var at = new Cell[cells.Length];

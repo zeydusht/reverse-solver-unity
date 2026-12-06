@@ -57,6 +57,14 @@ namespace ReverseSolver.Presentation
             Dir.U => Lang.T("Drag the piece up", "Parçayı yukarı sürükle"),
             _ => Lang.T("Drag the piece down", "Parçayı aşağı sürükle")
         };
+        /* PM_131 §4.4: "{dir}" in a lesson's line, the way the guided move goes (Bunu **sağa** kaydırmayı dene). */
+        public static string Toward131(Dir dir) => dir switch
+        {
+            Dir.L => Lang.T("left", "sola"),
+            Dir.R => Lang.T("right", "sağa"),
+            Dir.U => Lang.T("up", "yukarı"),
+            _ => Lang.T("down", "aşağı")
+        };
         public static string TutorialErrorDrag(Dir dir) => dir switch
         {
             Dir.L => Lang.T("Drag this piece to the left", "Bu parçayı sola çek"),
@@ -112,19 +120,20 @@ namespace ReverseSolver.Presentation
             "lock_try" => Lang.T("Try to push the **LOCKED** piece.", "**KİLİTLİ** parçayı itmeyi dene."),
             "lock_try_stuck" => Lang.T("Locked! It opens at **0**.", "Kilitli! Sayı **0** olunca açılır."),
             "lock_count" => Lang.T("The number drops by **1** each move.", "Her hamlede sayı **1 azalır**."),
-            "lock_again" => Lang.T("Once more. Watch the **NUMBER**.", "Bir daha çıkar, **SAYIYA** bak."),
-            "lock_last" => Lang.T("Last move: open the lock **yourself**!", "Son hamle: kilidi **sen** aç!"),
-            "lock_go" => Lang.T("**Unlocked!** Take it out.", "**Kilit açıldı!** Şimdi çıkar."),
+            "lock_again" => Lang.T("One more move!", "Bir hamle daha!"),
+            "lock_last" => Lang.T("Take **this** out and the lock opens!", "**Bunu** çıkarınca kilit açılacak!"),
+            "lock_go" => Lang.T("Unlocked! Now **save** it!", "Kilit açıldı! Şimdi **kurtar**!"),
             "practice_lock" => Lang.T("Now open the other lock **yourself**!", "Şimdi diğer kilidi **sen** aç!"),
             "bomb_lesson" => Lang.T("These are **BOMBS**. They count\ndown by **1** each move.", "Bunlar **BOMBA**. Her hamlede\nsayıları **1 azalır**."),
             "bomb_rule" => Lang.T("Get the bomb piece out\nbefore it hits **0**!", "**0** olmadan bombalı parçayı\ntahtadan çıkarmalısın!"),
-            "bomb_try" => Lang.T("First **clear the way**\nfor the left bomb.", "Önce soldaki bombanın\n**yolunu aç**."),
+            "bomb_try" => Lang.T("Clear **this bomb's** way.", "Bu bombanın **yolunu aç**."),
             "bomb_both" => Lang.T("See? **Both** dropped.", "Gördün mü? **İkisi de** azaldı."),
             "bomb_go" => Lang.T("Its way is clear.\nTake the **BOMB** out!", "Yolu açık.\n**BOMBAYI** çıkar!"),
-            "practice_bomb" => Lang.T("Now save the right one!\nYou have **{0}** moves.", "Şimdi sağdakini sen kurtar!\n**{0}** hamlen var."),
+            "practice_bomb" => Lang.T("This bomb goes off in\n**{0} moves**. Get it out!", "Bu bomba **{0} hamle**\nsonra patlar. Çıkar!"),
             "chain_intro" => Lang.T("These two are **CHAINED**.\nThey move together.", "Bu ikisi **ZİNCİRLİ**.\nBirlikte hareket ederler."),
-            "chain_try" => Lang.T("Try sliding this one.", "Bunu kaydırmayı dene."),
-            "chain_open" => Lang.T("Stuck! **CLEAR THE WAY**\nfor the other end first.", "Çıkamadı! Önce öbür ucun\n**YOLUNU AÇ**."),
+            "chain_try" => Lang.T("Try sliding this **{dir}**.", "Bunu **{dir}** kaydırmayı dene."),
+            "chain_try_stuck" => Lang.T("Stuck! The other end is **blocked**.", "Takıldı! Öbür ucu **sıkışık**."),
+            "chain_open" => Lang.T("First clear **this** one's way.", "Önce **bunun** yolunu aç."),
             "chain_go" => Lang.T("Now they leave **TOGETHER**!", "Şimdi ikisi **BİRLİKTE** çıkar!"),
             "practice_chain" => Lang.T("Now take out the other pair **yourself**!", "Şimdi diğer çifti **sen** çıkar!"),
             "wall_try" => Lang.T("Slide this one toward\nthe **WALL**.", "Bu parçayı **DUVARA**\ndoğru kaydır."),
@@ -134,13 +143,23 @@ namespace ReverseSolver.Presentation
             "lesson_scissors" => Lang.T("Tap the **SCISSORS**!", "**MAKASI** seç!"),
             "lesson_scissors_target" => Lang.T("Cut this **JOINT**!", "Bu **EKLEMİ** kes!"),
             "lesson_scissors_what" => Lang.T("The scissors **cut the link**\nbetween two pieces.", "Makas iki parçanın\n**bağlantısını keser**."),
-            "lesson_scissors_when" => Lang.T("Use it when a piece is\n**caught on a tab**.", "Bir parça çıkıntıya\n**takılınca** kullan."),
+            "lesson_scissors_when" => Lang.T("If a piece is **caught on a tab**,\n**cut it loose**.", "Bir parça **çıkıntıya takılıp**\nçıkamıyorsa, **bağını kes**."),
             "lesson_hammer" => Lang.T("Tap the **HAMMER**!", "**ÇEKİCİ** seç!"),
-            "lesson_hammer_target" => Lang.T("Hit **this** piece!", "**Bu** parçaya vur!"),
+            "lesson_hammer_target" => Lang.T("Break the one **in its way**!", "**Yolunu kapatanı** kır!"),
+            // PM_132 §3.1
+            "lesson_hammer_intro" => Lang.T("This bomb's way is **closed**;\nopening it takes long.", "Bu bombanın yolu **kapalı**,\naçması uzun sürer."),
+            "lesson_hammer_bomb" => Lang.T("Hit the bomb.", "Bombaya vur."),
+            "lesson_hammer_go" => Lang.T("Now take the **bomb** out!", "Şimdi **bombayı** çıkar!"),
+            "practice_hammer" => Lang.T("Now use it **yourself**!", "Şimdi **sen** kullan!"),
+            "practice_wand" => Lang.T("Now use it **yourself**!", "Şimdi **sen** kullan!"),
+            "practice_scissors" => Lang.T("Now cut **yourself**!", "Şimdi **sen** kes!"),
+            "practice_clock" => Lang.T("When time runs low, use it **yourself**!", "Süren azalınca **sen** kullan!"),
+            // PM_132 §3.2
+            "lesson_clock_intro" => Lang.T("Time is **running out**!\nYou can't finish this board.", "Süre **azalıyor**! Bu\ntahtayı bitiremezsin."),
             "lesson_hammer_what" => Lang.T("The hammer breaks a piece\nin **one hit**.", "Çekiç bir parçayı\n**tek vuruşta kırar**."),
             "lesson_hammer_when" => Lang.T("Use it when a piece in your\nway **won't come out**.", "Yolunu kapatan parça\n**çıkmıyorsa** kullan."),
             "lesson_clock" => P21BoosterArt ? Lang.T("Tap the **CLOCK**!", "**SAATİ** seç!") : Lang.T("The **CLOCK** adds 20 seconds!", "**SAAT** 20 saniye ekler!"),
-            "lesson_clock_free" => Lang.T($"Time **stopped for {GameSession.FreezeSeconds} s**!\nTake pieces out now.", $"Süre **{GameSession.FreezeSeconds} sn durdu**!\nHemen parça çıkar."),
+            "lesson_clock_free" => Lang.T("Be quick, time has **stopped**!", "Hızlı ol, süre **durdu**!"),
             "lesson_clock_again" => Lang.T("Time is **running** again.", "Süre yeniden **akıyor**."),
             "lesson_clock_when" => Lang.T("Use it when your\n**time runs low**.", "Süren **azalınca** kullan."),
             "lesson_wand" => P21BoosterArt ? Lang.T("Tap the **WAND**!", "**DEĞNEĞİ** seç!") : Lang.T("The **WAND** reshuffles the tabs!", "**DEĞNEK** çıkıntıları yeniden dizer!"),
@@ -237,7 +256,7 @@ namespace ReverseSolver.Presentation
         public static string BombExploded => Lang.T("The bomb exploded", "Bomba patladı");
         public static string TimeUp => Lang.T("Time's up", "Süre doldu");
         public static string WinStats => Lang.T("{0} seconds left, {1} jams.", "{0} saniye kaldı, {1} kez takıldın.");
-        public static string BombHint => Lang.T("Clear the bomb's path before the fuse runs out. The hammer removes it in one move.", "Fitil bitmeden bombanın yolunu açman gerekiyordu. Çekiç onu tek hamlede söker.");
+        public static string BombHint => Lang.T("Clear the bomb's path before the fuse runs out. The hammer breaks what blocks it.", "Fitil bitmeden bombanın yolunu açman gerekiyordu. Çekiç yolunu kapatanı kırar.");
         public static string TimeHint => P21BoosterArt ? Lang.T("{0} pieces left. ", "{0} parça kaldı. ") + ClockFreeze : Lang.T("{0} pieces left. The clock booster adds 20 seconds.", "{0} parça kaldı. Saat booster'ı 20 saniye ekler.");
         public static string NextLevel => Lang.T("Next level", "Sonraki bölüm");
         public static string Retry => Lang.T("Try again", "Tekrar dene");

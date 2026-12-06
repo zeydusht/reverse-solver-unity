@@ -82,7 +82,7 @@ namespace ReverseSolver.Core.Tests
             // PM_127 replaced the ring and the board arrow (Pm127Tests): the slot's own hole, the arrow only off the board
             string s = File.ReadAllText("Assets/_Game/Presentation/Board/TutorialSpotlight.cs");
             StringAssert.Contains("GuideArrow85.Show(v.transform, start, end", s);
-            StringAssert.Contains("public void Restart() { if (_hand != null) _hand.Restart(); _nudge = 0; Haptics.Button(); }", s);
+            StringAssert.Contains("public void Restart() { if (_hand != null) _hand.Restart(); _phase = 0; Animate131(0); _nudge = 0; Haptics.Button(); }", s);
         }
 
         /* Item 6: the corridor's dive takes the menu's U. */

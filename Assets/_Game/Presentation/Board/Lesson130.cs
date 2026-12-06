@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using ReverseSolver.Core;
 using UnityEngine;
 
@@ -45,10 +46,11 @@ namespace ReverseSolver.Presentation
     }
 
     /* PM_130 §2.4: the bomb lesson's little scene, in the chain scene's cream box under the HUD: the left bomb's own
-       piece and the game's bomb counting 2 -> 1 -> 0, the bang, "Level over!"; a 2.4 s loop. */
+       piece and the game's bomb counting 2 -> 1 -> 0, the bang, "Level over!"; PM_131 §4.5: a 3.0 s loop, the bang
+       on the screen 0.9 s; in band 1 or 3 (Layout131), never on the board. */
     public sealed class BombMini130 : MonoBehaviour
     {
-        public const float Loop = 2.4f;
+        public const float Loop = 3.0f, BangAt = 1.2f, BangFor = .9f;
         Rect _frame;
         public Rect Frame => _frame;
         PieceView _piece;
@@ -60,19 +62,20 @@ namespace ReverseSolver.Presentation
         BoardView _board;
         bool _imaged;
 
-        public static BombMini130 Show(Transform parent, Vector2 screen, float top, BoardView board, int bombPiece)
+        public static Vector2 Size(Vector2 screen) => new Vector2(Mathf.Clamp(screen.x * .58f, 180, 220), 146);
+
+        public static BombMini130 Show(Transform parent, Rect frame, BoardView board, int bombPiece)
         {
             var v = new GameObject("PM130 bomb scene").AddComponent<BombMini130>();
             v.transform.SetParent(parent, false);
             v._born = Time.unscaledTime; v._board = board;
-            var size = new Vector2(Mathf.Min(220, screen.x * .58f), 146);
-            v._frame = new Rect(new Vector2(screen.x / 2 - size.x / 2, top), size);
+            v._frame = frame;
             Lesson127.Panel(v.transform, v._frame, Lesson127.MiniOrder);
             var group = new GameObject("scene").transform;
             group.SetParent(v.transform, false);
             var sg = group.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
             sg.sortingOrder = Lesson127.MiniOrder + 3;
-            float cell = 58;
+            float cell = Mathf.Min(72, frame.height - 60);
             var level = board.Session.Level;
             var home = level.Pieces[bombPiece][0];
             var middle = v._frame.center - new Vector2(0, 14);
@@ -89,8 +92,9 @@ namespace ReverseSolver.Presentation
                 .Fill(Draw.Rgba(255, 170, 60, .9f));
             v._flash.transform.localPosition = Draw.W(middle);
             v._flash.Alpha(0);
-            v._caption = TextView.Create(v.transform, "scene line", Lang.T("Level over!", "Bölüm biter!"), 16, Draw.Hex("#C0392B"), order: Lesson127.MiniOrder + 9)
-                .Heading(TextView.RimTeal);
+            // PM_131 tur 5 (blind viewer on 11: "Bölüm biter!" unreadable under the orange bang): cream on a dark red rim
+            v._caption = TextView.Create(v.transform, "scene line", Lang.T("Level over!", "Bölüm biter!"), 18, Palette.Cream, order: Lesson127.MiniOrder + 9)
+                .Heading(TextView.RimRed);
             // PM_130 tur 1 (Codex 3, blind watcher on 11: the loop's frames showed an empty box and a line stuck to its
             // edge): "Level over!" comes up where the piece blew, and the rule stays written under the scene
             v._caption.transform.localPosition = Draw.W(middle);
@@ -111,7 +115,7 @@ namespace ReverseSolver.Presentation
         void Tick()
         {
             float t = (Time.unscaledTime - _born) % Loop;
-            int fuse = t < .55f ? 2 : t < 1.1f ? 1 : 0;
+            int fuse = t < .6f ? 2 : t < BangAt ? 1 : 0;
             if (fuse != _shown)
             {
                 if (fuse == 2) { _badge.Revive(2); }
@@ -119,13 +123,15 @@ namespace ReverseSolver.Presentation
                 if (fuse == 0) _badge.Explode();
                 _shown = fuse;
             }
-            float bang = t < 1.1f ? 0 : Mathf.Clamp01((t - 1.1f) / .35f);
-            _flash.transform.localScale = Vector3.one * Mathf.Lerp(.4f, 1.3f, bang);
-            _flash.Alpha(t < 1.1f ? 0 : 1 - bang);
-            float gone = t < 1.2f ? 1 : t > 2.1f ? Mathf.Clamp01((t - 2.1f) / .3f) : 0;
+            // the bang: up in .15 s, held, gone over its last .2 s (0.9 s on the screen)
+            float b = t - BangAt;
+            float up = Mathf.Clamp01(b / .15f), fade = b > BangFor - .2f ? Mathf.Clamp01(1 - (b - (BangFor - .2f)) / .2f) : 1;
+            _flash.transform.localScale = Vector3.one * (b < 0 ? .4f : Mathf.Lerp(.4f, 1.25f, up) * (1 + .04f * Mathf.Sin(b * 30)));
+            _flash.Alpha(b < 0 || b > BangFor ? 0 : .95f * fade);
+            float gone = t < BangAt + .1f ? 1 : t > 2.5f ? Mathf.Clamp01((t - 2.5f) / .3f) : 0;
             _piece.SetAlpha(gone);
-            _badge.Root.gameObject.SetActive(t < 1.3f || t > 2.1f);
-            _caption.Alpha = t < 1.3f ? 0 : t < 1.45f ? (t - 1.3f) / .15f : t < 2.15f ? 1 : Mathf.Clamp01(1 - (t - 2.15f) / .2f);
+            _badge.Root.gameObject.SetActive(t < BangAt + .2f || t > 2.5f);
+            _caption.Alpha = t < BangAt + .05f ? 0 : t < BangAt + .12f ? (t - BangAt - .05f) / .07f : t < 2.55f ? 1 : Mathf.Clamp01(1 - (t - 2.55f) / .2f);
         }
     }
 
@@ -133,15 +139,13 @@ namespace ReverseSolver.Presentation
        first touch or move; and "Try again!" over the board before a practice is rewound. */
     public static class LessonNote130
     {
-        /* `board` (PM_130 tur 1, blind watchers on 3 and 21: the task box lay on the top row while the player played):
-           the box goes off the board where there is room, else the side with more room as before. */
-        public static LessonBox127 Task(Transform parent, Vector2 screen, string text, Rect target, float top, float bottom, Rect board = default)
+        /* PM_131 §2: the task's box goes where a lesson's box goes (band 1, the board's dark part, band 3), clear of
+           the practice piece, its way out and the badges. */
+        public static LessonBox127 Task(Transform parent, Vector2 screen, string text, Rect target, Bands131 bands, List<Rect> keep)
         {
             var size = LessonBox127.Measure(screen, text, out _);
-            var keep = new System.Collections.Generic.List<Rect> { target };
-            if (board.width > 0) keep.Add(board);
-            var center = TutorialSpotlight.PlaceBox(screen, target, keep, size, false, top, bottom);
-            var box = LessonBox127.Make(parent, screen, text, center, false);
+            var c = Layout131.PlaceBox(bands, size, keep, target.center, out _);
+            var box = LessonBox127.Make(parent, screen, text, c, false);
             var root = box.Root;
             Tweens.Run(root, .25f, k => { if (root != null) root.localScale = Vector3.one * Mathf.LerpUnclamped(.85f, 1, BoosterFx74.OutCubic(k)); });
             return box;

@@ -21,7 +21,7 @@ namespace ReverseSolver.Core
         public static float Distance(Board b, int piece, Dir dir, TravelLimit limit)
         {
             if (limit.Exit) return limit.Cells;
-            var cells = b.Level.Pieces[piece];
+            var cells = b.CellsOf(piece);
             if (limit.Hard && limit.Blocker < 0)
             {
                 foreach (var c in cells)
@@ -49,7 +49,7 @@ namespace ReverseSolver.Core
         /* The k = 0 test of TravelRule.Limit: a present neighbour beside the piece whose facing edges catch. */
         static bool CatchesAtHome(Board b, int piece, Dir dir)
         {
-            var cells = b.Level.Pieces[piece];
+            var cells = b.CellsOf(piece);
             Dir perpA = dir.IsVertical() ? Dir.L : Dir.U, perpB = dir.IsVertical() ? Dir.R : Dir.D;
             foreach (var c in cells)
                 foreach (var side in new[] { perpA, perpB })

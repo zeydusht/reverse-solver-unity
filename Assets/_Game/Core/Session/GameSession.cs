@@ -100,6 +100,7 @@ namespace ReverseSolver.Core
             ClockFreezesTime = o.ClockFreezesTime; FreezeLeft = o.FreezeLeft;
             WandMustFree = o.WandMustFree; WandFlattens = o.WandFlattens; WandLessonFrees = o.WandLessonFrees;
             TestBoosterUnlock = o.TestBoosterUnlock; TestMode = o.TestMode;
+            HammerOldRule = o.HammerOldRule;
         }
 
         /* A branch for search (solvers, Monte Carlo). Shares the random source,
@@ -114,12 +115,13 @@ namespace ReverseSolver.Core
 
         public Mark MarkNow() => new Mark { State = new GameSession(this) };
 
-        public void Rewind(Mark mark)
+        /* PM_131 §4.12: extraSeconds, the practice's time after its third rewind (+10 s). */
+        public void Rewind(Mark mark, int extraSeconds = 0)
         {
             if (mark?.State == null || mark.State.Level != Level) throw new ArgumentException("a mark of another session");
             var o = mark.State;
             Board.CopyFrom(o.Board);
-            TimeLeft = o.TimeLeft; ElapsedSeconds = o.ElapsedSeconds; Moves = o.Moves; Jams = o.Jams;
+            TimeLeft = o.TimeLeft + Math.Max(0, extraSeconds); ElapsedSeconds = o.ElapsedSeconds; Moves = o.Moves; Jams = o.Jams;
             ClockStarted = o.ClockStarted; ValveCount = o.ValveCount; Continues = o.Continues; _continueSeconds = o._continueSeconds;
             Outcome = Outcome.None; Record = null;
             _nails.Clear(); foreach (var kv in o._nails) _nails[kv.Key] = kv.Value;
@@ -191,17 +193,40 @@ namespace ReverseSolver.Core
             return CommandResult.Ok;
         }
 
-        /* Removes any present piece, nailed or carrying a bomb, and counts as a move. */
-        public CommandResult UseHammer(int piece)
+        /* PM_132 §2 (Zeyd: "freeing yourself straight from the hardest thing is unfair"): the hammer can't break a
+           piece carrying a bomb or a piece still locked (nothing spent, the hammer stays armed); on a chained piece
+           only the hit end breaks, the chain snaps and the other end stays where it is as a plain piece. Counts as
+           a move. HammerOldRule (&cekiceski=1, and the web game's replays) removes any present piece whole. */
+        public bool HammerOldRule { get; set; }
+
+        /* 0 the hammer can break it, 1 a bomb's piece, 2 a locked piece. */
+        public int HammerRefusal(int piece)
+        {
+            if (HammerOldRule || !IsPiece(piece)) return 0;
+            if (_bombs.TryGetValue(piece, out int fuse) && fuse > 0) return 1;
+            return NailAt(piece) > 0 ? 2 : 0;
+        }
+
+        public CommandResult UseHammer(int piece, int cell = -1)
         {
             var check = CanUse(Booster.Hammer);
             if (check != CommandResult.Ok) return check;
             if (!IsPiece(piece)) return CommandResult.NoSuchPiece;
+            int no = HammerRefusal(piece);
+            if (no > 0) { Raise(GameEvent.ForPiece(EventKind.HammerRefused, piece, no)); return CommandResult.Unbreakable; }
             bool free = FreeUse == Booster.Hammer, started = ClockStarted;
             Spend(Booster.Hammer);
-            Remove(piece, Dir.U, byHammer: true);
+            var cells = Board.CellsOf(piece);
+            if (!HammerOldRule && cells.Length > 1) BreakEnd(piece, HitEnd(cells, cell));
+            else Remove(piece, Dir.U, byHammer: true);
             if (free) ClockStarted = started;           // the guided use never starts the clock
             return CommandResult.Ok;
+        }
+
+        Cell HitEnd(Cell[] cells, int cell)
+        {
+            foreach (var c in cells) if (c.Y * Level.Width + c.X == cell) return c;
+            return cells[0];
         }
 
         /* Flattens one tabbed joint between two different present pieces.
@@ -348,6 +373,17 @@ namespace ReverseSolver.Core
             ReleaseValve();
             TickBombs();
             if (!IsOver && Board.PresentCount == 0) Finish(Outcome.Win);
+        }
+
+        void BreakEnd(int piece, Cell end)
+        {
+            ClockStarted = true;
+            Board.BreakCell(piece, end);
+            Moves++;
+            Raise(GameEvent.ForPiece(EventKind.ChainBroken, piece, end.Y * Level.Width + end.X));
+            TickNails();
+            ReleaseValve();
+            TickBombs();
         }
 
         void TickNails()

@@ -11,6 +11,8 @@ namespace ReverseSolver.Presentation
     {
         public const float OpenSeconds = .34f, CloseSeconds = .24f;
         public static bool Animated = true;
+        /* PM_131 §5: a panel may open faster (the small "Are you sure?" opens in .15 s). */
+        public float OpenFor = OpenSeconds;
 
         Transform _panel;
         Vector2 _pivot;
@@ -57,7 +59,7 @@ namespace ReverseSolver.Presentation
 
         void Update()
         {
-            float t = (Time.unscaledTime - _start) / (_closing ? CloseSeconds : OpenSeconds);
+            float t = (Time.unscaledTime - _start) / (_closing ? CloseSeconds : OpenFor);
             Pose(Mathf.Clamp01(t));
             if (_closing && t >= 1) Destroy(gameObject);
             else if (!_closing && t >= 1) enabled = false;

@@ -1,0 +1,74 @@
+{
+ "olcum": [
+  {
+   "ekran": "390x844",
+   "ne": "alt çubuk",
+   "strip": [
+    -25,
+    752,
+    440,
+    116
+   ],
+   "face": [
+    -24,
+    750,
+    165.4,
+    118
+   ],
+   "kaplar": true
+  },
+  {
+   "ekran": "390x844",
+   "ne": "çıkış onayı",
+   "acildi": true,
+   "panel": [
+    54.6,
+    331.6,
+    280.8,
+    180.8
+   ],
+   "genislik": 0.72,
+   "dugmeler": [
+    "stay",
+    "quit"
+   ],
+   "disariKapatir": true,
+   "evetMenu": true
+  },
+  {
+   "ekran": "430x932",
+   "ne": "alt çubuk",
+   "strip": [
+    -25,
+    840,
+    480,
+    116
+   ],
+   "face": [
+    -24,
+    838,
+    179.9,
+    118
+   ],
+   "kaplar": true
+  },
+  {
+   "ekran": "430x932",
+   "ne": "çıkış onayı",
+   "acildi": true,
+   "panel": [
+    60.2,
+    375.6,
+    309.6,
+    180.8
+   ],
+   "genislik": 0.72,
+   "dugmeler": [
+    "stay",
+    "quit"
+   ],
+   "disariKapatir": true,
+   "evetMenu": true
+  }
+ ]
+}

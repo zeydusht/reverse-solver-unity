@@ -137,7 +137,7 @@ namespace ReverseSolver.Core.Tests
         public void TheSoundsAreWiredToTheirMoments()
         {
             string root = File.ReadAllText("Assets/_Game/Presentation/GameRoot.cs");
-            StringAssert.Contains("_board.Clang(piece); PlaySfx105(Sfx105.Kind.KilitDokun", root);
+            StringAssert.Contains("_board.Clang(piece); QaGrab131(piece); Contact131.LockRing(_world, _board, piece); PlaySfx105(Sfx105.Kind.KilitDokun", root);
             StringAssert.Contains("e.Outcome == Outcome.Bomb && PlaySfx105(Sfx105.Kind.Patlama, 1f)) { PlaySoundLater(\"loss\", PatlamaLead105)", root);
             StringAssert.Contains("PlaySfx105(Sfx105.Kind.KilitAc, 1f) || PlaySfx(Sfx95.Kind.Unlock, 1f)", root);
             StringAssert.Contains("wall && Sfx105.On(Sfx105.Kind.Duvar)", root);

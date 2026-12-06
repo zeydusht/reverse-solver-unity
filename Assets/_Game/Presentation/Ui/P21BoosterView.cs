@@ -137,6 +137,8 @@ namespace ReverseSolver.Presentation
         /* PM_130 tur 1 (blind watcher on 25: the lesson's box cut the "Magic Wand!" title): where the selection's title
            badge and its line stand, for the lesson's box to keep off. Empty with no title. */
         public Rect TitleArea { get; private set; }
+        /* PM_131 §4.9: the hammer's lesson: its box alone speaks (no title badge, no hint over the board). */
+        public static bool QuietTitle131;
 
         void SelectionBuild(Booster? selected, int zone, bool[] valid)
         {
@@ -183,9 +185,10 @@ namespace ReverseSolver.Presentation
             // PM_74: the icon sits on the title badge's left end like a medallion (it used to float over Jigo's window);
             // &secim=eski: above the badge, as before
             bool medallion = !confirmAbove && !OldSelection;
-            if (medallion) Paint(Layer(_selection, "icon", Order + 4), "Selection/Icons/" + b.Id(), new Vector2(_screen.x / 2 - 128 * scale, top + 55 * scale), Vector2.one * (64 * scale));
+            if (QuietTitle131) { }   // PM_131 tur 2: no badge, so no medallion either (it floated alone over the board)
+            else if (medallion) Paint(Layer(_selection, "icon", Order + 4), "Selection/Icons/" + b.Id(), new Vector2(_screen.x / 2 - 128 * scale, top + 55 * scale), Vector2.one * (64 * scale));
             else Paint(Layer(_selection, "icon", Order + 2), "Selection/Icons/" + b.Id(), new Vector2(_screen.x / 2, top), Vector2.one * (78 * scale));
-            if (!confirmAbove)
+            if (!confirmAbove && !QuietTitle131)
             {
                 Paint(Layer(_selection, "title badge", Order + 1), "Selection/title-badge", new Vector2(_screen.x / 2, top + 57 * scale), new Vector2(260, 48) * scale);
                 var title = TextView.Create(_selection, "title", Texts.BoosterTitle21(b), 22 * scale, Palette.Cream, order: Order + 3).Heading(TextView.RimTeal)

@@ -1,0 +1,386 @@
+[
+ {
+  "lv": 1,
+  "style": "duz",
+  "steps": [
+   {
+    "t": 1.64,
+    "tur": "rehber",
+    "key": "intro",
+    "text": ""
+   }
+  ],
+  "gestures": [],
+  "taps": [
+   {
+    "t": 4216,
+    "why": "açıklamayı geçmek için dokunuş"
+   }
+  ],
+  "outcome": "sure_doldu",
+  "seconds": 4.4,
+  "exceptions": [],
+  "earlyAdvance": 0,
+  "rewinds": 0,
+  "showSec": null,
+  "levelSec": null,
+  "h": 844,
+  "touch": [],
+  "audit": [],
+  "layout": {},
+  "fonts": [],
+  "frames": 57
+ },
+ {
+  "lv": 3,
+  "style": "duz",
+  "steps": [
+   {
+    "t": 2.46,
+    "at": 0,
+    "of": 6,
+    "tur": "goster",
+    "key": "lock_intro",
+    "text": "Bu parça **KİLİTLİ**. Kilit açılmadan çıkamaz.",
+    "button": false,
+    "tap": true,
+    "gate": 0,
+    "scene": "kilit"
+   }
+  ],
+  "gestures": [],
+  "taps": [
+   {
+    "t": 4714,
+    "why": "açıklamayı geçmek için dokunuş"
+   }
+  ],
+  "outcome": "sure_doldu",
+  "seconds": 5.4,
+  "exceptions": [],
+  "earlyAdvance": 0,
+  "rewinds": 0,
+  "showSec": null,
+  "levelSec": null,
+  "h": 844,
+  "touch": [],
+  "audit": [],
+  "layout": {},
+  "fonts": [],
+  "frames": 86
+ },
+ {
+  "lv": 6,
+  "style": "duz",
+  "steps": [
+   {
+    "t": 1.65,
+    "at": 0,
+    "of": 4,
+    "tur": "booster",
+    "key": "lesson_scissors",
+    "text": "**MAKASI** seç!",
+    "button": false,
+    "tap": false,
+    "gate": 0,
+    "scene": null
+   }
+  ],
+  "gestures": [],
+  "taps": [
+   {
+    "t": 3635,
+    "why": "yuva"
+   }
+  ],
+  "outcome": "sure_doldu",
+  "seconds": 4.7,
+  "exceptions": [],
+  "earlyAdvance": 0,
+  "rewinds": 0,
+  "showSec": null,
+  "levelSec": null,
+  "h": 844,
+  "touch": [],
+  "audit": [],
+  "layout": {},
+  "fonts": [],
+  "frames": 173
+ },
+ {
+  "lv": 7,
+  "style": "duz",
+  "steps": [
+   {
+    "t": 1.4,
+    "at": 0,
+    "of": 4,
+    "tur": "goster",
+    "key": "chain_intro",
+    "text": "Bu ikisi **ZİNCİRLİ**. Birlikte hareket ederler.",
+    "button": false,
+    "tap": true,
+    "gate": 0.94,
+    "scene": null
+   },
+   {
+    "t": 3.46,
+    "at": 1,
+    "of": 4,
+    "tur": "hata",
+    "key": "chain_try",
+    "text": "Bunu kaydırmayı dene.",
+    "button": false,
+    "tap": false,
+    "gate": 0,
+    "scene": null
+   }
+  ],
+  "gestures": [],
+  "taps": [
+   {
+    "t": 2998,
+    "why": "açıklamayı geçmek için dokunuş"
+   }
+  ],
+  "outcome": "sure_doldu",
+  "seconds": 4.5,
+  "exceptions": [],
+  "earlyAdvance": 0,
+  "rewinds": 0,
+  "showSec": null,
+  "levelSec": null,
+  "h": 844,
+  "touch": [],
+  "audit": [],
+  "layout": {},
+  "fonts": [],
+  "frames": 137
+ },
+ {
+  "lv": 11,
+  "style": "duz",
+  "steps": [
+   {
+    "t": 1.54,
+    "at": 0,
+    "of": 5,
+    "tur": "goster",
+    "key": "bomb_lesson",
+    "text": "Bunlar **BOMBA**. Her hamlede sayıları **1 azalır**.",
+    "button": false,
+    "tap": true,
+    "gate": 0.92,
+    "scene": "bomba"
+   },
+   {
+    "t": 3.85,
+    "at": 1,
+    "of": 5,
+    "tur": "goster",
+    "key": "bomb_rule",
+    "text": "**0** olmadan bombalı parçayı tahtadan çıkarmalısın!",
+    "button": false,
+    "tap": true,
+    "gate": 0,
+    "scene": "bomba"
+   }
+  ],
+  "gestures": [],
+  "taps": [
+   {
+    "t": 3400,
+    "why": "açıklamayı geçmek için dokunuş"
+   }
+  ],
+  "outcome": "sure_doldu",
+  "seconds": 4.8,
+  "exceptions": [],
+  "earlyAdvance": 0,
+  "rewinds": 0,
+  "showSec": null,
+  "levelSec": null,
+  "h": 844,
+  "touch": [],
+  "audit": [],
+  "layout": {},
+  "fonts": [],
+  "frames": 137
+ },
+ {
+  "lv": 13,
+  "style": "duz",
+  "steps": [
+   {
+    "t": 1.59,
+    "at": 0,
+    "of": 4,
+    "tur": "booster",
+    "key": "lesson_hammer",
+    "text": "**ÇEKİCİ** seç!",
+    "button": false,
+    "tap": false,
+    "gate": 0,
+    "scene": null
+   }
+  ],
+  "gestures": [],
+  "taps": [
+   {
+    "t": 3684,
+    "why": "yuva"
+   }
+  ],
+  "outcome": "sure_doldu",
+  "seconds": 5.1,
+  "exceptions": [],
+  "earlyAdvance": 0,
+  "rewinds": 0,
+  "showSec": null,
+  "levelSec": null,
+  "h": 844,
+  "touch": [],
+  "audit": [],
+  "layout": {},
+  "fonts": [],
+  "frames": 163
+ },
+ {
+  "lv": 18,
+  "style": "duz",
+  "steps": [
+   {
+    "t": 1.37,
+    "at": 0,
+    "of": 4,
+    "tur": "booster",
+    "key": "lesson_clock",
+    "text": "**SAATİ** seç!",
+    "button": false,
+    "tap": false,
+    "gate": 0,
+    "scene": null
+   }
+  ],
+  "gestures": [],
+  "taps": [
+   {
+    "t": 3284,
+    "why": "yuva"
+   }
+  ],
+  "outcome": "sure_doldu",
+  "seconds": 4.8,
+  "exceptions": [],
+  "earlyAdvance": 0,
+  "rewinds": 0,
+  "showSec": null,
+  "levelSec": null,
+  "h": 844,
+  "touch": [],
+  "audit": [],
+  "layout": {},
+  "fonts": [],
+  "frames": 136
+ },
+ {
+  "lv": 21,
+  "style": "duz",
+  "steps": [
+   {
+    "t": 1.37,
+    "at": 0,
+    "of": 3,
+    "tur": "hata",
+    "key": "wall_try",
+    "text": "Bu parçayı **DUVARA** doğru kaydır.",
+    "button": false,
+    "tap": false,
+    "gate": 0,
+    "scene": null
+   }
+  ],
+  "gestures": [
+   {
+    "style": "duz",
+    "dir": "D",
+    "down": 1796553396675,
+    "touchAt": 0,
+    "up": 1796553396826,
+    "ms": 151,
+    "piece": 19,
+    "lesson": "wall_try",
+    "guide": 1,
+    "strip": true,
+    "bornMs": 167,
+    "afterMs": null,
+    "shownMs": null
+   }
+  ],
+  "taps": [],
+  "outcome": "sure_doldu",
+  "seconds": 4.3,
+  "exceptions": [],
+  "earlyAdvance": 0,
+  "rewinds": 0,
+  "showSec": null,
+  "levelSec": null,
+  "h": 844,
+  "touch": [
+   {
+    "step": "wall_try",
+    "piece": 19,
+    "over": null,
+    "want": null,
+    "grab": null,
+    "swallowed": true
+   }
+  ],
+  "audit": [],
+  "layout": {},
+  "fonts": [],
+  "frames": 121
+ },
+ {
+  "lv": 25,
+  "style": "duz",
+  "steps": [
+   {
+    "t": 1.32,
+    "at": 0,
+    "of": 4,
+    "tur": "booster",
+    "key": "lesson_wand",
+    "text": "**DEĞNEĞİ** seç!",
+    "button": false,
+    "tap": false,
+    "gate": 0,
+    "scene": null
+   }
+  ],
+  "gestures": [],
+  "taps": [
+   {
+    "t": 2871,
+    "why": "yuva"
+   },
+   {
+    "t": 4614,
+    "why": "hedef"
+   }
+  ],
+  "outcome": "sure_doldu",
+  "seconds": 6.5,
+  "exceptions": [],
+  "earlyAdvance": 0,
+  "rewinds": 0,
+  "showSec": null,
+  "levelSec": null,
+  "h": 844,
+  "touch": [],
+  "audit": [],
+  "layout": {},
+  "fonts": [],
+  "frames": 356
+ }
+]

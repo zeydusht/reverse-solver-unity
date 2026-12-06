@@ -8,7 +8,7 @@ namespace ReverseSolver.Presentation
         bool P21Boosters => Art.P21Gameplay || Art.T54 && _testMode;
         P21BoosterView _boosterView21;
         Booster? _selected21, _effect21;
-        int _region21 = -1, _piece21;
+        int _region21 = -1, _piece21, _cell21 = -1;
         (int x, int y, bool vertical) _joint21;
         readonly bool[] _regions21 = new bool[4];
         Vector2 _target21;
@@ -37,9 +37,22 @@ namespace ReverseSolver.Presentation
         Vector2 JointCenter21() => _board.Origin + new Vector2(_joint21.x + (_joint21.vertical ? 0 : .5f), _joint21.y + (_joint21.vertical ? .5f : 0)) * _board.Cell;
         Vector2 PieceCenter21(int piece)
         {
+            // PM_132 §2: on a chained piece the hammer lands on the end it hits
+            var cells = _session.Board.CellsOf(piece);
+            if (cells.Length > 1 && _cell21 >= 0 && !_session.HammerOldRule)
+                foreach (var c in cells) if (c.Y * _session.Level.Width + c.X == _cell21) return _board.Origin + new Vector2(c.X + .5f, c.Y + .5f) * _board.Cell;
             var center = Vector2.zero;
-            foreach (var c in _session.Level.Pieces[piece]) center += new Vector2(c.X + .5f, c.Y + .5f);
-            return _board.Origin + center / _session.Level.Pieces[piece].Length * _board.Cell;
+            foreach (var c in cells) center += new Vector2(c.X + .5f, c.Y + .5f);
+            return _board.Origin + center / cells.Length * _board.Cell;
+        }
+
+        /* The cell index (y * width + x) under a point, -1 off the board. */
+        int CellIndexAt132(Vector2 point)
+        {
+            var p = (point - _board.Origin) / _board.Cell;
+            int x = Mathf.FloorToInt(p.x), y = Mathf.FloorToInt(p.y);
+            var l = _session.Level;
+            return x >= 0 && y >= 0 && x < l.Width && y < l.Height ? y * l.Width + x : -1;
         }
 
         void TestBooster21()
@@ -109,7 +122,9 @@ namespace ReverseSolver.Presentation
                         _boosterView21?.Selection(null, -1, _regions21); RefreshPlaying(); return;
                     }
                 }
-                if (training) { _boosterView21?.Selection(_selected21, _region21, _regions21); BoosterTarget130(b); }   // PM_130 §2.6: its target, lit, with the hand
+                // PM_131 §4.9: one line at a time: the hammer's lesson box speaks, the selection's title keeps quiet
+                P21BoosterView.QuietTitle131 = training && (b == Booster.Hammer || b == Booster.Scissors);   // tur 1: the scissors' line met the title's hint
+                if (training) { _boosterView21?.Selection(_selected21, _region21, _regions21); if (!HammerBombNext132(b)) BoosterTarget130(b); }   // PM_130 §2.6: its target, lit, with the hand
             }
             _boosterView21?.Selection(_selected21, _region21, _regions21);
             RefreshPlaying();
@@ -172,9 +187,10 @@ namespace ReverseSolver.Presentation
             else
             {
                 int piece = _board.PieceAt(point);
-                if (piece >= 0)
+                if (piece >= 0 && _session.HammerRefusal(piece) > 0) HammerRefused132(piece);   // PM_132 §2: stays armed
+                else if (piece >= 0)
                 {
-                    _piece21 = piece; StartEffect21(Booster.Hammer, PieceCenter21(piece));
+                    _piece21 = piece; _cell21 = CellIndexAt132(point); StartEffect21(Booster.Hammer, PieceCenter21(piece));
                 }
             }
             return true;
@@ -204,7 +220,8 @@ namespace ReverseSolver.Presentation
                     bool skipTarget = _trainingUse == b && TutorialActive && _tutorialSteps[_tutorialAt].tur == "booster" &&
                         _tutorialAt + 1 < _tutorialSteps.Count && _tutorialSteps[_tutorialAt + 1].tur == "booster_hedef";
                     if (skipTarget) _tutorialAt++;
-                    var result = b == Booster.Hammer ? _session.UseHammer(_piece21)
+                    BeforeBooster131(b);
+                    var result = b == Booster.Hammer ? _session.UseHammer(_piece21, _cell21)
                         : b == Booster.Scissors ? _session.UseScissors(_joint21.x, _joint21.y, _joint21.vertical)
                         : b == Booster.Clock ? _session.UseClock() : _session.UseWandRegion(_region21);
                     if (result == CommandResult.Ok)

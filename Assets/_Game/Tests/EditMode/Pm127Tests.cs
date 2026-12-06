@@ -48,7 +48,7 @@ namespace ReverseSolver.Core.Tests
             }
             var chain = script.ForSlot(10, true);
             Assert.AreEqual(new[] { "goster", "hata", "surukle", "surukle" }, chain.Select(s => s.tur).ToArray());
-            Assert.AreEqual(new[] { 1, 1, 2, 0 }, chain.Select(s => s.mini).ToArray(), "the little scene: stuck, stuck, the other first");
+            Assert.AreEqual(new[] { 3, 0, 0, 0 }, chain.Select(s => s.mini).ToArray(), "PM_132 §4: one scene on the tap step (A its free way, B held, then both out); none on the move steps");
             Assert.AreEqual("zincir_a", chain[2].yari, "step 3: A only half lit");
         }
 
@@ -58,7 +58,7 @@ namespace ReverseSolver.Core.Tests
         public void TheChainLessonBoardFollowsItsRules()
         {
             var level = Sl100.Levels.First(l => l.Lesson == "chain");
-            Assert.AreEqual("L130Z", level.Id); Assert.AreEqual(1, level.Version); Assert.AreEqual(7, level.Number);
+            Assert.AreEqual("L131Z", level.Id); Assert.AreEqual(1, level.Version); Assert.AreEqual(7, level.Number);   // PM_131 tur 1: 4 x 4
             var s130 = new GameSession(level, 1, "t", new Mulberry32(1));
             Assert.IsTrue(LessonPick.Chain(s130, out var jam130, out int opener130), "the shown pair's jam and opener");
             Assert.AreEqual(CommandResult.Blocked, s130.TryExit(jam130.Piece, jam130.Dir));
@@ -99,15 +99,23 @@ namespace ReverseSolver.Core.Tests
             var screen = new Vector2(390, 844);
             var lit = new Rect(250, 450, 100, 100);
             var hand = new Rect(300, 540, 60, 120);
-            var c = TutorialSpotlight.PlaceBox(screen, lit, new List<Rect> { lit, hand }, new Vector2(300, 70), false, 180, 838);
+            // PM_131 §2: the box goes into band 1 (HUD to frame) when it fits there, never on the lit things
+            var bands = new Bands131
+            {
+                Screen = screen, Safe = new Vector4(0, 47, 0, 34), HudBottom = 178, BarTop = 722,
+                Frame = new Rect(20, 300, 350, 380)
+            };
+            bands.Band1 = Rect.MinMaxRect(8, 184, 382, 294); bands.Band3 = Rect.MinMaxRect(8, 686, 382, 714);
+            var c = Layout131.PlaceBox(bands, new Vector2(300, 70), new List<Rect> { lit, hand }, lit.center, out int where);
             var box = new Rect(c - new Vector2(150, 35), new Vector2(300, 70));
             Assert.IsFalse(box.Overlaps(lit)); Assert.IsFalse(box.Overlaps(hand));
-            Assert.That(lit.yMin - box.yMax, Is.InRange(12f, 16f), "right above, 12-16 pt");
+            Assert.AreEqual(1, where, "band 1 first");
+            Assert.That(box.yMax, Is.LessThanOrEqualTo(bands.Frame.yMin), "above the board's frame");
             var plan = new TutorialSpotlight.Plan { HandOn = true, HandDir = Dir.R, HandCell = new Vector2(150, 400) };
             plan.Avoid.Add(new Rect(150 - 21, 400 - 21, 42, 42));   // a lock badge in the middle of the piece
-            var tip = TutorialSpotlight.ChooseTip(screen, plan, 78, 62, out var travel, out bool mirror);
+            var tip = TutorialSpotlight.ChooseTip(screen, plan, 78, 62, out var travel, out bool mirror, out bool flip);
             float covered = 0;
-            foreach (var r in Hand127.Covered(tip, travel, 62, mirror))
+            foreach (var r in Hand127.Covered(tip, travel, 62, mirror, flip))
             {
                 var a = plan.Avoid[0];
                 var x = Rect.MinMaxRect(Mathf.Max(r.xMin, a.xMin), Mathf.Max(r.yMin, a.yMin), Mathf.Min(r.xMax, a.xMax), Mathf.Min(r.yMax, a.yMax));

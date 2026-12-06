@@ -27,7 +27,7 @@ namespace ReverseSolver.Presentation
             int piece, string text, bool visible, float top = -1)
         {
             var v = Draw.Child<P21TutorialView>(world, "P21 story");
-            float width = Mathf.Min(screen.x * .86f, 366), height = ChatHeight;   // PM_127: at most 86 % of the width
+            float width = Mathf.Min(screen.x - 2 * Layout131.Edge, 374), height = ChatHeight;   // PM_131 §2: two lines at 17 pt or more
             var center = new Vector2(screen.x / 2, Hud54.ButtonsTop(screen, safeBottom) - height / 2 - ChatGap);
             if (top >= 0) center.y = top + ChatGap + height / 2;   // PM_83: under the top bar, clear of the dragging hand
             v._chatRect = new Rect(center - new Vector2(width, height) / 2, new Vector2(width, height));
@@ -35,13 +35,13 @@ namespace ReverseSolver.Presentation
             // PM_127 §3.6: the lessons' box (cream, thick navy edge, thin gold line)
             Lesson127.Panel(v._chat, v._chatRect, Order - 2);
             Place(v._chat, "Speech/jigo-avatar", center + new Vector2(-width / 2 + 29, 0), new Vector2(46, 54), Order + 1);
-            v._speech = TextView.Create(v._chat, "story", text, 15, Lesson127.Ink, order: Order + 2);
+            v._speech = TextView.Create(v._chat, "story", text, 19, Lesson127.Ink, order: Order + 2);
             v._speech.transform.localPosition = Draw.W(center + new Vector2(25, 0));
             v._typed = v._speech.GetComponent<TextMeshPro>();
             v._typed.textWrappingMode = TextWrappingModes.Normal;
             v._typed.rectTransform.sizeDelta = new Vector2(width - 80, height - 16);
-            v._typed.enableAutoSizing = true; v._typed.fontSizeMin = 12 * TextView.PointToFontSize;
-            v._typed.fontSizeMax = 15 * TextView.PointToFontSize;
+            v._typed.enableAutoSizing = true; v._typed.fontSizeMin = LessonBox127.MinPt * TextView.PointToFontSize;
+            v._typed.fontSizeMax = 19 * TextView.PointToFontSize;
             v.StoryText(text); v._chat.gameObject.SetActive(visible);
             v.StoryTarget(board, piece);
             return v;
