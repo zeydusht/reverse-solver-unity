@@ -32,6 +32,11 @@
 10. **Tekrar denemeleri ve güçlendirici:** simülatör şimdilik ilk denemeyi ve güçlendiricisiz oyunu modelliyor. Kaç denemede geçildiği ve hangi bölümde güçlendirici alındığı eklenecek.
 11. **Keyif ödülü:** ödül v4.1 yapıldı (28 Kasım): zorluk kapısı + evin kitabının kuralları (açılış, boğaz, çığ, az kala kayıp) + son saniye / az kalmıştı. Ağırlıklar hâlâ elle; "devam etti mi" (oyuncu modeli bırakma tehlikesi) gelince ayarlanacak. Keyif sorusu kapalı olduğu için tek doğrudan keyif ölçüsü bu.
 
+### gen3 (30 Kasım, Zeyd'in gen2 geri bildirimi)
+- Usta oyuncu ve usta payı modele girdi (`rsmodel/usta.py`): Zeyd'in istediği zorluğun ölçüsü. Kapılar ve ödül-ceza: EGITIM_GUNLUGU §11.
+- Sıradaki: Zeyd 41–50'yi oynar → etiketler `ZEYD_ETIKETLERI.csv`'ye → kapılar yeniden sınanır → kalan 51–100. 20–30 etiketten sonra tercih modeli.
+- Açık: normal bölümde ortada boğaz (R04/R05) danışmada; yeni mekanik (kitap §E) gelirse kapı olur.
+
 ### Sonra
 12. **Üretici gen2:** 41–100 için yapıldı (28 Kasım, `TASARIM_KITABI_41_100.md`, EGITIM_GUNLUGU §10). Oyunda değil: önizleme (PM_120), Zeyd'in denemesi, sonra sl100'e alınıp 021 yeniden üretilecek. Açık: yeni tahta şekilleri (üretici şimdilik mevcut tahtaları kullanıyor); zor bölümlerde "az kala kayıp" (K7) bomba kurallarıyla çatışıyor (EGITIM_GUNLUGU §10.5).
 13. **Seviye bazlı canlı ayar döngüsü:** zorluk ölçer → ayarlayıcı → yeni sürüm → yeni ön-kayıt → ölç.

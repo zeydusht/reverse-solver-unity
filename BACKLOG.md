@@ -1,6 +1,6 @@
 # Reverse Solver — BACKLOG
 
-Son güncelleme: 6 Aralık 2026 (Claude Code, PM_132 önizleme; önceki: PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
+Son güncelleme: 6 Aralık 2026 (Claude Code, PM_133 önizleme; önceki: PM_132, PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
 
 Kurallar:
 - PM yalnız "PM" bölümünü, Claude Code yalnız "Mühendislik" bölümünü günceller.
@@ -66,8 +66,11 @@ Kurallar:
 
 | İş | Durum | Tahmini süre |
 |---|---|---|
-| PM_132: önizleme `p132/` hazır, durum BİTMEDİ (tur 3 doldu, 3 KRİTİK açık); yayın PM onayından sonra (`docs/art/pm132/ONIZLEME_HAZIR.md`) | ⛔ PM onayı | |
-| PM_132 açık KRİTİK: bomba patlaması minide patlama olarak okunmuyor; değnek uygulamasında sıkışanın kurtulması görülmüyor; saat uygulaması (20 sn) yavaş çekene dar (5 tekrar) | 🔜 PM kararı | ~2 sa |
+| PM_133: önizleme `p133/` hazır, durum BİTMEDİ (tur 3 doldu, değnek dersi KRİTİK açık); yayın PM onayından sonra (`docs/art/pm133/ONIZLEME_HAZIR.md`) | ⛔ PM onayı | |
+| PM_133 açık KRİTİK: değnek dersi (25) anlaşılmıyor: parçanın önce neden çıkamadığı gösterilmiyor ("dene, takılsın" adımı ya da 664'e sığan önce/sonra) | 🔜 PM kararı | ~1 sa |
+| PM_133 açık ÖNEMLİ: takılma kartı ışıklı parçayı örtüyor; saat dersi süresi 0:15 → 0:21 zıplıyor; bomba mini sahnesi boş tahtada duruyor; '+3 Makas' çubuk hizasında; zincir halkaları komşu çıkıntının üstünden geçiyor; stok 3 build'de ölçülmedi | 🔜 | ~2 sa |
+| ~~PM_132: önizleme `p132/`~~ PM_133 ile geçildi (bomba patlaması, saat yavaş oyuncu düzeldi; değnek hâlâ açık) | ✅ | |
+| ~~PM_132 açık KRİTİK~~ PM_133'e devredildi (bomba ve saat düzeldi, değnek PM_133 KRİTİK satırında) | ✅ | |
 | PM_132 açık ÖNEMLİ: §7.5 saat donmasında eksik şerit (18'de 1/17, 1/45); 13'te ret cümlesi yerleşmiyor; gösterme 23–25 sn; buz sayacı küçük; 664'te 2 küçük çakışma | 🔜 | ~2 sa |
 | ~~PM_131: önizleme `p131/`~~ PM_132 ile geçildi (p131 `magaza/`'ya taşınmayacak) | ✅ | |
 | PM_131 açık (tasarım): değneğin önce/sonra resmi 664'te seçilmiyor; şerit soluk, kısa harekette bazen yok | 🔜 | ~2 sa |

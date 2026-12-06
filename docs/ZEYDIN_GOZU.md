@@ -3,7 +3,7 @@
 Bir iş, aşağıdakilerin hepsi tutunca biter. Testlerin geçmesi yetmez: Zeyd telefonu eline aldığında 2 dakikada temel bir eksik bulmamalı.
 
 **Kural:** Her yeni Zeyd geri bildirimi buraya bir satır olarak eklenir (PM de ekler). Satırın sonunda kaynağı durur: `(kaynak)`.
-Kaynak kısaltmaları: QA1 = PM_124 (iPhone QA turu 1, 30 Kas), QA2 = PM_126 (QA turu 2, 1 Ara), 127 = PM_127 (2 Ara), 5Ara = PM_127'yi telefonda oynadıktan sonra (PM_130 §B0), 131 = PM_130'u telefonda oynadıktan sonra (5 Ara 22:20, PM_131 §0).
+Kaynak kısaltmaları: QA1 = PM_124 (iPhone QA turu 1, 30 Kas), QA2 = PM_126 (QA turu 2, 1 Ara), 127 = PM_127 (2 Ara), 5Ara = PM_127'yi telefonda oynadıktan sonra (PM_130 §B0), 131 = PM_130'u telefonda oynadıktan sonra (5 Ara 22:20, PM_131 §0), 133 = p132'yi oynadıktan sonra (6 Ara 16:45, PM_133 §0).
 
 ## 1. Telefon boyutu
 - Her ekran 390×844'te ve 3x'te **yakından** kontrol edilir: çerçeveye oturma, boşluk, taşma, üst üste binme, kesik yazı. (QA1, QA2)
@@ -12,6 +12,8 @@ Kaynak kısaltmaları: QA1 = PM_124 (iPhone QA turu 1, 30 Kas), QA2 = PM_126 (QA
 - Uçan ikon, efekt ya da el bir düğmenin üstünden geçmez. (127)
 - Kilitli/boş öğe "yükleniyor" gibi değil, açıkça kapalı görünür. (QA2)
 - Ders yazısı **boş bir yerde** durur (HUD ile tahta arası, tahtanın karanlık boş kısmı ya da tahtanın altı); eldivene, görülmesi gereken parçaya, zincire **asla** binmez. Ölçü Toon Blast: her şey milimetrik. (131)
+- **Genel UI kuralı:** Bir yere bir şey koyuyorsan tam otursun, aynı boyutta olsun, kenarda boşluk kalmasın, 3D gibi dursun. Bütün ekranlarda. (133)
+- Parça üstündeki her rozet (zincir diski, kilit, bomba) parçanın iç güvenli alanında durur; çıkıntı ve girinti hiçbir pikselde örtülmez. (133)
 - Ana menünün alt gezinme çubuğu sol, sağ ve alt kenarı tamamen kaplar; altından ya da kenarından arka plan görünmez (safe area dahil). (131)
 - Çıkış onayı küçük bir "Emin misin? Evet / Hayır" kutusudur; eski altın süslü büyük pencere değil. (131)
 
@@ -38,6 +40,10 @@ Kaynak kısaltmaları: QA1 = PM_124 (iPhone QA turu 1, 30 Kas), QA2 = PM_126 (QA
 - "Dokun" adımında ekran kararır ve dokunma işareti çıkar; oyuncu dokunması gerektiğini kendiliğinden anlar (1. bölümün "Selam ben Jigo"su). (131)
 - Kilit dersinde kilidi açan hamle de rehberli: "Bunu çıkarınca kilit açılacak", kilit açılır, "Şimdi kurtar", sonra "diğerini sen kurtar". Rehberli kısımda karartma kalkmaz. (131)
 - 1. bölümde sağ alttaki parça sağa itilince takılan çıkıntı kırmızıyla ve küçük bir canlandırmayla gösterilir. (131)
+- **Önce göster, sonra anlat:** hamlenin sonucu (takılma kırmızısı, kilit açılması, kesilme, kırılma, patlama, çıkış) tamamen oynanmadan yazı çıkmaz; sonuçtan sonra ≥ 1,0 sn yazısız. Adım adım. (133)
+- Rehber bitince oyuncu bir başına bırakılmaz: önce "Mesela bunu kaydır" desteği, sonra 5 sn hareketsizlikte "Bak, bunu çıkarabilirsin". (133)
+- Booster dersinde oyuncu booster'ın açtığı parçayı kendisi bir kez çıkarır, sonra "ne işe yarar" cümlesi gelir. Ders kullanımı ücretsiz, sonra açılış hakkı aynen (3); "şimdi sen kullan" zorunluluğu yok. (133)
+- Seçim adımında booster yuvasının üstünde yalnız ok; el yuvayı kapatmaz. (133)
 - Zeyd'in onayladığı ders görünüşü (makas, PM_126 öncesi) yeni işte bozulmaz; değişecekse önce/sonra karesiyle sorulur. (131)
 
 ## 4. Işık ve dikkat
@@ -63,6 +69,7 @@ Kaynak kısaltmaları: QA1 = PM_124 (iPhone QA turu 1, 30 Kas), QA2 = PM_126 (QA
 - Animasyonda ani kayma veya sıçrama yok. (QA1)
 - Ayarlar ya da Durdur açılınca müzik kesilmez, yumuşakça kısılır. (QA1)
 - Zeyd'in onayladığı süreler değişmez (dalış, koridor, sandık ≤ 4 sn). (QA2)
+- Zincirli parçada zincir sesi hep var: dokununca, sürüklerken, takılınca, çıkarken. (133)
 - Sessiz modda oyun susar, titreşim kalır; başka uygulamanın müziğini kesmez. (QA2)
 
 ## 7. Zorluk
@@ -73,7 +80,8 @@ Kaynak kısaltmaları: QA1 = PM_124 (iPhone QA turu 1, 30 Kas), QA2 = PM_126 (QA
 
 ## 8. Ekonomi
 - Ödüller hesaplı: başlangıç 500 altın (5000 fazla). (QA2)
-- Sandık tek dokunuşla açılır; ödül hemen sayaca uçar. (QA2)
+- Sandık üç dokunuşla açılır (tık tık tık); ödül ortada büyük görünür, sonra altınlar sayaca uçar. Kazanma ekranında "booster açıldı" duyurusu yok; booster sandıktan çıkar. (133, QA2'nin "tek dokunuş"unu değiştirir)
+- Sandık çubuğunda her bölüm Jigo'dan bir şey kazanılır (5 fırça = sandık); ikon bölmesine tam oturur. (133)
 
 ## 9. Kapsam
 - İstenmeyen şey değişmez. (QA2)

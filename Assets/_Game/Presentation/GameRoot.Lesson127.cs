@@ -39,6 +39,7 @@ namespace ReverseSolver.Presentation
             if (_keepMini127 != null) Destroy(_keepMini127.gameObject);
             _keepMini127 = null;
             ResetLesson130();
+            ResetTempo133();
         }
 
         /* Called every frame while playing. */
@@ -271,7 +272,6 @@ namespace ReverseSolver.Presentation
             }
             // PM_131 §4.7: the scissors' slot and joint steps as Zeyd approved them (PM_124)
             plan.OldLook = booster == Booster.Scissors && (step.tur == "booster" || step.tur == "booster_hedef");
-            if (plan.OldLook && step.tur == "booster") { plan.HandOn = true; plan.HandTap = true; plan.HandCell = plan.Slot.Value.center; }
             Protect131(plan);
             return plan;
         }

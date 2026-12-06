@@ -27,12 +27,11 @@ namespace ReverseSolver.Presentation
             Contact131.LockRing(_world, _board, piece);
             PlaySfx105(Sfx105.Kind.KilitDokun, 1f);
             Haptics.Play(Haptics.Kind.Error);
+            // PM_133 §3: the lesson's "hit the bomb": the step's own box says it, after the refusal and 1.0 s
+            if (TutorialActive && _tutorialSteps[_tutorialAt].tur == "booster_ret" && _tutorialUntil < 0) { RefuseStep133(); return; }
             string text = why == 1 ? Lang.T("The hammer can't break **bombs**.", "Çekiç **bombayı** kıramaz.")
                 : Lang.T("The hammer can't break **locks**.", "Çekiç **kilidi** kıramaz.");
             ShowHammerNote132(text, PieceRect130(piece), HammerNoSeconds132);
-            // the hammer lesson's "hit the bomb" step goes on once it has been refused
-            if (TutorialActive && _tutorialSteps[_tutorialAt].tur == "booster_ret" && _tutorialUntil < 0)
-                _tutorialUntil = Time.unscaledTime + HammerNoSeconds132 + .1f;
         }
 
         /* PM_132 §3.1 (tur 1): the hammer chosen in its lesson goes on to "Hit the bomb." (the old flow lit the

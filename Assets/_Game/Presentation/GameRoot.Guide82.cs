@@ -77,6 +77,7 @@ namespace ReverseSolver.Presentation
                 if (_guideIntroAt130 < 0) _guideIntroAt130 = Time.unscaledTime;
                 return;
             }
+            if (_guideFree82 && !_guideLast82 && SoftScope133) return;   // PM_133 §2: the soft cue speaks (ShowSoft133)
             if (_guideFree82)
             {
                 _p21View = P21TutorialView.Story(_world, _screen, _safe.w, _board, -1,
@@ -133,6 +134,7 @@ namespace ReverseSolver.Presentation
             if (plan.Scene.width > 0) plan.Avoid.Add(new Rect(plan.Scene.x - 3, plan.Scene.y - 3, plan.Scene.width + 6, plan.Scene.height + 6));
             _guideLesson131 = TutorialSpotlight.Lesson(_world, _screen, _board, plan);
             _guideHandShown131 = plan.HandOn;
+            if (!_guideStuck131) Text133(_guideIntro82 ? "intro" : "guide" + _p21Action);   // PM_133 §1
         }
 
         void RemoveGuideLesson131()
@@ -209,13 +211,24 @@ namespace ReverseSolver.Presentation
                 return true;
             }
             if (_guideFreeAt131 >= 0) return true;   // "Great!" in the box, then free play
+            // PM_133 §1: the red plays, the line comes; a push again on the piece meanwhile is a push (tur 1: swallowed,
+            // KRİTİK), any other touch waits for the line
+            if (_guideStuckDue133)
+            {
+                bool mine = _board.GrabAt(pt, out _) == Guide82Slide.Piece;
+                if (mine) _guideRepushing133 = true;   // its jam: a bounce, no red (GuideRepush133)
+                return !mine;
+            }
             if (_guideStuck131)
             {
                 // PM_131 §4.1: the stuck step goes on with a tap once its scene has played once
-                if (Time.unscaledTime < _guideStuckAt131 + StuckMini131.Loop) return true;
-                Haptics.Button(); UiSounds.Request(UiSounds.Kind.Tick);
-                _guideStuck131 = false;
-                _p21AdvanceAt = Time.unscaledTime;   // TickP21Tutorial: the next step (down)
+                // PM_133 tur 2: a touch before that is kept, not lost (KRİTİK): the step goes on when the scene has played
+                if (Time.unscaledTime < _guideStuckAt131 + StuckMini131.Loop)
+                {
+                    if (!_guideStuckTap133) { _guideStuckTap133 = true; if (_qa130) Debug.Log("[qa-ev] tapq"); }
+                    return true;
+                }
+                GoOnStuck133();
                 return true;
             }
             RemoveGuideHand82();
@@ -247,19 +260,20 @@ namespace ReverseSolver.Presentation
                 _guideLesson131?.Say131(Guide82Text);
             }
             // "Great!" over: free play
-            if (_guideFreeAt131 >= 0 && Time.unscaledTime >= _guideFreeAt131)
+            if (_guideFreeAt131 >= 0 && Time.unscaledTime >= _guideFreeAt131 && Tempo133Ready)
             {
                 _guideFreeAt131 = -1;
                 _guideFree82 = true;
                 _hint84At = Time.unscaledTime + 1.6f;   // PM_84: the first free move shows a piece at once
                 RemoveGuideHand82();
                 BuildGuide82();
+                SoftFirst133();   // PM_133 §2: at once, "Save the rest yourself. For example, slide this."
                 return;
             }
             bool dragging = _drag != null && _drag.Active;
             if (dragging) _guideIdleAt82 = Time.unscaledTime;
             // PM_131 §2: the glove is always there, off only while a finger holds a piece
-            if (_guideLesson131 != null && _guideHandShown131 && Guide82 && !_guideIntro82 && !_guideStuck131 && _p21AdvanceAt < 0)
+            if (_guideLesson131 != null && _guideHandShown131 && Guide82 && !_guideIntro82 && !_guideStuck131 && !_guideStuckDue133 && _p21AdvanceAt < 0)
             {
                 bool on = !dragging;
                 if (_guideLesson131.Hand != null && _guideLesson131.Hand.gameObject.activeSelf != on) { _guideLesson131.ShowHand(on); if (on) _guideLesson131.Hand.Restart(); }
@@ -277,7 +291,7 @@ namespace ReverseSolver.Presentation
         public int Hint84Piece => _hint84 != null ? _hint84.Piece : -1;
         static string HintLine84 => Lang.T("You can move this one!", "Bu parçayı oynatabilirsin!");
 
-        bool HintLevel84 => _slSet && !_gen1Set && _index < Live.Config.HintLastLevel && (!Guide82Level || _guideFree82 && !_guideLast82);
+        bool HintLevel84 => _slSet && !_gen1Set && (_index < Live.Config.HintLastLevel || SoftScope133) && (!Guide82Level || _guideFree82 && !_guideLast82);
 
         void ResetHint84()
         {
@@ -296,10 +310,12 @@ namespace ReverseSolver.Presentation
             if (_hint84 != null && !_session.Board.IsPresent(_hint84.Piece)) ClearHint84();
             bool due = _hint84At >= 0 ? Time.unscaledTime >= _hint84At : Time.unscaledTime - _guideIdleAt82 > 5;
             if (_hint84 != null || !due || BoosterBusy21) return;
+            if (SoftScope133 && (!Tempo133Ready || _selected21.HasValue || _task130 != null)) return;   // PM_133 §1: after the result and 1.0 s; not over a task box or a chosen booster
             _hint84At = -1;
             var move = HintPicker.Next(_session);
             if (!move.HasValue) { _guideIdleAt82 = Time.unscaledTime; return; }
             _hint84 = HintCue84.Show(_world, _board, _screen, move.Value, 3330);
+            if (SoftScope133) { ShowSoft133(move.Value); return; }   // PM_133 §2: the glove and the box, every time
             if (_hint84Said) return;
             _hint84Said = true;
             if (Guide82Level && _p21View != null) { _p21View.StoryText(HintLine84); return; }
@@ -312,6 +328,7 @@ namespace ReverseSolver.Presentation
         {
             if (_hint84 != null) _hint84.Remove();
             _hint84 = null;
+            RemoveSoft133();
         }
 
         void RemoveHintLine84()

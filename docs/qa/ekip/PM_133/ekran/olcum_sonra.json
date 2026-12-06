@@ -1,0 +1,87 @@
+{
+ "tag": "sonra",
+ "zincir": [],
+ "cubuk": [],
+ "sandik": {
+  "chest": {
+   "taps": 0,
+   "reward": false,
+   "open": false,
+   "r": [
+    21.4,
+    234,
+    347.2,
+    300.1
+   ]
+  },
+  "seen": [
+   {
+    "taps": 1,
+    "reward": false,
+    "open": false,
+    "r": [
+     21.4,
+     234,
+     347.2,
+     300.1
+    ]
+   },
+   {
+    "taps": 2,
+    "reward": false,
+    "open": false,
+    "r": [
+     21.4,
+     234,
+     347.2,
+     300.1
+    ]
+   },
+   {
+    "taps": 3,
+    "reward": true,
+    "open": false,
+    "r": [
+     21.4,
+     234,
+     347.2,
+     300.1
+    ]
+   },
+   {
+    "taps": 3,
+    "reward": true,
+    "open": false,
+    "r": [
+     21.4,
+     234,
+     347.2,
+     300.1
+    ]
+   },
+   {
+    "taps": 3,
+    "reward": false,
+    "open": true,
+    "r": [
+     21.4,
+     234,
+     347.2,
+     300.1
+    ]
+   },
+   {
+    "taps": 3,
+    "reward": false,
+    "open": true,
+    "r": [
+     21.4,
+     234,
+     347.2,
+     300.1
+    ]
+   }
+  ],
+  "frames": 74
+ }
+}

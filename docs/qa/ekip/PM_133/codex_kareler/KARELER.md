@@ -1,0 +1,13 @@
+# PM_133 sonuç eleştirisi kareleri (son build: build 3; 13, 18, 7, 11 build 2, o bölümlerde değişiklik yok)
+- 00_dersler.png: pano. 1. bölüm + 4 booster dersi, adım kareleri, olay zaman çizgisi (turuncu: sonuç oynuyor, yeşil: yeni yazı ve sonuçtan sonraki sn), sağda Toon Blast karşılığı.
+- 01_zincir_disk.png: zincir diski önce/sonra (7, 30, 12).
+- 02_sandik_cubuk.png: sandık çubuğu, fırça ve yıldız, 3x.
+- 03–08 sandik5: kazanma, sandığa 3 dokunuş, ödül anı (%70 perde, +100, +3 MAKAS), dokunuş, düğmeler.
+- 09–12 degnek25: bölge seçimi, sonuç (düzleşen kenarlar altın çizgi), "Şimdi bunu kaydır!", "ne zaman".
+- 13–17 bolum1: takılma, tekrar itiş, takılma kartı, yumuşak geçiş ("Kalanları sen kurtar. Mesela bunu kaydır.").
+- 18–22 patlama: gerçek oyunda bomba 0: kırmızı çakma, parçalar, duman, sonra kart.
+- 23 bomba11 k02: bomba dersinin mini sahnesi (döngü sonu: "Bölüm biter!").
+- 24 cekic13 k07: "Çekiç bombayı kıramaz."
+- 25 saat18 k05: süre donmuş, buz sayacı.
+- 26 zincir7 k04: zincir dersi, takılma kırmızısı.
+- 27 makas6 k04: makas kesimi.

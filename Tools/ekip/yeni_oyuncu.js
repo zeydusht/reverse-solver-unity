@@ -208,19 +208,47 @@ async function playRun(base, lv, style, dir, port = PORT) {
   await sleep(1200);
   await key('Bölüm açıldı; bekledim.');
   let lastStep = '', stepSince = Date.now(), tappedStep = '', winAt = 0, randomTaps = 0, guard = 0;
+  let resSeen = 0, resKeyAt = 0;
   while (Date.now() - t0 < MAXRUN) {
     const s = p.state; guard++;
     if (!s) { await sleep(100); continue; }
+    // PM_133 tur 2: a result in a lesson (a booster's effect, an exit, the red) gets its own frame 1.5 s in, so the
+    // blind viewer sees what happened (tur 2: the wand's result had none, the viewer could not say its rule)
+    if (!['win', 'loss', 'over', 'continue', 'menu'].includes(s.mode)) {
+      const nRes = p.events.reduce((n, e) => n + (e.ev.startsWith('res+') ? 1 : 0), 0);
+      if (nRes > resSeen) { resSeen = nRes; if ((s.lesson && !s.lesson.done) || (s.guide && !s.guide.free)) resKeyAt = Date.now() + 1500; }
+      if (resKeyAt && Date.now() >= resKeyAt) { resKeyAt = 0; await key('Bir şey oldu; baktım.'); continue; }
+    }
     if (['win', 'loss', 'over', 'continue'].includes(s.mode) || s.mode === 'menu') {
       if (s.mode === 'win' && opt('sandik', '0') === '1') {
-        // PM_132 §5: the chest: does it wait for a tap? (a skip tap up top, a wait, then a tap on the chest)
+        // PM_133 §6.2-6.3: the chest: three taps (tick, tick, the lid; the impatient: three at once, queued), then
+        // the reward moment (the rewards one by one), a tap sends the gold up, then the buttons
         run.levelSec = +((Date.now() - t0) / 1000).toFixed(1);
         await sleep(300); await key('Bölüm bitti; ilk an.');
         await p.tap(W / 2, H * .1); run.taps.push({ t: Date.now() - t0, why: 'girişi geçmek için üstte dokunuş' });
         await sleep(500); await key('Girişi geçmek için ekranın üstüne bir kez dokundum.');
         await sleep(2500); await key('Dokunmadan 3 sn bekledim.');
-        await p.tap(W / 2, H * .46); run.taps.push({ t: Date.now() - t0, why: 'sandığa dokunuş' });
-        await sleep(400); await key('Sandığa dokundum.'); await sleep(1600); await key('Bekledim.');
+        const ch = (p.state.win && p.state.win.chest) || null;
+        const cx = ch ? ch.r[0] + ch.r[2] / 2 : W / 2, cy = ch ? ch.r[1] + ch.r[3] / 2 : H * .46;
+        run.chest = { taps: [], reward: [], before: ch };
+        const look = () => { const c = p.state.win && p.state.win.chest; run.chest.taps.push(c ? c.taps : null); run.chest.reward.push(c ? c.reward : null); };
+        if (style === 'sabirsiz') {
+          for (let i = 0; i < 3; i++) { await p.tap(cx, cy); run.taps.push({ t: Date.now() - t0, why: 'sandığa hızlı dokunuş' }); await sleep(60); }
+          await sleep(150); look(); await key('Sandığa çok hızlı üç kez dokundum.');
+          await sleep(500); look(); await key('Bekledim.');
+        } else {
+          for (let i = 1; i <= 3; i++) {
+            await p.tap(cx, cy); run.taps.push({ t: Date.now() - t0, why: `sandığa ${i}. dokunuş` });
+            await sleep(i < 3 ? 220 : 450); look(); await key(`Sandığa ${i}. kez dokundum.`); await sleep(i < 3 ? 200 : 0);
+          }
+        }
+        await sleep(700); look(); await key('Ödüller çıkıyor; baktım.');
+        await sleep(800); look(); await key('Bekledim.');
+        await p.tap(W / 2, H * .55); run.taps.push({ t: Date.now() - t0, why: 'ödülleri toplamak için dokunuş' });
+        await sleep(350); look(); await key('Ekrana dokundum.');
+        await sleep(900); look(); await key('Bekledim.');
+        await sleep(900); look(); await key('Bekledim.');
+        run.chest.after = p.state.win ? p.state.win.chest : null;
         run.outcome = 'kazandi'; break;
       }
       if (s.mode === 'win') {
@@ -295,10 +323,11 @@ async function playRun(base, lv, style, dir, port = PORT) {
       await sleep(900); continue;
     }
     if (L) {
-      const sig = `${L.at}:${L.key}:${L.done}`;
+      // PM_133 (tur 2): a step held by the tempo gate shows later than it starts; its frame once it shows
+      const sig = `${L.at}:${L.key}:${L.done}:${L.shown ? 1 : 0}`;
       if (sig !== lastStep) {
         lastStep = sig; stepSince = Date.now();
-        if (!L.done) run.steps.push({ t: +((Date.now() - t0) / 1000).toFixed(2), at: L.at, of: L.of, tur: L.tur, key: L.key, text: L.text || '', button: !!L.button, tap: !!L.tap, gate: L.gate != null ? L.gate : null, scene: L.scene || null });
+        if (!L.done && L.shown) run.steps.push({ t: +((Date.now() - t0) / 1000).toFixed(2), at: L.at, of: L.of, tur: L.tur, key: L.key, text: L.text || '', button: !!L.button, tap: !!L.tap, gate: L.gate != null ? L.gate : null, scene: L.scene || null });
         if (!L.done && L.shown) {
           if (style === 'sabirsiz') {   // taps the box at once, twice
             const b = L.box || [40, 300, 300, 120];
@@ -396,6 +425,8 @@ async function playRun(base, lv, style, dir, port = PORT) {
     if (p.state.moves === before) { await sleep(300); }
   }
   if (!run.outcome) run.outcome = 'sure_doldu';
+  if (p.state && p.state.t133) run.t133 = p.state.t133;
+  if (p.state && p.state.stock) run.stock = p.state.stock;
   await p.cdp('Page.stopScreencast'); p.frameSink = null;
   run.seconds = +((Date.now() - t0) / 1000).toFixed(1);
   // the strips: for each gesture, when the first showed (after the finger went down) and when the last was gone
@@ -414,12 +445,31 @@ async function playRun(base, lv, style, dir, port = PORT) {
   // PM_131 §1, the touch test: every guided push pressed the piece's middle; the game's own log says what lay over
   // that point and whether a drag began. Over something and no drag of the wanted piece: the lesson swallowed it.
   run.touch = [];
+  run.evTap = evs.filter(e => /^(tapq|tapgo|res\+|txt)/.test(e.ev)).map(e => [Math.round(e.t), e.ev]);
   for (const g of run.gestures) {
     if (!g.lesson) continue;
     const d = p.dokun.find(x => x.t >= g.down - 30 && x.t <= g.down + 400);
     const grab = p.grabs.find(x => x.t >= g.down - 30 && x.t <= g.down + 400);
-    const swallowed = !grab || (d && d.want >= 0 && grab.piece !== d.want);
-    run.touch.push({ step: g.lesson, piece: g.piece, over: d ? d.over : null, want: d ? d.want : null, grab: grab ? grab.piece : null, swallowed });
+    // PM_133 tur 2: a tap step's card over the piece (level 1's stuck card) takes the touch as its tap (now, or kept
+    // until its scene has played): the touch did the step's job, not swallowed
+    const took = evs.find(e => (e.ev.startsWith('tapq') || e.ev.startsWith('tapgo')) && e.t >= g.down - 30 && e.t <= g.up + 400);
+    const swallowed = !took && (!grab || (d && d.want >= 0 && grab.piece !== d.want));
+    run.touch.push({ step: g.lesson, piece: g.piece, over: d ? d.over : null, want: d ? d.want : null, grab: grab ? grab.piece : null, took: took ? took.ev : null, swallowed });
+  }
+  // PM_133 §1: "show first, then tell": every new text after a result waits >= 1.0 s from its end ("txt key gap=s":
+  // -1 = during a result, n = no result since the last text); a non-praise line showing during a result (boxres)
+  run.tempo = []; run.reds = []; run.results = [];
+  let lastRes = '', resAt = null;
+  for (const e of evs) {
+    const at = +((e.t - t0) / 1000).toFixed(2);
+    if (e.ev.startsWith('res+ ')) { if (resAt == null) resAt = at; }
+    else if (e.ev.startsWith('res- ')) { const [, k, d] = e.ev.split(' '); lastRes = k; if (k === 'red') run.reds.push(+d); run.results.push([resAt != null ? resAt : +(at - +d).toFixed(2), at, k]); resAt = null; }
+    else if (e.ev.startsWith('txt ')) {
+      const m = e.ev.match(/^txt (\S+) gap=(\S+)/); if (!m) continue;
+      const gap = m[2] === 'n' ? null : +m[2];
+      run.tempo.push({ t: at, key: m[1], gap, after: gap == null ? '' : lastRes, crit: gap != null && gap < 1.0 });
+    }
+    else if (e.ev.startsWith('boxres ')) run.tempo.push({ t: at, key: 'kutu sonuç sırasında', gap: -1, after: e.ev.slice(7), crit: true });
   }
   run.audit = [...p.audits.values()];
   run.layout = p.layout;
@@ -484,13 +534,13 @@ function summary(lv, runs, lvDir) {
 
 function table(all) {
   const L = ['# Yeni oyuncu testi: ölçümler', '', `Build: ${opt('site', opt('local', 'Builds/publish/br'))} ${opt('path', '')} · ${new Date().toISOString().slice(0, 16)} · 390×844, 3x, dokunmatik, iPhone ajanı`, '',
-    '| Bölüm | Tarz | Sonuç | Gösterme sn | Bölüm sn | Ders adımı | Erken geçen | Tekrar dene | Hareket | Şerit çıkan | Şerit HİÇ çıkmayan | Şerit doğuş ms (ort.) | Bırakınca kalma ms (ort. / en az) | Bırakınca tam opak ms (en az) | En uzun hareket sn | Hata | Yutulan dokunuş | Yerleşim çakışması | Font | Tahta kayması pt (ders=0 ile) | Kendi booster | Çekiç reddi |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
+    '| Bölüm | Tarz | Sonuç | Gösterme sn | Bölüm sn | Ders adımı | Erken geçen | Tekrar dene | Hareket | Şerit çıkan | Şerit HİÇ çıkmayan | Şerit doğuş ms (ort.) | Bırakınca kalma ms (ort. / en az) | Bırakınca tam opak ms (en az) | En uzun hareket sn | Hata | Yutulan dokunuş | Yerleşim çakışması | Font | Tahta kayması pt (ders=0 ile) | Kendi booster | Çekiç reddi | Metin aralığı en az sn | Tempo KRİTİK | İpucu | Kırmızı sn | Stok |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
   for (const r of all) {
     const g = r.gestures.filter(x => !x.guide);
     const shown = g.filter(x => x.strip);
     const avg = a => a.length ? Math.round(a.reduce((s, v) => s + v, 0) / a.length) : '–';
     const after = shown.filter(x => x.afterMs != null).map(x => x.afterMs);
-    L.push(`| ${r.lv} | ${styleName(r.style)} | ${r.outcome} | ${r.showSec ?? '–'} | ${r.levelSec ?? r.seconds} | ${r.steps.length} | ${r.earlyAdvance ?? 0} | ${r.rewinds ?? 0} | ${r.gestures.length} | ${shown.length}/${g.length} | ${g.length - shown.length} (%${g.length ? Math.round(100 * (g.length - shown.length) / g.length) : 0}) | ${avg(shown.map(x => x.bornMs))} | ${avg(after)} / ${after.length ? Math.min(...after) : '–'} | ${(h => h.length ? Math.min(...h) : '–')(g.filter(x => x.holdMs != null).map(x => x.holdMs))} | ${r.gestures.length ? (Math.max(...r.gestures.map(x => x.up - x.down)) / 1000).toFixed(1) : '–'} | ${r.exceptions.length} | ${(r.touch || []).filter(x => x.swallowed).length}/${(r.touch || []).length} | ${(r.audit || []).length} | ${(r.fonts || []).length} | ${r.board0 ? (r.boardShift ? `**${r.boardShift}** (${r.boardShiftAt})` : '0') : '–'} | ${r.ownUse ? `${r.ownUse.b} @${r.ownUse.t} sn` : '–'} | ${r.hammerNo ?? 0} |`);
+    L.push(`| ${r.lv} | ${styleName(r.style)} | ${r.outcome} | ${r.showSec ?? '–'} | ${r.levelSec ?? r.seconds} | ${r.steps.length} | ${r.earlyAdvance ?? 0} | ${r.rewinds ?? 0} | ${r.gestures.length} | ${shown.length}/${g.length} | ${g.length - shown.length} (%${g.length ? Math.round(100 * (g.length - shown.length) / g.length) : 0}) | ${avg(shown.map(x => x.bornMs))} | ${avg(after)} / ${after.length ? Math.min(...after) : '–'} | ${(h => h.length ? Math.min(...h) : '–')(g.filter(x => x.holdMs != null).map(x => x.holdMs))} | ${r.gestures.length ? (Math.max(...r.gestures.map(x => x.up - x.down)) / 1000).toFixed(1) : '–'} | ${r.exceptions.length} | ${(r.touch || []).filter(x => x.swallowed).length}/${(r.touch || []).length} | ${(r.audit || []).length} | ${(r.fonts || []).length} | ${r.board0 ? (r.boardShift ? `**${r.boardShift}** (${r.boardShiftAt})` : '0') : '–'} | ${r.ownUse ? `${r.ownUse.b} @${r.ownUse.t} sn` : '–'} | ${r.hammerNo ?? 0} | ${(t => t.length ? Math.min(...t).toFixed(2) : '–')((r.tempo || []).filter(x => x.gap != null && x.gap >= 0).map(x => x.gap))} | ${(r.tempo || []).filter(x => x.crit).length} | ${r.t133 ? r.t133.soft : '–'} | ${(r.reds || []).map(x => x.toFixed(1)).join(' ') || '–'} | ${r.stock ? Object.entries(r.stock).map(([k, v]) => k[0] + v).join(' ') : '–'} |`);
   }
   L.push('', '"Şerit çıkan": önceden çizili şerit olmayan hareketlerde, parmak inip kalktıktan 250 ms sonrasına kadar ekranda bir şerit (opaklık > %2) çizildi mi. Çizilmesi gözle görüldüğü anlamına gelmez (kısa, soluk olabilir); "HİÇ çıkmayan" o hareketlerde hiç şerit yok demek.',
     'Kalma: parmak kalktıktan ekrandaki son şerit kaybolana kadar; sıradaki hareket 1 sn içinde başlarsa onun şeridiyle birleşir (üst sınır, şeridin kendi süresi değil).',
@@ -517,6 +567,18 @@ function table(all) {
     L.push(`- ${crit ? 'KRİTİK' : 'ÖNEMLİ'} yerleşim: ${r.lv}. bölüm, adım ${a.step || '–'}: ${a.item}`);
   }
   if (!any) L.push('- Bulgu yok (yutulan dokunuş 0, yerleşim çakışması 0, eksik harf 0).');
+  L.push('');
+  // PM_133 §1: the tempo, every text in order with its gap after the last result
+  L.push('## PM_133 tempo: sonuç bitti → yeni metin (≥ 1,0 sn; altı KRİTİK)', '');
+  let anyT = false;
+  for (const r of all) for (const t of (r.tempo || []).filter(x => x.crit)) { anyT = true; L.push(`- KRİTİK tempo: ${r.lv}. bölüm ${styleName(r.style)}, ${t.t} sn: "${t.key}" sonuçtan (${t.after}) ${t.gap < 0 ? 'bitmeden' : t.gap.toFixed(2) + ' sn sonra'} çıktı`); }
+  if (!anyT) L.push('- Bulgu yok: her yeni metin sonuç bittikten ≥ 1,0 sn sonra.');
+  for (const r of all) if (r.style === 'duz' && (r.tempo || []).length) L.push(`- ${r.lv}. bölüm (düz): ` + r.tempo.map(t => `${t.t} ${t.key}${t.gap == null ? '' : ' (' + (t.gap < 0 ? 'sonuç sırasında' : t.gap.toFixed(2) + ' sn') + ')'}`).join(' · '));
+  for (const r of all) for (const g of r.gestures.filter(x => !x.guide && x.holdMs != null && (r.style === 'hizli' || r.style === 'duz') && x.holdMs < 300))
+    L.push(`- ÖNEMLİ şerit: ${r.lv}. bölüm ${styleName(r.style)}: bırakınca ${g.holdMs} ms tam opak (≥ 300 olmalı)`);
+  L.push('');
+  L.push('## PM_133 sandık (3 dokunuş, ödül anı)', '');
+  for (const r of all) if (r.chest) L.push(`- ${r.lv}. bölüm ${styleName(r.style)}: dokunuş sayısı ${r.chest.taps.join('→')}, ödül anı ${r.chest.reward.map(x => x ? 'açık' : '–').join('→')}, sonda ${r.chest.after ? (r.chest.after.open ? 'açıldı' : 'AÇILMADI') : '–'}`);
   L.push('');
   L.push('## Kazanma ekranı (Jigo\'nun sözü)', '');
   for (const r of all) if (r.style === 'duz') L.push(`- ${r.lv}. bölüm: ${r.win ? (r.win.say ? `"${r.win.say}" (kural ${r.win.rule})` : 'balon yok') : r.outcome}`);

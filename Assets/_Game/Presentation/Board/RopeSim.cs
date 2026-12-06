@@ -10,7 +10,7 @@ namespace ReverseSolver.Presentation
         public const float NodesPerCell = 3, PreSettle = 1, BoundsInset = .13f;
         public const float Sag = .30f, DiagonalSag = .35f, MinimumSag = .28f;
         public const float Kick = 2.4f, Tremble = .006f, TrembleHz = 27f;
-        public const float Hang = .4f, BreakLife = 1.2f, BreakGravity = 12f, AnchorScale = 1.6f, LinkScale = 1.15f;
+        public const float Hang = .4f, BreakLife = 1.2f, BreakGravity = 12f, AnchorScale = 1.36f, LinkScale = 1.15f;
 
         public static float RestSag(Vector2 a, Vector2 b, float cell) =>
             cell * Mathf.Max(MinimumSag, Mathf.Abs(b.x - a.x) > .01f * cell &&

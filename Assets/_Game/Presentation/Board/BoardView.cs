@@ -303,8 +303,11 @@ namespace ReverseSolver.Presentation
             Dir? d = drag.Direction.HasValue && drag.Pull >= PathStrip127.BornPull ? drag.Direction : null;
             if (drag.Piece == _stripPiece && d == _stripDir) return;
             FadeDragStrips127();
+            // PM_133 §3 (clock 18: a push begun as the clock froze had no strip): strips off for a moment (a booster
+            // chosen) do not settle the drag; it tries again the next frame
+            if (d.HasValue && !DragStripsOn) return;
             _stripPiece = drag.Piece; _stripDir = d;
-            if (!d.HasValue || !DragStripsOn || !Session.Board.IsPresent(drag.Piece)) return;
+            if (!d.HasValue || !Session.Board.IsPresent(drag.Piece)) return;
             // PM_130 §1: the piece already well on its way (a fast push): the whole strip at once
             bool instant = drag.Pull >= 12;
             foreach (var lane in StripLanes127(drag.Piece, d.Value))
@@ -1208,7 +1211,18 @@ namespace ReverseSolver.Presentation
                 case EventKind.Finished:
                     if (e.Outcome == Outcome.Bomb)
                         foreach (var b in _bombs)
-                            if (Session.FuseAt(b.Key) <= 0) b.Value.Explode();
+                        {
+                            if (Session.FuseAt(b.Key) > 0) continue;
+                            // PM_133 §4: three red flashes, then the piece flies apart in shards with smoke
+                            if (_pieces.TryGetValue(b.Key, out var bpv) && bpv != null)
+                            {
+                                var mid = Vector2.zero;
+                                foreach (var c in bpv.Cells) mid += new Vector2(c.X + .5f, c.Y + .5f) * Cell;
+                                mid /= Mathf.Max(1, bpv.Cells.Length);
+                                Blast133.Play(bpv.transform, bpv, b.Value.Root, mid, Cell, BadgeOrder + 300);
+                            }
+                            else b.Value.Explode();
+                        }
                     break;
             }
         }
@@ -1262,6 +1276,25 @@ namespace ReverseSolver.Presentation
                 points.Add(vertical ? new Vector2(x * Cell, (y + .5f) * Cell) : new Vector2((x + .5f) * Cell, y * Cell));
             }
             var gold = Draw.Hex("#FFD27A");
+            // PM_133 tur 2 (25, KRİTİK): in a lesson the edge that went flat lights as a gold line while the melt lingers;
+            // the blind viewer saw the board unchanged and could not say what the wand does
+            if (MeltLinger130 > 0)
+                foreach (var (x, y, vertical) in joints)
+                {
+                    var size = vertical ? new Vector2(8, Cell * .84f) : new Vector2(Cell * .84f, 8);
+                    var at = vertical ? new Vector2(x * Cell, (y + .5f) * Cell) : new Vector2((x + .5f) * Cell, y * Cell);
+                    var edge = ShapeView.Create(transform, "flat edge", size, 2, LiftOrder + 39).Radius(4).Fill(gold);
+                    edge.transform.localPosition = Draw.W(at);
+                    edge.Alpha(0);
+                    float total = MeltSeconds + MeltLinger130, from = MeltSeconds * .6f;
+                    Tweens.Run(edge, total, t =>
+                    {
+                        if (edge == null) return;
+                        float sec = t * total;
+                        float on = Mathf.Clamp01((sec - from) / .25f) * Mathf.Clamp01((total - sec) / .3f);
+                        edge.Alpha(on * (.8f + .2f * Mathf.Cos((sec - from) * 2 * Mathf.PI / 1.1f)));
+                    }, () => { if (edge != null) Destroy(edge.gameObject); });
+                }
             foreach (int piece in touched)
             {
                 if (!_pieces.TryGetValue(piece, out var pv)) continue;

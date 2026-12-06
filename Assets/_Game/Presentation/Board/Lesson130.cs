@@ -50,12 +50,15 @@ namespace ReverseSolver.Presentation
        on the screen 0.9 s; in band 1 or 3 (Layout131), never on the board. */
     public sealed class BombMini130 : MonoBehaviour
     {
-        public const float Loop = 3.0f, BangAt = 1.2f, BangFor = .9f;
+        /* PM_133 §4: at 0 the piece flashes red three times, cracks and flies apart in shards with smoke (Blast133);
+           "Level over!" only once the shards are gone; a 4.0 s loop. */
+        public const float Loop = 4.0f, BangAt = 1.2f, BangFor = Blast133.FlashFor + Blast133.ShardsFor;
+        public const float CaptionAt = BangAt + Blast133.FlashFor + Blast133.ShardsFor + .05f, BackAt = 3.55f;
+        Blast133 _blast;
         Rect _frame;
         public Rect Frame => _frame;
         PieceView _piece;
         BombBadge _badge;
-        ShapeView _flash;
         TextView _caption, _rule;
         float _born;
         int _shown = -1;
@@ -88,10 +91,7 @@ namespace ReverseSolver.Presentation
             var bsg = badgeRoot.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
             bsg.sortingOrder = Lesson127.MiniOrder + 5;
             v._badge = new BombBadge(badgeRoot, middle, cell, 10) { Fuse = 2 };
-            v._flash = ShapeView.Create(v.transform, "bang", Vector2.one * cell * 1.6f, 3, Lesson127.MiniOrder + 8).Radius(cell * .8f)
-                .Fill(Draw.Rgba(255, 170, 60, .9f));
-            v._flash.transform.localPosition = Draw.W(middle);
-            v._flash.Alpha(0);
+            v._blast = Blast133.Create(v.transform, v._piece, badgeRoot, middle, cell, Lesson127.MiniOrder + 6);
             // PM_131 tur 5 (blind viewer on 11: "Bölüm biter!" unreadable under the orange bang): cream on a dark red rim
             v._caption = TextView.Create(v.transform, "scene line", Lang.T("Level over!", "Bölüm biter!"), 18, Palette.Cream, order: Lesson127.MiniOrder + 9)
                 .Heading(TextView.RimRed);
@@ -120,18 +120,12 @@ namespace ReverseSolver.Presentation
             {
                 if (fuse == 2) { _badge.Revive(2); }
                 else { _badge.Fuse = fuse; _badge.Tick(); }
-                if (fuse == 0) _badge.Explode();
                 _shown = fuse;
             }
-            // the bang: up in .15 s, held, gone over its last .2 s (0.9 s on the screen)
-            float b = t - BangAt;
-            float up = Mathf.Clamp01(b / .15f), fade = b > BangFor - .2f ? Mathf.Clamp01(1 - (b - (BangFor - .2f)) / .2f) : 1;
-            _flash.transform.localScale = Vector3.one * (b < 0 ? .4f : Mathf.Lerp(.4f, 1.25f, up) * (1 + .04f * Mathf.Sin(b * 30)));
-            _flash.Alpha(b < 0 || b > BangFor ? 0 : .95f * fade);
-            float gone = t < BangAt + .1f ? 1 : t > 2.5f ? Mathf.Clamp01((t - 2.5f) / .3f) : 0;
-            _piece.SetAlpha(gone);
-            _badge.Root.gameObject.SetActive(t < BangAt + .2f || t > 2.5f);
-            _caption.Alpha = t < BangAt + .05f ? 0 : t < BangAt + .12f ? (t - BangAt - .05f) / .07f : t < 2.55f ? 1 : Mathf.Clamp01(1 - (t - 2.55f) / .2f);
+            // the blast (flashes, shards, smoke), then the piece and its bomb come back for the next loop
+            _blast.Show(t < BackAt ? t - BangAt : -1);
+            if (t >= BackAt) { float back = Mathf.Clamp01((t - BackAt) / .3f); _piece.SetAlpha(back); _badge.Root.gameObject.SetActive(true); }
+            _caption.Alpha = t < CaptionAt ? 0 : t < CaptionAt + .08f ? (t - CaptionAt) / .08f : t < BackAt - .1f ? 1 : Mathf.Clamp01(1 - (t - (BackAt - .1f)) / .2f);
         }
     }
 

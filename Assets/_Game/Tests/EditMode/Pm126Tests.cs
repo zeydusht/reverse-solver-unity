@@ -126,7 +126,10 @@ namespace ReverseSolver.Core.Tests
             // PM_132 §5 (Zeyd: "it didn't make me tap"): with a chest the buttons wait for its one tap; without, on their beats
             StringAssert.Contains("bool chestWait = _c83 != null;", src, "the buttons wait for the chest's tap");
             StringAssert.Contains("_c83Rect.Contains(point)) PressChest83(point)", src, "the entrance's skip opens it only on the chest");
-            StringAssert.Contains("_c83Taps = 3;", src, "one tap opens it");
+            // PM_133 §6.2: three taps open it (tick, tick, the lid); fast taps wait their turn
+            Assert.That(P21WinView.TapGap133, Is.GreaterThanOrEqualTo(.15f));
+            StringAssert.Contains("if (_c83Taps >= 3) { Collect133(now); return; }", src, "the fourth tap collects");
+            StringAssert.Contains("Open133(now);", src, "the third tap opens it");
         }
 
         /* §10: 500 gold to start (the live default and a new save), no top-up to 5000 for a new save. */

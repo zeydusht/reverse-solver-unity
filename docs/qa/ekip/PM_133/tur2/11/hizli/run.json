@@ -1,0 +1,793 @@
+{
+ "lv": 11,
+ "style": "hizli",
+ "steps": [
+  {
+   "t": 8.72,
+   "at": 0,
+   "of": 5,
+   "tur": "goster",
+   "key": "bomb_lesson",
+   "text": "Bunlar **BOMBA**. Her hamlede sayıları **1 azalır**.",
+   "button": false,
+   "tap": true,
+   "gate": 0.04,
+   "scene": "bomba"
+  },
+  {
+   "t": 11.8,
+   "at": 1,
+   "of": 5,
+   "tur": "goster",
+   "key": "bomb_rule",
+   "text": "**0** olmadan bombalı parçayı tahtadan çıkarmalısın!",
+   "button": false,
+   "tap": true,
+   "gate": 0,
+   "scene": "bomba"
+  },
+  {
+   "t": 20,
+   "at": 2,
+   "of": 5,
+   "tur": "surukle",
+   "key": "bomb_try",
+   "text": "Bu bombanın **yolunu aç**.",
+   "button": false,
+   "tap": false,
+   "gate": 0,
+   "scene": null
+  },
+  {
+   "t": 29.51,
+   "at": 4,
+   "of": 5,
+   "tur": "surukle",
+   "key": "bomb_go",
+   "text": "Yolu açık. **BOMBAYI** çıkar!",
+   "button": false,
+   "tap": false,
+   "gate": 0.27,
+   "scene": null
+  }
+ ],
+ "gestures": [
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796572641901,
+   "touchAt": 4,
+   "up": 1796572641963,
+   "ms": 62,
+   "piece": 1,
+   "lesson": "bomb_try",
+   "guide": 1,
+   "strip": true,
+   "bornMs": 153,
+   "afterMs": 433,
+   "shownMs": 343,
+   "holdMs": 308,
+   "halfMs": 405,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796572650411,
+   "touchAt": 6,
+   "up": 1796572650651,
+   "ms": 240,
+   "piece": 5,
+   "lesson": "bomb_go",
+   "guide": 1,
+   "strip": false,
+   "bornMs": null,
+   "afterMs": null,
+   "shownMs": null,
+   "holdMs": 314,
+   "halfMs": 415,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "hizli",
+   "dir": "R",
+   "down": 1796572658647,
+   "touchAt": 8,
+   "up": 1796572658723,
+   "ms": 76,
+   "piece": 3,
+   "lesson": null,
+   "guide": 0,
+   "strip": false,
+   "bornMs": null,
+   "afterMs": null,
+   "shownMs": null,
+   "holdMs": 320,
+   "halfMs": 419,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796572663613,
+   "touchAt": 10,
+   "up": 1796572663680,
+   "ms": 67,
+   "piece": 2,
+   "lesson": null,
+   "guide": 0,
+   "strip": false,
+   "bornMs": null,
+   "afterMs": null,
+   "shownMs": null,
+   "holdMs": 308,
+   "halfMs": 409,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796572669807.77,
+   "touchAt": 12,
+   "up": 1796572670091.157,
+   "ms": 283,
+   "piece": 6,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 292,
+   "afterMs": 409,
+   "shownMs": 400,
+   "holdMs": 306,
+   "halfMs": 406,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796572672907,
+   "touchAt": 14,
+   "up": 1796572672994,
+   "ms": 87,
+   "piece": 10,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 253,
+   "afterMs": 560,
+   "shownMs": 394,
+   "holdMs": 313,
+   "halfMs": 402,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796572676101.671,
+   "touchAt": 16,
+   "up": 1796572676252.435,
+   "ms": 151,
+   "piece": 0,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 40,
+   "afterMs": 297,
+   "shownMs": 407,
+   "holdMs": 321,
+   "halfMs": 416,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796572677723,
+   "touchAt": 18,
+   "up": 1796572677890,
+   "ms": 167,
+   "piece": 4,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 413,
+   "afterMs": 659,
+   "shownMs": 413,
+   "holdMs": 316,
+   "halfMs": 419,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796572680700.367,
+   "touchAt": 20,
+   "up": 1796572680754.293,
+   "ms": 54,
+   "piece": 4,
+   "lesson": null,
+   "guide": 0,
+   "strip": false,
+   "bornMs": null,
+   "afterMs": null,
+   "shownMs": null
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796572684766.814,
+   "touchAt": 22,
+   "up": 1796572684844.071,
+   "ms": 77,
+   "piece": 7,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 38,
+   "afterMs": 376,
+   "shownMs": 415,
+   "holdMs": 342,
+   "halfMs": 417,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796572686294.481,
+   "touchAt": 24,
+   "up": 1796572686380.539,
+   "ms": 86,
+   "piece": 8,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 166,
+   "afterMs": 410,
+   "shownMs": 331,
+   "holdMs": 308,
+   "halfMs": 408,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796572687752,
+   "touchAt": 26,
+   "up": 1796572687837,
+   "ms": 85,
+   "piece": 9,
+   "lesson": null,
+   "guide": 0,
+   "strip": false,
+   "bornMs": null,
+   "afterMs": null,
+   "shownMs": null,
+   "holdMs": 316,
+   "halfMs": 403,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796572691638,
+   "touchAt": 28,
+   "up": 1796572691735,
+   "ms": 97,
+   "piece": 11,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 135,
+   "afterMs": 437,
+   "shownMs": 399,
+   "holdMs": 307,
+   "halfMs": 406,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "hizli",
+   "dir": "L",
+   "down": 1796572694116,
+   "touchAt": 30,
+   "up": 1796572694214,
+   "ms": 98,
+   "piece": 12,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 213,
+   "afterMs": 529,
+   "shownMs": 413,
+   "holdMs": 319,
+   "halfMs": 418,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796572696206,
+   "touchAt": 32,
+   "up": 1796572696272,
+   "ms": 66,
+   "piece": 13,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 156,
+   "afterMs": 501,
+   "shownMs": 411,
+   "holdMs": 315,
+   "halfMs": 416,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "hizli",
+   "dir": "L",
+   "down": 1796572698762,
+   "touchAt": 34,
+   "up": 1796572698908,
+   "ms": 146,
+   "piece": 14,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 214,
+   "afterMs": 463,
+   "shownMs": 395,
+   "holdMs": 305,
+   "halfMs": 404,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "hizli",
+   "dir": "U",
+   "down": 1796572700530,
+   "touchAt": 36,
+   "up": 1796572700594,
+   "ms": 64,
+   "piece": 15,
+   "lesson": null,
+   "guide": 0,
+   "strip": false,
+   "bornMs": null,
+   "afterMs": null,
+   "shownMs": null,
+   "holdMs": 320,
+   "halfMs": 403,
+   "holdKind": "white\n"
+  }
+ ],
+ "taps": [
+  {
+   "t": 11342,
+   "why": "açıklamayı geçmek için dokunuş"
+  },
+  {
+   "t": 19495,
+   "why": "açıklamayı geçmek için dokunuş"
+  }
+ ],
+ "outcome": "kazandi",
+ "notes": [
+  {
+   "k": "k01.jpg",
+   "t": 8.7,
+   "note": "Bölüm açıldı; bekledim.",
+   "step": "bomb_lesson"
+  },
+  {
+   "k": "k02.jpg",
+   "t": 9.9,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": "bomb_lesson"
+  },
+  {
+   "k": "k03.jpg",
+   "t": 15.6,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": "bomb_rule"
+  },
+  {
+   "k": "k04.jpg",
+   "t": 22.7,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": "bomb_try"
+  },
+  {
+   "k": "k05.jpg",
+   "t": 28.4,
+   "note": "Parmağı kaldırdım (hızlı fiske, işaretli parça, yukarı).",
+   "step": "bomb_both"
+  },
+  {
+   "k": "k06.jpg",
+   "t": 31.3,
+   "note": "Yeni bir şey çıktı; okudum, bekledim.",
+   "step": "bomb_go"
+  },
+  {
+   "k": "k07.jpg",
+   "t": 33.6,
+   "note": "Parmağı kaldırdım (hızlı fiske, işaretli parça, yukarı).",
+   "step": "bomb_go"
+  },
+  {
+   "k": "k08.jpg",
+   "t": 39.7,
+   "note": "Ekran değişti; bir an bekleyip baktım.",
+   "step": null
+  },
+  {
+   "k": "k09.jpg",
+   "t": 43.7,
+   "note": "Parmağı kaldırdım (hızlı fiske, sağa).",
+   "step": null
+  },
+  {
+   "k": "k10.jpg",
+   "t": 49.8,
+   "note": "Parmağı kaldırdım (hızlı fiske, yukarı).",
+   "step": null
+  },
+  {
+   "k": "k11.jpg",
+   "t": 90.8,
+   "note": "Bölüm bitti; ekrana baktım.",
+   "step": null
+  }
+ ],
+ "seconds": 93,
+ "exceptions": [],
+ "earlyAdvance": 0,
+ "rewinds": 0,
+ "showSec": 34.2,
+ "levelSec": 88.1,
+ "h": 844,
+ "board0": null,
+ "hammerNo": 0,
+ "practiceKey": "k08.jpg",
+ "win": {
+  "say": "",
+  "rule": 0,
+  "bar": [
+   75,
+   596,
+   240,
+   52
+  ],
+  "next": [
+   59,
+   662,
+   272,
+   76
+  ],
+  "menu": [
+   97,
+   748,
+   196,
+   60
+  ]
+ },
+ "t133": {
+  "wandNo": 0,
+  "soft": 3,
+  "blast": 0,
+  "chain": 0
+ },
+ "stock": {
+  "scissors": 999,
+  "wand": 999,
+  "hammer": 999,
+  "clock": 999
+ },
+ "touch": [
+  {
+   "step": "bomb_try",
+   "piece": 1,
+   "over": [
+    "hand"
+   ],
+   "want": 1,
+   "grab": 1,
+   "swallowed": false
+  },
+  {
+   "step": "bomb_go",
+   "piece": 5,
+   "over": [],
+   "want": 5,
+   "grab": 5,
+   "swallowed": false
+  }
+ ],
+ "tempo": [
+  {
+   "t": -1.93,
+   "key": "bomb_lesson",
+   "gap": null,
+   "after": "",
+   "crit": false
+  },
+  {
+   "t": 10.18,
+   "key": "bomb_rule",
+   "gap": null,
+   "after": "",
+   "crit": false
+  },
+  {
+   "t": 16.12,
+   "key": "bomb_try",
+   "gap": null,
+   "after": "",
+   "crit": false
+  },
+  {
+   "t": 24.94,
+   "key": "bomb_both",
+   "gap": 1.09,
+   "after": "exit",
+   "crit": false
+  },
+  {
+   "t": 26.18,
+   "key": "bomb_go",
+   "gap": null,
+   "after": "",
+   "crit": false
+  },
+  {
+   "t": 45.44,
+   "key": "soft_hint",
+   "gap": 4.51,
+   "after": "exit",
+   "crit": false
+  },
+  {
+   "t": 50.53,
+   "key": "soft_hint",
+   "gap": 4.49,
+   "after": "exit",
+   "crit": false
+  },
+  {
+   "t": 64.5,
+   "key": "soft_hint",
+   "gap": 4.5,
+   "after": "exit",
+   "crit": false
+  }
+ ],
+ "reds": [],
+ "results": [
+  [
+   23.36,
+   23.85,
+   "exit"
+  ],
+  [
+   32.64,
+   33.14,
+   "exit"
+  ],
+  [
+   40.34,
+   40.85,
+   "exit"
+  ],
+  [
+   45.5,
+   46.02,
+   "exit"
+  ],
+  [
+   51.45,
+   51.96,
+   "exit"
+  ],
+  [
+   54.51,
+   55.09,
+   "exit"
+  ],
+  [
+   57.49,
+   57.99,
+   "exit"
+  ],
+  [
+   59.49,
+   59.99,
+   "exit"
+  ],
+  [
+   66.15,
+   66.7,
+   "exit"
+  ],
+  [
+   67.74,
+   68.79,
+   "exit"
+  ],
+  [
+   69.58,
+   70.18,
+   "exit"
+  ],
+  [
+   73.12,
+   73.68,
+   "exit"
+  ],
+  [
+   75.68,
+   76.18,
+   "exit"
+  ],
+  [
+   77.71,
+   78.33,
+   "exit"
+  ],
+  [
+   80.33,
+   80.88,
+   "exit"
+  ],
+  [
+   82.24,
+   83.03,
+   "exit"
+  ]
+ ],
+ "audit": [],
+ "layout": {
+  "bomb_lesson": {
+   "where": 2,
+   "mine": [
+    [
+     "box",
+     47,
+     261.1,
+     296.1,
+     120.1
+    ]
+   ]
+  },
+  "bomb_rule": {
+   "where": 2,
+   "mine": [
+    [
+     "box",
+     51.9,
+     261.1,
+     286.2,
+     120.1
+    ]
+   ]
+  },
+  "bomb_try": {
+   "where": 2,
+   "mine": [
+    [
+     "hand",
+     139.5,
+     320.9,
+     23.4,
+     27.8
+    ],
+    [
+     "hand",
+     112.4,
+     280.5,
+     53.7,
+     55
+    ],
+    [
+     "hand",
+     139.5,
+     281.9,
+     23.4,
+     27.8
+    ],
+    [
+     "hand",
+     112.4,
+     241.5,
+     53.7,
+     55
+    ],
+    [
+     "hand",
+     139.5,
+     242.9,
+     23.4,
+     27.8
+    ],
+    [
+     "hand",
+     112.4,
+     202.5,
+     53.7,
+     55
+    ],
+    [
+     "box",
+     66.6,
+     544.1,
+     256.9,
+     58.1
+    ]
+   ]
+  },
+  "bomb_both": {
+   "where": 1,
+   "mine": [
+    [
+     "box",
+     53.5,
+     193.1,
+     283,
+     88
+    ]
+   ]
+  },
+  "bomb_go": {
+   "where": 2,
+   "mine": [
+    [
+     "hand",
+     139.5,
+     370.8,
+     23.4,
+     27.8
+    ],
+    [
+     "hand",
+     112.4,
+     330.4,
+     53.7,
+     55
+    ],
+    [
+     "hand",
+     139.5,
+     331.8,
+     23.4,
+     27.8
+    ],
+    [
+     "hand",
+     112.4,
+     291.4,
+     53.7,
+     55
+    ],
+    [
+     "hand",
+     139.5,
+     292.8,
+     23.4,
+     27.8
+    ],
+    [
+     "hand",
+     112.4,
+     252.4,
+     53.7,
+     55
+    ],
+    [
+     "box",
+     100,
+     522.1,
+     190,
+     90.1
+    ]
+   ]
+  }
+ },
+ "fonts": [],
+ "gif": "hata: Command failed: python -I C:\\Users\\zeydt\\Downloads\\Reverse Solver\\ReverseSolver\\",
+ "frames": 272
+}

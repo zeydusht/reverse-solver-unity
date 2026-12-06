@@ -171,9 +171,11 @@ namespace ReverseSolver.Presentation
             {
                 if (_region21 >= 0 && _boosterView21.ConfirmRect.Contains(point))
                 { StartEffect21(Booster.Wand, _boosterView21.ZoneRect(_region21).center); return true; }
+                bool chose = false;
                 for (int i = 0; i < 4; i++)
                     if (_regions21[i] && _boosterView21.ZoneRect(i).Contains(point))
-                    { _region21 = i; _boosterView21.Selection(_selected21, _region21, _regions21); WandZoneChosen130(); break; }
+                    { _region21 = i; _boosterView21.Selection(_selected21, _region21, _regions21); WandZoneChosen130(); chose = true; break; }
+                if (!chose) WandNotJammed133(point);   // PM_133 §3 (25): nothing spent
             }
             else if (_selected21 == Booster.Scissors)
             {

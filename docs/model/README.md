@@ -133,3 +133,26 @@ python render_gen2.py ; python make_excel_gen2.py
 Odul: `rsmodel/odul_v4.py` (`odul` = v4, `odul_v41` = kitabin kurallari icinde). Secenek egrisi: `rsmodel/egri.py`. Esikler `../ajan/tip_varsayilan.json`.
 Kazananin lanetine karsi: evrim 60 oyun, secim 400 oyun, rapor AYRI tohumla 400 oyun (tablodaki `tahmin`). Odul v4.1'de zorluk bandi kesin kapi; bogaz yalniz cig bolgesinden (son %30) once sayilir.
 export_gen2 sirasi: ana tur < `_b` (secim odulu yuksekse) < `_c` < `_d` < `_e` < `_f` < `_g` (son secim).
+
+## gen3: Zeyd'in geri bildirimiyle 41–50 (30 Kasım)
+
+Belgeler: `EGITIM_GUNLUGU.md` bölüm 11, `DERS_NOTLARI.md` Ders 41–48, `denemeler/gen3_kartlar.md`, etiket defteri `ZEYD_ETIKETLERI.csv`.
+
+```
+cd Tools/model
+python run_gen3.py 41 50 12 12           # kapilar + odul v5, tasarimci operatorleri -> out/gen3/slotNNN.json
+python run_gen3.py tekrar 41 50 12 10    # kural degisince: onceki adaylardan basla -> slotNNN_c.json
+python export_gen3.py                    # denemeler/gen3.json + gen3_kartlar.md (kapidan gecmeyen cikmaz)
+```
+Usta oyuncu ve usta payi: `rsmodel/usta.py` (PM_69 slack_true ile 117/117 ayni). Kapilar ve tasarimci: `rsmodel/gen3.py`.
+
+## Ortak çalışma: Claude + ChatGPT kör test (2 Aralık)
+```
+cd Tools/model
+python run_ortak.py                 # Claude'un 5 bolumu (49, 51, 52, 54, 59) -> out/ortak/
+python run_ortak.py ikinci 59,54    # zorda ortalama oyuncu bandi agir
+python tirman_49.py 1 900           # 49: kalan tek kural icin hedefli tirmanma
+python export_ortak.py              # docs/model/ortak/claude_5.json + claude_rapor.md (ortak hakemle olcer)
+python kor_test.py docs/model/ortak/chatgpt_5.json   # ChatGPT dosyasi gelince: olc, karistir, gizle
+```
+Ortak hakem ve kurallar: `docs/model/ortak/RS_ortak_calisma.zip` (`model/hakem.py`), ChatGPT kılavuzu `docs/model/ortak/CHATGPT_KILAVUZ.md`.

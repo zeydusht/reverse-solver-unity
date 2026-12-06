@@ -946,7 +946,9 @@ namespace ReverseSolver.Presentation
         SpriteRenderer _cdFlake;
         TextView _cdText;
         int _cdShown = -1;
-        public static Vector2 CountdownCenter(Vector2 panel, float s) => FrostBarCenter(panel, s) + new Vector2(0, FrostH / 2 + 20) * s;
+        /* PM_133 §3 (clock 18): bigger (44 pt, digits >= 28 pt), right under the bar, after "+10 sn" has dropped. */
+        public const float CountdownFont133 = 44, CountdownAfter133 = .95f;
+        public static Vector2 CountdownCenter(Vector2 panel, float s) => FrostBarCenter(panel, s) + new Vector2(0, FrostH / 2 + 26) * s;
 
         void Countdown132(Vector2 panel, double freezeLeft, float alpha)
         {
@@ -955,20 +957,22 @@ namespace ReverseSolver.Presentation
                 _iceTint = ShapeView.Create(_root, "fx ice tint", new Vector2(113, 290f / 3) * _s, 2, Order + 1).Radius(16 * _s)
                     .Fill(Draw.Rgba(150, 222, 255, .28f)).Stroke(Draw.Hex("#BFEFFF"), 3 * _s);
                 _cdFlake = Layer("fx countdown flake", Order + 3);
-                _cdText = TextView.Create(_root, "fx countdown", "", 30 * _s, Draw.Hex("#E8FAFF"), order: Order + 4).Heading(Draw.Hex("#0B2A4A"));
+                _cdText = TextView.Create(_root, "fx countdown", "", CountdownFont133 * _s, Draw.Hex("#E8FAFF"), order: Order + 4).Heading(Draw.Hex("#0B2A4A"));
             }
+            float tint = alpha;
+            alpha *= Mathf.Clamp01((Time.unscaledTime - _fShownAt - CountdownAfter133) / .2f);   // not over "+10 sn"
             bool on = alpha > .01f;
-            _iceTint.gameObject.SetActive(on); _cdText.gameObject.SetActive(on);
+            _iceTint.gameObject.SetActive(tint > .01f); _cdText.gameObject.SetActive(on);
+            if (tint > .01f) { _iceTint.transform.localPosition = Draw.W(panel); _iceTint.Alpha(tint); }
             if (!on) { _cdFlake.enabled = false; _cdShown = -1; return; }
-            _iceTint.transform.localPosition = Draw.W(panel); _iceTint.Alpha(alpha);
             var c = CountdownCenter(panel, _s);
             int left = Mathf.Max(0, Mathf.CeilToInt((float)freezeLeft));
             if (left != _cdShown) { _cdShown = left; _cdText.Text = left.ToString(); }
             float tick = 1 + .12f * Mathf.Clamp01(1 - ((float)freezeLeft - Mathf.Floor((float)freezeLeft)) * 4);   // a small beat on each second
-            _cdText.transform.localPosition = Draw.W(c + new Vector2(12 * _s, 0));
+            _cdText.transform.localPosition = Draw.W(c + new Vector2(16 * _s, 0));
             _cdText.transform.localScale = Vector3.one * tick;
             _cdText.Alpha = alpha;
-            Paint(_cdFlake, Get("saat/snowflake", "Boosters/Hammer/impact/03"), c + new Vector2(-20 * _s, 0), Vector2.one * 26 * _s, alpha, Time.unscaledTime * 40, new Color(.86f, .96f, 1f));
+            Paint(_cdFlake, Get("saat/snowflake", "Boosters/Hammer/impact/03"), c + new Vector2(-24 * _s, 0), Vector2.one * 34 * _s, alpha, Time.unscaledTime * 40, new Color(.86f, .96f, 1f));
         }
         ShapeView _thawGlow;
         SpriteRenderer _fTrack, _fFill, _fCrack, _fPanel;

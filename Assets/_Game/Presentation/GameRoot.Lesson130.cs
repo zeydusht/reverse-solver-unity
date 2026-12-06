@@ -137,11 +137,12 @@ namespace ReverseSolver.Presentation
         {
             if (_session == null || _mode != Mode.Playing) return;
             float now = Time.unscaledTime;
-            if (_retryAt130 >= 0 && now >= _retryAt130)
+            if (_retryAt130 >= 0 && now >= _retryAt130 && Tempo133Ready)   // PM_133 §1 (tur 1: 0.6 s after an exit)
             {
                 _retryAt130 = -1;
                 var at = _board != null ? _board.Origin + _board.Size / 2 : _screen / 2;
                 LessonNote130.Retry(_world, at, _screen, 1.2f);
+                Text133("retry");
             }
             if (_rewindAt130 >= 0 && now >= _rewindAt130) { _rewindAt130 = -1; RewindNow130(); return; }
             if (_session.IsOver) return;
@@ -231,6 +232,13 @@ namespace ReverseSolver.Presentation
 
         void BeginPractice130()
         {
+            // PM_133 §3 (clock 18): the practice's time from a slow player (2.6 s a move), set before its mark
+            if (ClockLesson133 && _tutorialSteps.Count > 0 && !_session.IsOver)
+            {
+                var rest = SmartPlayer.PlayFrom(_session, 20000);
+                if (rest.Moves.Count > 0) _session.SetTimeLeft(LessonCheck130.ClockPractice133(rest.Moves.Count));
+                if (Host.Debug) Debug.Log($"[ders] saat uygulamasi {rest.Moves.Count} hamle, {_session.TimeLeft} sn");
+            }
             _mark130 = _session.MarkNow();
             _practice130 = true;
             bool taught = _tutorialSteps.Count > 0;   // the show ran on this visit
@@ -242,15 +250,9 @@ namespace ReverseSolver.Presentation
                 case "chain": key = "practice_chain"; piece = LessonPick.OtherPair(_session, -1); break;
                 case "wall": key = "practice_wall"; piece = LessonPick.WallPiece2(_session, out _); break;
                 default:
-                    // PM_132 §3: after a booster lesson the player uses it once alone (not forced): the task box once,
-                    // by the stuck piece (hammer, scissors) or the slot (clock, wand); the slot pulses for 2 s
-                    if (_session.Level.BoosterIntro != null && TutorialScript.BoosterOf(_session.Level.BoosterIntro.Id, out var bb))
-                    {
-                        _practiceBooster132 = bb;
-                        key = "practice_" + bb.Id();
-                        piece = bb == Booster.Hammer && LessonPick.HammerBomb(_session, out _, out int closer) ? closer
-                            : bb == Booster.Scissors && LessonPick.ScissorsJoint(_session, out int cut, out _) ? cut : -1;
-                    }
+                    // PM_133 §3.6: after a booster lesson no "Now you use it!" box and no pulse (using it is not forced);
+                    // the soft way into free play instead: "For example, slide this." (§2)
+                    if (taught) SoftFirst133();
                     break;
             }
             if (_boosterTaskShown132) key = null;
@@ -277,6 +279,8 @@ namespace ReverseSolver.Presentation
                 _boosterTaskShown132 = true; _practiceKey130 = null;   // once (a rewind does not bring it back)
             }
         }
+
+        bool ClockLesson133 => _session?.Level?.BoosterIntro != null && TutorialScript.BoosterOf(_session.Level.BoosterIntro.Id, out var cb) && cb == Booster.Clock;
 
         /* PM_132 §3: the booster lessons' practice */
         public const float PracticePulse132 = 2f;
@@ -319,10 +323,11 @@ namespace ReverseSolver.Presentation
             }
             DismissTask130();
             ClearHint84();
-            if (e.Outcome == Outcome.Bomb) { Flash(Draw.Hex("#e8674c"), .45f); Haptics.Play(Haptics.Kind.Heavy); }
-            else Haptics.Play(Haptics.Kind.Error);
-            _retryAt130 = Time.unscaledTime + 1f;
-            _rewindAt130 = Time.unscaledTime + 2.2f;
+            if (e.Outcome != Outcome.Bomb) Haptics.Play(Haptics.Kind.Error);   // the bomb's at its blast (PM_133 §4)
+            // PM_133 §1: "Try again!" after the blast and 1.0 s
+            float after = e.Outcome == Outcome.Bomb ? BombMotion.BlastSeconds133 + Quiet133 : 1f;
+            _retryAt130 = Time.unscaledTime + after;
+            _rewindAt130 = Time.unscaledTime + after + 1.2f;
             Debug.Log($"[ders] geri sarma {e.Outcome} bolum {_session.Level.Number}");
             return true;
         }
@@ -332,7 +337,8 @@ namespace ReverseSolver.Presentation
         {
             if (_mark130 == null || _session == null) return;
             // PM_131 §4.12: from the third rewind on the practice starts with 10 s more
-            _session.Rewind(_mark130, _session.Rewinds >= 2 ? ExtraSeconds131 : 0);
+            // PM_133 §3: the clock lesson's practice from the first "Try again" on
+            _session.Rewind(_mark130, _session.Rewinds >= 2 || ClockLesson133 ? ExtraSeconds131 : 0);
             _inventory?.Apply(_session);   // what is in stock now (a booster spent in the try stays spent)
             Music.Duck(false);
             _pendingExits.Clear();
@@ -403,6 +409,7 @@ namespace ReverseSolver.Presentation
             {
                 if (_region21 == _wandZone130 && _boosterView21.ConfirmRect.Contains(point)) return false;
                 if (_boosterView21.ZoneRect(_wandZone130).Contains(point)) return false;
+                if (WandNotJammed133(point)) return true;   // PM_133 §3 (25): "This area isn't jammed."
                 _spotlight?.Restart(); return true;
             }
             if (b == Booster.Scissors && _boosterTarget >= 0)

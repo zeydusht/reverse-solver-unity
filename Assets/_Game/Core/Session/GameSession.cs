@@ -115,6 +115,9 @@ namespace ReverseSolver.Core
 
         public Mark MarkNow() => new Mark { State = new GameSession(this) };
 
+        /* PM_133 §3 (clock 18): the clock lesson's practice gets its own time (from a slow player, 2.6 s a move). */
+        public void SetTimeLeft(int seconds) { TimeLeft = Math.Max(1, seconds); }
+
         /* PM_131 §4.12: extraSeconds, the practice's time after its third rewind (+10 s). */
         public void Rewind(Mark mark, int extraSeconds = 0)
         {

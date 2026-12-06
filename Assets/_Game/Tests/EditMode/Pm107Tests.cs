@@ -87,7 +87,7 @@ namespace ReverseSolver.Core.Tests
             Assert.That(Mix107.Db(Mix107.Bus.Music), Is.EqualTo(Mix107.BangMusicDb).Within(.01f));
             string root = File.ReadAllText("Assets/_Game/Presentation/GameRoot.cs");
             StringAssert.Contains("Mix107.Tick(Time.unscaledDeltaTime);", root);
-            StringAssert.Contains("Mix107.Bang();", root);
+            StringAssert.Contains("Mix107.Bang();", File.ReadAllText("Assets/_Game/Presentation/GameRoot.Tempo133.cs"));   // PM_133 §4: with the blast's sound
             StringAssert.Contains("Mix107.Clock(on && clip != null);", File.ReadAllText("Assets/_Game/Presentation/Ui/BoosterSounds102.cs"));
         }
 

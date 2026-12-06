@@ -1,0 +1,45 @@
+# 1. bölüm, sabırsız
+
+- k01.jpg (1.3 sn): Bölüm açıldı; bekledim.
+- k02.jpg (3.1 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k03.jpg (5.4 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k04.jpg (6.4 sn): Parmağı kaldırdım (sabırsız, işaretli parça, aşağı).
+- k05.jpg (9.4 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k06.jpg (10.6 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k07.jpg (12.5 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k08.jpg (14.7 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k09.jpg (16.6 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k10.jpg (18.4 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k11.jpg (20.3 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k12.jpg (22.2 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k13.jpg (24.1 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k14.jpg (26 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k15.jpg (27.8 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k16.jpg (29.7 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k17.jpg (31.6 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k18.jpg (33.5 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k19.jpg (35.4 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k20.jpg (37.2 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k21.jpg (39.1 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k22.jpg (41 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k23.jpg (43.1 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k24.jpg (45 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k25.jpg (47.1 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k26.jpg (49 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k27.jpg (50.9 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k28.jpg (52.8 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k29.jpg (54.6 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k30.jpg (56.5 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k31.jpg (58.4 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k32.jpg (60.5 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k33.jpg (62.4 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k34.jpg (64.3 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k35.jpg (66.2 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k36.jpg (68.1 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k37.jpg (71.9 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k38.jpg (74.7 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k39.jpg (79.1 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k40.jpg (80.1 sn): Parmağı kaldırdım (sabırsız, işaretli parça, aşağı).
+- k41.jpg (82.4 sn): Parmağı kaldırdım (sabırsız, yukarı).
+- k42.jpg (83.7 sn): Parmağı kaldırdım (sabırsız, yukarı).
+- k43.jpg (93.6 sn): Bölüm bitti; ekrana baktım.

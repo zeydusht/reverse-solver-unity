@@ -166,9 +166,12 @@ namespace ReverseSolver.Presentation
             if (_board == null || _session == null) return;
             _contactAt131 = Time.unscaledTime; _contactDue131 = -1;
             if (_session.NailAt(piece) > 0) return;   // a lock: its ring came with the press
+            if (GuideRepush133) return;                // PM_133 tur 2: level 1's push again before the stuck line
             var shapes = Contact131.Find(_board, piece, dir);
-            bool level1 = Guide82Level && !_guideFree82;
-            Contact131.Flash(_world, shapes, _board.Cell, level1 ? .8f : .5f, level1 ? 2 : 1);
+            // PM_133 §1: in a lesson's steps and level 1's guide the red blinks twice, 1.2 s, before any line
+            bool slow = LongRed133;
+            Contact131.Flash(_world, shapes, _board.Cell, slow ? RedSeconds133 : .5f, slow ? RedBlinks133 : 1);
+            if (shapes.Count > 0) Result133("red", slow ? RedSeconds133 : .5f);
             QaContact131 = shapes.Count;
         }
 
@@ -176,6 +179,7 @@ namespace ReverseSolver.Presentation
         void Jammed131(int piece)
         {
             if (_drag == null || !_drag.Direction.HasValue) return;
+            if (GuideRepush133) return;                // PM_133 tur 2: no red for a push again before the stuck line
             _contactPiece131 = piece; _contactDir131 = _drag.Direction.Value;
             _contactDue131 = Time.unscaledTime + .45f;
             _contactJam131 = Time.unscaledTime;

@@ -230,10 +230,12 @@ namespace ReverseSolver.Core.Tests
         [Test]
         public void TheClockAgainStepLetsThePlayerPlay()
         {
-            var again = System.Array.Find(TutorialScript.Load().steps, st => st.metinAnahtari == "lesson_clock_again");
-            Assert.IsNotNull(again);
-            Assert.IsTrue(again.acik, "no dark over the board");
-            Assert.That(again.sure, Is.GreaterThan(0), "it goes by itself");
+            // PM_133 §3: the "again" step is gone; the frozen time is the player's own play (no dark over the board)
+            var steps = TutorialScript.Load().steps;
+            Assert.IsNull(System.Array.Find(steps, st => st.metinAnahtari == "lesson_clock_again"));
+            var free = System.Array.Find(steps, st => st.metinAnahtari == "lesson_clock_free");
+            Assert.IsNotNull(free);
+            Assert.IsTrue(free.acik, "no dark over the board");
             string root = File.ReadAllText("Assets/_Game/Presentation/GameRoot.cs");
             StringAssert.Contains("if (FreeGrace131 || ClockAgainPiece131(pt)) { PressFree130(pt); return; }", root);
             StringAssert.Contains("(FreeGrace131 || ClockAgainPiece131(pt))) gated = false;", root);
@@ -273,7 +275,7 @@ namespace ReverseSolver.Core.Tests
             session.Rewind(mark, GameRoot.ExtraSeconds131);
             Assert.AreEqual(start + 10, session.TimeLeft);
             string g = File.ReadAllText("Assets/_Game/Presentation/GameRoot.Lesson130.cs");
-            StringAssert.Contains("_session.Rewinds >= 2 ? ExtraSeconds131 : 0", g);
+            StringAssert.Contains("_session.Rewinds >= 2 || ClockLesson133 ? ExtraSeconds131 : 0", g);   // PM_133 §3: the clock lesson's from the first
         }
 
         /* §5: the small question. */

@@ -300,6 +300,17 @@ namespace ReverseSolver.Presentation
         Rect _lineRect;
         Rect LineRect => _lineRect;
         public void ShowBox(bool on) { if (_box != null && _box.Root != null) _box.Root.gameObject.SetActive(on); }
+        /* PM_133 §1: a result plays: the box, its line and the hand go (Stuck brings the box back with the stuck line). */
+        public void HideBox133()
+        {
+            ShowBox(false);
+            if (_line != null) _line.gameObject.SetActive(false);
+            if (_hand != null) _hand.gameObject.SetActive(false);
+            if (_finger != null) _finger.gameObject.SetActive(false);
+            foreach (var c in GetComponentsInChildren<TapCue130>(true)) c.gameObject.SetActive(false);
+        }
+        /* A line (not "Great!") is on screen. */
+        public bool LineShown133 => !Praising131 && (_box != null && _box.Root != null && _box.Root.gameObject.activeInHierarchy || _line != null && _line.gameObject.activeInHierarchy);
         public void ShowHand(bool on) { if (_hand != null) _hand.gameObject.SetActive(on); if (_finger != null) _finger.gameObject.SetActive(on); }
         public void ShowArrow(bool on) { foreach (var a in GetComponentsInChildren<GuideArrow85>(true)) a.gameObject.SetActive(on); }
 
@@ -427,6 +438,14 @@ namespace ReverseSolver.Presentation
                 {
                     var center = side ? new Vector2(c.x - LessonBox127.SideCue / 2, c.y) : new Vector2(c.x, c.y - foot.y / 2 + size.y / 2);
                     v._box = LessonBox127.Make(v.transform, screen, plan.Text, center, plan.Button, plan.Jigo, plan.StuckText, side);
+                    // PM_133 §7 (390 x 664, level 1: the made box 4 px on the board's wall, 1 px on the scene): the box
+                    // as made, against what it keeps off; a touch of up to 10 px moves it clear (never into the HUD or the bar)
+                    float shift = Clear133(v._box.Footprint, keepOff, bands);
+                    if (shift != 0)
+                    {
+                        Destroy(v._box.Root.gameObject);
+                        v._box = LessonBox127.Make(v.transform, screen, plan.Text, center + new Vector2(0, shift), plan.Button, plan.Jigo, plan.StuckText, side);
+                    }
                     v._boxHome = v._box.Root.localPosition;
                     mine.Add(new Layout131.Item("box", v._box.Footprint));
                 }
@@ -498,6 +517,20 @@ namespace ReverseSolver.Presentation
            on its joint: the two cells lit, the glove on the joint. New only: the round light, the "Free" pill. */
         /* PM_131 tur 4 (390 x 664): the box's place with its tap cue under it; when that fits nowhere clean (or a
            scene wants the box under the board and only the cue keeps it out), with the cue beside it. */
+        /* PM_133 §7: the least move (up or down, at most 10 px) that clears `box` of every rect in `keep`, staying under
+           the HUD and over the bar; 0 if it is clear or no such move. */
+        public static float Clear133(Rect box, List<Rect> keep, Bands131 bands)
+        {
+            bool Ok(Rect r) => r.yMin >= bands.HudBottom + 1 && r.yMax <= bands.BarTop - 1 && !Layout131.Hits(r, keep);
+            if (!Layout131.Hits(box, keep)) return 0;
+            for (float d = 1; d <= 10; d += 1)
+            {
+                if (Ok(new Rect(box.x, box.y - d, box.width, box.height))) return -d;
+                if (Ok(new Rect(box.x, box.y + d, box.width, box.height))) return d;
+            }
+            return 0;
+        }
+
         public static Vector2 PlaceFoot131(Bands131 bands, Vector2 size, bool button, List<Rect> keep, Vector2 near, out int where, out bool side,
             out Vector2 foot, bool band1, bool band3First, bool onBoard = true)
         {
@@ -535,29 +568,33 @@ namespace ReverseSolver.Presentation
                 at = button.center - new Vector2(0, button.height * .17f);
             }
             else at = plan.HandCell;
-            // the old glove (1.85 cells, its tip on the spot), as small as the screen's bottom asks; on a slot it stays
-            // on the button, over the "Free" pill (PM_131 tur 1: the glove hid "Ücretsiz")
-            // PM_131 tur 4 (390 x 664): on a joint in the board's last row the glove stops over the bar's gap
-            float size = s * 1.85f, room = Mathf.Min(screen.y - bands.Safe.w - 4, bands.BarTop - Layout131.BarGap) - at.y;
-            size = Mathf.Max(40, Mathf.Min(size, room * 360f / 356f));
-            if (plan.Slot.HasValue) size = Mathf.Max(30, PillTop131(button) - 2 - at.y);
-            v._finger = new GameObject("FingerPivot").transform;
-            v._finger.SetParent(v.transform, false);
-            v._up = Resources.Load<Sprite>("Art/hand-glove-back");
-            v._down = Resources.Load<Sprite>("Art/hand-glove-back-press") ?? v._up;
-            if (v._up != null)
+            // PM_133 §3.1 (Zeyd: the finger hid the scissors): a slot's step shows the arrow only, no glove
+            if (!plan.Slot.HasValue || plan.HandOn)
             {
-                v._glove = Draw.Child<SpriteRenderer>(v._finger, "glove");
-                v._glove.sprite = v._up; v._glove.sortingOrder = Lesson127.HandOrder;
-                float k = size / v._up.bounds.size.y;
-                v._glove.transform.localScale = new Vector3(k, k, 1);
-                v._glove.transform.localPosition = Draw.W(0, size * 176 / 360) - Draw.W(0, 0);
+                // the old glove (1.85 cells, its tip on the spot), as small as the screen's bottom asks; on a slot it stays
+                // on the button, over the "Free" pill (PM_131 tur 1: the glove hid "Ücretsiz")
+                // PM_131 tur 4 (390 x 664): on a joint in the board's last row the glove stops over the bar's gap
+                float size = s * 1.85f, room = Mathf.Min(screen.y - bands.Safe.w - 4, bands.BarTop - Layout131.BarGap) - at.y;
+                size = Mathf.Max(40, Mathf.Min(size, room * 360f / 356f));
+                if (plan.Slot.HasValue) size = Mathf.Max(30, PillTop131(button) - 2 - at.y);
+                v._finger = new GameObject("FingerPivot").transform;
+                v._finger.SetParent(v.transform, false);
+                v._up = Resources.Load<Sprite>("Art/hand-glove-back");
+                v._down = Resources.Load<Sprite>("Art/hand-glove-back-press") ?? v._up;
+                if (v._up != null)
+                {
+                    v._glove = Draw.Child<SpriteRenderer>(v._finger, "glove");
+                    v._glove.sprite = v._up; v._glove.sortingOrder = Lesson127.HandOrder;
+                    float k = size / v._up.bounds.size.y;
+                    v._glove.transform.localScale = new Vector3(k, k, 1);
+                    v._glove.transform.localPosition = Draw.W(0, size * 176 / 360) - Draw.W(0, 0);
+                }
+                v._fingerAt = at;
+                var glove = new Rect(at.x - size * 128f / 360, at.y - 10, size * 256f / 360, size + 10);
+                mine.Add(new Layout131.Item("hand", glove));
+                keepOff.Add(glove);
+                v.Animate131(0);
             }
-            v._fingerAt = at;
-            var glove = new Rect(at.x - size * 128f / 360, at.y - 10, size * 256f / 360, size + 10);
-            mine.Add(new Layout131.Item("hand", glove));
-            keepOff.Add(glove);
-            v.Animate131(0);
             // the line: over the bar or under the board, cream (the step's words)
             string text = Lesson127.Plain(plan.Text);
             v._line = TextView.Create(v.transform, "Instruction", text, 24, Palette.Cream, order: Lesson127.BoxOrder).Instruction().FitWidth(screen.x - 32, 17);
@@ -719,6 +756,8 @@ namespace ReverseSolver.Presentation
         /* A jam the step asked for: the hand goes, the box says why (or stays). */
         public void Stuck()
         {
+            ShowBox(true);   // PM_133 §1: back after the red
+            if (_line != null) _line.gameObject.SetActive(true);
             if (_hand != null) _hand.gameObject.SetActive(false);
             if (_finger != null) _finger.gameObject.SetActive(false);
             if (!string.IsNullOrEmpty(_stuckText)) { _box?.SetText(_stuckText); if (_line != null) _line.Text = Lesson127.Plain(_stuckText); }

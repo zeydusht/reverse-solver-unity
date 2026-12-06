@@ -191,6 +191,20 @@ namespace ReverseSolver.Presentation
                     sb.Append('}');
                 }
             }
+            // PM_133: the booster stock, the wand's refusals, the soft cue, the blasts, the chain sounds
+            if (_session != null)
+            {
+                sb.Append(",\"stock\":{");
+                bool firstS = true;
+                foreach (var b in BoosterExt.All)
+                {
+                    if (!firstS) sb.Append(','); firstS = false;
+                    sb.Append('"').Append(b.Id()).Append("\":").Append(_session.Stock(b));
+                }
+                sb.Append('}');
+            }
+            sb.Append(",\"t133\":{\"wandNo\":").Append(WandRefusals133).Append(",\"soft\":").Append(SoftShown133)
+              .Append(",\"blast\":").Append(Blast133.Played).Append(",\"chain\":").Append(ChainSounds133).Append('}');
             if (_win21 != null)
             {
                 sb.Append(",\"win\":{\"say\":\"").Append(Esc130(QaSay130)).Append("\",\"rule\":").Append(QaRule130);
@@ -198,7 +212,11 @@ namespace ReverseSolver.Presentation
                 string R(Rect r) => "[" + F(r.x) + "," + F(r.y) + "," + F(r.width) + "," + F(r.height) + "]";
                 if (_win21.UnlockShown126) sb.Append(",\"u\":").Append(R(_win21.UnlockTextRect130));
                 sb.Append(",\"bar\":").Append(R(_win21.ChestBarRect130)).Append(",\"next\":").Append(R(_win21.NextRect130))
-                  .Append(",\"menu\":").Append(R(_win21.MenuRect130)).Append('}');
+                  .Append(",\"menu\":").Append(R(_win21.MenuRect130));
+                if (_win21.HasChest83)
+                    sb.Append(",\"chest\":{\"taps\":").Append(_win21.ChestTaps133).Append(",\"reward\":").Append(_win21.RewardMoment133 ? "true" : "false")
+                      .Append(",\"open\":").Append(_win21.ChestOpen83 ? "true" : "false").Append(",\"r\":").Append(R(_win21.ChestRect133)).Append('}');
+                sb.Append('}');
             }
             sb.Append('}');
             string json = sb.ToString();

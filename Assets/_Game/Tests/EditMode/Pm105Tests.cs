@@ -138,7 +138,9 @@ namespace ReverseSolver.Core.Tests
         {
             string root = File.ReadAllText("Assets/_Game/Presentation/GameRoot.cs");
             StringAssert.Contains("_board.Clang(piece); QaGrab131(piece); Contact131.LockRing(_world, _board, piece); PlaySfx105(Sfx105.Kind.KilitDokun", root);
-            StringAssert.Contains("e.Outcome == Outcome.Bomb && PlaySfx105(Sfx105.Kind.Patlama, 1f)) { PlaySoundLater(\"loss\", PatlamaLead105)", root);
+            // PM_133 §4: the blast's sound waits for its 3 red flashes (TickTempo133 plays it at _blastAt133)
+            StringAssert.Contains("_blastAt133 = Time.unscaledTime + Blast133.FlashFor", root);
+            StringAssert.Contains("if (PlaySfx105(Sfx105.Kind.Patlama, 1f)) { PlaySoundLater(\"loss\", PatlamaLead105); Mix107.Bang(); }", File.ReadAllText("Assets/_Game/Presentation/GameRoot.Tempo133.cs"));
             StringAssert.Contains("PlaySfx105(Sfx105.Kind.KilitAc, 1f) || PlaySfx(Sfx95.Kind.Unlock, 1f)", root);
             StringAssert.Contains("wall && Sfx105.On(Sfx105.Kind.Duvar)", root);
             StringAssert.Contains("if (chained && fresh) PlaySfx105(Sfx105.Kind.ZincirGer", root);

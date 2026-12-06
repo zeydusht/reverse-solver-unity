@@ -141,9 +141,11 @@ namespace ReverseSolver.Presentation
             "wall_go" => Lang.T("Take it out where\nthere's **no wall**.", "**Duvarsız** yönden çıkar."),
             "practice_wall" => Lang.T("Now take this one out **yourself**!", "Şimdi bunu **sen** çıkar!"),
             "lesson_scissors" => Lang.T("Tap the **SCISSORS**!", "**MAKASI** seç!"),
-            "lesson_scissors_target" => Lang.T("Cut this **JOINT**!", "Bu **EKLEMİ** kes!"),
+            "lesson_scissors_target" => Lang.T("Cut **this** link!", "**Bu** bağı kes!"),   // PM_133 §3.2
+            "lesson_freed" => Lang.T("Now slide **this** one!", "Şimdi **bunu** kaydır!"),   // PM_133 §3.4
+            "lesson_hammer_bomb_stuck" => Lang.T("The hammer can't break **bombs**.", "Çekiç **bombayı** kıramaz."),   // PM_133 §3
             "lesson_scissors_what" => Lang.T("The scissors **cut the link**\nbetween two pieces.", "Makas iki parçanın\n**bağlantısını keser**."),
-            "lesson_scissors_when" => Lang.T("If a piece is **caught on a tab**,\n**cut it loose**.", "Bir parça **çıkıntıya takılıp**\nçıkamıyorsa, **bağını kes**."),
+            "lesson_scissors_when" => Lang.T("Use the **scissors** to free\npieces that are caught.", "Takılan parçaları açmak\niçin **makası** kullan."),   // PM_133 §3.5
             "lesson_hammer" => Lang.T("Tap the **HAMMER**!", "**ÇEKİCİ** seç!"),
             "lesson_hammer_target" => Lang.T("Break the one **in its way**!", "**Yolunu kapatanı** kır!"),
             // PM_132 §3.1
@@ -157,17 +159,17 @@ namespace ReverseSolver.Presentation
             // PM_132 §3.2
             "lesson_clock_intro" => Lang.T("Time is **running out**!\nYou can't finish this board.", "Süre **azalıyor**! Bu\ntahtayı bitiremezsin."),
             "lesson_hammer_what" => Lang.T("The hammer breaks a piece\nin **one hit**.", "Çekiç bir parçayı\n**tek vuruşta kırar**."),
-            "lesson_hammer_when" => Lang.T("Use it when a piece in your\nway **won't come out**.", "Yolunu kapatan parça\n**çıkmıyorsa** kullan."),
+            "lesson_hammer_when" => Lang.T("Use the **hammer** to break\na piece in the way.", "Yolu kapatan parçayı\nkırmak için **çekici** kullan."),
             "lesson_clock" => P21BoosterArt ? Lang.T("Tap the **CLOCK**!", "**SAATİ** seç!") : Lang.T("The **CLOCK** adds 20 seconds!", "**SAAT** 20 saniye ekler!"),
             "lesson_clock_free" => Lang.T("Be quick, time has **stopped**!", "Hızlı ol, süre **durdu**!"),
             "lesson_clock_again" => Lang.T("Time is **running** again.", "Süre yeniden **akıyor**."),
-            "lesson_clock_when" => Lang.T("Use it when your\n**time runs low**.", "Süren **azalınca** kullan."),
+            "lesson_clock_when" => Lang.T("Use the **clock** when\ntime runs low.", "Süre azalınca **saati** kullan."),
             "lesson_wand" => P21BoosterArt ? Lang.T("Tap the **WAND**!", "**DEĞNEĞİ** seç!") : Lang.T("The **WAND** reshuffles the tabs!", "**DEĞNEK** çıkıntıları yeniden dizer!"),
             "lesson_wand_target" => Lang.T("Pick **this** area.", "**Bu** bölgeyi seç."),
             "lesson_wand_confirm" => Lang.T("Now **confirm**.", "Şimdi **onayla**."),
             "lesson_wand_what" => Lang.T("The wand **flips the tabs** in that\narea: stuck pieces slip free.", "Değnek bölgedeki çıkıntıların\n**yönünü çevirir**: sıkışan kurtulur."),
             "lesson_wand_what_flat" => Lang.T("The wand **flattens the tabs** in that\narea: stuck pieces slip free.", "Değnek bölgedeki çıkıntıları\n**düzleştirir**: sıkışan kurtulur."),
-            "lesson_wand_when" => Lang.T("Use it when an area\nis **jammed**.", "Bir bölge **sıkışınca** kullan."),
+            "lesson_wand_when" => Lang.T("Use the **wand** when\nan area is jammed.", "Bir bölge sıkışınca\n**değneği** kullan."),
             "retry" => Lang.T("Try again!", "Tekrar dene!"),
             "lock_open" => Lang.T("Unlocked!", "Kilit açıldı!"),
             "bomb_clear" => Lang.T("Bomb cleared!", "Bomba söndü!"),

@@ -249,3 +249,107 @@ Kısa sürüm: araştırma → tasarım kitabı → üretici v4 → 60 bölüm �
 - Kitabın kuralları artık ödülde; bağımsız sınavlar Unity'nin resmi ölçeri (PM_120), Zeyd ve soft launch (Ders 35).
 - Rastgele oynayan bot eski 41–100'de ortalama %45 kazanıyordu, gen2'de %27. Kazanmak artık düşünmeye daha çok bağlı (yetkinlik hissi); aşırısı sinir bozabilir, Zeyd'in denemesi söyleyecek.
 - **Sıradaki:** PM_120 → Zeyd'in notları → beğenilen bölümler sl100'e (yeni sürüm) → 021 yeni bölümlerle yeniden üretilir → Zeyd'in onayıyla kilitlenir.
+
+## 11. gen3: Zeyd'in geri bildirimi ödül-cezaya (30 Kasım 2026)
+
+**Zeyd (gen2 41 ve 49):** "Çok basit; eski 35 civarı daha zor ve mantıklıydı. En doğru oyunda bombada 1–2 hamle pay, iki hatada kayıp." Ayrıca: süs bomba, kendiliğinden açılan kilit, zorlamayan duvar.
+
+### 11.1 Usta oyuncu (`rsmodel/usta.py`)
+- **En kısa kazı:** bir parçayı çıkarmak için gereken en az çıkış. Dal-sınır araması kullanılıyor, ışın aramasının planı başlangıç sınırı; kilitler bekletiyor. PM_69'un `slack_true` değerleriyle 117 bombanın 117'si birebir aynı.
+- **Usta payı (G):** bombaların her sırası deneniyor. G = en iyi sırada min(fitil − çıkış hamlesi). Anlamı: en doğru oyunda bomba patlamadan önce kaç hamle boşa yapılabilir.
+- **Zeyd'in şikâyetleri sayıyla:**
+  - gen2 41: G = 20; bombalar 2. ve 3. hamlede çıkıyor; kilitli parça 25. adımda serbest kalıyor, sayaç 5.
+  - gen2 49: G = 10 ("çok zor"), parça başına 1,19 sn.
+  - Eski 24 ve 34: G = 1; 39: G = 2.
+
+### 11.2 Gerçek oyuncu verisiyle (pt1, 30 bombalı bölüm; `out/gen2/pt1_usta.csv`)
+- Gerçek ilk deneme oranı ile G sıra korelasyonu 0,61 (p < 0,001).
+- Parça başına 2 sn'de beklenen ilk deneme: G 1 → %32, G 2 → %42, G 3 → %49, G 5 → %59, G 8 → %69.
+- Zeyd'in "zor 1–2, çok zor 0–1" isteği PM_82 bantlarıyla (zor %35–50, çok zor %20–30) aynı yere düşüyor.
+- **Çapraz doğrulama** (birini dışarıda bırakarak): v3 botları 16,4 puan, yalnız G + süre 21,5, v3 + G 15,8 (anlamlı değil). G tahmin modeline konmadı, tasarım kapısı oldu (Ders 45).
+
+### 11.3 Kapılar (`rsmodel/gen3.py`)
+| Kapı | Kural | Neden |
+|---|---|---|
+| K1 | G: normal / kombo 3–6, zor 1–2, çok zor 0–1 (en az bir bomba), nefes ≥ 6 | Zeyd; pt1 verisi |
+| K2 | Bombanın kendi payı ≤ G + 3 (zorda + 2); hiçbir bomba 4 çıkıştan az kazıyla alınamaz | süs bomba yok (Ders 48) |
+| K3 | Her kilit ablasyon testinden geçer: kaldırılınca G artar ya da dar an azalır; en çok 3 kilit | kendiliğinden açılan kilit yok |
+| K4 | Her duvar aynı testten geçer; en çok 4 duvar | zorlamayan duvar yok |
+| K5 | Parça başına 1,6–2,3 sn | zorluk süreden değil; sevilen 24 ve 34 1,61–1,66 (Ders 44) |
+| K6 | Usta ve akıllı oyuncu kazanır | adillik |
+| K7 | Eleştirmen: R03, R06, R07, R09; zorda R04, R05, R17 | kitap; normalde ortada boğaz (R04/R05) danışma, çünkü eski bölümlerde de yok (1–40: 1/17) |
+
+**Doğrulama** (Ders 44):
+- Sevilmeyen gen2 41 ve 49 K1'den (fazla pay) reddediliyor.
+- Sevilen 24 ve 34 K1'i geçiyor. Yalnız süs kilit ve duvarları yüzünden kalıyorlar; bu Zeyd'in yeni kuralı.
+
+### 11.4 Ödül-ceza (ödül v5)
+- **Ceza:** her ihlal 6 + 4 × derece; ana kapılar (K1, K6) 12 + 6 (Ders 47). İhlalsiz aday her zaman önde.
+- **Ödül:**
+  - ortalama oyuncunun (v3) ilk deneme tahmini PM_82 bandına yakın (normalde ağırlık 6, zorda 3);
+  - zor bölümde usta da zorlanır (10 hamlede 1 hata yapan usta);
+  - normalde ortada düğüm ve bomba anı bölümün ortasında (%30–75);
+  - son saniye, az kalmıştı.
+- **Ceza ödülleri:** erken ölüm, bombaların ortada toplanması.
+- **Arama:**
+  - tasarımcı operatörleri (Ders 46);
+  - onarım: işe yaramayan engel sökülür;
+  - tohumlar: eski bölüm, gen2 adayı, kurucu tasarımlar.
+- **Kazananın laneti:** kapılar kesin hesap (gürültüsüz). v3 kısmı için seçim ve rapor ayrı tohumlu 400'er oyun.
+
+### 11.5 Koşular ve düzeltmeler
+1. **İlk koşu:** 44 geçti (G 2, usta %20, ortalama %38). 41 ve 48 eşit ceza yüzünden pay 0'a kaydı (Ders 47).
+2. **Ceza sırası düzeltildi:** 9/10 geçti; normaller G 4–6, tahmin %75–79 (bantta).
+3. **Teslim öncesi kontrol (Ders 48):**
+   - 45 ve 48'de bomba 2.–3. hamlede çıkıyordu.
+   - Normallerin hepsinde bomba anı bölümün ilk %6–29'undaydı.
+   - Kapı ve ödül eklendi, 10 slot yeniden üretildi.
+   - Sonuç: 9/10 bölüm bütün kapılardan geçti; 49 (çok zor, 62 parça) çıkmadı. 49'un en yakın adayında bomba duvarla derinleştirildi (kazı 40 → 50) ve az kala kayıp tuttu, ama en uzun karar boğazı 3 (çok zorda en az 5). Normaller: G 4–6, ortalama oyuncu tahmini %73–79 (bantta), süreden kayıp %0–4; zorluk bombadan. Zor 44: G 2, usta %17 kazanıyor, ortalama oyuncu %42, bomba anı bölümün %81'inde. Her bölümde 1 kilit var, hepsi ablasyondan geçti. İşe yarar duvar bulunamadığı için duvar yok. İzlenecek: 41, 43, 46 ve 48'de bomba anı bölümün ilk beşte birinde (ödül var, kapı değil). Bombalar çoğunlukla alt sırada (çeşitlilik).
+
+### 11.6 Etiket defteri (`docs/model/ZEYD_ETIKETLERI.csv`)
+Zeyd'in her yorumu (bölüm, etiket, sözü, PM ölçümü) buraya yazılıyor. Kapılar her yeni etiketle yeniden sınanır. 20–30 etiket olunca bir tercih modeli (Zeyd hangisini daha çok sever) eğitilip ödüle eklenebilir. O zamana kadar etiketler sınav verisi.
+
+## 12. Ortak çalışma: Claude + ChatGPT kör test (2 Aralık 2026)
+
+- **Zeyd'in isteği:** ChatGPT ile ortak çalışılsın. İkisi de 5'er bölüm yapsın; Zeyd kimin yaptığını bilmeden oynayıp geri bildirim versin.
+- **Kurulum:**
+  - Aynı 5 slot (49 ve 59 çok zor, 51 kombo, 52 normal, 54 zor), aynı boş tahtalar, aynı kapılar.
+  - Aynı hakem: `docs/model/ortak/RS_ortak_calisma.zip` içinde `model/hakem.py`.
+  - ChatGPT'ye kılavuz (`CHATGPT_KILAVUZ.md`): oyunun kuralları birebir, Zeyd'in zevki, kapılar, derslerim.
+  - Üretici kodum paylaşılmadı: yaklaşımlar ayrı kalsın.
+- **Claude'un 5 bölümü** (`docs/model/ortak/claude_5.json`, SHA-256 `bbd5bec8c81ebff5…`, ChatGPT'ninkiler görülmeden): hakemden 5/5 geçti.
+
+  | Slot | Rol | Usta payı | Ortalama oyuncu | Hedef |
+  |---|---|---|---|---|
+  | 49 | çok zor | 0 | %49 | %20–30 |
+  | 51 | kombo | 6 | %75 | normal bandı |
+  | 52 | normal | 5 | %78 | normal bandı |
+  | 54 | zor | 1 | %65 | %35–50 |
+  | 59 | çok zor | 0 | %58 | %20–30 |
+
+- **49 nasıl geçti (Ders 49):**
+  - Evrim iki kez "ortada en az 5 adım tek seçenek" kuralında takıldı (en uzun 3).
+  - Hedefli tırmanma ucuz ölçüyle tek değişiklikleri denedi. Bombanın kazı yoluna konan bir kilit 8 adımlık bir boğaz kurdu ve 17 saniyede bütün kapılar geçti.
+- **Gerilim (açık):** zor ve çok zor bölümlerde usta payı 0–1 iken pt1 botları %49–65 kazanıyor. Zeyd için zor, ortalama oyuncu için zor bölüm bandından kolay.
+  - Usta için 0–1 pay, bombanın kazısını "doğal" sırayla yapan acemi için de çoğu zaman yetiyor.
+  - Zorda ortalama oyuncu bandına ağırlık veren ikinci tur 59'u %76'dan %58'e indirdi, 54'ü değiştiremedi.
+  - Kör testte Zeyd'in hissi ve soft launch karar verecek.
+- **Sıradaki:** ChatGPT'nin dosyası gelince `kor_test.py`: aynı hakemle ölçüm, karıştırma, yazar gizleme (`ANAHTAR.json`), önizleme görevi. Zeyd'in notları `ZEYD_ETIKETLERI.csv`'ye.
+
+## 13. Kör test 1 sonucu (2 Aralık 2026 akşamı)
+- **Kurulum:** Codex de katıldı (Zeyd işi ChatGPT web'e ve Codex'e verdi). 15 bölüm, hakemden 15/15 geçti. Zeyd güçlendiricisiz, tur tur (A'lar, B'ler, C'ler) oynadı, sesli yorum yaptı. Sonuç ve geri bildirim: `docs/model/ortak/SONUC_1.md`. Etiketler: `ZEYD_ETIKETLERI.csv` (15 satır, set `kor`).
+- **Puan** (Zeyd'in sözlerinden; +2 keyifli … −2 çok basit): Claude −3, ChatGPT −2, Codex −5. Zayıf sinyal. Asıl fark slotlar arasında: 49'da üç sürüm de beğenildi (+1,7), 51, 52 ve 54'te üçü de beğenilmedi (−1,3 ile −1,7 arası).
+- **Zeyd 15'in 14'ünü ilk denemede kazandı.** Tek kayıp K059C (Codex): bombaya yakın 3 parçayı yanlış sırayla oynadı. Zeyd bunu övdü ("sondaki nüansa aferin").
+- **Usta payı tuttu:** gerçek oyunda en sıkı bomba zor ve çok zorlarda 1–3, kombo ve normallerde 6–7 hamle kala çıktı (G 0–2 ve 5–6). Ama yol baştan belli olunca sıkı fitil zor hissettirmedi.
+- **Hakemin ortalama oyuncu tahmini Zeyd'in hissini ayırmadı.** Çok zorlarda %22–27 tahmin edilen bölümler rahat geçildi. En beğenilen iki bölümün tahmini %49 ve %25'ti.
+- **Zeyd'in yeni kuralları:**
+  - Zincirli parçalar yan yana ya da aynı hizada olmasın: uzak, çapraz olsun, tek itişte çıkmasın. Bu tahta özelliği, turda sabitti.
+  - Bomba kenarda olmasın. Kenarda olan 5 bölümün ortalaması −1,2, içeride olan 10'unun −0,4.
+  - Kilit bir şeyi tutmalı, erken düşmemeli.
+  - Tuzak (doğal görünen yanlış sıra kaybettirsin) ve tıkanma ("hangi parçayı çıkaracağımı bulamadım") istiyor.
+  - Bölümler birbirine benzemesin.
+- **Sıradaki (öneri, Zeyd onayı bekliyor):** 2. tur.
+  - Tahta da tasarlansın: kesim ve zincir yeri değişebilsin.
+  - Yeni kapılar: zincir yerleşimi, bomba kenar halkasında değil, kilit bombanın kazısını tutuyor, en az bir tuzak (usta çözücüyle sayılır).
+  - Ortada boğaz kombo ve normalde de kapı olsun.
+  - Ortalama oyuncu bandı yalnız sınır olsun.

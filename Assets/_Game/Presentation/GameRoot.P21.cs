@@ -112,6 +112,7 @@ namespace ReverseSolver.Presentation
         {
             TickGuide82(); TickHint84();   // PM_82, PM_84
             if (!P21Guided || _session.IsOver || _p21AdvanceAt < 0 || Time.unscaledTime < _p21AdvanceAt) return;
+            if (Guide82Level && !Tempo133Ready) return;   // PM_133 §1: the exit plays, then 1.0 s
             _p21AdvanceAt = -1;
             _p21Action++;
             if (_p21Step != P21Slide.Step)
@@ -199,8 +200,8 @@ namespace ReverseSolver.Presentation
                 {
                     // PM_131 §4.1: the stuck step: the red contact (Contact131, at the touch), the little scene in band 1,
                     // "Stuck! The TAB hits its neighbour."; a tap goes on once the scene has played
-                    _guideStuck131 = true; _guideStuckAt131 = Time.unscaledTime;
-                    BuildGuide82();
+                    // PM_133 §1: the box goes, the red plays (2 blinks, 1.2 s), then 1.0 s, then the line (TickTempo133)
+                    GuideJam133();
                     return;
                 }
                 _p21View?.Feedback(false, Lang.T("Blocked! Pieces can't pass through each other.", "Takıldı! Parçalar birbirinin içinden geçemez."));

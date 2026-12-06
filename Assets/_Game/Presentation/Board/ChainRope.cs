@@ -41,8 +41,19 @@ namespace ReverseSolver.Presentation
             _rims.Add(r);
         }
 
+        /* PM_133 §5.1 (Zeyd: the disk covered the socket above it): the anchor's art (224 px: the shackle on top, the
+           disk under it, the drawn part's middle 30.5 px over the canvas's) sits with its drawn part on the cell's
+           centre, 15 % smaller (ChainTuning.AnchorScale 1.6 -> 1.36); the rope's ends move with it. Drawn part:
+           0.60 x 0.44 of a cell, inside the cell's safe area (+-0.37: a socket reaches 0.10 in from each edge); the
+           disk 0.43 of a cell (>= 0.36). */
+        public const float AnchorArt133 = 224, AnchorDrawnMid133 = 30.5f, AnchorDrawnH133 = 158, AnchorDrawnW133 = 114;
+        public static float AnchorSize133 => .63f * ChainTuning.AnchorScale;   // of a cell, the canvas
+        public static float AnchorDrop133 => AnchorDrawnMid133 / AnchorArt133 * AnchorSize133;   // of a cell, down
+
         public void Init(Vector2 a, Vector2 b, float cell, int colour, int order, Vector2 min, Vector2 max)
         {
+            var drop = new Vector2(0, AnchorDrop133 * cell);   // layout is y-down
+            a += drop; b += drop;
             _piece = transform.parent; _a = Draw.W(a); _b = Draw.W(b);
             _cell = cell; _order = order;
             Vector2 start = _piece.TransformPoint(_a), end = _piece.TransformPoint(_b);

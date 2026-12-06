@@ -375,6 +375,11 @@ namespace ReverseSolver.Core
            (2.4 s, running). At the practice the bot cannot finish on what is left, it can with the second clock and
            3 s to spare. Lose and the practice rewinds (from the third try 10 s more). ---- */
         public const double ClockPace = 1.6, ClockSqueeze = .8, ClockReadRun = 2.5, ClockAgainRun = 2.4;
+        /* PM_133 §3: the clock lesson's practice time from a slow player (2.6 s a move): 4 s short of what the slow
+           player needs without the clock (the clock's 10 s make it; the retry after the first "Try again" gets 10 s). */
+        public const double SlowPace133 = 2.6, SlowShort133 = 4;
+        public const int RetryExtra133 = 10;
+        public static int ClockPractice133(int restMoves) => Math.Max(8, (int)Math.Round(restMoves * SlowPace133 - SlowShort133));
         public static int TightTimer(int botMoves) => (int)Math.Round(ClockSqueeze * botMoves * ClockPace);
         public double ClockLeft, ClockNeed;
         LessonCheck130 Clock132(GameSession s)

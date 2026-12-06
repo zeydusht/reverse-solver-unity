@@ -7,7 +7,7 @@ namespace ReverseSolver.Core
        the game's lessons (Presentation's TutorialScript), the lesson boards' generator (Editor LessonSlots130) and the
        lesson checks (LessonCheck130, EditMode tests), so the three never disagree about which piece a step means.
        Everything here only reads the session. */
-    public static class LessonPick
+    public static partial class LessonPick
     {
         /* A plain piece: present, one cell, no lock, no bomb. */
         public static bool Plain(GameSession s, int p) =>

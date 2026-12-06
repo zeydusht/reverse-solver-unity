@@ -822,14 +822,20 @@ namespace ReverseSolver.Presentation
                     var keep = _keepMini127; _keepMini127 = null;
                     SceneBefore130(step);   // PM_130 §2.4: the bomb's little scene
                     WandScene131(step);     // PM_131 §4.8: the wand's before/after
+                    if ((step.tur == "booster" || step.tur == "booster_hedef") && _tutorialUntil < 0 && _trainingUse.HasValue) SnapExits133();   // PM_133 §3.4
                     _plan127 = Plan127(step, booster);
                     _spotlight = TutorialSpotlight.Lesson(_world, _screen, _board, _plan127, keep);
                     SceneAfter130(step, keep == null);   // PM_130 §2.1: the tap's wait, the scene's start
                     if (_tutorialUntil >= 0)
                     {
-                        if (step.tur == "hata") _spotlight.Stuck(); else _spotlight.Success(LastLessonStep127);
+                        if (step.tur == "hata") { if (_stuckDue133) _spotlight.HideBox133(); else _spotlight.Stuck(); }
+                        else _spotlight.Success(LastLessonStep127);
                     }
-                    else if (step.sure > 0) _lessonAutoAt127 = Time.unscaledTime + step.sure;
+                    else
+                    {
+                        Text133(step.metinAnahtari);   // PM_133 §1: the tester's timeline
+                        if (step.sure > 0) _lessonAutoAt127 = Time.unscaledTime + step.sure;
+                    }
                     return;
                 }
                 Debug.LogWarning($"Tutorial: skipped slot {_index + 1}, step {step.adim} (missing target or invalid move).");
@@ -851,6 +857,7 @@ namespace ReverseSolver.Presentation
             switch (secim)
             {
                 case "serbest": return TutorialScript.LessonFree(_session, out move);
+                case "acilan": return FreedMove133(out move);   // PM_133 §3.4: a piece the booster freed
                 case "zincir":
                     if (jam)
                     {
@@ -1392,6 +1399,7 @@ namespace ReverseSolver.Presentation
         {
             if (!_pendingExits.TryGetValue(piece, out var pending)) return;
             _pendingExits.Remove(piece);
+            Result133("exit", .35f);   // PM_133 §1: its burst at the edge
             bool freed = _unlockPending; _unlockPending = false;
             if (pending.unused) { if (freed && !PlayUnlock105()) PlaySound("pm72-unlock"); return; }   // PM_126 §15: the slide already played
             ExitSound(bomb, last && _session.Outcome == Outcome.Win, freed, speedCells: _board != null ? _board.ExitSpeedCells : -1);
@@ -1429,7 +1437,7 @@ namespace ReverseSolver.Presentation
                 _tutorialUntil < 0 && e.Piece == _tutorialMove.Piece)
             {
                 JammedStep130(_tutorialSteps[_tutorialAt]);   // PM_127: the next step comes by itself; PM_130: after `bekle`
-                _spotlight?.Stuck();
+                JamStep133();   // PM_133 §1: the box goes; the stuck line 1.0 s after the red (TickTempo133)
             }
             if (e.Kind == EventKind.TimeAdded) _hud?.ShowTimeBonus(e.Value);
             // PM_74: the test link keeps its 999 (no inventory write) but a booster lesson still ends on the use; it used to
@@ -1441,7 +1449,7 @@ namespace ReverseSolver.Presentation
                     if (!_testMode)
                     {
                         _inventory.Complete(e.Booster);
-                        if (_slSet) _inventory.Grant(e.Booster, 1);   // PM_130 §2.6: one more, to try it again
+                        // PM_133 §3: the lesson's use is free and the opening count stays (3); PM_130's +1 is gone
                         _session.SetStock(e.Booster, _inventory.Stock(e.Booster));
                     }
                     _trainingUse = null;
@@ -1450,6 +1458,16 @@ namespace ReverseSolver.Presentation
                     if (TutorialActive) LessonDone127(_tutorialSteps[_tutorialAt]); else _spotlight?.Success();
                 }
                 else { if (!_testMode) _inventory.Spend(e.Booster); _tutorialClockHold = false; }
+            }
+            if (e.Kind == EventKind.PieceRemoved && _board != null && _board.IsChained(e.Piece)) ChainSound133("exit");   // PM_133 §5.2: the pair leaves with its chain
+            // PM_133 §1: the results that play before any new line
+            switch (e.Kind)
+            {
+                case EventKind.PieceRemoved: Result133(e.ByHammer ? "break" : "exit", e.ByHammer ? .9f : .5f); break;
+                case EventKind.NailFreed: case EventKind.ValveReleased: Result133("lock", 1.0f); break;
+                case EventKind.JointCut: Result133("cut", BoardView.MeltSeconds + BoardView.MeltLinger130); break;
+                case EventKind.JointsReshuffled: Result133("wand", BoardView.MeltSeconds + BoardView.MeltLinger130); break;
+                case EventKind.Finished when e.Outcome == Outcome.Bomb: Result133("blast", BombMotion.BlastSeconds133); break;
             }
             if (e.Kind == EventKind.ValveReleased) _bar?.Notice(Texts.NailReleased, 1.6f);   // web says "söktü"; PM: grammar fix
             if (e.Kind == EventKind.PieceRemoved)
@@ -1506,7 +1524,7 @@ namespace ReverseSolver.Presentation
             else if (e.Kind == EventKind.Jammed && !(_board != null && _drag != null && _drag.Piece == e.Piece && _board.WillSlide(e.Piece, _drag.Direction)))
             { if (!Knock105(JamAtWall105(e.Piece), _board != null && _board.IsChained(e.Piece))) PlaySound("piece"); Haptics.Play(Haptics.Kind.Jam); }   // PM_102 §2: no room to slide: the same knock (it was -3 dB)
             else if (e.Kind == EventKind.Finished && e.Outcome == Outcome.Win) { if (!P21WinArt) PlaySoundLater("win", .7f); }   // PM_96: the fanfare starts with the win screen
-            else if (e.Kind == EventKind.Finished && e.Outcome == Outcome.Bomb && PlaySfx105(Sfx105.Kind.Patlama, 1f)) { PlaySoundLater("loss", PatlamaLead105); Music.Duck(true); Mix107.Bang(); }   // PM_105: the bang, then the loss
+            else if (e.Kind == EventKind.Finished && e.Outcome == Outcome.Bomb) { _blastAt133 = Time.unscaledTime + Blast133.FlashFor; Music.Duck(true); }   // PM_133 §4: the bang with the shards (TickTempo133), then the loss
             else if (e.Kind == EventKind.Finished && e.Outcome != Outcome.Quit) { PlaySound("loss"); Music.Duck(true); }   // PM_96: the level's music at 40 % under the loss
             if (e.Kind != EventKind.Finished) return;
             if (LossRewinds130(e)) return;   // PM_130 §2.1: a lesson's practice is never lost
@@ -1530,10 +1548,10 @@ namespace ReverseSolver.Presentation
                 }
             }
             if (e.Outcome == Outcome.Quit) return;
-            if (e.Outcome == Outcome.Bomb) { Flash(Draw.Hex("#e8674c"), .45f); Haptics.Play(Haptics.Kind.Heavy); }   // bomb: red flash + swell
-            else if (e.Outcome != Outcome.Win) Haptics.Play(Haptics.Kind.Error);   // PM_86 §4: time up, a loss
+            if (e.Outcome != Outcome.Win && e.Outcome != Outcome.Bomb) Haptics.Play(Haptics.Kind.Error);   // PM_86 §4: time up, a loss (the bomb's at its blast, PM_133 §4)
             if (e.Outcome == Outcome.Win && _pendingExits.Count == 0) Haptics.Play(Haptics.Kind.Success);   // a dragged last piece taps at the edge
-            _endAt = Time.unscaledTime + (e.Outcome == Outcome.Win ? .35f : .5f);
+            // PM_133 §4: a bomb's card after its blast (flashes .45 s, shards .5 s) and a breath
+            _endAt = Time.unscaledTime + (e.Outcome == Outcome.Win ? .35f : e.Outcome == Outcome.Bomb ? BombMotion.BlastSeconds133 + .4f : .5f);
             // PM_MESAJ_18: the pieces are out, the painting is free; it stays whole for a second before the card
             if (!P21WinArt && e.Outcome == Outcome.Win && _paintSet && _board != null && _board.Image != null) { ShowFinishedPicture(true); _endAt += 1f; }
         }
@@ -2290,6 +2308,7 @@ namespace ReverseSolver.Presentation
             {
                 using (MClock126.Auto()) TickPlayingClock();
                 using (MBoosters126.Auto()) TickBoosters21();
+                TickTempo133();   // PM_133 §1
                 using (MTutorial126.Auto()) TickP21Tutorial();
                 if (TutorialActive && _tutorialUntil >= 0 && Time.unscaledTime >= _tutorialUntil && !BoosterBusy21) NextScriptedTutorial();
                 TickLesson127();
@@ -2526,6 +2545,7 @@ namespace ReverseSolver.Presentation
             _gestureTime = Time.unscaledTimeAsDouble;
             _board.ShowDrag(_drag); _pressAt = Time.unscaledTime;
             Haptics.Play(Haptics.Kind.Select);
+            if (_drag != null && _board.IsChained(_drag.Piece)) ChainSound133("touch");   // PM_133 §5.2: a chained piece touched
         }
 
         void FinishPointerDrag(bool cancelled, bool autoSlide = false)

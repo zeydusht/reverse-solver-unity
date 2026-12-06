@@ -565,3 +565,130 @@ Düzeltme: zorluk gerçek bir kapı oldu. Bandın dışındaki aday (bant yarım
 **Ders:** Ağırlıklı toplamda "en önemli" terim, diğerlerinin toplamından büyük değilse en önemli değildir. Vazgeçilmez bir şart varsa onu ağırlıkla değil sırayla (önce şart, sonra puan) koru.
 
 **Mülakatta (31–40).** "Bir bölüm üreticisi kurdum: zorluk hedefi kapı, ekibin tasarım kuralları ve keyif ödülün içinde, kazananın lanetine karşı üç ayrı ölçüm. Ekibin eleştirmen ajanı ilk sürümün 60 bölümünden 39'unu reddetti. Gece üreticiyi üç kez kendi ölçüsünü kandırırken yakaladım: vekil kuralla çelişiyordu; boğazı bölümün sonuna saklıyordu; ceza toplamı büyüyünce zorluğu feda ediyordu. Her birini ölçüyü değil kuralı düzelterek kapattım. Son karar insan denemesinde ve soft launch'ta."
+
+## Ders 41. Kime göre zor? (usta ve acemi)
+
+gen2'nin zorluğu pt1 oyuncularına (çoğu acemi arkadaş) kalibre botlarla ölçüldü. Botların takıldığı yerler (süre, bombayı unutmak) usta bir oyuncuya engel değil. Zeyd ustaca oynadı: 41'de en doğru oyunda 20 hamle, "çok zor" 49'da 10 hamle boş pay vardı. Zorluk, parça başına 1,19 saniyelik süreden geliyordu.
+
+gen3'te iki ölçü var:
+- **Usta payı:** tasarım kapısı.
+- **Ortalama oyuncu tahmini:** ikinci ölçü.
+
+**Ders:** Zorluk bir sayı değil, bir oyuncu tipine göre bir sayı. Tasarımcı (Zeyd) usta; mağaza oyuncusu çoğunlukla değil. İkisini ayrı ölç.
+
+## Ders 42. Kesin hesap ile benzetim
+
+Usta payı bir benzetim değil, hesap: her bombanın en kısa kazısı dal-sınır aramasıyla bulunuyor, kilitler bekletiyor, bombaların her sırası deneniyor. Eski analizin (PM_69) 117 bombasıyla 117'si birebir aynı çıktı.
+
+**Ders:** Gürültüsüz bir ölçü kapı olmaya uygundur. Gürültülü ölçü (bot oyunları) ödüle konur ve çok oyunla ortalanır.
+
+## Ders 43. Ablasyon: bir engel işe yarıyor mu?
+
+Bir engelin işe yarayıp yaramadığını anlamanın en dürüst yolu onu kaldırıp bakmak. Makine öğrenmesinde buna özellik önemi denir.
+- gen2 41'in kilidi bu testte işe yaramıyor çıktı: kilitli parça ancak 25. adımda serbest kalıyor, sayaç 5 çoktan bitmiş.
+- gen2 49'da da tablo aynıydı: kilitler ve duvarlar kalksa usta için hiçbir şey değişmiyor.
+
+gen3'te her kilit ve duvar için soru şu: "Bunu kaldırsam usta payı artar ya da dar anlar azalır mı?" Artmıyorsa engel söküldü.
+
+**Ders:** Kural "her engelin amacı olsun" ise ölçüsü "engel olmasa ne değişirdi" olmalı.
+
+## Ders 44. Kuralları etiketli örneklerle sına
+
+Kurallar (kapılar) Zeyd'in sözünden yazıldı, sonra Zeyd'in bölümleriyle sınandı:
+- **Sevmediği:** gen2'nin 41 ve 49'u. Doğru sebeple (fazla pay) reddediliyor.
+- **Sevdiği:** eski 24 ve 34. Pay kuralı onları reddetmiyor (ikisinde de pay 1). Ama süre kuralı (en az 1,7 sn / parça) 1,61–1,66 ile reddediyordu.
+
+Sevilen bir bölümü reddeden kural yanlış yazılmıştır. Süre sınırı 1,6'ya indi.
+
+Aşırı uyuma karşı:
+- Kuralların sayıları tek bir bölümden değil, Zeyd'in sözünden ve pt1 verisinden alındı.
+- Tahtalar kopyalanmadı.
+- Eski bölümlerin süs duvarları (24 ve 34'te 13'er duvar, usta için hiçbiri bir şey değiştirmiyor) örnek alınmadı; Zeyd'in yeni kuralı (her duvar işe yarasın) korundu.
+
+**Ders:** Bir kuralı yazınca hem "iyi" hem "kötü" bilinen örneklerle dene. Etiketli birkaç örnek, kuralın nerede yanlış olduğunu hemen gösterir.
+
+## Ders 45. Yeni ölçü bilgi katıyor mu? (çapraz doğrulama)
+
+pt1'in 30 bombalı bölümünde usta payı gerçek ilk deneme oranıyla güçlü ilişkili (sıra korelasyonu 0,61). Pay 1 → %32, pay 2 → %42, pay 5 → %59 (parça başına 2 sn).
+
+Ama birini dışarıda bırakan sınavda:
+
+| Model | Hata |
+|---|---|
+| Yalnız pay + süre | 21,5 puan |
+| Botlar (v3) | 16,4 puan |
+| Botlar + pay | 15,8 puan (fark anlamlı değil) |
+
+Karar: pay tasarım kapısı olarak kullanıldı, tahmin modeline konmadı. 30 bölümle küçük bir fark ezber olabilir.
+
+**Ders:** "İlişkili" ile "tahmini iyileştiriyor" ayrı şeyler. Yeni bir özelliği modele, görmediği verideki iyileşme kanıtlanınca koy.
+
+## Ders 46. Tasarımcı operatörleri ve onarım
+
+gen2 rastgele değişikliklerle arıyordu: bombayı rastgele bir yere taşı, fitili ±4 oynat. gen3'ün değişiklikleri bir tasarımcının hamleleri:
+- bombayı derine koy, fitili istenen paya göre ayarla;
+- kilidi bombanın kazı yoluna, parçanın serbest kaldığı andan biraz sonrasına koy;
+- duvarı ustanın kullandığı çıkışa koy.
+
+Bir de onarım adımı var: ablasyonda işe yaramadığı görülen engel hemen sökülüp aday yeniden ölçülüyor (Lamarck tarzı öğrenme).
+
+**Ders:** Arama uzayını bilgiyle daralt. Rastgele arama, iyi tasarımı samanlıkta iğne gibi arar.
+
+## Ders 47. Ödül-ceza sırası: önce ana kapı
+
+İlk gen3 koşusunda ceza her ihlal için aynıydı. Normal bölüm 48'de üretici, "pay doğru ama iki küçük ihlal" olan adayı (tahmin %76–80) bırakıp "tek ihlal ama pay 0" olan adayı (tahmin %43) seçti. Ceza ihlal sayıyordu, önem değil.
+
+Düzeltme: ana kapılar (usta payı, adillik) diğerlerinden iki kat ağır. Bundan sonra normal bölümlerin hepsi bantta ve kapılardan geçerek çıktı.
+
+**Ders:** Cezalar eşit değildir. En önemli kuralın ihlali, küçük kuralların toplamından her zaman pahalı olmalı (Ders 40'ın kardeşi).
+
+## Ders 48. Kuralın lafzı, yine (süs bomba)
+
+"Süs bomba yok" kuralını "her bombanın payı küçük olsun" diye yazmıştım. Üretici kuralı tuttu: ilk hamlede serbest duran bir bombaya kısa fitil koydu. Pay küçük, ama bomba 2. hamlede alınıyor; düşünmek gerekmiyor. Bu tam olarak Zeyd'in 41 şikâyetiydi.
+
+Normal bölümlerin hepsinde bomba anı bölümün ilk %6–29'undaydı: başta kısa bir gerilim, sonra 30 hamle boş.
+
+Düzeltmeler:
+- Kapı: hiçbir bomba en az 4 çıkış kazmadan alınamaz.
+- Ödül: normal bölümde bomba anı bölümün ortasına (%30–75) gelir.
+
+**Ders:** Kullanıcının şikâyetini kendi sözcükleriyle kurala çevir ("ilk hamlelerde serbestçe çıkan bomba"). Kendi özetinle ("payı küçük olsun") çevirirsen, optimizasyon aradaki boşluğu bulur. Teslimden önce çıktıyı şikâyet listesine karşı tek tek oku.
+
+## Ders 49. Büyük aramanın bulamadığını küçük hedefli adım bulur
+
+49 (62 parça, çok zor) iki evrim koşusunda (30 ve 21 dakika) tek bir kuralda takıldı: ortada en az 5 adımlık tek seçenek. Evrim aynı anda çok şeyi en iyiliyordu: ceza, ortalama oyuncu, kilitlerin ve duvarların ablasyonu.
+
+Hedefli tırmanma başka türlü çalıştı:
+- yalnız kalan kuralın ucuz ölçüsüne baktı (seçenek eğrisi, saniyeden kısa);
+- tek değişiklikler denedi: kazı yoluna kilit, şerit duvarı, tırnak;
+- iyileşeni tam hakemden geçirdi.
+
+17 saniyede buldu: bombanın kazı yoluna konan bir kilit, bir süre yalnız tek parçanın ilerleyebildiği 8 adımlık bir koridor kurdu. Bu Zeyd'in sevdiği an: çok parça görünür ama ilerleten tek parça.
+
+**Ders:** Genel arama "neredeyse olan" aday bulur. Son kuralı geçmek için o kurala özel, ucuz ölçülü, küçük adımlı bir arama yap. Ama kazanan her zaman tam hakemden geçmeli.
+
+## Ders 50. Tasarımcının elindeki değişkene değil, oyuncunun gördüğüne bak
+
+Kör testte Zeyd'in en çok tekrarladığı şikâyet zincirli parçalardı: yan yana, aynı hizada, tek itişte çıkıyor. Bu, tahtanın özelliği. Turda tahta sabitti, yani üç modelin de elinde değildi.
+
+Bu yüzden aynı slotun üç sürümü neredeyse aynı puanı aldı. 49 (uzak, çapraz zincirler, 62 parça) her sürümde beğenildi; 52 ve 54 hiçbirinde.
+
+**Ders:** Deneyi kurarken oyuncunun ilk bakışta gördüğü şeyleri (parça kesimi, zincir yeri, bombanın konumu) sabitlersen, ölçtüğün fark küçük kalır. Asıl zevk orada olabilir. Değişmeyen bir şeyi değişken gibi yorumlama: bu turun kazananı modelden çok tahta.
+
+## Ders 51. Sıkı fitil, belli yol: kolay
+
+Zeyd zor bölümlerde bombayı 1–3 hamle kala çıkardı. Usta payı doğru ölçmüştü. Yine de "korkutmadı, çünkü bir tane var ve belli" dedi.
+
+Usta payı, en doğru oyunda kalan boşluğu ölçer. Yol ilk bakışta görünüyorsa oyuncu zaten en doğru oyunu oynar, boşluk küçük olsa da gerilim yoktur.
+
+Zorluk hissi şuradan geliyor:
+- **Tuzak:** doğal görünen ama yanlış bir sıra kaybettiriyor (K059B ve K059C'nin sonu; testin tek kaybı burada).
+- **Tıkanma:** ilerleten parçayı bulamamak (K049C).
+
+**Ders:** Usta payı gerekli, yeterli değil. Bir de "yanlışa ne kadar kolay düşülür" ölçülmeli. Usta yolundaki her durumda, bombayı kurtarılamaz yapan hamleleri say; bunların doğal görünenleri tuzaktır.
+
+## Ders 52. Kalibrasyon hedefi kimin için?
+
+Hakemin ortalama oyuncu tahmini pt1'deki yeni oyunculara ayarlı. İki rakip model bu banda oturmak için süreyi açtı ve tahtayı başka yerden sıktı. Tahmin %22–27'ye indi, ama Zeyd bölümleri ilk denemede rahat geçti. En beğendiği iki bölümün tahmini %49 ve %25'ti.
+
+**Ders:** Ölçünün hedefi ile insanın hedefi farklı kişiler için olabilir. Bir sayıyı tutturmak (bant) onu üreten şeyi (gerilim, tuzak) üretmez. Bandı sınır olarak kullan, hedef olarak değil. Asıl hedefi doğrudan ölç (usta payı, tuzak, boğaz) ve insanla doğrula.

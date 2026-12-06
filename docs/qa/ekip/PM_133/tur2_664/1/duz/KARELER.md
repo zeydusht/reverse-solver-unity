@@ -1,0 +1,72 @@
+# 1. bölüm, düz itiş
+
+- k01.jpg (4.1 sn): Bölüm açıldı; bekledim.
+- k02.jpg (6.8 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k03.jpg (15.3 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k04.jpg (17.5 sn): Parmağı kaldırdım (düz itiş, işaretli parça, aşağı).
+- k05.jpg (20.9 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k06.jpg (22.1 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k07.jpg (24.5 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k08.jpg (27.2 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k09.jpg (29.3 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k10.jpg (31.4 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k11.jpg (33.8 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k12.jpg (36 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k13.jpg (38.6 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k14.jpg (40.9 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k15.jpg (43.1 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k16.jpg (45.4 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k17.jpg (47.6 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k18.jpg (49.9 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k19.jpg (52.1 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k20.jpg (54.1 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k21.jpg (56.2 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k22.jpg (58.4 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k23.jpg (60.8 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k24.jpg (62.7 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k25.jpg (64.6 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k26.jpg (66.6 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k27.jpg (69 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k28.jpg (70.9 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k29.jpg (72.8 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k30.jpg (74.6 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k31.jpg (76.5 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k32.jpg (78.4 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k33.jpg (80.2 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k34.jpg (82.1 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k35.jpg (84 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k36.jpg (85.8 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k37.jpg (87.7 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k38.jpg (89.5 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k39.jpg (91.4 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k40.jpg (93.3 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k41.jpg (95.1 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k42.jpg (97 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k43.jpg (98.8 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k44.jpg (100.7 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k45.jpg (102.6 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k46.jpg (104.4 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k47.jpg (106.3 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k48.jpg (108.1 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k49.jpg (110 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k50.jpg (111.9 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k51.jpg (113.7 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k52.jpg (115.6 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k53.jpg (117.5 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k54.jpg (119.3 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k55.jpg (121.2 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k56.jpg (123 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k57.jpg (124.9 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k58.jpg (126.8 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k59.jpg (128.6 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k60.jpg (130.5 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k61.jpg (132.4 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k62.jpg (134.2 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k63.jpg (136.1 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k64.jpg (137.9 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k65.jpg (139.8 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k66.jpg (141.6 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k67.jpg (143.5 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k68.jpg (145.4 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k69.jpg (147.2 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k70.jpg (149.1 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).

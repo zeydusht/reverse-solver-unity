@@ -23,6 +23,7 @@ namespace ReverseSolver.Presentation
         static readonly Vector2 SparkNormal = new Vector2(.62769466f, .95482851f);
         static readonly Vector2 SparkUrgent = new Vector2(.63571588f, .94587990f);
         const float FireSize = 1.8f;
+        public const float BlastSeconds133 = Blast133.FlashFor + Blast133.ShardsFor;   // PM_133 §4: the blast on screen
         // 576px canvases: match PM55's visible widths (51/96px at 1.8x).
         const float FireNormal54 = .504396f, FireUrgent54 = .696774f;
         static readonly Vector2 SparkNormal54 = new Vector2(.60654787f, .80007222f);
