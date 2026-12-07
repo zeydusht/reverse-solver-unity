@@ -1,0 +1,12 @@
+{
+ "tag": "sonra",
+ "zincir": [],
+ "cubuk": [],
+ "sandik": null,
+ "patlama": {
+  "moves": 4,
+  "mode": "continue",
+  "frames": 242,
+  "blast": 1
+ }
+}

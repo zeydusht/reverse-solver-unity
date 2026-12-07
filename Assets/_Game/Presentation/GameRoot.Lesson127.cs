@@ -40,6 +40,7 @@ namespace ReverseSolver.Presentation
             _keepMini127 = null;
             ResetLesson130();
             ResetTempo133();
+            ResetEk133();
         }
 
         /* Called every frame while playing. */
@@ -76,7 +77,7 @@ namespace ReverseSolver.Presentation
             bool last = LastLessonStep127;
             // PM_131 §2: "Great!" in the step's own box for 0.8 s, then the next step (a booster's: at its effect, EffectStarts130)
             bool praise = step.ovgu && step.tur != "booster" && step.tur != "booster_hedef";
-            _spotlight?.Success(last, praise);
+            _spotlight?.Success(last, praise, praise ? PraiseText133(step) : null);
             if (praise && _tutorialUntil >= 0) _tutorialUntil = Mathf.Max(_tutorialUntil, Time.unscaledTime + TutorialSpotlight.PraiseSeconds131);
         }
 

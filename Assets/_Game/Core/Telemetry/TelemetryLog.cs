@@ -27,6 +27,9 @@ namespace ReverseSolver.Core
         bool _hidden;
 
         public bool Enabled => _sender.Enabled;
+        /* PM_135 §2: plays.session = the app session (a new one on launch and after 30 min away); the install id before. */
+        public Func<string> SessionId;
+        string Session => SessionId?.Invoke() ?? _save.Install;
         public TelemetryQueue Queue => _queue;
         public TelemetrySender Sender => _sender;
 
@@ -46,7 +49,7 @@ namespace ReverseSolver.Core
         {
             if (!Enabled) return;
             _queue.Remove(rowId);        // a provisional quit from an earlier hide, if any
-            _queue.Add(rowId, PlayRow.Json(record, _save.Player, _save.Install, rowId));
+            _queue.Add(rowId, PlayRow.Json(record, _save.Player, Session, rowId));
             Flush();
         }
 
@@ -70,7 +73,7 @@ namespace ReverseSolver.Core
         {
             _hidden = true;
             if (!Enabled || open == null || open.IsOver) return;
-            _queue.Add(rowId, PlayRow.Json(open.PreviewQuit(), _save.Player, _save.Install, rowId));
+            _queue.Add(rowId, PlayRow.Json(open.PreviewQuit(), _save.Player, Session, rowId));
         }
 
         public void PageVisible(GameSession open, string rowId)

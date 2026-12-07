@@ -7,6 +7,29 @@ namespace ReverseSolver.Core
        target), then any newly free one, then any free one. */
     public static partial class LessonPick
     {
+        /* PM_133_EK §1 (the wand lesson's "try it" step): a piece wholly in the wand's quadrant that cannot leave now and
+           that the wand there would let leave: the move that jams now (the way it will leave after the wand). The one
+           nearest the quadrant's middle first (it reads as "this area"). */
+        public static bool WandTry(GameSession s, int quadrant, out Move jam)
+        {
+            jam = default;
+            if (quadrant < 0) return false;
+            var region = WandRegion.Quadrant(s.Level, quadrant);
+            float cx = region.X + region.Width / 2f, cy = region.Y + region.Height / 2f, best = float.MaxValue;
+            bool found = false;
+            foreach (int p in s.Board.PresentPieces())
+            {
+                var cells = s.Board.CellsOf(p);
+                if (cells.Length != 1) continue;   // a single piece (no chain): the try reads plainly
+                if (!region.Contains(cells[0])) continue;
+                if (!s.WandWouldFree(quadrant, p, out var dir)) continue;
+                if (s.Probe(p, dir).Exit) continue;
+                float d = (cells[0].X + .5f - cx) * (cells[0].X + .5f - cx) + (cells[0].Y + .5f - cy) * (cells[0].Y + .5f - cy);
+                if (d < best) { best = d; jam = new Move(p, dir); found = true; }
+            }
+            return found;
+        }
+
         /* The pieces that can leave now (no lock, a real exit). */
         public static HashSet<int> Leavers133(GameSession s)
         {

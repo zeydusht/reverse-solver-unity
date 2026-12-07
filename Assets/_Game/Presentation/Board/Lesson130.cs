@@ -51,9 +51,12 @@ namespace ReverseSolver.Presentation
     public sealed class BombMini130 : MonoBehaviour
     {
         /* PM_133 §4: at 0 the piece flashes red three times, cracks and flies apart in shards with smoke (Blast133);
-           "Level over!" only once the shards are gone; a 4.0 s loop. */
-        public const float Loop = 4.0f, BangAt = 1.2f, BangFor = Blast133.FlashFor + Blast133.ShardsFor;
-        public const float CaptionAt = BangAt + Blast133.FlashFor + Blast133.ShardsFor + .05f, BackAt = 3.55f;
+           "Level over!" on the bang's frame (PM_133_EK §4). */
+        /* PM_133_EK §4: the loop's last frame is the bang itself: the shards thrown, the smoke, "Level over!" on
+           them for 0.8 s (the blast holds still), then the loop starts again (no empty box). */
+        public const float BangAt = 1.2f, FreezeB = .22f, Hold = .8f;
+        public const float CaptionAt = BangAt + Blast133.FlashFor + FreezeB, Loop = CaptionAt + Hold;
+        public const float BangFor = Blast133.FlashFor + FreezeB;
         Blast133 _blast;
         Rect _frame;
         public Rect Frame => _frame;
@@ -122,10 +125,11 @@ namespace ReverseSolver.Presentation
                 else { _badge.Fuse = fuse; _badge.Tick(); }
                 _shown = fuse;
             }
-            // the blast (flashes, shards, smoke), then the piece and its bomb come back for the next loop
-            _blast.Show(t < BackAt ? t - BangAt : -1);
-            if (t >= BackAt) { float back = Mathf.Clamp01((t - BackAt) / .3f); _piece.SetAlpha(back); _badge.Root.gameObject.SetActive(true); }
-            _caption.Alpha = t < CaptionAt ? 0 : t < CaptionAt + .08f ? (t - CaptionAt) / .08f : t < BackAt - .1f ? 1 : Mathf.Clamp01(1 - (t - (BackAt - .1f)) / .2f);
+            // the blast (flashes, shards, smoke) up to the frame where the shards fly and the smoke rises; it holds
+            // there under "Level over!" and the next loop starts with the piece and its bomb back
+            _blast.Show(t < BangAt ? -1 : Mathf.Min(t - BangAt, BangFor));
+            if (t < BangAt) _badge.Root.gameObject.SetActive(true);
+            _caption.Alpha = t < CaptionAt ? 0 : t < CaptionAt + .08f ? (t - CaptionAt) / .08f : 1;
         }
     }
 

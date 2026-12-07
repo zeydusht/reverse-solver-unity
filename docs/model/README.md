@@ -26,6 +26,8 @@ Eğitim, kodun sayıları **veriden bulması** demek. Veri, pt1'deki 54 oyuncunu
 
 ## Yeniden çalıştırmak (Claude Code için)
 
+**PM_135 (7 Aralık): hamle verisi artık `attempt_logs`'ta (deneme başı tek satır); `v_moves` görünümü `moves` ile aynı sütunları verir (pt1'de 81.178 satır olay olay aynı). İndirme: `node Tools/pm69_fetch.js --v_moves` (sunucu anahtarı `SUPABASE_KEY` ortam değişkeninden) ya da SQL ile; sonraki adımlar (replay CSV, `build_dataset.py`) değişmez.**
+
 ```
 cd Tools/model
 python build_dataset.py          # hamle verisini motorda yeniden oynatir (data/choices.pkl, steps.csv)

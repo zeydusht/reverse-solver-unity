@@ -11,8 +11,9 @@ namespace ReverseSolver.Presentation
         Vector3 _a, _b;
         RopeSim _sim;
         float _cell, _brokenAt = -1;
-        int _order;
+        int _order, _anchorOrder;
         readonly List<SpriteRenderer> _rims = new List<SpriteRenderer>();
+        readonly List<SpriteRenderer> _anchorRims = new List<SpriteRenderer>();
 
         /* PM_116 (Zeyd: the teal chain fades into a dark picture now that the pieces keep the picture's own colours,
            the default): the teal chain's links and anchors each get a thin light rim, their own shape in one light
@@ -28,7 +29,7 @@ namespace ReverseSolver.Presentation
             return shader == null ? null : _rimMaterial = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
         }
 
-        void AddRim(SpriteRenderer of, float grow, int order)
+        void AddRim(SpriteRenderer of, float grow, int order, bool anchor = false)
         {
             var m = RimMaterial();
             if (m == null || of == null) return;
@@ -38,7 +39,7 @@ namespace ReverseSolver.Presentation
             r.sprite = of.sprite;
             r.sharedMaterial = m;
             r.sortingOrder = order;
-            _rims.Add(r);
+            (anchor ? _anchorRims : _rims).Add(r);
         }
 
         /* PM_133 §5.1 (Zeyd: the disk covered the socket above it): the anchor's art (224 px: the shackle on top, the
@@ -50,8 +51,12 @@ namespace ReverseSolver.Presentation
         public static float AnchorSize133 => .63f * ChainTuning.AnchorScale;   // of a cell, the canvas
         public static float AnchorDrop133 => AnchorDrawnMid133 / AnchorArt133 * AnchorSize133;   // of a cell, down
 
-        public void Init(Vector2 a, Vector2 b, float cell, int colour, int order, Vector2 min, Vector2 max)
+        /* PM_133_EK §5: the links' order and the anchors' own (the board: the links under every piece not in the chain,
+           the anchors over them all); -1: the anchors just over the links, as before. */
+        public void Init(Vector2 a, Vector2 b, float cell, int colour, int order, Vector2 min, Vector2 max, int anchorOrder = -1)
         {
+            if (anchorOrder < 0) anchorOrder = order + 2;
+            _anchorOrder = anchorOrder;
             var drop = new Vector2(0, AnchorDrop133 * cell);   // layout is y-down
             a += drop; b += drop;
             _piece = transform.parent; _a = Draw.W(a); _b = Draw.W(b);
@@ -64,9 +69,9 @@ namespace ReverseSolver.Presentation
             for (int i = 0; i < 2; i++)
             {
                 var anchor = Art.Place(transform, (Art.T54 ? "obstacles_v3/chain/" : "") + "chain-anchor-" + names[colour],
-                    Vector2.one * cell * .63f * ChainTuning.AnchorScale, order + 2);
+                    Vector2.one * cell * .63f * ChainTuning.AnchorScale, anchorOrder);
                 if (anchor != null) _anchors[i] = anchor.transform;
-                if (rim) AddRim(anchor, RimAnchor116, order + 1);   // over the links, under the anchor
+                if (rim) AddRim(anchor, RimAnchor116, anchorOrder - 1, true);   // over the links, under the anchor
             }
             float spacing = Art.T54 ? (Vector2.Distance(a, b) <= 2 * cell ? .30f : .434f * .86f)
                 : (Vector2.Distance(a, b) <= 2 * cell ? .28f : .22f * 1.6f);
@@ -168,15 +173,26 @@ namespace ReverseSolver.Presentation
         Transform _endA, _endB;
         public void Follow(Transform a, Transform b) { _endA = a; _endB = b; }
 
-        public void SetOrder(int order)
+        public int LinkOrder => _order;
+        public int AnchorOrder => _anchorOrder;
+
+        /* The links' order and the anchors' (-1: just over the links). */
+        public void SetOrder(int order, int anchorOrder = -1)
         {
-            int delta = order - _order;
-            if (delta == 0) return;
-            for (int i = 0; i < _links.Count; i++) _links[i].sortingOrder += delta;
-            for (int i = 0; i < _rims.Count; i++) _rims[i].sortingOrder += delta;
-            for (int i = 0; i < 2; i++)
-                if (_anchors[i] != null) _anchors[i].GetComponent<SpriteRenderer>().sortingOrder += delta;
-            _order = order;
+            if (anchorOrder < 0) anchorOrder = order + 2;
+            int delta = order - _order, ad = anchorOrder - _anchorOrder;
+            if (delta != 0)
+            {
+                for (int i = 0; i < _links.Count; i++) _links[i].sortingOrder += delta;
+                for (int i = 0; i < _rims.Count; i++) _rims[i].sortingOrder += delta;
+            }
+            if (ad != 0)
+            {
+                for (int i = 0; i < 2; i++)
+                    if (_anchors[i] != null) _anchors[i].GetComponent<SpriteRenderer>().sortingOrder += ad;
+                for (int i = 0; i < _anchorRims.Count; i++) _anchorRims[i].sortingOrder += ad;
+            }
+            _order = order; _anchorOrder = anchorOrder;
         }
 
         public void Kick()

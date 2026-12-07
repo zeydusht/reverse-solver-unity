@@ -50,6 +50,35 @@ namespace ReverseSolver.Core
             return set;
         }
 
+        /* PM_133_EK §1 (the wand lesson's "try it, it sticks"): the piece the lesson asked the player to try, and the way
+           it was pushed: among the arrangements the wand may pick, one that lets it leave that way comes first, then
+           one that lets it leave at all (then the usual order). -1: none (the usual wand). Not copied to clones. */
+        public int WandWantPiece { get; set; } = -1;
+        public Dir WandWantDir { get; set; }
+
+        /* PM_133_EK §1: whether a wand use on this quadrant (by the session's rule, fresh random) would let `piece`
+           leave, and which way; nothing changes. */
+        public bool WandWouldFree(int quadrant, int piece, out Dir dir)
+        {
+            dir = Dir.U;
+            if (IsOver || !Board.IsPresent(piece) || NailAt(piece) > 0 || TravelRule.CanExit(Board, piece)) return false;
+            var c = Clone();
+            c.FreeUse = Booster.Wand; c.WandWantPiece = piece; c.WandWantDir = Dir.U;
+            var arrangement = c.RegionArrangement(quadrant, new Mulberry32(21));
+            if (arrangement == null) return false;
+            foreach (var j in arrangement) { if (j.vertical) c.Board.SetVJoint(j.x, j.y, j.value); else c.Board.SetHJoint(j.x, j.y, j.value); }
+            foreach (var d in TravelRule.ExitDirs(c.Board, piece))
+                if (c.Probe(piece, d).Exit) { dir = d; return true; }
+            return false;
+        }
+
+        int WantScore(Board candidate)
+        {
+            if (WandWantPiece < 0 || !candidate.IsPresent(WandWantPiece)) return 0;
+            var ways = TravelRule.ExitDirs(candidate, WandWantPiece);
+            return ways.Contains(WandWantDir) ? 2 : ways.Count > 0 ? 1 : 0;
+        }
+
         public bool CanWandRegion(int quadrant) => !IsOver && RegionArrangement(quadrant, new Mulberry32(21)) != null;
 
         /* PM_130 §2.6: how many pieces a use on this quadrant would free now, by the session's own rule (its free use
@@ -127,7 +156,7 @@ namespace ReverseSolver.Core
             // check solvability from the best down, so the solver runs only as often as needed.
             int attempts = joints.Count <= 8 ? 1 << joints.Count : WandAttempts;
             int offset = joints.Count <= 8 ? (int)(random.NextDouble() * attempts) : 0;
-            var ranked = new List<(int freed, int order, int[] values)>();
+            var ranked = new List<(int freed, int order, int[] values, int want)>();
             for (int t = 0; t < attempts; t++)
             {
                 bool changed = false;
@@ -143,9 +172,9 @@ namespace ReverseSolver.Core
                 if (!changed) continue;
                 int freed = 0;
                 foreach (int p in FreeNow(candidate)) if (!before.Contains(p)) freed++;
-                if (freed > 0 || !RequireFree) ranked.Add((freed, t, values));
+                if (freed > 0 || !RequireFree) ranked.Add((freed, t, values, WantScore(candidate)));
             }
-            ranked.Sort((a, b) => a.freed != b.freed ? b.freed.CompareTo(a.freed) : a.order.CompareTo(b.order));
+            ranked.Sort((a, b) => a.want != b.want ? b.want.CompareTo(a.want) : a.freed != b.freed ? b.freed.CompareTo(a.freed) : a.order.CompareTo(b.order));
             foreach (var option in ranked)
             {
                 for (int i = 0; i < joints.Count; i++)

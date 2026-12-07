@@ -69,6 +69,26 @@ Profil (avatar ızgarası), Başarılar (sadeleştirilmiş), Takımlar "Yakında
 ---
 
 ## B. Uygulama (Zeyd seçtikten sonra; seçim PM mesajıyla gelir)
+### B0. Seçim ve sanat (7 Aralık): bunlar geçerli
+- **Seçilen yön A · Müze.**
+  - Hedef görünüş `docs/art/ui_kit_v2/konsept_A.png` (Codex, image_gen): Jigo ve iki Jiggle altın çerçeveli tablonun önünde, büyük yeşil "Bölüm N" düğmesi.
+  - Kodla taklit edilmiş önceki HTML maketleri **geçersiz**.
+- **Parçalar:**
+  - **Hazır:** Codex'in çizdiği saydam PNG'ler `docs/art/ui_kit_v2/uretim/`. Dosya adı, boyut ve 9-dilim payları `docs/art/ui_kit_v2/ASSET_LISTESI.md`'de.
+  - **Gelecek:** Sahne katmanları ve jeton düzeltmesi `docs/art/ui_kit_v2/sahne/`'ye.
+  - **Kaynak klasör:** Dosyalar `../ReverseSolver-pm134` çalışma kopyasında (dal `pm134-a`, git'e girmemiş olabilir). Önce `pm134-a`'yı birleştir, `docs/art/ui_kit_v2/` klasörünü bu dala kopyala.
+- **Kural:**
+  - Arayüzde **hiçbir düğme, panel, hap, sekme ya da ikon kodla çizilmez**; hepsi bu PNG'lerden, 9-dilimle esnetilir.
+  - Yazılar oyunun fontuyla parçanın üstüne basılır.
+  - Eksik bir parça gerekirse dur, `docs/art/ui_kit_v2/EKSIK.md`'ye yaz (Codex çizecek). Kendin çizme.
+- **Kıyas:** Her ekranın 390×844 karesi, `konsept_A.png` ve Maze Out karesiyle yan yana. Eleştirmen işçiliği bunlarla kıyaslar.
+- **PM_134 A sorularının cevapları:**
+  - Yalnız seçili sekme yazılı; Jiggle'lar ikonu Codex'in yeni çizimi.
+  - Başarılara ödül şimdilik yok.
+  - "Bölümler" düğmesi kalır.
+  - Sekme adı "Tablolar".
+  - Başarı rozetleri ileride Codex'le yeniden çizilir, bu görevde mevcutlar.
+
 ### B1. Alt gezinme çubuğu (Maze Out düzeni)
 - **5 sekme, soldan sağa:** Tablolar (galeri) · Başarılar · **Ev (ortada)** · Takımlar · Jiggle'lar.
   - Mevcut sekmeler korunur, Takımlar eklenir.

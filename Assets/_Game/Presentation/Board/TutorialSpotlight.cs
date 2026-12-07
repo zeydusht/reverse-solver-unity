@@ -431,20 +431,31 @@ namespace ReverseSolver.Presentation
                 var near = v._litBounds.center;
                 // a scene over the board, or no dark: the box under it
                 var c = PlaceFoot131(bands, size, plan.Button, keepOff, near, out int where, out bool side, out var foot, band1, !band1 || plan.NoVeil, !plan.NoVeil);
+                // PM_133_EK (390 x 664, level 1's stuck card: the box 10 pt on the lit piece, no clean place with the cue
+                // under it and the full-width box too wide for the cue beside it): a box narrower by the cue (its words
+                // down to 17 pt) with the cue beside it
+                float less = 0;
+                if (plan.Button && where == 0)
+                {
+                    var sizeN = LessonBox127.MeasureBoth(screen, plan.Text, plan.StuckText, out _, out bool fitsN, plan.Jigo, LessonBox127.SideCue);
+                    var footN = new Vector2(sizeN.x + LessonBox127.SideCue, sizeN.y);
+                    var cN = Layout131.PlaceBox(bands, footN, keepOff, near, out int whereN, band1, !band1 || plan.NoVeil, !plan.NoVeil);
+                    if (fitsN && whereN != 0) { c = cN; where = whereN; side = true; foot = footN; size = sizeN; less = LessonBox127.SideCue; }
+                }
                 v.BoxWhere131 = where;
                 // PM_131 tur 5 (blind viewer on 25: "Şimdi onayla." on the lit board's last row): a tap with no dark and
                 // no clean place keeps no box; the glove on its button and the title's line say it
                 if (!(plan.NoVeil && plan.HandTap && where == 0))
                 {
                     var center = side ? new Vector2(c.x - LessonBox127.SideCue / 2, c.y) : new Vector2(c.x, c.y - foot.y / 2 + size.y / 2);
-                    v._box = LessonBox127.Make(v.transform, screen, plan.Text, center, plan.Button, plan.Jigo, plan.StuckText, side);
+                    v._box = LessonBox127.Make(v.transform, screen, plan.Text, center, plan.Button, plan.Jigo, plan.StuckText, side, less);
                     // PM_133 §7 (390 x 664, level 1: the made box 4 px on the board's wall, 1 px on the scene): the box
                     // as made, against what it keeps off; a touch of up to 10 px moves it clear (never into the HUD or the bar)
                     float shift = Clear133(v._box.Footprint, keepOff, bands);
                     if (shift != 0)
                     {
                         Destroy(v._box.Root.gameObject);
-                        v._box = LessonBox127.Make(v.transform, screen, plan.Text, center + new Vector2(0, shift), plan.Button, plan.Jigo, plan.StuckText, side);
+                        v._box = LessonBox127.Make(v.transform, screen, plan.Text, center + new Vector2(0, shift), plan.Button, plan.Jigo, plan.StuckText, side, less);
                     }
                     v._boxHome = v._box.Root.localPosition;
                     mine.Add(new Layout131.Item("box", v._box.Footprint));
@@ -713,7 +724,7 @@ namespace ReverseSolver.Presentation
 
         /* The step's move was made: the hand goes; on the lesson's last step the dark lifts (0.25 s) and the lit things
            go back under it. PM_131 §2: praise: "Great!" in the step's own box for 0.8 s first (no flying word). */
-        public void Success(bool last = true, bool praise = false)
+        public void Success(bool last = true, bool praise = false, string praiseText = null)
         {
             _last = last;
             _success = 0;
@@ -724,14 +735,16 @@ namespace ReverseSolver.Presentation
             if (_ring != null) _ring.gameObject.SetActive(false);
             if (_praiseFor > 0)
             {
-                _box?.Praise();
-                if (_line != null) { _line.Text = Lang.T("Great!", "Harika!"); _line.FitWidth(_lineRect.width + 40, 17); }
+                _box?.Praise(praiseText);
+                if (_line != null) { _line.Text = praiseText != null ? Lesson127.Plain(praiseText) : Lang.T("Great!", "Harika!"); _line.FitWidth(_lineRect.width + 40, 17); }
+                PraiseShown133 = praiseText ?? "Great!";
                 UiSounds.Request(UiSounds.Kind.Tick);
             }
             if (last && _mini != null && _praiseFor <= 0) _mini.gameObject.SetActive(false);
         }
 
         public const float PraiseSeconds131 = .8f;
+        public static string PraiseShown133;
 
         /* A booster's effect starts: the dark, the hand and the arrow go at once, the box says "Great!" for 0.8 s and
            goes (PM_131 §2); the effect plays in the open. */

@@ -45,13 +45,17 @@ namespace ReverseSolver.Presentation
             Flush();
         }
 
+        /* PM_135 §2: the one app session (GameRoot.Log135: new on launch and after 30 min away); null: our own (tests). */
+        public static AppSession App;
+
         static void NewSession()
         {
-            _session = _newId();
+            _session = App != null ? App.Id : _newId();
             _sessionStart = Ads.Now;
         }
 
-        /* App to the background: the session ends; back after more than a minute: a new one. */
+        /* App to the background: session_end (the app may be closed there); back: a new session_start only when the app
+           session renewed (PM_135: 30 min; it was 1 min). */
         static double _hiddenAt = -1;
         public static void Visibility(bool visible)
         {
@@ -63,7 +67,7 @@ namespace ReverseSolver.Presentation
                 Flush();
                 return;
             }
-            if (_hiddenAt >= 0 && Ads.Now - _hiddenAt > 60)
+            if (App != null ? App.Id != _session : _hiddenAt >= 0 && Ads.Now - _hiddenAt > 60)
             {
                 NewSession();
                 FirstSession = false;

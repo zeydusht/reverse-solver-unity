@@ -165,6 +165,10 @@ namespace ReverseSolver.Presentation
             "lesson_clock_again" => Lang.T("Time is **running** again.", "Süre yeniden **akıyor**."),
             "lesson_clock_when" => Lang.T("Use the **clock** when\ntime runs low.", "Süre azalınca **saati** kullan."),
             "lesson_wand" => P21BoosterArt ? Lang.T("Tap the **WAND**!", "**DEĞNEĞİ** seç!") : Lang.T("The **WAND** reshuffles the tabs!", "**DEĞNEK** çıkıntıları yeniden dizer!"),
+            // PM_133_EK §1: try it, it sticks; after the wand the same piece gets out
+            "lesson_wand_try" => Lang.T("Try sliding **this**.", "**Bunu** kaydırmayı dene."),
+            "lesson_wand_try_stuck" => Lang.T("This area is **jammed**!", "Bu bölge **sıkışık**!"),
+            "lesson_wand_out" => Lang.T("Now it **got out**!", "Şimdi **çıktı**!"),
             "lesson_wand_target" => Lang.T("Pick **this** area.", "**Bu** bölgeyi seç."),
             "lesson_wand_confirm" => Lang.T("Now **confirm**.", "Şimdi **onayla**."),
             "lesson_wand_what" => Lang.T("The wand **flips the tabs** in that\narea: stuck pieces slip free.", "Değnek bölgedeki çıkıntıların\n**yönünü çevirir**: sıkışan kurtulur."),

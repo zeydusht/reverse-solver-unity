@@ -23,6 +23,9 @@ namespace ReverseSolver.Presentation
             int why = _session.HammerRefusal(piece);
             if (why <= 0 || _board == null) return;
             HammerRefusals132++;
+            // PM_135: logged here, where every refusal passes (the new art's booster path asks HammerRefusal itself and
+            // never reaches the session's HammerRefused event; the lesson's "hit the bomb" neither)
+            Extra135("hammer_reject", piece, null, why);
             _board.Clang(piece); QaGrab131(piece);
             Contact131.LockRing(_world, _board, piece);
             PlaySfx105(Sfx105.Kind.KilitDokun, 1f);

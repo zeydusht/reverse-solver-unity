@@ -91,6 +91,9 @@ namespace ReverseSolver.Presentation
         // ---- PM_131 §4.1 ----
         TutorialSpotlight _guideLesson131;
         StuckMini131 _stuckMini131;
+        /* PM_133_EK §2: what level 1's stuck card must leave clear (the tester's check). */
+        public List<Rect> StuckKeep133 { get; private set; }
+        public Rect StuckFrame133 => _stuckMini131 != null ? _stuckMini131.Frame : default;
         bool _guideStuck131;
         float _guideStuckAt131 = -1, _guideFreeAt131 = -1;
 
@@ -110,7 +113,20 @@ namespace ReverseSolver.Presentation
                 var limit = TravelRule.Limit(_session.Board, slide.Piece, Dir.R);
                 if (limit.Blocker >= 0) plan.Lit.Add(limit.Blocker);
                 var b = Bands131();
-                if (Layout131.PlaceScene(b, StuckMini131.Size(_screen), ChainMini127.MinHeight, new List<Rect>(), out var frame, out _))
+                // PM_133_EK §2 (Codex: the card covered the lit piece; a push on it was the card's tap): the scene keeps off
+                // the two lit pieces and the way the piece leaves next (down)
+                var keep = new List<Rect>();
+                keep.AddRange(LitRects131(slide.Piece));
+                if (limit.Blocker >= 0) keep.AddRange(LitRects131(limit.Blocker));
+                foreach (var lane in _board.StripLanes127(slide.Piece, Dir.D)) keep.Add(Path131(lane.Key, lane.Value));
+                StuckKeep133 = keep;
+                bool placed = Layout131.PlaceScene(b, StuckMini131.Size(_screen), ChainMini127.MinHeight, keep, out var frame, out _);
+                if (Layout131.Hits(frame, keep))
+                {   // no clean place on the board: band 1 or 3 (off the board)
+                    var off = new Bands131 { Band1 = b.Band1, Band3 = b.Band3, HudBottom = b.HudBottom, BarTop = b.BarTop, Screen = b.Screen, Safe = b.Safe };
+                    if (Layout131.PlaceScene(off, StuckMini131.Size(_screen), ChainMini127.MinHeight, keep, out var f2, out _) && !Layout131.Hits(f2, keep)) frame = f2;
+                }
+                if (placed)
                 {
                     _stuckMini131 = StuckMini131.Show(_world, frame, _board, slide.Piece, Dir.R, Dir.D);
                     plan.Scene = frame;
@@ -315,6 +331,7 @@ namespace ReverseSolver.Presentation
             var move = HintPicker.Next(_session);
             if (!move.HasValue) { _guideIdleAt82 = Time.unscaledTime; return; }
             _hint84 = HintCue84.Show(_world, _board, _screen, move.Value, 3330);
+            _hintDir135 = move.Value.Dir.ToString();   // PM_135: hint_on's direction
             if (SoftScope133) { ShowSoft133(move.Value); return; }   // PM_133 §2: the glove and the box, every time
             if (_hint84Said) return;
             _hint84Said = true;

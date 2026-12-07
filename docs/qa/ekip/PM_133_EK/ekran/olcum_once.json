@@ -1,0 +1,79 @@
+{
+ "tag": "once",
+ "zincir": [
+  {
+   "lv": 7,
+   "piece": 0,
+   "cells": [
+    1,
+    1,
+    1,
+    3
+   ],
+   "file": "docs\\qa\\ekip\\PM_133_EK\\ekran\\zincir\\once_7_1.png",
+   "cell": 78
+  },
+  {
+   "lv": 7,
+   "piece": 1,
+   "cells": [
+    3,
+    2,
+    2,
+    3
+   ],
+   "file": "docs\\qa\\ekip\\PM_133_EK\\ekran\\zincir\\once_7_2.png",
+   "cell": 78
+  },
+  {
+   "lv": 30,
+   "piece": 0,
+   "cells": [
+    2,
+    0,
+    4,
+    0
+   ],
+   "file": "docs\\qa\\ekip\\PM_133_EK\\ekran\\zincir\\once_30_1.png",
+   "cell": 64
+  },
+  {
+   "lv": 30,
+   "piece": 1,
+   "cells": [
+    3,
+    4,
+    4,
+    4
+   ],
+   "file": "docs\\qa\\ekip\\PM_133_EK\\ekran\\zincir\\once_30_2.png",
+   "cell": 64
+  },
+  {
+   "lv": 12,
+   "piece": 0,
+   "cells": [
+    0,
+    0,
+    2,
+    0
+   ],
+   "file": "docs\\qa\\ekip\\PM_133_EK\\ekran\\zincir\\once_12_1.png",
+   "cell": 64
+  },
+  {
+   "lv": 12,
+   "piece": 1,
+   "cells": [
+    1,
+    1,
+    1,
+    4
+   ],
+   "file": "docs\\qa\\ekip\\PM_133_EK\\ekran\\zincir\\once_12_2.png",
+   "cell": 64
+  }
+ ],
+ "cubuk": [],
+ "sandik": null
+}

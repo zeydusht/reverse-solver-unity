@@ -58,6 +58,9 @@ namespace ReverseSolver.Core
         public IReadOnlyList<Entry> Rows => _rows;
         public int Parked => _parked.Count;
         public int Dropped { get; private set; }
+        /* PM_135: a size bound too (chars of the rows; 0: none): past it the oldest rows go. */
+        public int MaxBytes { get; set; }
+        public int Bytes { get { int n = 0; foreach (var e in _rows) n += e.Row.Length; return n; } }
 
         /* name: "queue" for the plays rows; another name keeps another table's rows apart (ZeydBot moves). */
         public TelemetryQueue(IKeyValueStore store, string name = "queue")
@@ -74,6 +77,7 @@ namespace ReverseSolver.Core
             if (_rows.Exists(e => e.Id == id)) return;
             _rows.Add(new Entry { Id = id, Row = rowJson });
             while (_rows.Count > Max) { _rows.RemoveAt(0); Dropped++; }
+            if (MaxBytes > 0) { int bytes = Bytes; while (_rows.Count > 1 && bytes > MaxBytes) { bytes -= _rows[0].Row.Length; _rows.RemoveAt(0); Dropped++; } }
             Persist();
         }
 

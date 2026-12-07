@@ -1,3 +1,16 @@
+# PM_133 + PM_133_EK önizleme hazır (7 Aralık 2026, build 4)
+
+**Önizleme:** https://zeydusht.github.io/reverse-solver-unity/p133/?lang=tr. `live/`, `magaza/`, iOS'a dokunulmadı.
+
+- **Değnek dersi (25)** "dene, takılsın" ile yeniden yapıldı; kör izleyici 2 turda da geçti.
+- **Takılma kartı, saat, bomba mini sahnesi, sandık çubuğu:** bitti.
+- **Zincir altta:** kör izleyici "zinciri göremedim" dedi → durdum. Önizlemede zincir eski haliyle; yeni hal `&zinciralt=1` ile görülür. Karar PM'de.
+- **Son tur** (390 ve 664, 4 tarz): KRİTİK/ÖNEMLİ 0.
+
+Ayrıntı: `RAPOR_EK.md`. Aşağısı PM_133'ün ilk önizleme notu (geçmiş).
+
+---
+
 # PM_133 önizleme hazır: durum BİTMEDİ
 
 **Önizleme:** https://zeydusht.github.io/reverse-solver-unity/p133/?lang=tr (ayrı klasör, build 3). `live/`, `magaza/` ve iOS'a dokunulmadı. Yerel ve canlı doğrulama 4/4.

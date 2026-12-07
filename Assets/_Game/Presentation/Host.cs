@@ -50,10 +50,13 @@ namespace ReverseSolver.Presentation
         public Vector4 SafeInsets => Inner.SafeInsets;
         public void ReportBoot(string message) => Inner.ReportBoot(message);
         public IKeyValueStore Store { get; }
-        public ITelemetryTransport Transport => null;
-        public string SupabaseUrl => null;
-        public string AnonKey => null;
-        public bool SendEnabled => false;
+        /* PM_135 §6: &yakala=1 lets the test link send, for the local end-to-end check only, where the tester catches
+           every Supabase request in the browser and answers it itself (nothing reaches the server). */
+        bool Catch135 => Inner.Query("yakala") == "1";
+        public ITelemetryTransport Transport => Catch135 ? Inner.Transport : null;
+        public string SupabaseUrl => Catch135 ? Inner.SupabaseUrl : null;
+        public string AnonKey => Catch135 ? Inner.AnonKey : null;
+        public bool SendEnabled => Catch135 && Inner.SendEnabled;
         public void AskName(Action<string> done) => Inner.AskName(done);
         public void PlayIntro(string parts, string wake, string skip, string ending, bool sound, Action<string> events) =>
             Inner.PlayIntro(parts, wake, skip, ending, sound, events);

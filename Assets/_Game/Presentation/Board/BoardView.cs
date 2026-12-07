@@ -15,6 +15,18 @@ namespace ReverseSolver.Presentation
         const int TrayOrder = 0, SlotOrder = 5, PieceOrder = 100, PieceStride = 12, ChainedBoost = 600,
                   WallOrder = 1300, LiftOrder = 1500, BadgeOrder = 1800,
                   ChainOrder = 1292;   // PM_MESAJ_20: piece < chain < obstacle (walls, badges) < counter; above every piece (max ~1288)
+        /* PM_133_EK §5 (the rings covered a neighbour's tab): a chained piece rests under every other piece (ChainedHome133
+           + its rank among the chained), its links over it and under the rest (ChainLink133), so a piece not in the chain
+           covers them and its tab line always shows; the links show in the gaps and the two anchors stay on top
+           (ChainOrder + 2). The blind viewer could not see the chain this way ("zinciri göremedim", PM's stop rule), so
+           until the PM decides it is shown only with &zinciralt=1; by default the links lie over every piece, as before. */
+        public const int ChainedHome133 = 20, ChainLink133 = 98;
+        public static bool ChainUnder133 => Host.Current != null && Host.Current.Query("zinciralt") == "1";
+        int ChainLinkRest => ChainUnder133 ? ChainLink133 : ChainOrder;
+        int ChainAnchorRest => ChainOrder + 2;
+        void RopeHome(ChainRope rope) { if (rope != null) rope.SetOrder(ChainLinkRest, ChainAnchorRest); }
+        public int ChainLinkOrder(int piece) => _ropes.TryGetValue(piece, out var r) && r != null ? r.LinkOrder : -1;
+        public int ChainAnchorOrder(int piece) => _ropes.TryGetValue(piece, out var r) && r != null ? r.AnchorOrder : -1;
 
         public GameSession Session { get; private set; }
         public float Cell { get; private set; }
@@ -190,7 +202,7 @@ namespace ReverseSolver.Presentation
                         Vector2 min = transform.TransformPoint(Draw.W(inset, H - inset));
                         Vector2 max = transform.TransformPoint(Draw.W(W - inset, inset));
                         // Above every resting piece, below walls and the tutorial hand (PM_MESAJ_20); lifted only while its piece is dragged.
-                        _ropes[i] = ChainView.BuildT28(pv.transform, Center(cells[0]), Center(cells[1]), S, chainNo++, ChainOrder, min, max);
+                        _ropes[i] = ChainView.BuildT28(pv.transform, Center(cells[0]), Center(cells[1]), S, chainNo++, ChainLinkRest, min, max, ChainAnchorRest);
                     }
                     else ChainView.Build(pv.transform, Center(cells[0]), Center(cells[1]), S,
                                          ChainView.Tints[chainNo++ % ChainView.Tints.Length], ChainOrder);
@@ -702,7 +714,7 @@ namespace ReverseSolver.Presentation
                     if (pv == null) return;
                     pv.transform.localScale = Vector3.one; pv.ResetShape(); pv.SetOffset(Vector2.zero);
                     pv.SortingOrder = home; pv.SetLift(0);
-                    if (rope != null) rope.SetOrder(ChainOrder);
+                    RopeHome(rope);
                 });
             }
             if (!slideIn) { pv.SetOffset(axis * reach); Bounce(); return; }
@@ -904,7 +916,7 @@ namespace ReverseSolver.Presentation
                 if (pv == null) return;
                 pv.transform.localScale = Vector3.one; pv.ResetShape(); pv.SetOffset(Vector2.zero);
                 pv.SortingOrder = home; pv.SetLift(0);
-                if (rope != null) rope.SetOrder(ChainOrder);
+                RopeHome(rope);
             });
         }
 
@@ -982,13 +994,22 @@ namespace ReverseSolver.Presentation
             {
                 pv.SetOffset(Vector2.LerpUnclamped(from, Vector2.zero, Tweens.Settle(t)));
                 pv.SetLift(1 - t);
-            }, () => { pv.SortingOrder = home; pv.SetLift(0); if (rope != null) rope.SetOrder(ChainOrder); });
+            }, () => { pv.SortingOrder = home; pv.SetLift(0); RopeHome(rope); });
         }
 
-        int HomeOrder(int piece) =>
+        int HomeOrder(int piece)
+        {
+            // PM_133_EK §5: a chained piece under every other piece (its rope's links over it, under them)
+            if (Art.T28 && Art.On && ChainUnder133 && Session.Level.Pieces[piece].Length > 1)
+            {
+                int rank = 0;
+                for (int p = 0; p < piece; p++) if (Session.Level.Pieces[p].Length > 1) rank++;
+                return ChainedHome133 + Mathf.Min(rank, 5) * PieceStride;
+            }
             // Legacy boost put the whole chained mesh (including its shadow) over neighbours.
             // T28 ropes have their own sorting order, so only the chain needs that priority.
-            PieceOrder + piece * PieceStride + (!(Art.T28 && Art.On) && Session.Level.Pieces[piece].Length > 1 ? ChainedBoost : 0);
+            return PieceOrder + piece * PieceStride + (!(Art.T28 && Art.On) && Session.Level.Pieces[piece].Length > 1 ? ChainedBoost : 0);
+        }
 
         void FlyOut(PieceView pv, Dir dir, int travelCells, bool dragged = false, float releaseSpeed = 0)
         {

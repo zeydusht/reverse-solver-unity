@@ -277,6 +277,7 @@ namespace ReverseSolver.Presentation
                 _moveQueue = new TelemetryQueue(host.Store, "moves");
                 _moveSender = new TelemetrySender(_moveQueue, send ? host.Transport : null, host.SupabaseUrl, host.AnonKey, send, "moves?on_conflict=row_id,move_no");
             }
+            Init135(host, send);   // PM_135: attempt_logs, the app session
             _introQueue = new TelemetryQueue(host.Store, "intro");
             _introSender = new TelemetrySender(_introQueue, send ? host.Transport : null, host.SupabaseUrl, host.AnonKey, send, "intro_events?on_conflict=row_id");
             _continueQueue = new TelemetryQueue(host.Store, "continue");
@@ -507,13 +508,17 @@ namespace ReverseSolver.Presentation
         void WriteMove(string kind, int piece, string dir, int? holdMs = null)
         {
             using var _m126 = MMove126.Auto();
-            if (_moveQueue == null || _session == null) return;
+            if (_moveQueue == null && _aQueue135 == null || _session == null) return;
             float now = Time.unscaledTime;
             var fuses = string.Join(";", System.Linq.Enumerable.Select(_session.Bombs, b => b.Key + ":" + b.Value));
             int no = kind == "start" ? 0 : ++_moveNo;                  // start: move_no 0 (PM_MESAJ_25)
-            _moveQueue.Add(_rowId + "-" + no, MoveRow.Json(_rowId, _save.Player, _session.Level.Id, _session.Level.Version, _session.Attempt,
-                no, kind, piece, dir, (int)((now - _moveT0) * 1000), (int)((now - _moveLast) * 1000), _session.TimeLeft, fuses, holdMs,
-                TelemetryMeta.P21Line(Cohort) && (kind == "exit" || kind == "jam" || kind == "tut") ? _moveInput : null));
+            int tMs = (int)((now - _moveT0) * 1000), thinkMs = (int)((now - _moveLast) * 1000);
+            string input = TelemetryMeta.P21Line(Cohort) && (kind == "exit" || kind == "jam" || kind == "tut") ? _moveInput : null;
+            string row = MoveRow.Json(_rowId, _save.Player, _session.Level.Id, _session.Level.Version, _session.Attempt,
+                no, kind, piece, dir, tMs, thinkMs, _session.TimeLeft, fuses, holdMs, input);
+            if (_moveQueue != null && Live.Config.LogMovesLegacy) _moveQueue.Add(_rowId + "-" + no, row);   // PM_135: off with log_moves_legacy false
+            if (QaLog135) Debug.Log("[log135move] " + row);
+            Event135(kind, piece, dir, tMs, thinkMs, _session.TimeLeft, fuses, holdMs, input);
             bool action = kind != "touch" && kind != "hide" && kind != "show" && kind != "start" && kind != "quit";
             if (action) _moveLast = now;
             // sent on hide, on quit and every 10 rows, so a closed tab loses at most the last few (PM_MESAJ_25)
@@ -542,6 +547,7 @@ namespace ReverseSolver.Presentation
         void OnVisibility(bool visible)
         {
             _pageHidden = !visible;
+            AppVisibility135(visible);   // PM_135: the app session first (sl_events takes it)
             SlTelemetry.Visibility(visible);   // PM_81: session_end / session_start
             if (!visible && _deferredLoss != null)
             {
@@ -576,6 +582,7 @@ namespace ReverseSolver.Presentation
                 _telemetry.PageHidden(_mode == Mode.Playing ? _session : null, _rowId);
                 if (!_previewWins) _save.Store(_log);
             }
+            Visibility135(visible);
         }
 
         // ---- flow -------------------------------------------------------------------------
@@ -758,6 +765,7 @@ namespace ReverseSolver.Presentation
             _tutorialUntil = -1;
             _session.TutorialMove = false;
             ResetLesson127();
+            ClockStart133();   // PM_133_EK §3: the clock lesson's timer starts with its practice time
         }
 
         /* Scripted SET40 steps, with the old hand retained for other tutorials. */
@@ -857,7 +865,8 @@ namespace ReverseSolver.Presentation
             switch (secim)
             {
                 case "serbest": return TutorialScript.LessonFree(_session, out move);
-                case "acilan": return FreedMove133(out move);   // PM_133 §3.4: a piece the booster freed
+                case "acilan": return WandTryFirst133(out move) || FreedMove133(out move);   // PM_133 §3.4: a piece the booster freed (PM_133_EK §1: the wand's tried piece first)
+                case "degnek_dene": return WandTryMove133(out move);   // PM_133_EK §1
                 case "zincir":
                     if (jam)
                     {
@@ -1431,6 +1440,7 @@ namespace ReverseSolver.Presentation
             _hud?.OnEvent(e, _session);
             if (_zeydbotSet && e.Kind == EventKind.Jammed && _session.TutorialMove) WriteMove("tut", e.Piece, _drag?.Direction?.ToString());
             else if (_zeydbotSet) RecordMove(e);
+            OnEvent135(e);
             if (e.Kind == EventKind.Jammed || (e.Kind == EventKind.PieceRemoved && !e.ByHammer)) _tutorialClockHold = false;
             if (e.Kind == EventKind.Jammed) Jammed131(e.Piece);   // PM_131 §4.2: the red contact, if the touch did not show it
             if (e.Kind == EventKind.Jammed && TutorialActive && _tutorialSteps[_tutorialAt].tur == "hata" &&
@@ -1586,6 +1596,7 @@ namespace ReverseSolver.Presentation
             // PM_MESAJ_29: the row goes now, empty answers; the 1-10 and 👍/👎 fill it later (rpc/set_rating)
             _rated = ask || _askHard ? (_session.Record, _rowId) : null;
             _telemetry.Finished(_session.Record, _rowId);
+            Finished135();
             if (Host.Debug) Debug.Log("[attempt] " + _session.Record);
             if (!_previewWins && ContinueEnabled && _session.Outcome == Outcome.Win)
                 _save.SetCoins((int)System.Math.Min(int.MaxValue, (long)_save.Coins + _continueRules.WinCoins));
@@ -2302,7 +2313,8 @@ namespace ReverseSolver.Presentation
                     if (action == null) ShowResult(); else NavigateResult(action);
                 }
             }
-            if (Time.unscaledTime >= _nextFlush) using (MFlush126.Auto()) { _nextFlush = Time.unscaledTime + 15f; _telemetry.Flush(); _moveSender?.Flush(); _introSender?.Flush(); _tutorialSender?.Flush(); if (!_pageHidden) _continueSender?.Flush(); }
+            Tick135();   // PM_135: the guide flag, lesson steps, hint and assist (before this frame's input)
+            if (Time.unscaledTime >= _nextFlush) using (MFlush126.Auto()) { _nextFlush = Time.unscaledTime + 15f; _telemetry.Flush(); _moveSender?.Flush(); Flush135(); _introSender?.Flush(); _tutorialSender?.Flush(); if (!_pageHidden) _continueSender?.Flush(); }
 
             if (_mode == Mode.Playing)
             {
@@ -2526,6 +2538,7 @@ namespace ReverseSolver.Presentation
                 {
                     int piece = _drag.Piece;
                     _drag.Cancel();
+                    Cancel135(piece, pt);
                     if (_zeydbotSet) WriteMove("touch", piece, null, (int)((Time.unscaledTime - _pressAt) * 1000));
                     _board.CancelStrips127();   // too short a pull: no move was tried, so no strip and no red
                     _board.EndDrag(piece, DragRelease.SnappedBack, Dir.U, 0);
@@ -2544,6 +2557,7 @@ namespace ReverseSolver.Presentation
             _gestureStart = _gestureLast = point;
             _gestureTime = Time.unscaledTimeAsDouble;
             _board.ShowDrag(_drag); _pressAt = Time.unscaledTime;
+            BeginGesture135();
             Haptics.Play(Haptics.Kind.Select);
             if (_drag != null && _board.IsChained(_drag.Piece)) ChainSound133("touch");   // PM_133 §5.2: a chained piece touched
         }
@@ -2554,6 +2568,7 @@ namespace ReverseSolver.Presentation
             int piece; Dir dir;
             if (cancelled) _board.CancelStrips127();
             var result = cancelled ? _drag.Abort(out piece, out dir) : _drag.Release(out piece, out dir);
+            if (cancelled) Cancel135(piece, _gestureLast);
             if (_zeydbotSet && result != DragRelease.Exited && piece >= 0)
                 WriteMove("touch", piece, null, (int)((Time.unscaledTime - _pressAt) * 1000));
             _board.EndDrag(piece, result, dir, limit.Cells, autoSlide);

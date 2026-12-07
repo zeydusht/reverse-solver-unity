@@ -30,6 +30,10 @@ namespace ReverseSolver.Core
         public int CountBoosters = 2;                // kont_booster
         public int HardBonus = 100;                  // zor_bonus
         public int HintLastLevel = 3;                // ipucu_son_bolum (PM_84: the idle hint on levels 1..this; none after)
+        // PM_135: the attempt log (attempt_logs). Rate = the share of players whose attempts carry the event list
+        // (drawn once per player); legacy = keep writing the old moves table alongside.
+        public double LogDetailRate = 1.0;           // log_detail_rate
+        public bool LogMovesLegacy = true;           // log_moves_legacy
         public string Source = "default";            // where it came from: default, embedded, cache, remote
 
         public static LiveConfig Default => new LiveConfig();
@@ -68,6 +72,8 @@ namespace ReverseSolver.Core
             c.CountBoosters = Int(root, "kont_booster", c.CountBoosters, 0, 10);
             c.HardBonus = Int(root, "zor_bonus", c.HardBonus, 0, 100000);
             c.HintLastLevel = Int(root, "ipucu_son_bolum", c.HintLastLevel, 0, 1000);
+            c.LogDetailRate = Rate(root, "log_detail_rate", c.LogDetailRate);
+            c.LogMovesLegacy = Bool(root, "log_moves_legacy", c.LogMovesLegacy);
             return c;
         }
 
@@ -86,7 +92,8 @@ namespace ReverseSolver.Core
             WriteArray(w, "sandik_altin_sinir", ChestTierUpTo);
             w.Field("sandik_booster_bolum", ChestBoosterFrom).Field("sandik_booster", ChestBoosters)
                 .Field("kont_altin_kat", CountCoinFactor).Field("kont_booster", CountBoosters).Field("zor_bonus", HardBonus)
-                .Field("ipucu_son_bolum", HintLastLevel);
+                .Field("ipucu_son_bolum", HintLastLevel)
+                .Field("log_detail_rate", LogDetailRate).Field("log_moves_legacy", LogMovesLegacy);
             return w.EndObject().ToString();
         }
 
@@ -112,6 +119,13 @@ namespace ReverseSolver.Core
 
         static bool Bool(JsonNode o, string key, bool fallback) =>
             o.TryGet(key, out var n) && n.Kind == JsonKind.Bool ? n.AsBool : fallback;
+
+        static double Rate(JsonNode o, string key, double fallback)
+        {
+            if (!o.TryGet(key, out var n) || n.Kind != JsonKind.Number) return fallback;
+            double v = n.AsNumber;
+            return v < 0 || v > 1 || double.IsNaN(v) ? fallback : v;
+        }
 
         static int Int(JsonNode o, string key, int fallback, int min, int max)
         {

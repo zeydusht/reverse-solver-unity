@@ -81,9 +81,11 @@ namespace ReverseSolver.Presentation
         public const float MinPt = 17, JigoWidth = 50;
         /* The words' side room: 18 pt a side; in Jigo's box 12 (his face takes the left). */
         static float Pad131(bool jigo) => jigo ? 24 : 36;
-        public static Vector2 Measure(Vector2 screen, string text, out float fontPt, bool jigo = false)
+        public static Vector2 Measure(Vector2 screen, string text, out float fontPt, bool jigo = false) => Measure(screen, text, out fontPt, out _, jigo, 0);
+        /* `less`: the box that much narrower (PM_133_EK, 664: room for the tap cue beside it); fits: the words fit at >= 17 pt. */
+        public static Vector2 Measure(Vector2 screen, string text, out float fontPt, out bool fits, bool jigo, float less)
         {
-            float maxW = MaxWidth131(screen, jigo);
+            float maxW = MaxWidth131(screen, jigo) - less;
             float side = jigo ? JigoWidth : 0;
             fontPt = 20;
             var probe = new GameObject("lesson box probe").transform;
@@ -91,6 +93,7 @@ namespace ReverseSolver.Presentation
             var tmp = t.GetComponent<TextMeshPro>();
             var size = tmp.GetPreferredValues(Lesson127.Mark(text));
             while (size.x > maxW - Pad131(jigo) - side && fontPt > MinPt) { fontPt -= 1; t.SizePt = fontPt; size = tmp.GetPreferredValues(Lesson127.Mark(text)); }
+            fits = size.x <= maxW - Pad131(jigo) - side + .5f;
             Object.DestroyImmediate(probe.gameObject);
             return new Vector2(Mathf.Min(maxW, Mathf.Max(190, size.x + Pad131(jigo) + 4 + side)), Mathf.Max(jigo ? 62 : 0, size.y + 26));
         }
@@ -115,18 +118,21 @@ namespace ReverseSolver.Presentation
         }
 
         /* The box for text and, when the step changes its words later (its "stuck" line), for those too. */
-        public static Vector2 MeasureBoth(Vector2 screen, string text, string alt, out float fontPt, bool jigo = false)
+        public static Vector2 MeasureBoth(Vector2 screen, string text, string alt, out float fontPt, bool jigo = false) =>
+            MeasureBoth(screen, text, alt, out fontPt, out _, jigo, 0);
+        public static Vector2 MeasureBoth(Vector2 screen, string text, string alt, out float fontPt, out bool fits, bool jigo, float less)
         {
-            var size = Measure(screen, text, out fontPt, jigo);
+            var size = Measure(screen, text, out fontPt, out fits, jigo, less);
             if (string.IsNullOrEmpty(alt)) return size;
-            var other = Measure(screen, alt, out _, jigo);
+            var other = Measure(screen, alt, out _, out bool fitsAlt, jigo, less);
+            fits &= fitsAlt;
             return Vector2.Max(size, other);
         }
 
-        public static LessonBox127 Make(Transform parent, Vector2 screen, string text, Vector2 center, bool button, bool jigo = false, string alt = null, bool sideCue = false)
+        public static LessonBox127 Make(Transform parent, Vector2 screen, string text, Vector2 center, bool button, bool jigo = false, string alt = null, bool sideCue = false, float less = 0)
         {
             var b = new LessonBox127();
-            var size = MeasureBoth(screen, text, alt, out float font, jigo);
+            var size = MeasureBoth(screen, text, alt, out float font, out _, jigo, less);
             b.Root = new GameObject("lesson box").transform;
             b.Root.SetParent(parent, false);
             b.Rect = new Rect(center - size / 2, size);
@@ -176,10 +182,11 @@ namespace ReverseSolver.Presentation
         float _font = 20;
 
         /* PM_131 §2: "Great!" in the box itself for 0.8 s (a pop and the tick; no flying word). */
-        public void Praise()
+        public void Praise(string text = null)
         {
             if (_text == null) return;
-            _text.Text = "<b><color=#2456D6>" + Lang.T("Great!", "Harika!") + "</color></b>";
+            // PM_133_EK §1: the wand lesson's "Now it got out!" (marked like a step's line) in place of "Great!"
+            _text.Text = text != null ? "<b>" + Lesson127.Mark(text) + "</b>" : "<b><color=#2456D6>" + Lang.T("Great!", "Harika!") + "</color></b>";
             _text.SizePt = Mathf.Max(_font, 24);
             _text.FitWidth(Rect.width - 36, MinPt);
         }

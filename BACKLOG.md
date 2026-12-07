@@ -1,6 +1,6 @@
 # Reverse Solver — BACKLOG
 
-Son güncelleme: 6 Aralık 2026 (Claude Code, PM_133 önizleme; önceki: PM_132, PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
+Son güncelleme: 7 Aralık 2026 (Claude Code, PM_133_EK + PM_135; önceki: PM_133, PM_132, PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
 
 Kurallar:
 - PM yalnız "PM" bölümünü, Claude Code yalnız "Mühendislik" bölümünü günceller.
@@ -66,9 +66,11 @@ Kurallar:
 
 | İş | Durum | Tahmini süre |
 |---|---|---|
-| PM_133: önizleme `p133/` hazır, durum BİTMEDİ (tur 3 doldu, değnek dersi KRİTİK açık); yayın PM onayından sonra (`docs/art/pm133/ONIZLEME_HAZIR.md`) | ⛔ PM onayı | |
-| PM_133 açık KRİTİK: değnek dersi (25) anlaşılmıyor: parçanın önce neden çıkamadığı gösterilmiyor ("dene, takılsın" adımı ya da 664'e sığan önce/sonra) | 🔜 PM kararı | ~1 sa |
-| PM_133 açık ÖNEMLİ: takılma kartı ışıklı parçayı örtüyor; saat dersi süresi 0:15 → 0:21 zıplıyor; bomba mini sahnesi boş tahtada duruyor; '+3 Makas' çubuk hizasında; zincir halkaları komşu çıkıntının üstünden geçiyor; stok 3 build'de ölçülmedi | 🔜 | ~2 sa |
+| PM_133 + PM_133_EK: önizleme `p133/` (build 4) hazır; son tur KRİTİK/ÖNEMLİ 0, değnek kör izleyiciden geçti; yayın PM onayından sonra (`docs/art/pm133/RAPOR_EK.md`) | ⛔ PM onayı | |
+| PM_133_EK zincir altta: kör izleyici "zinciri göremedim" → durdu; önizlemede eski hal, yeni hal `&zinciralt=1`; seçenek a/b/c PM'de | 🔜 PM kararı | ~1 sa |
+| PM_135 veri v3: kod oyunda (attempt_logs, g, oturum, örnekleme); SQL 023/024 Zeyd "çalıştır" deyince; `log_moves_legacy` kapatma ve Supabase planı PM kararı (`docs/veri/RAPOR_135.md`) | ⛔ Zeyd + PM | |
+| ~~PM_133 açık KRİTİK: değnek dersi~~ PM_133_EK'te "dene, takılsın" ile kapandı | ✅ | |
+| ~~PM_133 açık ÖNEMLİ (kart, saat, bomba sahnesi, +3 Makas)~~ PM_133_EK'te kapandı; zincir ayrı satırda | ✅ | |
 | ~~PM_132: önizleme `p132/`~~ PM_133 ile geçildi (bomba patlaması, saat yavaş oyuncu düzeldi; değnek hâlâ açık) | ✅ | |
 | ~~PM_132 açık KRİTİK~~ PM_133'e devredildi (bomba ve saat düzeldi, değnek PM_133 KRİTİK satırında) | ✅ | |
 | PM_132 açık ÖNEMLİ: §7.5 saat donmasında eksik şerit (18'de 1/17, 1/45); 13'te ret cümlesi yerleşmiyor; gösterme 23–25 sn; buz sayacı küçük; 664'te 2 küçük çakışma | 🔜 | ~2 sa |

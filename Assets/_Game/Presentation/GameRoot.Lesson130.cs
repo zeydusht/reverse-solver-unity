@@ -232,12 +232,18 @@ namespace ReverseSolver.Presentation
 
         void BeginPractice130()
         {
-            // PM_133 §3 (clock 18): the practice's time from a slow player (2.6 s a move), set before its mark
+            // PM_133 §3 (clock 18): the practice's time from a slow player (2.6 s a move), set before its mark.
+            // PM_133_EK §3: the timer started with it (ClockStart133) and runs on: raised only if a slow player would
+            // come short (no visible jump otherwise)
+            ClockJump133 = 0;
             if (ClockLesson133 && _tutorialSteps.Count > 0 && !_session.IsOver)
             {
                 var rest = SmartPlayer.PlayFrom(_session, 20000);
-                if (rest.Moves.Count > 0) _session.SetTimeLeft(LessonCheck130.ClockPractice133(rest.Moves.Count));
-                if (Host.Debug) Debug.Log($"[ders] saat uygulamasi {rest.Moves.Count} hamle, {_session.TimeLeft} sn");
+                int need = rest.Moves.Count > 0 ? LessonCheck130.ClockPractice133(rest.Moves.Count) : 0;
+                double was = _session.TimeLeft;
+                // only a floor (a player who read very slowly): the practice's clock and its "Try again" +10 s cover the rest
+                if (was < ClockFloor133) { _session.SetTimeLeft(ClockFloor133); ClockJump133 = ClockFloor133 - was; }
+                if (Host.Debug || _qa130) Debug.Log($"[ders] saat uygulamasi {rest.Moves.Count} hamle, gereken {need} sn, sayac {was:0.0} -> {_session.TimeLeft:0.0} sn");
             }
             _mark130 = _session.MarkNow();
             _practice130 = true;
@@ -280,6 +286,33 @@ namespace ReverseSolver.Presentation
             }
         }
 
+        /* PM_133_EK §3: the clock lesson's timer from the start: the slow player's time for the whole board (the practice
+           comes with what is left of it, no jump); ClockJump133: seconds the practice still had to add (the tester). */
+        public double ClockJump133 { get; private set; }
+        public int ClockStartSeconds133 { get; private set; }
+        /* Karar: the practice's time (the slow bot's, PM_133 §3) for what the lesson leaves (the bot's lesson,
+           LessonCheck130), plus what the lesson's own clock runs (its intro, "Choose the CLOCK!", "Time runs again."):
+           the practice starts with about its time and nothing is added. The whole board with this time is still too
+           short for a slow player (the intro's "you can't finish") and the freeze gives the lesson's moves. */
+        public const int ClockRun133 = 6, ClockFloor133 = 8;
+        void ClockStart133()
+        {
+            ClockStartSeconds133 = 0;
+            if (_session == null || !LessonLevel130 || !ClockLesson133 || _tutorialSteps.Count == 0 || _session.IsOver) return;
+            int rest = ClockRest133(_session.Level);
+            if (rest <= 0) return;
+            ClockStartSeconds133 = LessonCheck130.ClockPractice133(rest) + ClockRun133;
+            _session.SetTimeLeft(ClockStartSeconds133);
+            if (Host.Debug || _qa130) Debug.Log($"[ders] saat baslangic: uygulama {rest} hamle, {ClockStartSeconds133} sn");
+        }
+        /* The moves a SLOW player has left for the practice: the whole board's moves minus what he does in
+           the 10 frozen seconds at 2.6 s a move (LessonCheck130's own rule). The fast bot's lesson empties
+           far more of the board while frozen, which left the slow player too little time (PM_133_EK final round). */
+        public static int ClockRest133(LevelData level)
+        {
+            int all = SmartPlayer.PlayFrom(new GameSession(level, 1, "lesson", new Mulberry32(1)), 20000).Moves.Count;
+            return System.Math.Max(0, all - (int)(GameSession.FreezeSeconds / LessonCheck130.SlowPace133));
+        }
         bool ClockLesson133 => _session?.Level?.BoosterIntro != null && TutorialScript.BoosterOf(_session.Level.BoosterIntro.Id, out var cb) && cb == Booster.Clock;
 
         /* PM_132 §3: the booster lessons' practice */
@@ -359,7 +392,7 @@ namespace ReverseSolver.Presentation
             _spotlight = null;
             if (b == Booster.Wand)
             {
-                int q = LessonPick.WandQuadrant(_session, out _);
+                int q = WandLessonQuadrant133(LessonPick.WandQuadrant(_session, out _));
                 if (q < 0 || !_regions21[q]) { q = -1; for (int i = 0; i < 4; i++) if (_regions21[i]) { q = i; break; } }
                 _wandZone130 = q;
                 if (q >= 0) WandSpot130(false);

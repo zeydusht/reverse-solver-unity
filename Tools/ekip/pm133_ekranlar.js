@@ -84,7 +84,7 @@ async function page() {
   const chrome = spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${PORT}`, '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
   for (let i = 0; i < 80; i++) { await sleep(250); try { await fetch(`http://127.0.0.1:${PORT}/json/version`); break; } catch { } }
   const out = { tag: TAG, zincir: [], cubuk: [], sandik: null };
-  const q = `?c=qa&test=1&intro=0&qa=1&set=sl100&lang=tr`;
+  const q = `?c=qa&test=1&intro=0&qa=1&set=sl100&lang=tr` + opt('ek', '');   // PM_133 EK: --ek "&zincirust=1" (the old chain, for the before frames)
   try {
     // §5.1: each chained pair (a piece of more than one cell), the board with no lesson
     if (!ONLY || ONLY === 'zincir') {

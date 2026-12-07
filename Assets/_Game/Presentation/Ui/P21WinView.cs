@@ -531,7 +531,7 @@ namespace ReverseSolver.Presentation
             }
             if (_bCoin != null) { Alpha(_bCoin, uGold < 0 ? 0 : 1); _bCoin.transform.localScale = Base(_bCoin) * Tak(uGold); }
             if (_doubleButton != null && _doubleButton.gameObject.activeSelf) Fade(_doubleButton, uGold < 0 ? 0 : 1);
-            if (_bBar != null) Fade(_bBar, uGold < 0 ? 0 : Mathf.Clamp01(uGold / .12f));
+            if (_bBar != null) Fade(_bBar, (uGold < 0 ? 0 : Mathf.Clamp01(uGold / .12f)) * ChestBarShow133(now));
             if (_bNewSlot != null)
             {
                 float p = Mathf.Clamp01((uGold - .12f) / .15f);
@@ -971,6 +971,9 @@ namespace ReverseSolver.Presentation
         readonly System.Collections.Generic.List<(SpriteRenderer icon, SpriteRenderer glow, TextView label, Vector2 at)> _rmShown133 =
             new System.Collections.Generic.List<(SpriteRenderer, SpriteRenderer, TextView, Vector2)>();
         public bool RewardMoment133 => _rmOpenAt133 >= 0 && !_c83Done;
+        /* PM_133_EK §6: the chest bar's share of its alpha: 1, 0 in the reward moment, back with the buttons. */
+        float ChestBarShow133(float now) => _rmOpenAt133 < 0 ? 1 : !_c83Done ? 1 - Span(now - _rmOpenAt133, 0, .15f) : Span(now - _c83DoneAt, 0, .35f);
+        public float ChestBarAlpha133 { get { var r = _bBar != null ? _bBar.GetComponentInChildren<SpriteRenderer>() : null; return r != null ? r.color.a : -1; } }
         public int RewardItems133 => _rmItems133.Count;
 
         void BuildReward133()
@@ -1002,6 +1005,9 @@ namespace ReverseSolver.Presentation
             float t = now - _rmOpenAt133;
             float veil = _c83Done ? VeilAlpha133 * (1 - Span(now - _c83DoneAt, 0, .3f)) : VeilAlpha133 * Span(t, .15f, .4f);
             _rmVeil133.Alpha(veil);
+            // PM_133_EK §6: the chest bar goes as the reward moment starts ("+3 Scissors" stood level with it) and comes
+            // back with the buttons
+            if (_bBar != null && (!_c83Done || now - _c83DoneAt < .5f)) Fade(_bBar, ChestBarShow133(now));
             float collect = _rmCollectAt133 < 0 ? -1 : now - _rmCollectAt133;
             for (int i = 0; i < _rmShown133.Count; i++)
             {

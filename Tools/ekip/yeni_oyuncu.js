@@ -106,6 +106,26 @@ async function newPage(port = PORT) {
   });
   await p.cdp('Runtime.enable'); await p.cdp('Page.enable'); await p.cdp('Network.enable');
   await p.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "addEventListener('touchstart', () => console.log('[qa-touch] start'), true); addEventListener('touchend', () => console.log('[qa-touch] end'), true);" });
+  // PM_135 --yakala <file.jsonl>: Supabase's requests are caught here and answered 201 (nothing reaches the server);
+  // each one is written down. --cevrimdisi N: the first N runs get no network for them (the device queue keeps them).
+  if (opt('yakala')) {
+    await p.cdp('Network.setBlockedURLs', { urls: ['*googlesyndication*', '*doubleclick*'] });
+    await p.cdp('Fetch.enable', { patterns: [{ urlPattern: '*supabase.co*' }] });
+    // offline for the run's first --cevrimdisi_sn seconds (default 25), then online: the test link's store is memory
+    // only, so the queue is checked within the run (the game retries its flush)
+    // (and in any case until the first attempt row has been refused once: the queue must hold one)
+    let offUntil = RUNNO < +opt('cevrimdisi', 0) + 1 ? Date.now() + 1000 * +opt('cevrimdisi_sn', 25) : 0, refusedRow = !offUntil;
+    Object.defineProperty(p, 'offline', { get: () => Date.now() < offUntil || !refusedRow });
+    ws.addEventListener('message', e => {
+      const m = JSON.parse(e.data);
+      if (m.method !== 'Fetch.requestPaused') return;
+      const r = m.params.request, cors = [{ name: 'Access-Control-Allow-Origin', value: '*' }, { name: 'Access-Control-Allow-Headers', value: '*' }, { name: 'Access-Control-Allow-Methods', value: 'POST, GET, OPTIONS' }];
+      if (r.method === 'OPTIONS') { p.post('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 204, responseHeaders: cors }); return; }
+      fs.appendFileSync(path.resolve(ROOT, opt('yakala')), JSON.stringify({ t: Date.now(), run: RUNNO, offline: p.offline, method: r.method, url: r.url.replace(/^https:\/\/[^/]+/, ''), body: r.postData || null }) + '\n');
+      if (p.offline) { if (/attempt_logs/.test(r.url)) refusedRow = true; p.post('Fetch.failRequest', { requestId: m.params.requestId, errorReason: 'InternetDisconnected' }); }
+      else p.post('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 201, responseHeaders: cors, body: '' });
+    });
+  } else
   await p.cdp('Network.setBlockedURLs', { urls: ['*supabase.co*', '*googlesyndication*', '*doubleclick*'] });
   await p.cdp('Emulation.setUserAgentOverride', { userAgent: UA, platform: 'iPhone' });
   await p.cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: DPR, mobile: true });
@@ -167,13 +187,15 @@ async function gesture(p, style, at, dir, log) {
 }
 
 /* One level in one style: the run's frames, key frames and notes. */
+let RUNNO = 0;
 async function playRun(base, lv, style, dir, port = PORT) {
+  RUNNO++;
   fs.mkdirSync(dir, { recursive: true });
   for (const f of fs.readdirSync(dir)) if (/^k\d+\.jpg$/.test(f)) fs.unlinkSync(path.join(dir, f));
   const framesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-yeni-f-'));
   // PM_132 §1: the same level with no lesson (&ders=0): where its board stands. Measured first, in its own
   // page, closed before the lesson page opens (a second tab left the lesson page in the background: tur1 stalled)
-  const url = `${base}?c=qa&test=1&intro=0&qa=1&set=sl100&lv=${lv}${QUERY}`;
+  const url = `${base}?c=qa&test=1&intro=0&qa=1&set=sl100&lv=${lv}${QUERY}${opt('yakala') ? '&yakala=1' : ''}`;
   let base0 = null;
   if (opt('kiyas', '1') !== '0') {
     const q = await newPage(port);
