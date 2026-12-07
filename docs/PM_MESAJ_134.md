@@ -1,6 +1,6 @@
 # PM_MESAJ_134 (v2): Menü ve UI kiti: önce görsel seçenek (dur), sonra uygulama
 
-**Ne zaman:** PM_133 ve PM_135 bittikten sonra. Aynı dal: `magaza-1.0`.
+**Ne zaman:** PM_133_EK2'den hemen sonra, aynı oturumda (PM_133, 133_EK ve 135 bitti). Aynı dal: `magaza-1.0`.
 - **Bu dosya PM_134'ün ilk hâlinin yerine geçer.** O gönderilmedi; 6 Aralık 17:12'deki Maze Out geri bildirimi eklendi.
 - **iOS build yok. `live/`'a yayın yok.** Önizleme `p134/`.
 - **Akış:** PM_132 §6 düzeni.
@@ -69,21 +69,47 @@ Profil (avatar ızgarası), Başarılar (sadeleştirilmiş), Takımlar "Yakında
 ---
 
 ## B. Uygulama (Zeyd seçtikten sonra; seçim PM mesajıyla gelir)
-### B0. Seçim ve sanat (7 Aralık): bunlar geçerli
-- **Seçilen yön A · Müze.**
-  - Hedef görünüş `docs/art/ui_kit_v2/konsept_A.png` (Codex, image_gen): Jigo ve iki Jiggle altın çerçeveli tablonun önünde, büyük yeşil "Bölüm N" düğmesi.
-  - Kodla taklit edilmiş önceki HTML maketleri **geçersiz**.
-- **Parçalar:**
-  - **Hazır:** Codex'in çizdiği saydam PNG'ler `docs/art/ui_kit_v2/uretim/`. Dosya adı, boyut ve 9-dilim payları `docs/art/ui_kit_v2/ASSET_LISTESI.md`'de.
-  - **Gelecek:** Sahne katmanları ve jeton düzeltmesi `docs/art/ui_kit_v2/sahne/`'ye.
-  - **Kaynak klasör:** Dosyalar `../ReverseSolver-pm134` çalışma kopyasında (dal `pm134-a`, git'e girmemiş olabilir). Önce `pm134-a`'yı birleştir, `docs/art/ui_kit_v2/` klasörünü bu dala kopyala.
+### B0. Seçim ve sanat (7 Aralık öğle): bunlar geçerli
+**Önceki B0 (konsept_A, müze odası, `ui_kit_v2/sahne/`) iptal.** Codex gece çalışmasıyla v3'ü çizdi; bu bölüm onun yerine geçer.
+
+- **Hedef görünüş:** `docs/art/ui_kit_v3/menu_onizleme.png` (Codex, image_gen).
+  - Arka plan şimdiki turkuaz galeri koridoru: **değişmez**.
+  - `ui_kit_v2/konsept_A.png` ve v2 sahne katmanları geçersiz.
+- **Parçalar:** `docs/art/ui_kit_v3/parcalar/` (saydam PNG, @3x).
+  - Dosya adı, boyut, 9-dilim payı ve yazı/delik kutusu `docs/art/ui_kit_v3/ASSET_LISTESI.md`'de.
+  - Kutular başlangıç değeri: Unity'de 390×844 ve 430×932'de doğrula. Değiştirirsen listeye yaz.
+  - v3'te olmayan bir parça gerekirse önce `docs/art/ui_kit_v2/uretim/`'e bak. v3'ün çerçeve diline uymuyorsa `docs/art/ui_kit_v3/EKSIK.md`'ye yaz.
+- **Kaynak klasör:** Dosyalar `../ReverseSolver-pm134` çalışma kopyasında, git'e girmemiş.
+  1. `pm134-a` dalını birleştir.
+  2. `docs/art/ui_kit_v3/` içinden şunları bu dala kopyala: `parcalar/`, `ref/`, `ASSET_LISTESI.md`, `NOTLAR.md`, `CODEX_UI_V3.md`, `menu_onizleme.png`, `menu_yan_yana.png`, `panel_onizleme.png`, `secim_panosu.png`.
+  3. `varyant/` ve `karsilastirma/` kopyalanmaz.
+  4. `docs/art/pm134/sanat/` (9 avatar, `takimlar_yakinda.png`) dalda yoksa onu da kopyala.
 - **Kural:**
   - Arayüzde **hiçbir düğme, panel, hap, sekme ya da ikon kodla çizilmez**; hepsi bu PNG'lerden, 9-dilimle esnetilir.
   - Yazılar oyunun fontuyla parçanın üstüne basılır.
-  - Eksik bir parça gerekirse dur, `docs/art/ui_kit_v2/EKSIK.md`'ye yaz (Codex çizecek). Kendin çizme.
-- **Kıyas:** Her ekranın 390×844 karesi, `konsept_A.png` ve Maze Out karesiyle yan yana. Eleştirmen işçiliği bunlarla kıyaslar.
+  - Eksik parça gerekirse `docs/art/ui_kit_v3/EKSIK.md`'ye yaz (Codex çizecek). Kendin çizme.
+- **Kıyas:** Her ekranın 390×844 karesi `menu_onizleme.png` ve `ui_kit_v3/ref/blockout_ana.png` ile yan yana. Eleştirmen işçiliği bunlarla kıyaslar.
+- **Nereye ne gelir:**
+  - **Alt çubuk (B1 bununla okunur):** Block Out'un aynısı.
+    - `alt_cubuk_zemin.png`: tam genişlik, düz üst kenar, ekranın dibine kadar (safe area dahil). Yuvarlak kutu ve altta ayrı şerit **yok**.
+    - Seçili sekme `sekme_secili_plaka.png`: çubuktan ~20 pt yukarı taşar, altı ekranın dibine iner. Basılıyken `_basili`.
+    - Ayırıcı `sekme_ayirici.png`.
+    - İkonlar `sekme_ikon_<ad>_normal` (seçili değil) ve `_secili` (plakada); ad yalnız seçilide, plakanın yazı kutusunda.
+  - **Bölüm düğmesi:** `dugme_bolum_normal` / `_basili` (yeşil gövde, saran sarı-turuncu şerit). Solunda `dugme_bolumler_*` + `ikon_bolumler.png`, altında "Bölümler" yazısı.
+  - **Üst bar:**
+    - `avatar_cerceve.png`: avatar resmi deliğin altına girer.
+    - `altin_hapi.png` + `jeton_yapboz.png` + `arti_dugme_*`.
+    - `disli_dugme_*`.
+    - Üst bara ayrı zemin bandı yok.
+  - **Paneller** ("Emin misin?", ayarlar, isim, profil):
+    - Parçalar: `panel_cerceve.png` + `panel_baslik.png` + `kapat_dugme_*`.
+    - Düğmeler: Hayır = `dugme_ikincil_*`, Evet = `dugme_tehlike_*`. Örnek `panel_onizleme.png`.
+    - Panel yüksekliği içeriğe göre ayarlanır: önizlemedeki boşluk fazla, tek satırlık soruda panel kısa olsun.
+  - **Ayarlar:** `ses_` / `muzik_` / `titresim_` + `acik` / `kapali`, `anahtar_*`.
+  - **Başarılar:** `liste_karti.png`, `ilerleme_bos` / `_dolu`.
+  - **Yazı rengi ve gölgesi:** `menu_onizleme.png`'deki gibi (krem yazı, koyu kontur).
 - **PM_134 A sorularının cevapları:**
-  - Yalnız seçili sekme yazılı; Jiggle'lar ikonu Codex'in yeni çizimi.
+  - Yalnız seçili sekme yazılı.
   - Başarılara ödül şimdilik yok.
   - "Bölümler" düğmesi kalır.
   - Sekme adı "Tablolar".
@@ -95,7 +121,7 @@ Profil (avatar ızgarası), Başarılar (sadeleştirilmiş), Takımlar "Yakında
   - Uygulama Ev sekmesiyle açılır.
 - **Seçili sekme:**
   - Diğerlerinden **~1,4 kat geniş**, çubuktan yukarı taşan.
-  - Açık zeminli, ikonu büyük ve **altında adı yazılı**.
+  - v3 plakasıyla (B0), ikonu büyük ve **altında adı yazılı**.
 - **Diğer sekmeler:** Eşit boyda, yalnız ikon.
 - **Ayırıcılar:** İnce, **düz**, üstten ve alttan boşluklu.
 - **Kenarlar:** Çubuk ekranın altını ve kenarlarını tam kaplar (safe area dahil).
