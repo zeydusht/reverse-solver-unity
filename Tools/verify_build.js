@@ -39,6 +39,7 @@ const { readPng } = require('./lib/png.js');
 const args = process.argv.slice(2);
 const flag = n => args.includes('--' + n);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
+const KAYIT = opt('kayit') ? path.resolve(opt('kayit')) : null;
 const local = opt('local', null);
 let base = local ? '' : (args[0] || '').replace(/\/+$/, '');
 if (!local && !/^https?:\/\//.test(base)) { console.error('usage: node Tools/verify_build.js <base url> | --local <build folder>  [--send --player TEST_NAME]'); process.exit(2); }
@@ -107,6 +108,10 @@ async function newPage() {
     if (m.method === 'Runtime.exceptionThrown') page.exceptions.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
     if (m.method === 'Runtime.consoleAPICalled') page.logs.push((m.params.args || []).map(a => a.value).join(' '));
     if (m.method === 'Network.requestWillBeSent' && /supabase\.co/.test(m.params.request.url)) page.supabase.push(m.params.request.method);
+    // PM_136 §4.4: --kayit <file>: what the page sent to Supabase (passively, the requests still go), in the
+    // yeni_oyuncu --yakala format, for Tools/veri/e2e_136.js (the attempt log against the moves rows on the server)
+    if (KAYIT && m.method === 'Network.requestWillBeSent' && /supabase\.co\/rest\//.test(m.params.request.url) && m.params.request.method === 'POST')
+      fs.appendFileSync(KAYIT, JSON.stringify({ t: Date.now(), run: 0, offline: false, method: 'POST', url: m.params.request.url.replace(/^https:\/\/[^/]+/, ''), body: m.params.request.postData || null }) + '\n');
   });
   const cdp = (method, params = {}) => new Promise(r => {
     if (method === 'Page.navigate' && /^https?:/.test(params.url)) {

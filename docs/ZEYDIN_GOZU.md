@@ -95,3 +95,4 @@ Kaynak kısaltmaları: QA1 = PM_124 (iPhone QA turu 1, 30 Kas), QA2 = PM_126 (QA
 - Değişiklikler bayrakla geri alınabilir (`&x=0`). (127)
 - İlerlemeyi silen her şey onay ister ("Çıkarsan bu bölüm baştan başlar"). (QA2)
 - `live/` ve iOS build'i yalnız Zeyd'in onayıyla. (PM)
+- Geçişler her karede 60 FPS: menü ↔ bölüm, kazan/kaybet/sandık → menü; ilk açılış dahil ("60'tan 30'a takılıyor, kusursuz olsun"). (136)

@@ -61,6 +61,8 @@ namespace ReverseSolver.Presentation
         }
 
         Vector4 _homeSafe88;
+        public const double SliceMs136 = 3, HurryMs136 = 8;
+        bool _cardsHurry136;   // PM_136 §1.3: the work a menu frame takes ahead (60 Hz: 16.7 ms a frame)
 
         void BuildPage88(int i, bool now)
         {
@@ -69,19 +71,20 @@ namespace ReverseSolver.Presentation
             var clock = System.Diagnostics.Stopwatch.StartNew();
             var root = _page[i];
             float top = _pageSafe.y;
-            if (i == 1) _collection = new CollectionScreen(root, _screen, top, _pageBottom, _set.Levels, _progress, _images, HudOrder, _collectionOffset);
+            if (i == 1) _collection = new CollectionScreen(root, _screen, top, _pageBottom, _set.Levels, _progress, _images, HudOrder, _collectionOffset, sliced: !now);
             else if (i == 2) _jiggles = new JigglesScreen(root, _screen, top, _pageBottom, SavedJiggles(), HudOrder, _jigglesOffset);
             else if (i == 3) _achievements = new AchievementsScreen(root, _screen, top, _pageBottom, CurrentAchievements(), HudOrder, _achievementsOffset);
-            else BuildHome88(root, _homeSafe88);
+            else using (Cost136.Of("menu.home")) BuildHome88(root, _homeSafe88);
             if (PageLog || !now) Debug.Log($"[sekme] page {i} built {(now ? "with the menu" : "ahead")}: {clock.Elapsed.TotalMilliseconds:0.0} ms");
         }
 
         /* The Home page (Screens.Menu) and what hangs on it. */
         void BuildHome88(Transform parent, Vector4 menuSafe)
         {
+            _menuWarm136 = true;   // PM_136: the Home page has been built in this visit
             _menu = new Screens.Menu(parent, _screen, menuSafe, _p21Flow ? _progress.Next() + 1 : _set.Levels[MenuNext82()].Number, HudOrder, _newArt, _save.Player, SavedJiggles(), TotalStars(), _showSet ? "Demo" : null, _set.Levels[MenuNext82()].Hard, levelsButton: _testMode || !_p21Lessons, coins: _save.Coins,
                 veryHard: _set.Levels[MenuNext82()].Role == "veryhard");
-            HomeExtras();
+            using (Cost136.Of("menu.extras")) HomeExtras();
         }
 
         void PlacePages()
@@ -108,6 +111,18 @@ namespace ReverseSolver.Presentation
                     Debug.Log($"[sekme] slide to {_pageTo:0}: input {_pageInputMs:0.0} ms before its frame, moving on that frame; then {_pageFrames} frames, {_pageSlow} over 20 ms, longest {_pageMaxDt * 1000:0.0} ms");
                 }
             }
+            // PM_136 §1.3: the Collection (≈100 cards, its one-frame build was every return's long frame) a slice of 3 ms a
+            // frame from .6 s after the menu, inside the transition too (a quick tap on its tab finds it built)
+            // (shown or about to be: 8 ms a frame while the pages move to it, the slide itself costs under 1 ms)
+            if (_cardsHurry136 && (_collection == null || _collection.Complete || _mode != Mode.Menu)) _cardsHurry136 = false;
+            if (_cardsHurry136) { using (Cost136.Of("menu.cards")) _collection.BuildSome(HurryMs136); return; }
+            if (!PagesMoving && _mode == Mode.Menu && Time.unscaledTime >= _pageBuildAt && _page[1] != null)
+            {
+                if (!_pageBuilt[1]) { using (Cost136.Of("menu.cards")) BuildPage88(1, false); return; }
+                if (_collection != null && !_collection.Complete) { using (Cost136.Of("menu.cards")) _collection.BuildSome(SliceMs136); return; }
+            }
+            // the other pages (one frame each) wait for the transition's window to close (its 1 s after included)
+            if (_meter136.Open || Busy136) return;
             if (!PagesMoving && Time.unscaledTime >= _pageBuildAt && _mode == Mode.Menu)
                 for (int d = 1; d <= 3; d++)
                 {
@@ -140,7 +155,10 @@ namespace ReverseSolver.Presentation
         /* The chosen tab changes: the bar at once, the trophies seen. */
         void ChooseTab88(int tab)
         {
-            if (!_pageBuilt[tab]) BuildPage88(tab, false);   // pressed before it was built ahead (rare): built now
+            // pressed before it was built ahead (rare): built now; the Collection's cards a slice a frame while the pages move
+            // (PM_136: all at once on the press was 60-115 ms on a tap 0.3 s after the menu came)
+            if (tab == 1) { if (!_pageBuilt[1]) BuildPage88(1, false); _cardsHurry136 = _collection != null && !_collection.Complete; }
+            else if (!_pageBuilt[tab]) BuildPage88(tab, true);
             _tab = (MenuTab)tab;
             _tabs?.Select(tab);
             if (_tab == MenuTab.Trophies && !_previewWins)
@@ -154,6 +172,8 @@ namespace ReverseSolver.Presentation
         /* A tab pressed (on the touch's own frame). */
         void PressTab88(int tab)
         {
+            Gecis136("g_sekme");   // PM_136 (g): ends when the pages stop (TickPerf136)
+            using var cost136 = Cost136.Of("tab.press");
             RememberMenuScroll();
             if (tab != (int)_tab) ChooseTab88(tab);
             MovePages88(tab, PageSeconds);
@@ -189,6 +209,14 @@ namespace ReverseSolver.Presentation
             _swipe = true;
             MenuTabs.Sliding = true;
             _swipeBase = Mathf.Round(_pagePos);
+            // PM_136: a swipe before the pages were built ahead (they wait for the transition's end): its neighbours now
+            for (int d = -1; d <= 1; d += 2)
+            {
+                int n = (int)_swipeBase + d;
+                if (n < 0 || n > 3) continue;
+                if (n == 1) { if (!_pageBuilt[1]) BuildPage88(1, false); _cardsHurry136 = _collection != null && !_collection.Complete; }
+                else if (!_pageBuilt[n]) BuildPage88(n, true);
+            }
             _swipeSamples.Clear(); _swipeSamples.Add((now, pt.x));
             DragSwipe88(start, pt, now);
         }

@@ -105,8 +105,9 @@ namespace ReverseSolver.Presentation
             return list;
         }
 
-        /* The red, over the board (and over a lesson's lit things): `seconds`, `blinks` times. */
-        public static GameObject Flash(Transform parent, List<Shape> shapes, float cell, float seconds = .5f, int blinks = 1, int order = Order)
+        /* The red, over the board (and over a lesson's lit things): `seconds`, `blinks` times; PM_136 §2 (the wand lesson's
+           try, 25): `hold` more seconds of steady red after the blinks (the last blink stays up), out in its last .3 s. */
+        public static GameObject Flash(Transform parent, List<Shape> shapes, float cell, float seconds = .5f, int blinks = 1, int order = Order, float hold = 0)
         {
             if (!On || shapes == null || shapes.Count == 0) return null;
             var root = new GameObject("PM131 contact").transform;
@@ -129,10 +130,15 @@ namespace ReverseSolver.Presentation
                 }
                 views.Add(v);
             }
-            Tweens.Run(root, seconds, t =>
+            float total = seconds + Mathf.Max(0, hold);
+            Tweens.Run(root, total, t =>
             {
                 if (root == null) return;
-                float a = blinks <= 1 ? Mathf.Clamp01(Mathf.Min(t / .12f, (1 - t) / .3f)) : Mathf.Pow(Mathf.Abs(Mathf.Sin(t * Mathf.PI * blinks)), .5f);
+                float sec = t * total, u = Mathf.Clamp01(sec / seconds);
+                float a;
+                if (hold <= 0) a = blinks <= 1 ? Mathf.Clamp01(Mathf.Min(u / .12f, (1 - u) / .3f)) : Mathf.Pow(Mathf.Abs(Mathf.Sin(u * Mathf.PI * blinks)), .5f);
+                else if (u * blinks < blinks - .5f) a = blinks <= 1 ? Mathf.Clamp01(u / .12f) : Mathf.Pow(Mathf.Abs(Mathf.Sin(u * Mathf.PI * blinks)), .5f);
+                else a = Mathf.Clamp01((total - sec) / .3f);   // the last blink's top, held, then out
                 foreach (var v in views) if (v != null) v.Alpha(a);
             }, () => { if (root != null) Object.Destroy(root.gameObject); });
             return root.gameObject;

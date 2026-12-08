@@ -64,8 +64,10 @@ namespace ReverseSolver.Presentation
             string json = null;
             _gen1Set = false;
             if (Host.Current.Query("set") == "gen1" && gen1 != null && !string.IsNullOrEmpty(gen1.text)) { json = gen1.text; _gen1Set = true; }
-            else if (Live.Active) json = Live.Content?.LevelsJson;
-            else if (Host.Current.Query("set") == "sl100" || DefaultSl82() || Embedded130) json = Resources.Load<TextAsset>("Live/levels")?.text;
+            // PM_136 §4.1: an app built with its own levels (ads.json "levels": "app") reads live/ for the settings and the
+            // paintings only: live/ (1 December) still serves 1.0.0 (12), whose lessons go with those boards
+            else if (Live.Active && !AdKeys.OwnLevels) json = Live.Content?.LevelsJson;
+            else if (Host.Current.Query("set") == "sl100" || DefaultSl82() || Embedded130 || AdKeys.OwnLevels) json = Resources.Load<TextAsset>("Live/levels")?.text;
             if (string.IsNullOrEmpty(json)) return null;
             try
             {

@@ -13,6 +13,7 @@ namespace ReverseSolver.Presentation
         static float Side => ShowStory ? .3f : .18f;
         public readonly Transform Root;
         readonly List<(Rect rect, string id)> _buttons = new List<(Rect, string)>();
+        public IReadOnlyList<(Rect rect, string id)> Buttons136 => _buttons;   // PM_136: the transition tester's taps
         readonly List<(Rect rect, SpriteRenderer button, Transform icon, string normal, string pressed)> _iconButtons = new List<(Rect, SpriteRenderer, Transform, string, string)>();
         /* PM_67: TASK48 settings (cream panel, blue frame, green/grey switches, red X); the T21 set otherwise. */
         public static bool T48 => Art.Get("T48/settings/row") != null;

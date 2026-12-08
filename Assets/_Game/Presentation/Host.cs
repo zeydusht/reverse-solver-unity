@@ -44,7 +44,9 @@ namespace ReverseSolver.Presentation
     public sealed class TestHost : IHost
     {
         public readonly IHost Inner;
-        public TestHost(IHost inner) { Inner = inner; Store = new OverlayStore(inner.Store); }
+        /* PM_136 §1.1: &perfkayit=1 keeps the device's own store (Save really writes), so the transition measurement on a
+           test link pays what a player pays; with &yakala=1 the sends run too, caught by the tester in the browser. */
+        public TestHost(IHost inner) { Inner = inner; Store = inner.Query("perfkayit") == "1" ? inner.Store : new OverlayStore(inner.Store); }
         public string Query(string name) => Inner.Query(name);
         public float PixelRatio => Inner.PixelRatio;
         public Vector4 SafeInsets => Inner.SafeInsets;
@@ -112,8 +114,33 @@ namespace ReverseSolver.Presentation
     public sealed class PlayerPrefsStore : IKeyValueStore
     {
         public string Get(string key) => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null;
-        public void Set(string key, string value) => PlayerPrefs.SetString(key, value);
+        public void Set(string key, string value) { using (Cost136.Of("prefs.set")) PlayerPrefs.SetString(key, value); }
         public void Delete(string key) => PlayerPrefs.DeleteKey(key);
-        public void Save() => PlayerPrefs.Save();
+        /* PM_136 §1.3: the values are in PlayerPrefs at once (every Get sees them); the write to disk (iOS: the
+           plist, web: IndexedDB) is one per frame at its end, and while a transition is on screen it waits for its
+           end (at most MaxWait s). Hidden, paused or quitting: written at once (GameRoot.OnVisibility/OnApplicationQuit). */
+        public void Save() { Pending = true; Asked++; }
+
+        public const float MaxWait = 4f;
+        public static bool Pending { get; private set; }
+        public static int Asked { get; private set; }   // Save calls (tests, the [gecis] line)
+        public static int Written { get; private set; }
+        static float _pendingSince = -1;
+
+        /* The end of every frame: `busy` while a transition is on screen. */
+        public static void EndOfFrame(bool busy, float now)
+        {
+            if (!Pending) { _pendingSince = -1; return; }
+            if (_pendingSince < 0) _pendingSince = now;
+            if (busy && now - _pendingSince < MaxWait) return;
+            Flush();
+        }
+
+        public static void Flush()
+        {
+            if (!Pending) return;
+            Pending = false; _pendingSince = -1; Written++;
+            using (Cost136.Of("prefs.save")) PlayerPrefs.Save();
+        }
     }
 }

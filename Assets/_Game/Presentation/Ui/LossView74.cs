@@ -19,6 +19,11 @@ namespace ReverseSolver.Presentation
         SpriteRenderer _jigoSprite;
         readonly Sprite[] _sad = new Sprite[6];
         Rect _primary, _secondary, _close, _ad;
+        /* PM_136: the transition tester's taps (&perf=1 "[ui]" line). */
+        public Rect PrimaryRect136 => _primary;
+        public Rect SecondaryRect136 => _secondary;
+        public Rect CloseRect136 => _close;
+        public bool Offer136 => _offer;
         bool _adOffer;
         bool _settled;
         readonly bool _offer, _affordable;

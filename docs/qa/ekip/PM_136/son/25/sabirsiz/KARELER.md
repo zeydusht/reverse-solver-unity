@@ -1,0 +1,26 @@
+# 25. bölüm, sabırsız
+
+- k01.jpg (1.3 sn): Bölüm açıldı; bekledim.
+- k02.jpg (2 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k03.jpg (3 sn): Parmağı kaldırdım (sabırsız, işaretli parça, yukarı).
+- k04.jpg (8.5 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k05.jpg (9.8 sn): Işıklı düğmeye dokundum.
+- k06.jpg (11.6 sn): Elin gösterdiği yere dokundum.
+- k07.jpg (14.3 sn): Elin gösterdiği yere dokundum.
+- k08.jpg (21.5 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k09.jpg (22.5 sn): Parmağı kaldırdım (sabırsız, işaretli parça, yukarı).
+- k10.jpg (24.3 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k11.jpg (25 sn): Bir şey oldu; baktım.
+- k12.jpg (26.2 sn): Ekran değişti; bir an bekleyip baktım.
+- k13.jpg (27.1 sn): Parmağı kaldırdım (sabırsız, yukarı).
+- k14.jpg (28.4 sn): Parmağı kaldırdım (sabırsız, yukarı).
+- k15.jpg (43.6 sn): Bölüm bitti; ilk an.
+- k16.jpg (44.3 sn): Girişi geçmek için ekranın üstüne bir kez dokundum.
+- k17.jpg (46.9 sn): Dokunmadan 3 sn bekledim.
+- k18.jpg (47.6 sn): Sandığa çok hızlı üç kez dokundum.
+- k19.jpg (48.2 sn): Bekledim.
+- k20.jpg (49 sn): Ödüller çıkıyor; baktım.
+- k21.jpg (49.9 sn): Bekledim.
+- k22.jpg (50.5 sn): Ekrana dokundum.
+- k23.jpg (51.5 sn): Bekledim.
+- k24.jpg (52.5 sn): Bekledim.

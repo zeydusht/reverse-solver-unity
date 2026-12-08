@@ -1,0 +1,5 @@
+[yeni] 7 duz: kazandi 40.7 sn, 4 adım, 15 hareket, şerit 12/12
+[yeni] 7 sabirsiz: kazandi 39.8 sn, 4 adım, 15 hareket, şerit 12/12
+[yeni] 25 duz: kazandi 53.6 sn, 4 adım, 17 hareket, şerit 15/15
+[yeni] 25 sabirsiz: kazandi 52.5 sn, 4 adım, 17 hareket, şerit 15/15
+[yeni] 12 koşu -> docs\qa\ekip\PM_136\son

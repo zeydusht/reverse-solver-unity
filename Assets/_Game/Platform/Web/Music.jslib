@@ -47,8 +47,10 @@ mergeInto(LibraryManager.library, {
         if (M.scene === name && !T.v) M.voice(T, Math.max(M.ctx.currentTime, M.fan.end), M.fan.end > M.ctx.currentTime ? 1 : .3);
       }).catch(function () {});
     }
-    function gesture() {
-      try {
+    /* PM_136 §1: the context (suspended until a touch) and the tracks' decoding start with the game, not on the first
+       touch: that touch is usually the menu's Play, and the decoding was the first dive's long frames. The touch only
+       resumes it. &sesonce=0: made on the first touch, as before. */
+    function make() {
         if (!M.ctx) {
           M.ctx = new Ctx();
           M.gain = M.ctx.createGain();
@@ -64,10 +66,15 @@ mergeInto(LibraryManager.library, {
             return decode(M.fan.url).then(function (buf) { M.fan.buf = buf; }).catch(function () {});
           });
         }
+    }
+    function gesture() {
+      try {
+        make();
         if (M.ctx.state !== 'running') M.ctx.resume();
         else events.forEach(function (e) { document.removeEventListener(e, gesture, true); });
       } catch (e) {}
     }
+    if (!/[?&]sesonce=0(&|$)/.test(location.search)) { try { make(); } catch (e) {} }
     /* A new voice of a track at `when`, its gain from 0 up to 1 over `fade` s: the lobby where it stopped, the level
        from its start. */
     M.voice = function (T, when, fade) {

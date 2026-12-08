@@ -25,6 +25,8 @@ namespace ReverseSolver.Presentation
         readonly Dictionary<string, List<Action<Texture2D>>> _waiting = new Dictionary<string, List<Action<Texture2D>>>();
         readonly HashSet<string> _failed = new HashSet<string>();
         static int _decodeFrame = -1;
+        public static System.Func<bool> Quiet136;
+        public const float QuietWait136 = 6f;
 
         public static LevelImages Create() => new GameObject("LevelImages").AddComponent<LevelImages>();
 
@@ -137,6 +139,13 @@ namespace ReverseSolver.Presentation
                     yield return alt.SendWebRequest();
                     if (alt.result == UnityWebRequest.Result.Success) data = alt.downloadHandler.data;
                 }
+            // PM_136 §1.3: a painting's decoding (1024 px: 40-55 ms on a fast PC's browser) waits for a quiet frame: no
+            // transition on screen, no finger down (GameRoot sets Quiet136), at most QuietWait136 s. Thumbnails: at once.
+            if (!image.StartsWith(Thumb) && Quiet136 != null)
+            {
+                float asked = Time.unscaledTime;
+                while (!Quiet136() && Time.unscaledTime - asked < QuietWait136) yield return null;
+            }
             // PM_107 §D2: one picture decoded per frame (a row of cards arriving together froze the scroll)
             while (_decodeFrame == Time.frameCount) yield return null;
             _decodeFrame = Time.frameCount;
@@ -164,6 +173,7 @@ namespace ReverseSolver.Presentation
             if (!thumb) Tones[tex] = ToneGrid(tex);
             double tone = sw.Elapsed.TotalMilliseconds; sw.Restart();
             tex.Apply(false, true);                                             // then no CPU copy kept
+            Cost136.Add("image.decode", decode); Cost136.Add("image.tone", tone); Cost136.Add("image.upload", sw.Elapsed.TotalMilliseconds);   // PM_136
             if (Host.Current != null && Host.Current.Query("perf") == "1")
                 Debug.Log($"[perf] image {image} {tex.width}x{tex.height}: decode {decode:0} ms, tone {tone:0} ms, upload {sw.Elapsed.TotalMilliseconds:0} ms");
             tex.wrapMode = TextureWrapMode.Clamp;

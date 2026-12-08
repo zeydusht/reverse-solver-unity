@@ -9,7 +9,13 @@ namespace ReverseSolver.Presentation
     {
         public readonly MenuScroll Scroll;
         readonly List<(Rect rect, int index)> _cells = new List<(Rect, int)>();
-        public CollectionScreen(Transform root, Vector2 screen, float top, float bottom, IReadOnlyList<LevelData> levels, Progress progress, LevelImages images, int order, float offset)
+        // PM_136 §1.3: built ahead (sliced), the cards come a few per frame (BuildSome) instead of all in one frame
+        readonly Vector2 _screen; readonly IReadOnlyList<LevelData> _levels; readonly Progress _progress; readonly LevelImages _images;
+        readonly int _order, _next; readonly float _start, _pitch, _gap, _offset;
+        int _built;
+        public bool Complete => _built >= _levels.Count;
+
+        public CollectionScreen(Transform root, Vector2 screen, float top, float bottom, IReadOnlyList<LevelData> levels, Progress progress, LevelImages images, int order, float offset, bool sliced = false)
         {
             MenuUi.Scene(root, "collection", screen, order - 10);
             MenuUi.Title(root, screen, top, Texts.Tab(1), order + 30);
@@ -22,7 +28,25 @@ namespace ReverseSolver.Presentation
             MenuUi.Viewport(root, "collection", screen, start, bottom, order + 20);
             float gap = Mathf.Min(112, (screen.x - 24) / 3);
             int next = progress.Next();
-            for (int i = 0; i < levels.Count; i++)
+            _screen = screen; _levels = levels; _progress = progress; _images = images; _order = order; _next = next;
+            _start = start; _pitch = pitch; _gap = gap; _offset = offset;
+            if (!sliced) BuildSome(double.MaxValue);
+        }
+
+        /* The next cards until `budgetMs` has gone (at least one); true when all are built. */
+        public bool BuildSome(double budgetMs)
+        {
+            if (Complete) return true;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            do BuildCell(_built++); while (!Complete && clock.Elapsed.TotalMilliseconds < budgetMs);
+            Scroll.Set(_offset);   // the new cards shown or hidden by the scroll (and their paintings when shown)
+            return Complete;
+        }
+
+        void BuildCell(int i)
+        {
+            var screen = _screen; var levels = _levels; var progress = _progress; var images = _images;
+            int order = _order, next = _next; float start = _start, pitch = _pitch, gap = _gap;
             {
                 float x = screen.x / 2 + (i % 3 - 1) * gap, y = start + 61 + i / 3 * pitch;
                 int index = i;
@@ -81,7 +105,6 @@ namespace ReverseSolver.Presentation
                 else MenuUi.Label(cell, string.Format(Texts.CollectionLevel, i + 1), new Vector2(0, 59), 14, order + 5, width: gap - 4);
                 if (unlocked) _cells.Add((new Rect(x - 41, y - 59, 82, 126), i));
             }
-            Scroll.Set(offset);
         }
         public int Hit(Vector2 pt)
         {

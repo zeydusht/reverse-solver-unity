@@ -1,0 +1,13 @@
+[yeni] 7 duz: sure_doldu 163.9 sn, 1 adım, 0 hareket, şerit 0/0
+[yeni] 1 duz: kazandi 45.6 sn, 5 adım, 11 hareket, şerit 6/7
+[yeni] 1 sabirsiz: kazandi 46 sn, 5 adım, 11 hareket, şerit 7/7
+[yeni] 12 duz: kazandi 41 sn, 0 adım, 21 hareket, şerit 21/21
+[yeni] 7 sabirsiz: sure_doldu 162.7 sn, 2 adım, 1 hareket, şerit 0/0
+[yeni] 12 sabirsiz: kazandi 39.3 sn, 0 adım, 21 hareket, şerit 21/21
+[yeni] 25 duz: kazandi 56.2 sn, 4 adım, 17 hareket, şerit 15/15
+[yeni] 30 duz: kazandi 39.8 sn, 0 adım, 23 hareket, şerit 23/23
+[yeni] 30 sabirsiz: kazandi 39.7 sn, 0 adım, 23 hareket, şerit 23/23
+[yeni] 25 sabirsiz: sure_doldu 159.4 sn, 1 adım, 1 hareket, şerit 0/0
+[yeni] 5 duz: kazandi 33.7 sn, 0 adım, 20 hareket, şerit 20/20
+[yeni] 5 sabirsiz: kazandi 34 sn, 0 adım, 20 hareket, şerit 20/20
+[yeni] 12 koşu -> docs\qa\ekip\PM_136\son

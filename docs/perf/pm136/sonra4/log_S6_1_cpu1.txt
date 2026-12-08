@@ -1,0 +1,109 @@
+[gecis] koridor a dalis a ting - cizgi c geri a hud a sekme a
+
+[perf] layout 334,2 ms (mode Playing)
+
+[perf] start S42 leave 0 | images 8 | session 3 | save 1 | prep 13 | world 17 | hud 189 | board 91 | image+drag 1 | bar 18 | refresh 5 | tutorial 7 | boosters 5 | layout 42 | 
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[perf] frame 84 ms
+
+[perf] frame 1456 ms
+
+[perf] image painting-03 1024x1024: decode 51 ms, tone 7 ms, upload 1 ms
+
+[perf] frame 17 ms
+
+[perf] image painting-02 1024x1024: decode 41 ms, tone 3 ms, upload 1 ms
+
+[perf] press 1,4 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":15,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":14,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,2 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":13,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":12,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":11,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":10,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":9,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":8,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":7,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":6,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":5,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":4,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":3,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":2,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":1,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"over","busy":0,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"win","busy":0,"pause":[317,756,62,62],"next":[59,662,272,76],"menuBtn":[97,748,196,60],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"b_kazanma","frames":180,"max_ms":30,"over20":1,"over33":0,"gc":1,"s":3.0,"top":""} | 30 ms: 
+
+[perf] press 2,2 ms (card , mode Playing)
+
+[ui] {"mode":"corridor","busy":1,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"dive","busy":1,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[perf] layout 12,5 ms (mode Playing)
+
+[perf] start L130K leave 1 | images 0 | session 0 | save 1 | prep 1 | world 1 | hud 2 | board 6 | image+drag 0 | bar 2 | refresh 0 | tutorial 1 | boosters 1 | layout 0 | 
+
+[perf] frame 21 ms
+
+[perf] frame 15 ms
+
+[ui] {"mode":"dive","busy":1,"pause":[317,756,62,62],"lv":3,"left":16,"board":[39,306.64,78],"lesson":1}
+
+[perf] frame 14 ms
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":3,"left":16,"board":[39,306.64,78],"lesson":1}
+
+[gecis] {"flow":"b_kazan_sonraki","frames":257,"max_ms":37,"over20":2,"over33":1,"gc":2,"s":4.3,"top":"update 10.6, u.playing 10.5, GC×1"} | 21 ms: dive.build 16.2, level.start 16.2, level.layout 12.9, layout 12.9, art.load 1.0 | 37 ms: update 10.6, u.playing 10.5, GC×1
+
+[perf] image painting-04 1024x1024: decode 34 ms, tone 2 ms, upload 1 ms

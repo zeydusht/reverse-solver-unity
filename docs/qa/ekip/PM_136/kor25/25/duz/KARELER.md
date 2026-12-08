@@ -1,0 +1,23 @@
+# 25. bölüm, düz itiş
+
+- k01.jpg (1.3 sn): Bölüm açıldı; bekledim.
+- k02.jpg (2.1 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k03.jpg (3.1 sn): Parmağı kaldırdım (düz itiş, işaretli parça, yukarı).
+- k04.jpg (3.8 sn): Bir an sonra parçaya baktım.
+- k05.jpg (8.7 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k06.jpg (10.1 sn): Işıklı düğmeye dokundum.
+- k07.jpg (11.9 sn): Elin gösterdiği yere dokundum.
+- k08.jpg (13.1 sn): Bir an sonra tahtaya baktım.
+- k09.jpg (13.9 sn): Biraz daha baktım.
+- k10.jpg (15.3 sn): Elin gösterdiği yere dokundum.
+- k11.jpg (16.4 sn): Bir an sonra tahtaya baktım.
+- k12.jpg (17.2 sn): Biraz daha baktım.
+- k13.jpg (19 sn): Bir şey oldu; baktım.
+- k14.jpg (22.5 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k15.jpg (23.5 sn): Parmağı kaldırdım (düz itiş, işaretli parça, yukarı).
+- k16.jpg (25.5 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k17.jpg (25.8 sn): Bir şey oldu; baktım.
+- k18.jpg (27.9 sn): Ekran değişti; bir an bekleyip baktım.
+- k19.jpg (28.8 sn): Parmağı kaldırdım (düz itiş, yukarı).
+- k20.jpg (30.1 sn): Parmağı kaldırdım (düz itiş, yukarı).
+- k21.jpg (47.2 sn): Bölüm bitti; ekrana baktım.

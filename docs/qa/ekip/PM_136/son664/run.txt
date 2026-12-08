@@ -1,0 +1,13 @@
+[yeni] 1 duz: kazandi 42 sn, 5 adım, 11 hareket, şerit 7/7
+[yeni] 7 duz: kazandi 42.7 sn, 4 adım, 15 hareket, şerit 12/12
+[yeni] 1 sabirsiz: kazandi 47.8 sn, 5 adım, 11 hareket, şerit 7/7
+[yeni] 7 sabirsiz: kazandi 46.8 sn, 4 adım, 15 hareket, şerit 12/12
+[yeni] 12 duz: kazandi 40.9 sn, 0 adım, 21 hareket, şerit 21/21
+[yeni] 25 duz: kazandi 55.8 sn, 4 adım, 17 hareket, şerit 15/15
+[yeni] 12 sabirsiz: kazandi 38.2 sn, 0 adım, 21 hareket, şerit 21/21
+[yeni] 25 sabirsiz: kazandi 53.3 sn, 4 adım, 17 hareket, şerit 15/15
+[yeni] 30 duz: kazandi 39.9 sn, 0 adım, 23 hareket, şerit 23/23
+[yeni] 5 duz: kazandi 35 sn, 0 adım, 20 hareket, şerit 20/20
+[yeni] 30 sabirsiz: kazandi 38.9 sn, 0 adım, 23 hareket, şerit 23/23
+[yeni] 5 sabirsiz: kazandi 34.1 sn, 0 adım, 20 hareket, şerit 20/20
+[yeni] 12 koşu -> docs\qa\ekip\PM_136\son664

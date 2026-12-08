@@ -128,6 +128,9 @@ namespace ReverseSolver.EditorTools
             // The look is the web game's CSS, which blends translucent colours in
             // sRGB. Linear blending made every translucent layer lighter.
             PlayerSettings.colorSpace = ColorSpace.Gamma;
+            // PM_136 §1: a plain Debug.Log's script stack trace is taken in the frame it is written in (on the web the
+            // page's own Error().stack): plain logs go without one; warnings, errors and exceptions keep theirs
+            PlayerSettings.SetStackTraceLogType(UnityEngine.LogType.Log, StackTraceLogType.None);
             SyncPageBackground();
         }
 

@@ -81,6 +81,7 @@ namespace ReverseSolver.Presentation
                                 int? seconds = null, int? level = null, string levelId = null)
         {
             if (!On || _queue == null) return;
+            using var cost136 = Cost136.Of("tel.sl");
             string id = _newId();
             _queue.Add(id, SlEventRow.Json(id, evt, _player, _session, placement, network, revenue, value, seconds, level, levelId));
             if (_queue.Rows.Count >= 5) Flush();

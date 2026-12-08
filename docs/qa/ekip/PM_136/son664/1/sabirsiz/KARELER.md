@@ -1,0 +1,27 @@
+# 1. bölüm, sabırsız
+
+- k01.jpg (1.3 sn): Bölüm açıldı; bekledim.
+- k02.jpg (3.2 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k03.jpg (5.5 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k04.jpg (7.3 sn): Parmağı kaldırdım (sabırsız, işaretli parça, aşağı).
+- k05.jpg (10.2 sn): Bir şey oldu; baktım.
+- k06.jpg (12.1 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k07.jpg (13.4 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k08.jpg (15.4 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k09.jpg (19 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k10.jpg (19.2 sn): Bir şey oldu; baktım.
+- k11.jpg (21.5 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k12.jpg (22.9 sn): Parmağı kaldırdım (sabırsız, işaretli parça, aşağı).
+- k13.jpg (25.1 sn): Parmağı kaldırdım (sabırsız, yukarı).
+- k14.jpg (25.6 sn): Bir şey oldu; baktım.
+- k15.jpg (26.7 sn): Parmağı kaldırdım (sabırsız, yukarı).
+- k16.jpg (36.2 sn): Bölüm bitti; ilk an.
+- k17.jpg (38.5 sn): Girişi geçmek için ekranın üstüne bir kez dokundum.
+- k18.jpg (41.3 sn): Dokunmadan 3 sn bekledim.
+- k19.jpg (42.6 sn): Sandığa çok hızlı üç kez dokundum.
+- k20.jpg (43.3 sn): Bekledim.
+- k21.jpg (44.2 sn): Ödüller çıkıyor; baktım.
+- k22.jpg (45.1 sn): Bekledim.
+- k23.jpg (45.8 sn): Ekrana dokundum.
+- k24.jpg (46.8 sn): Bekledim.
+- k25.jpg (47.8 sn): Bekledim.

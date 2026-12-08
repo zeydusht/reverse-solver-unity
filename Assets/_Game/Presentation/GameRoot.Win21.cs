@@ -17,6 +17,8 @@ namespace ReverseSolver.Presentation
         void ShowWin21(bool chest = false, bool preview = false)
         {
             if (_win21 != null) return;
+            using var cost136 = Cost136.Of("win.show");
+            ShownWin136(preview);
             CancelCardTap(); CloseCard(); _introOpen = false; _endAt = -1;
             if (Guide82Level) { _p21View?.Remove(); _p21View = null; }   // PM_84: "You saved all the Jiggles!" has had its time
             _winPreview21 = preview;
@@ -51,7 +53,7 @@ namespace ReverseSolver.Presentation
                     if (preview) return;
                     _inventory = new BoosterInventory(Host.Current.Store, _session.Level, i => i >= 0 && i < _set.Levels.Count && _progress.Won(i));
                     _inventory.Apply(_session); RefreshPlaying();
-                }, () => { _win21?.Destroy(); _win21 = null; _winPreview21 = false; if (!CorridorToMenu75()) ShowMenu(); });   // PM_75: the corridor back
+                }, () => { Gecis136(_win21 != null && _win21.HasChest83 ? "e_sandik_menu" : LessonFlow136 ? "f_ders_menu" : "b_kazan_menu"); _win21?.Destroy(); _win21 = null; _winPreview21 = false; bool c136; using (Cost136.Of("corridor.play")) c136 = CorridorToMenu75(); if (!c136) ShowMenu(); });   // PM_75: the corridor back
         }
         System.Collections.IEnumerator DestroyWinLater126(P21WinView win, float seconds)
         {
@@ -81,6 +83,7 @@ namespace ReverseSolver.Presentation
             // PM_81: the last level won: "New paintings are on the way!"; otherwise the interstitial when due (I1), then
             // the corridor to the next painting and the slow dive (PM_75)
             if (_index + 1 >= _set.Levels.Count) { win?.Destroy(); ShowFinale81(); return; }
+            Gecis136(win != null && win.HasChest83 ? "e_sandik_sonraki" : "b_kazan_sonraki");   // PM_136: win > corridor > the next level (ends with the dive)
             _diving = true;   // no input while the ad decides
             AfterWinAd81(() =>
             {
@@ -89,7 +92,7 @@ namespace ReverseSolver.Presentation
                 // the corridor fades in over its first .12 s (CorridorTransition.FadeIn): the win screen stays under it
                 // till then (it was the empty board that showed through)
                 if (corridor && win != null) StartCoroutine(DestroyWinLater126(win, .2f)); else win?.Destroy();
-                if (!corridor) StartLevel(_index + 1);
+                if (!corridor) { StartLevel(_index + 1); GecisDone136(.6f); }
             });
         }
 

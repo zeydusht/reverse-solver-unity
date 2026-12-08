@@ -62,7 +62,8 @@ namespace ReverseSolver.Core.Tests
             Assert.IsTrue(AdKeys.HiddenMenuAllowed("test"), "test build keeps it");
             Assert.IsTrue(AdKeys.HiddenMenuAllowed(""), "web and editor keep it");
             string root = File.ReadAllText("Assets/_Game/Presentation/GameRoot.cs");
-            StringAssert.Contains("if (!AdKeys.HiddenMenuAllowed(AdKeys.CurrentBuild)) return;", root);
+            // PM_136 §1.5: 5 taps toggle the FPS readout in every build; the ad test card (8 taps) stays out of the store build
+            StringAssert.Contains("if (_versionTaps >= 8 && AdKeys.HiddenMenuAllowed(AdKeys.CurrentBuild)) { _versionTaps = 0; FpsOn136 = !FpsOn136; OpenAdTest101(); }", root);
             // IosBuild writes "build": "store" only for the store build
             StringAssert.Contains("\"\\n  \\\"build\\\": \\\"\" + (store ? \"store\" : \"test\")", File.ReadAllText("Assets/_Game/Editor/IosBuild.cs"));
         }

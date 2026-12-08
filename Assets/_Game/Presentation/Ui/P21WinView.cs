@@ -271,11 +271,11 @@ namespace ReverseSolver.Presentation
         static float MenuY => BigButtons ? 778 : 792;
         void LayoutB()
         {
-            Glow();
+            using (Cost136.Of("win.glow")) Glow();
             _bTitle = PlaceB(_content, Lang.T("win_title_en", "win_title_tr"), AtB(195, 158), 320, 102, 4);
             _bJigoAt = AtB(195, 388 - (_unlock126 != null ? 8 : 0));
             _bJigo = _c83 == null ? PlaceB(_content, "win_jigo_jump", _bJigoAt, 262, 294, 3) : null;   // PM_83: the chest in Jigo's place
-            if (_c83 != null) LayoutChest83();
+            if (_c83 != null) using (Cost136.Of("win.chest")) LayoutChest83();
             _beats = null;   // PM_99: no extra Jiggles; one element per beat
             _bHard = null;
             if (_hardBonus > 0)
@@ -288,7 +288,7 @@ namespace ReverseSolver.Presentation
                 t.transform.localPosition = Draw.W(AtB(195, 232) + new Vector2(-half83 + t.Width * .5f, 0));
                 PlaceB(_bHard, "coin", AtB(195, 232) + new Vector2(half83 - 12 * _bScale, 0), 26, 26, 10);
             }
-            LayoutSay127();
+            using (Cost136.Of("win.say")) LayoutSay127();
             // +50: the game's font, not baked art (PM_73: the plus sign must read as a plus)
             _bPlus = TextView.Create(_content, "win coins", "+" + _winCoins, 36 * _bScale, Palette.Cream, order: Order + 10).Heading(Draw.Hex("#153E75"));
             _double = !_doubled && _winCoins > 0 && Button75.Available && DoubleOffer != null && DoubleOffer();

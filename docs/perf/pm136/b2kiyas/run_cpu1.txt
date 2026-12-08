@@ -1,0 +1,82 @@
+[gecis136] S1 opens /?c=qa&test=1&perfkayit=1&yakala=1&perf=1&intro=0&lang=tr&icerik=gomulu&lv=2&sonraki=2
+[gecis136]   S1 1 c_cik_menu: oyun max 78 ms (>20: 2, >33: 1) | sayfa max 80.6 ms (>20: 1, >33: 1; rAF 50/1/1) | update 67.8, u.pointer 67.8, menu.layout 60.1, layout 60.1, menu.pages 33.3, GC×1
+[gecis136]   S1 1 a_menu_bolum: oyun max 29 ms (>20: 2, >33: 0) | sayfa max 25.3 ms (>20: 1, >33: 0; rAF 16.8/0/0) | update 16.9, u.pointer 16.8, dive.start 14.4, dive.prep 10.3, dive.dio 3.2×3
+[gecis136]   S1 1 b_kazanma: oyun max 30 ms (>20: 1, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17.1/0/0) |  | pencere 3.3 sn; hamle: max 150 ms, >20 1, >33 1
+[gecis136]   S1 1 b_kazan_menu: oyun max 17 ms (>20: 0, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 16.9/0/0) |  | pencere 3.4 sn; hamle: max 16.5 ms, >20 0, >33 0
+[gecis136]   S1 1 g_sekme: oyun max 31 ms (>20: 2, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) | update 2.3, u.pointer 2.2, tab.press 1.5, art.load 1.0, late 0.5
+[gecis136]   S1 1 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17.2 ms (>20: 0, >33: 0; rAF 17/0/0) | u.pointer 1.8, update 1.8, tab.press 1.3, art.load 1.2
+[gecis136]   S1 1 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17.1/0/0) | update 0.6, u.pointer 0.5
+[gecis136]   S1 1 g_pencere: oyun max 17 ms (>20: 0, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) |  | ayarlar aç; pencere 1.6 sn; hamle: max 16.7 ms, >20 0, >33 0
+[gecis136]   S1 1 g_pencere_kapat: oyun max 29 ms (>20: 1, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) | update 0.5
+[gecis136]   S1 1 a_menu_bolum: oyun max 31 ms (>20: 1, >33: 0) | sayfa max 19 ms (>20: 0, >33: 0; rAF 17/0/0) | update 8.4, u.pointer 8.4, dive.start 7.9, dive.prep 6.6, dive.dio 2.1×3
+[gecis136]   S1 2 c_cik_menu: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 18.7 ms (>20: 0, >33: 0; rAF 17/0/0) | update 10.0, u.pointer 9.9, layout 6.5, menu.layout 6.5, menu.pages 3.2, GC×1
+[gecis136]   S1 2 a_menu_bolum: oyun max 30 ms (>20: 1, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) | update 7.8, u.pointer 7.8, dive.start 7.4, dive.prep 6.3, dive.dio 2.5×3 | pencere 2.9 sn; hamle: max 0 ms, >20 0, >33 0
+[gecis136]   S1 2 b_kazanma: oyun max 30 ms (>20: 1, >33: 0) | sayfa max 17.2 ms (>20: 0, >33: 0; rAF 16.9/0/0) |  | pencere 3.3 sn; hamle: max 19.2 ms, >20 0, >33 0
+[gecis136]   S1 2 b_kazan_menu: oyun max 17 ms (>20: 0, >33: 0) | sayfa max 17.2 ms (>20: 0, >33: 0; rAF 17.1/0/0) | 
+[gecis136]   S1 2 g_sekme: oyun max 31 ms (>20: 2, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 16.9/0/0) | u.pointer 0.5, update 0.5
+[gecis136]   S1 2 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) | update 0.7, u.pointer 0.5
+[gecis136]   S1 2 g_sekme: oyun max 31 ms (>20: 2, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) | 
+[gecis136]   S1 2 g_pencere: oyun max 17 ms (>20: 0, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17.1/0/0) |  | ayarlar aç; pencere 1.6 sn; hamle: max 16.9 ms, >20 0, >33 0
+[gecis136]   S1 2 g_pencere_kapat: oyun max 30 ms (>20: 1, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 16.9/0/0) | 
+[gecis136]   S1 2 a_menu_bolum: oyun max 31 ms (>20: 1, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) | update 7.8, u.pointer 7.6, dive.start 7.3, dive.prep 6.3, dive.dio 1.9×3, GC×1
+[gecis136]   S1 3 c_cik_menu: oyun max 31 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) | 
+[gecis136]   S1 3 a_menu_bolum: oyun max 30 ms (>20: 1, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17.1/0/0) | update 6.4, u.pointer 6.4, dive.start 6.0, dive.prep 5.0, dive.dio 1.3×3 | pencere 2.9 sn; hamle: max 0 ms, >20 0, >33 0
+[gecis136]   S1 3 b_kazanma: oyun max 30 ms (>20: 1, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) |  | pencere 3.3 sn; hamle: max 58.7 ms, >20 1, >33 1
+[gecis136]   S1 3 b_kazan_menu: oyun max 17 ms (>20: 0, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) |  | pencere 3.4 sn; hamle: max 16.5 ms, >20 0, >33 0
+[gecis136]   S1 3 g_sekme: oyun max 31 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) | u.pointer 0.5, update 0.5
+[gecis136]   S1 3 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) | update 0.5
+[gecis136]   S1 3 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) | update 0.6, u.pointer 0.5, late.sound 0.5, late 0.5
+[gecis136]   S1 3 g_pencere: oyun max 17 ms (>20: 0, >33: 0) | sayfa max 17.2 ms (>20: 0, >33: 0; rAF 17/0/0) |  | ayarlar aç; pencere 1.6 sn; hamle: max 16.9 ms, >20 0, >33 0
+[gecis136]   S1 3 g_pencere_kapat: oyun max 30 ms (>20: 1, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) | 
+[gecis136]   S1 3 a_menu_bolum: oyun max 31 ms (>20: 1, >33: 0) | sayfa max 17.2 ms (>20: 0, >33: 0; rAF 17/0/0) | update 7.2, u.pointer 7.1, dive.start 6.8, dive.prep 5.9, dive.dio 2.1×3 | pencere 2.9 sn; hamle: max 0 ms, >20 0, >33 0
+[gecis136]   S1 4 c_cik_menu: oyun max 31 ms (>20: 2, >33: 0) | sayfa max 19.7 ms (>20: 0, >33: 0; rAF 17.1/0/0) | update 9.9, u.pointer 9.8, layout 5.2, menu.layout 5.2, commit 2.9, GC×1
+[gecis136]   S1 4 a_menu_bolum: oyun max 315 ms (>20: 2, >33: 1) | sayfa max 315.4 ms (>20: 1, >33: 1; rAF 283.2/2/2) | 
+[gecis136]   S1 4 b_kazanma: oyun max 30 ms (>20: 1, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17.1/0/0) |  | pencere 3.3 sn; hamle: max 20.6 ms, >20 1, >33 0
+[gecis136]   S1 4 b_kazan_menu: oyun max 17 ms (>20: 0, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17.1/0/0) |  | pencere 3.4 sn; hamle: max 16.5 ms, >20 0, >33 0
+[gecis136]   S1 4 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) | 
+[gecis136]   S1 4 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) | update 0.6, u.pointer 0.5
+[gecis136]   S1 4 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 16.9/0/0) | update 0.6, u.pointer 0.5
+[gecis136]   S1 4 g_pencere: oyun max 17 ms (>20: 0, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) |  | ayarlar aç; pencere 1.6 sn; hamle: max 16.9 ms, >20 0, >33 0
+[gecis136]   S1 4 g_pencere_kapat: oyun max 30 ms (>20: 1, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) | 
+[gecis136]   S1 4 a_menu_bolum: oyun max 32 ms (>20: 1, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) | update 6.5, u.pointer 6.5, dive.start 6.1, dive.prep 5.2, dive.dio 1.4×3, GC×1 | pencere 2.9 sn; hamle: max 0 ms, >20 0, >33 0
+[gecis136]   S1 5 c_cik_menu: oyun max 31 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) | update 10.2, u.pointer 10.0, layout 5.5, menu.layout 5.5, commit 2.9, GC×1
+[gecis136]   S1 5 a_menu_bolum: oyun max 31 ms (>20: 1, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) | update 7.1, u.pointer 7.1, dive.start 6.8, dive.prep 5.8, dive.dio 1.7×3
+[gecis136]   S1 5 b_kazanma: oyun max 30 ms (>20: 1, >33: 0) | sayfa max 17.2 ms (>20: 0, >33: 0; rAF 17.1/0/0) |  | pencere 3.3 sn; hamle: max 17.3 ms, >20 0, >33 0
+[gecis136]   S1 5 b_kazan_menu: oyun max 17 ms (>20: 0, >33: 0) | sayfa max 19.9 ms (>20: 0, >33: 0; rAF 17/0/0) |  | pencere 3.4 sn; hamle: max 16.8 ms, >20 0, >33 0
+[gecis136]   S1 5 g_sekme: oyun max 31 ms (>20: 2, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) | 
+[gecis136]   S1 5 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) | u.pointer 0.5, update 0.5
+[gecis136]   S1 5 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) | update 0.5
+[gecis136]   S1 5 g_pencere: oyun max 17 ms (>20: 0, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 16.9/0/0) |  | ayarlar aç; pencere 1.6 sn; hamle: max 16.9 ms, >20 0, >33 0
+[gecis136]   S1 5 g_pencere_kapat: oyun max 30 ms (>20: 1, >33: 0) | sayfa max 16.9 ms (>20: 0, >33: 0; rAF 17/0/0) | late 0.5 | ayarlar kapat; pencere 1.6 sn; hamle: max 0 ms, >20 0, >33 0
+[gecis136]   S1 5 a_menu_bolum: oyun max 32 ms (>20: 1, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17.1/0/0) | update 6.5, u.pointer 6.4, dive.start 6.2, dive.prep 5.4, dive.dio 1.7×3 | pencere 2.9 sn; hamle: max 0 ms, >20 0, >33 0
+[gecis136] S5 opens /?c=qa&test=1&perfkayit=1&yakala=1&perf=1&intro=0&lang=tr&icerik=gomulu&lv=2&sonraki=3
+[gecis136]   S5 1 b_kazanma: oyun max 35 ms (>20: 2, >33: 1) | sayfa max 34.8 ms (>20: 1, >33: 1; rAF 33.2/1/1) | update 30.2, u.playing 30.0, win.show 29.7, art.load 19.5×12, win.glow 4.1 | pencere 3.3 sn; hamle: max 65.5 ms, >20 3, >33 3
+[gecis136]   S5 1 b_kazan_menu: oyun max 52 ms (>20: 1, >33: 1) | sayfa max 51.9 ms (>20: 1, >33: 1; rAF 49.7/1/1) | menu.layout 43.0, layout 43.0, menu.pages 26.7, art.load 10.4×15, menu.warm 4.4, GC×1
+[gecis136]   S5 1 a_menu_bolum: oyun max 40 ms (>20: 2, >33: 1) | sayfa max 42.1 ms (>20: 2, >33: 2; rAF 33.2/2/2) | update 9.7, u.playing 9.6 | pencere 2.9 sn; hamle: max 16.5 ms, >20 0, >33 0
+[gecis136] S5 opens /?c=qa&test=1&perfkayit=1&yakala=1&perf=1&intro=0&lang=tr&icerik=gomulu&lv=4&sonraki=5
+[gecis136]   S5 2 b_kazanma: oyun max 33 ms (>20: 2, >33: 0) | sayfa max 33 ms (>20: 1, >33: 0; rAF 33.3/1/1) | update 28.3, u.playing 28.2, win.show 27.9, art.load 15.3×12, win.glow 3.6 | pencere 3.3 sn; hamle: max 67.4 ms, >20 2, >33 2
+[gecis136]   S5 2 b_kazan_menu: oyun max 48 ms (>20: 1, >33: 1) | sayfa max 48.1 ms (>20: 2, >33: 1; rAF 33.1/1/1) | menu.layout 41.3, layout 41.3, menu.pages 23.6, art.load 9.9×15, menu.warm 5.8, GC×1 | pencere 3.4 sn; hamle: max 16.8 ms, >20 0, >33 0
+[gecis136]   S5 2 a_menu_bolum: oyun max 30 ms (>20: 1, >33: 0) | sayfa max 36.4 ms (>20: 1, >33: 1; rAF 33/1/0) | update 15.7, u.pointer 15.7, dive.start 13.1, dive.prep 9.5, dive.dio 3.4×3, GC×1
+[gecis136] S5 opens /?c=qa&test=1&perfkayit=1&yakala=1&perf=1&intro=0&lang=tr&icerik=gomulu&lv=8&sonraki=9
+[gecis136]   S5 3 b_kazanma: oyun max 38 ms (>20: 2, >33: 1) | sayfa max 37.9 ms (>20: 1, >33: 1; rAF 33.1/1/1) | update 31.1, u.playing 31.1, win.show 30.7, art.load 17.5×12, win.glow 4.2, GC×1 | pencere 3.3 sn; hamle: max 60.8 ms, >20 3, >33 2
+[gecis136]   S5 3 b_kazan_menu: oyun max 52 ms (>20: 1, >33: 1) | sayfa max 51.5 ms (>20: 1, >33: 1; rAF 50/1/1) | menu.layout 44.0, layout 44.0, menu.pages 25.5, art.load 9.9×15, menu.warm 6.3, GC×1 | pencere 3.4 sn; hamle: max 16.6 ms, >20 0, >33 0
+[gecis136]   S5 3 a_menu_bolum: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 35 ms (>20: 2, >33: 1; rAF 33.2/1/1) | update 16.0, u.pointer 16.0, dive.start 13.2, dive.prep 9.9, dive.dio 3.3×3
+[gecis136] S5 opens /?c=qa&test=1&perfkayit=1&yakala=1&perf=1&intro=0&lang=tr&icerik=gomulu&lv=9&sonraki=10
+[gecis136]   S5 4 b_kazanma: oyun max 31 ms (>20: 2, >33: 0) | sayfa max 18.8 ms (>20: 0, >33: 0; rAF 17/0/0) | update 26.4, u.playing 26.4, win.show 25.9, art.load 15.3×12, win.glow 3.1 | pencere 3.3 sn; hamle: max 71.9 ms, >20 2, >33 2
+[gecis136]   S5 4 b_kazan_menu: oyun max 56 ms (>20: 1, >33: 1) | sayfa max 55.9 ms (>20: 2, >33: 1; rAF 49.9/1/1) | menu.layout 48.1, layout 48.1, menu.pages 28.7, art.load 11.4×15, menu.warm 5.9, GC×1 | pencere 3.4 sn; hamle: max 0 ms, >20 0, >33 0
+[gecis136]   S5 4 a_menu_bolum: oyun max 39 ms (>20: 2, >33: 1) | sayfa max 39 ms (>20: 2, >33: 2; rAF 33.1/2/1) | dive.build 31.1, level.start 31.1, level.layout 28.1, layout 28.1, prefs.set 0.5×5, GC×1
+[gecis136] S5 opens /?c=qa&test=1&perfkayit=1&yakala=1&perf=1&intro=0&lang=tr&icerik=gomulu&lv=12&sonraki=13
+[gecis136]   S5 5 b_kazanma: oyun max 34 ms (>20: 2, >33: 1) | sayfa max 34 ms (>20: 1, >33: 1; rAF 33/1/0) | update 29.4, u.playing 29.3, win.show 29.0, art.load 16.3×12, win.glow 3.4 | pencere 3.3 sn; hamle: max 56.7 ms, >20 3, >33 2
+[gecis136]   S5 5 b_kazan_menu: oyun max 49 ms (>20: 1, >33: 1) | sayfa max 49.8 ms (>20: 1, >33: 1; rAF 33.3/1/1) | menu.layout 41.4, layout 41.4, menu.pages 24.1, art.load 9.2×15, menu.warm 6.2, GC×1
+[gecis136]   S5 5 a_menu_bolum: oyun max 34 ms (>20: 2, >33: 1) | sayfa max 36.8 ms (>20: 2, >33: 2; rAF 33.2/2/1) | update 11.1, u.playing 10.9 | pencere 2.9 sn; hamle: max 16.4 ms, >20 0, >33 0
+| akış | koşu | sayfa en uzun (ms) | sayfa >20 / >33 | oyun en uzun (ms) | oyun >20 / >33 | rAF en uzun | hamleler (pencere öncesi) en uzun, >20 / >33 | en uzun karede (oyun) |
+|---|---|---|---|---|---|---|---|---|
+| a_menu_bolum | 10/10 | 315 | 2 / 1 | 315 | 12 / 1 | 283 | 0, 0 / 0 |  |
+| a_menu_yeni_bolum | 5/5 | 42 | 9 / 8 | 40 | 9 / 3 | 33 | 17, 0 / 0 | update 9.7, u.playing 9.6 |
+| b_kazan_menu | 10/10 | 56 | 7 / 5 | 56 | 5 / 5 | 50 | 17, 0 / 0 | menu.layout 48.1, layout 48.1, menu.pages 28.7, art.load 11.4×15, menu.warm 5.9, GC×1 |
+| b_kazanma | 10/10 | 38 | 4 / 3 | 38 | 15 / 3 | 33 | 150, 16 / 13 | update 31.1, u.playing 31.1, win.show 30.7, art.load 17.5×12, win.glow 4.2, GC×1 |
+| c_cik_menu | 5/5 | 81 | 1 / 1 | 78 | 10 / 1 | 50 |  | update 67.8, u.pointer 67.8, menu.layout 60.1, layout 60.1, menu.pages 33.3, GC×1 |
+| g_pencere | 5/5 | 17 | 0 / 0 | 17 | 0 / 0 | 17 | 17, 0 / 0 |  |
+| g_pencere_kapat | 5/5 | 17 | 0 / 0 | 30 | 5 / 0 | 17 | 0, 0 / 0 |  |
+| g_sekme | 15/15 | 17 | 0 / 0 | 31 | 30 / 0 | 17 |  | update 2.3, u.pointer 2.2, tab.press 1.5, art.load 1.0, late 0.5 |
+[gecis136] bitti: 65 ölçüm, 525 s, yakalanan istek 141 {"moves":69,"plays":37,"attempt_logs":35}

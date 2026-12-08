@@ -137,7 +137,11 @@ namespace ReverseSolver.EditorTools
             if (strays.Count > 0) throw new BuildFailedException("seçilmemiş aday build'de: " + string.Join(", ", strays.Take(5)));
         }
 
-        public const string BundleId = "com.zeydtekin.reversesolver", Version = "1.0.0", BuildNumber = "12", Out = "Builds/iOS";
+        public const string BundleId = "com.zeydtekin.reversesolver", Version = "1.0.0", BuildNumber = "13", Out = "Builds/iOS";
+        /* PM_136 §4.1: live/ (sl100-20261201) is 1.0.0 (12)'s: the lesson levels of PM_127-135 have new ids its code does
+           not know. This build reads its own levels (paintings and settings still from live/); false again once live/
+           carries this app's levels and no tester is left on (12). */
+        public const bool OwnLevels136 = true;
         const string Icon = "Assets/Art/Icon/Exports/2-market-mavi-1024.png";   // the approved app icon
         public const string AttEn = "Used to show you more relevant ads and keep the game free.";
         public const string AttTr = "Sana daha uygun reklamlar göstermek ve oyunu ücretsiz tutmak için kullanılır.";
@@ -198,7 +202,7 @@ namespace ReverseSolver.EditorTools
                 if (problem != null) return problem;
             }
             int at = text.IndexOf('{');
-            json = text.Substring(0, at + 1) + "\n  \"build\": \"" + (store ? "store" : "test") + "\", \"build_no\": \"" + BuildNumber + "\"," + text.Substring(at + 1);
+            json = text.Substring(0, at + 1) + "\n  \"build\": \"" + (store ? "store" : "test") + "\", \"build_no\": \"" + BuildNumber + "\"," + (OwnLevels136 ? " \"levels\": \"app\"," : "") + text.Substring(at + 1);
             var keys = AdKeys.Choose(json, !store, false);
             SetGmaSettings(keys.AppId, AttEn);
             Debug.Log($"[ios] AdMob: {(store ? "mağaza, gerçek kimlikler" : "test, Google'ın test kimlikleri")}, App ID {keys.AppId}");

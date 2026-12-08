@@ -1224,6 +1224,107 @@ namespace ReverseSolver.PlayMode.Tests
 #endif
         }
 
+        /* PM_136 §1.1: the transitions in the Editor's Profiler. A test link on level 2 (the real save, the sends
+           off), then 5 times: c (the level left for the menu) and a (the menu's dive into the level). Every frame of
+           each window (the call, then 2.5 s) read back from the Profiler: its time, its managed allocations and its
+           dearest marker; the game's own transition rows (TransitionMeter136.Recent) beside. The table goes to
+           docs/perf/pm136/editor_profiler.txt. Category Perf: not in the ordinary runs. */
+        [UnityTest, Category("Perf"), Timeout(900000)]
+        public IEnumerator Pm136TransitionCosts()
+        {
+#if UNITY_EDITOR
+            int keepFps = Application.targetFrameRate;
+            Application.targetFrameRate = 60;
+            _host.Links = "c=qa&test=1&lang=tr&intro=0&lv=2&sonraki=2";
+            _host.Store = new MemoryStore();
+            new SaveData(_host.Store, () => "seed").SetPlayer("QA");
+            yield return SceneManager.LoadSceneAsync("Game", LoadSceneMode.Single);
+            yield return WaitFor(() => Board != null && Board.Session.Level.Number == 2, "level 2");
+            yield return new WaitForSecondsRealtime(1.5f);
+            var root = UnityEngine.Object.FindAnyObjectByType<GameRoot>();
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            void Call(string name, params object[] a) => typeof(GameRoot).GetMethod(name, flags).Invoke(root, a);
+            T Get<T>(string name) => (T)typeof(GameRoot).GetMethod(name, flags).Invoke(root, null);
+            var frames = new System.Collections.Generic.List<(string flow, int rep, float ms, float gcKb, string top)>();
+            var skip = new System.Collections.Generic.HashSet<string> { "EditorLoop", "Idle", "WaitForTargetFPS", "Gfx.WaitForPresentOnGfxThread", "Gfx.WaitForGfxCommandsFromMainThread",
+                "Semaphore.WaitForSignal", "PlayerLoop", "Main Thread", "ProfilerDriver.GetHierarchyFrameDataView" };
+            UnityEditorInternal.ProfilerDriver.ClearAllFrames();
+            UnityEngine.Profiling.Profiler.enabled = true;
+            UnityEditorInternal.ProfilerDriver.enabled = true;
+            UnityEditorInternal.ProfilerDriver.profileEditor = false;
+            int read = UnityEditorInternal.ProfilerDriver.lastFrameIndex;
+            string flowNow = null; int repNow = 0;
+            void ReadFrames()
+            {
+                int last = UnityEditorInternal.ProfilerDriver.lastFrameIndex - 1;
+                for (int f = Math.Max(read + 1, UnityEditorInternal.ProfilerDriver.firstFrameIndex); f <= last; f++)
+                {
+                    using (var v = UnityEditorInternal.ProfilerDriver.GetHierarchyFrameDataView(f, 0, UnityEditor.Profiling.HierarchyFrameDataView.ViewModes.MergeSamplesWithTheSameName,
+                        UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime, false))
+                    {
+                        if (v == null || !v.valid) continue;
+                        double best = 0, gc = 0; string top = "";
+                        var stack = new System.Collections.Generic.Stack<int>(); stack.Push(v.GetRootItemID());
+                        var kids = new System.Collections.Generic.List<int>();
+                        while (stack.Count > 0)
+                        {
+                            int id = stack.Pop();
+                            string name = v.GetItemName(id);
+                            double t = v.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime);
+                            if (id != v.GetRootItemID() && !skip.Contains(name))
+                            {
+                                gc += v.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnGcMemory) / 1024.0;
+                                if (t > best) { best = t; top = $"{name} {t:0.0} ms"; }
+                            }
+                            v.GetItemChildren(id, kids);
+                            foreach (int k in kids) stack.Push(k);
+                        }
+                        if (flowNow != null) frames.Add((flowNow, repNow, v.frameTimeMs, (float)gc, top));
+                    }
+                    read = f;
+                }
+            }
+            IEnumerator Window(string flow, int rep, Action act)
+            {
+                ReadFrames(); flowNow = flow; repNow = rep;
+                act();
+                float until = Time.unscaledTime + 2.5f;
+                while (Time.unscaledTime < until) { yield return null; ReadFrames(); }
+                yield return null; ReadFrames(); flowNow = null;
+            }
+            for (int rep = 1; rep <= 5; rep++)
+            {
+                yield return Window("c_cik_menu", rep, () => { Call("Gecis136", "c_cik_menu"); Call("ShowMenu"); });
+                yield return new WaitForSecondsRealtime(1f);
+                yield return Window("a_menu_bolum", rep, () => { Call("Gecis136", "a_menu_bolum"); if (!(bool)typeof(GameRoot).GetMethod("DiveFromMenu75", flags).Invoke(root, new object[] { Get<int>("MenuNext82") })) Call("StartLevel", Get<int>("MenuNext82")); });
+                yield return WaitFor(() => Board != null, "the level after the dive");
+                yield return new WaitForSecondsRealtime(1f);
+            }
+            UnityEditorInternal.ProfilerDriver.enabled = false;
+            UnityEngine.Profiling.Profiler.enabled = false;
+            Application.targetFrameRate = keepFps;
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("PM_136 §1.1 editör ölçümü (Unity Profiler, Game görünümü, 60 FPS istendi): c (bölümden menüye) ve a (menüden dalışla bölüme), 5'er kez; pencere: çağrı + 2,5 sn");
+            sb.AppendLine("Editör kendi yükünü taşır (WebGL/iPhone değil): yalnız neyin pahalı olduğunu ve bellek ayırmayı göstermek için.");
+            sb.AppendLine();
+            foreach (var g in frames.GroupBy(f => f.flow))
+            {
+                var ms = g.Select(f => f.ms).OrderBy(x => x).ToList();
+                sb.AppendLine($"{g.Key}: {g.Count()} kare, en uzun {ms.Last():0.0} ms, 20 ms üstü {ms.Count(x => x > 20)}, 33 ms üstü {ms.Count(x => x > 33)}, GC.Alloc toplam {g.Sum(f => f.gcKb):0} KB (kare başına en çok {g.Max(f => f.gcKb):0} KB)");
+                foreach (var f in g.Where(f => f.ms > 20).OrderByDescending(f => f.ms).Take(6)) sb.AppendLine($"   {f.rep}. koşu {f.ms,6:0.0} ms | GC {f.gcKb,6:0} KB | {f.top}");
+            }
+            sb.AppendLine();
+            sb.AppendLine("oyunun kendi geçiş satırları (TransitionMeter136):");
+            foreach (var r in TransitionMeter136.Recent) sb.AppendLine("   " + r.Json());
+            System.IO.Directory.CreateDirectory("docs/perf/pm136");
+            System.IO.File.WriteAllText("docs/perf/pm136/editor_profiler.txt", sb.ToString());
+            Debug.Log("[perf136] " + sb.ToString().Split('\n')[3]);
+            Assert.That(frames.Count, Is.GreaterThan(100));
+#else
+            yield break;
+#endif
+        }
+
         sealed class LocalHost : IHost
         {
             public string Booster;

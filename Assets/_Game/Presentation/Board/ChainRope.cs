@@ -104,6 +104,7 @@ namespace ReverseSolver.Presentation
             if (!broken)
             {
                 if (Fade != _tinted) { _tinted = Fade; Tint(Fade); }
+                Thin136();   // PM_136 §2
                 return;
             }
             Tint(1 - Mathf.InverseLerp(ChainTuning.Hang, ChainTuning.BreakLife, age));
@@ -172,6 +173,50 @@ namespace ReverseSolver.Presentation
            separate pieces) instead of one piece: the chain stretches when one end pulls away. */
         Transform _endA, _endB;
         public void Follow(Transform a, Transform b) { _endA = a; _endB = b; }
+
+        /* PM_136 §2 (PM_133_EK2 2, the PM's (c)): the rope stays over the pieces, but where a link lies over the tab of a
+           piece not in this chain it thins (55 % of its height) and goes half see-through, so that tab's outline stays in
+           sight; the links near either end stay whole (the ends and the chained pieces' stretch fully seen). &zincirince=0:
+           off. */
+        public int Piece136 = -1;
+        public System.Func<List<(Vector2 at, float r, int owner)>> Tabs136;
+        public const float ThinHeight136 = .55f, ThinAlpha136 = .45f;
+        public static bool ThinOn136 => Host.Current == null || Host.Current.Query("zincirince") != "0";
+        float[] _thin136;
+        Vector3[] _linkScale136;
+        public int ThinLinks136 { get; private set; }
+
+        void Thin136()
+        {
+            if (Tabs136 == null || _brokenAt >= 0 || !ThinOn136) return;
+            if (_thin136 == null || _thin136.Length != _links.Count)
+            {
+                _thin136 = new float[_links.Count]; _linkScale136 = new Vector3[_links.Count];
+                for (int i = 0; i < _links.Count; i++) _linkScale136[i] = _links[i].transform.localScale;
+            }
+            var tabs = Tabs136();
+            Vector2 a = _sim[0], b = _sim[_sim.Count - 1];
+            float keep = _cell * .45f * _piece.lossyScale.x, half = _cell * .06f * _piece.lossyScale.x;
+            float step = Mathf.Min(1, Time.unscaledDeltaTime * 8);
+            int thin = 0;
+            for (int i = 0; i < _links.Count; i++)
+            {
+                Vector2 at = _links[i].transform.position;
+                bool over = false;
+                if (Vector2.Distance(at, a) > keep && Vector2.Distance(at, b) > keep)
+                    foreach (var t in tabs)
+                        if (t.owner != Piece136 && (at - t.at).sqrMagnitude < (t.r + half) * (t.r + half)) { over = true; break; }
+                _thin136[i] = Mathf.MoveTowards(_thin136[i], over ? 1 : 0, step);
+                if (_thin136[i] > .5f) thin++;
+                var s = _linkScale136[i];
+                _links[i].transform.localScale = new Vector3(s.x, s.y * Mathf.Lerp(1, ThinHeight136, _thin136[i]), s.z);
+                float alpha = _tinted * Mathf.Lerp(1, ThinAlpha136, _thin136[i]);
+                var c = _links[i].color; c.a = alpha; _links[i].color = c;
+                foreach (Transform child in _links[i].transform)
+                    if (child.TryGetComponent<SpriteRenderer>(out var rim)) { var rc = rim.color; rc.a = alpha; rim.color = rc; }
+            }
+            ThinLinks136 = thin;
+        }
 
         public int LinkOrder => _order;
         public int AnchorOrder => _anchorOrder;

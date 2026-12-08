@@ -160,6 +160,8 @@ namespace ReverseSolver.Presentation
         Dir _contactDir131;
         float _contactDue131 = -1, _contactAt131 = -1;
 
+        public const float WandRedHold136 = 1f;
+
         /* BoardView's touch moment (Knock): the red at once (level 1: 0.8 s, blinking twice). */
         void ContactFlash131(int piece, Dir dir)
         {
@@ -170,7 +172,9 @@ namespace ReverseSolver.Presentation
             var shapes = Contact131.Find(_board, piece, dir);
             // PM_133 §1: in a lesson's steps and level 1's guide the red blinks twice, 1.2 s, before any line
             bool slow = LongRed133;
-            Contact131.Flash(_world, shapes, _board.Cell, slow ? RedSeconds133 : .5f, slow ? RedBlinks133 : 1);
+            // PM_136 §2 (25): the wand lesson's tried piece: its red stays 1 s more (why it is stuck, while the line reads)
+            float hold136 = _wandTry133 >= 0 && piece == _wandTry133 && TutorialActive ? WandRedHold136 : 0;
+            Contact131.Flash(_world, shapes, _board.Cell, slow ? RedSeconds133 : .5f, slow ? RedBlinks133 : 1, hold: hold136);
             if (shapes.Count > 0) Result133("red", slow ? RedSeconds133 : .5f);
             QaContact131 = shapes.Count;
         }

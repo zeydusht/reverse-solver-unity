@@ -1,0 +1,4733 @@
+{
+ "cpu": 1,
+ "h": 844,
+ "reps": 5,
+ "seconds": 1386,
+ "caught": {
+  "n": 367,
+  "tables": {
+   "moves": 173,
+   "plays": 94,
+   "attempt_logs": 91,
+   "continue_events": 9
+  }
+ },
+ "results": [
+  {
+   "session": "S0",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 156,
+    "max_ms": 30,
+    "over20": 8,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.7,
+    "top": "update 22.5, u.pointer 22.4, dive.start 19.5, dive.prep 11.5, dive.step 5.9, GC×1"
+   },
+   "slow": "| 30 ms: update 22.5, u.pointer 22.4, dive.start 19.5, dive.prep 11.5, dive.step 5.9, GC×1 | 29 ms: dive.build 22.2, level.start 21.9, level.layout 14.2, layout 14.2, tel.move 1.0 | 22 ms: update 0.5 | 27 ms:  | 28 ms: update 0.5 | 25 ms:  | 24 ms:  | 26 ms:",
+   "raf": {
+    "frames": 166,
+    "max_ms": 33.5,
+    "over20": 4,
+    "over33": 4
+   },
+   "cb": {
+    "frames": 165,
+    "max_ms": 28.7,
+    "over20": 7,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S0",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "c_cik_menu",
+   "game": {
+    "flow": "c_cik_menu",
+    "frames": 96,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 2,
+    "s": 1.6,
+    "top": "update 11.3, u.pointer 11.2, menu.layout 5.8, layout 5.8, menu.pages 3.3"
+   },
+   "slow": "| 30 ms: update 11.3, u.pointer 11.2, menu.layout 5.8, layout 5.8, menu.pages 3.3 | 29 ms:",
+   "raf": {
+    "frames": 102,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 102,
+    "max_ms": 17.3,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S0",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 158,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.6,
+    "top": "update 9.6, u.pointer 9.6, dive.start 9.1, dive.prep 7.8, dive.dio 2.6×3, GC×1"
+   },
+   "slow": "| 31 ms: update 9.6, u.pointer 9.6, dive.start 9.1, dive.prep 7.8, dive.dio 2.6×3, GC×1",
+   "raf": {
+    "frames": 170,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 170,
+    "max_ms": 18.6,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 2.9 sn; hamle: max 0 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S0",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 31 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.3,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1181,
+     "max_ms": 17.2,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1181,
+     "max_ms": 20.4,
+     "over20": 1,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 20.4 ms, >20 1, >33 0"
+  },
+  {
+   "session": "S0",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "b_kazan_menu",
+   "game": {
+    "flow": "b_kazan_menu",
+    "frames": 188,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0,
+    "gc": 4,
+    "s": 3.1,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 200,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 200,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 4,
+     "max_ms": 16.9,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 4,
+     "max_ms": 16.9,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 16.9 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S0",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 156,
+    "max_ms": 30,
+    "over20": 8,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.7,
+    "top": "update 19.8, u.pointer 19.8, dive.start 16.1, dive.prep 9.4, dive.step 4.4, GC×1"
+   },
+   "slow": "| 30 ms: update 19.8, u.pointer 19.8, dive.start 16.1, dive.prep 9.4, dive.step 4.4, GC×1 | 26 ms: dive.build 21.3, level.start 21.0, level.layout 14.1, layout 14.1, tel.move 1.1 | 28 ms:  | 28 ms:  | 27 ms:  | 28 ms:  | 29 ms:  | 26 ms: update 0.5",
+   "raf": {
+    "frames": 168,
+    "max_ms": 33.5,
+    "over20": 5,
+    "over33": 5
+   },
+   "cb": {
+    "frames": 168,
+    "max_ms": 42.2,
+    "over20": 8,
+    "over33": 1
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S0",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "c_cik_menu",
+   "game": {
+    "flow": "c_cik_menu",
+    "frames": 96,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 2,
+    "s": 1.6,
+    "top": "update 11.9, u.pointer 11.9, menu.layout 6.3, layout 6.3, menu.pages 3.5"
+   },
+   "slow": "| 30 ms: update 11.9, u.pointer 11.9, menu.layout 6.3, layout 6.3, menu.pages 3.5 | 30 ms:",
+   "raf": {
+    "frames": 103,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 102,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S0",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 159,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.7,
+    "top": "update 8.2, u.pointer 8.2, dive.start 7.7, dive.prep 6.6, dive.dio 2.0×3, GC×1"
+   },
+   "slow": "| 30 ms: update 8.2, u.pointer 8.2, dive.start 7.7, dive.prep 6.6, dive.dio 2.0×3, GC×1",
+   "raf": {
+    "frames": 173,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 173,
+    "max_ms": 17.4,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S0",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1180,
+     "max_ms": 17.2,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1180,
+     "max_ms": 19,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 19 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S0",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "b_kazan_menu",
+   "game": {
+    "flow": "b_kazan_menu",
+    "frames": 187,
+    "max_ms": 18,
+    "over20": 0,
+    "over33": 0,
+    "gc": 3,
+    "s": 3.1,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 200,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 200,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 2,
+     "max_ms": 16.9,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 2,
+     "max_ms": 17.1,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 17.1 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S0",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 157,
+    "max_ms": 32,
+    "over20": 8,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.7,
+    "top": "dive.build 21.3, level.start 20.9, level.layout 13.8, layout 13.8, tel.move 1.0"
+   },
+   "slow": "| 31 ms: update 18.3, u.pointer 18.2, dive.start 15.3, dive.prep 8.7, dive.step 5.0, GC×1 | 32 ms: dive.build 21.3, level.start 20.9, level.layout 13.8, layout 13.8, tel.move 1.0 | 26 ms:  | 27 ms:  | 28 ms:  | 26 ms:  | 26 ms:  | 26 ms:",
+   "raf": {
+    "frames": 168,
+    "max_ms": 33.6,
+    "over20": 4,
+    "over33": 4
+   },
+   "cb": {
+    "frames": 168,
+    "max_ms": 43,
+    "over20": 8,
+    "over33": 1
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S0",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "c_cik_menu",
+   "game": {
+    "flow": "c_cik_menu",
+    "frames": 96,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 2,
+    "s": 1.6,
+    "top": ""
+   },
+   "slow": "| 29 ms: update 12.1, u.pointer 12.1, menu.layout 6.3, layout 6.2, menu.pages 3.5 | 30 ms:",
+   "raf": {
+    "frames": 102,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 102,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S0",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 158,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.6,
+    "top": "update 10.2, u.pointer 10.1, dive.start 9.6, dive.prep 8.2, dive.dio 2.7×3, GC×1"
+   },
+   "slow": "| 31 ms: update 10.2, u.pointer 10.1, dive.start 9.6, dive.prep 8.2, dive.dio 2.7×3, GC×1",
+   "raf": {
+    "frames": 168,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 168,
+    "max_ms": 20,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S0",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1179,
+     "max_ms": 17.2,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1179,
+     "max_ms": 19.5,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 19.5 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S0",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "b_kazan_menu",
+   "game": {
+    "flow": "b_kazan_menu",
+    "frames": 187,
+    "max_ms": 18,
+    "over20": 0,
+    "over33": 0,
+    "gc": 4,
+    "s": 3.1,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 200,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 200,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 2,
+     "max_ms": 17,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 2,
+     "max_ms": 17,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 17 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S0",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 146,
+    "max_ms": 210,
+    "over20": 8,
+    "over33": 2,
+    "gc": 1,
+    "s": 2.7,
+    "top": ""
+   },
+   "slow": "| 30 ms: update 21.0, u.pointer 21.0, dive.start 18.0, dive.prep 11.3, dive.step 5.0, GC×1 | 22 ms: update 0.5 | 39 ms:  | 24 ms:  | 25 ms:  | 25 ms:  | 26 ms:  | 210 ms:",
+   "raf": {
+    "frames": 155,
+    "max_ms": 199.9,
+    "over20": 5,
+    "over33": 5
+   },
+   "cb": {
+    "frames": 154,
+    "max_ms": 209.7,
+    "over20": 7,
+    "over33": 2
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S0",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "c_cik_menu",
+   "game": {
+    "flow": "c_cik_menu",
+    "frames": 96,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 2,
+    "s": 1.6,
+    "top": "update 12.2, u.pointer 12.1, menu.layout 6.4, layout 6.4, menu.pages 3.9"
+   },
+   "slow": "| 30 ms: update 12.2, u.pointer 12.1, menu.layout 6.4, layout 6.4, menu.pages 3.9 | 30 ms:",
+   "raf": {
+    "frames": 102,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 102,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S0",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 158,
+    "max_ms": 29,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.6,
+    "top": "update 10.2, u.pointer 10.0, dive.start 9.7, dive.prep 8.2, dive.dio 2.8×3, GC×1"
+   },
+   "slow": "| 29 ms: update 10.2, u.pointer 10.0, dive.start 9.7, dive.prep 8.2, dive.dio 2.8×3, GC×1",
+   "raf": {
+    "frames": 170,
+    "max_ms": 17.3,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 170,
+    "max_ms": 19.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1,
+     "max_ms": 16.7,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1,
+     "max_ms": 16.8,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 2.9 sn; hamle: max 16.8 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S0",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17.3,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.3,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1177,
+     "max_ms": 17.4,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1177,
+     "max_ms": 17.4,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 17.4 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S0",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "b_kazan_menu",
+   "game": {
+    "flow": "b_kazan_menu",
+    "frames": 187,
+    "max_ms": 18,
+    "over20": 0,
+    "over33": 0,
+    "gc": 4,
+    "s": 3.1,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 198,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 198,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S0",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 156,
+    "max_ms": 28,
+    "over20": 9,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.7,
+    "top": "update 21.2, u.pointer 21.1, dive.start 17.2, dive.prep 10.5, dive.step 4.4, GC×1"
+   },
+   "slow": "| 28 ms: update 21.2, u.pointer 21.1, dive.start 17.2, dive.prep 10.5, dive.step 4.4, GC×1 | 28 ms: dive.build 21.3, level.start 20.9, level.layout 14.0, layout 14.0, tel.move 1.1 | 21 ms:  | 28 ms:  | 27 ms:  | 28 ms:  | 24 ms: update 0.7 | 27 ms:",
+   "raf": {
+    "frames": 165,
+    "max_ms": 33.4,
+    "over20": 4,
+    "over33": 4
+   },
+   "cb": {
+    "frames": 164,
+    "max_ms": 27.6,
+    "over20": 8,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S0",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "c_cik_menu",
+   "game": {
+    "flow": "c_cik_menu",
+    "frames": 96,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 2,
+    "s": 1.6,
+    "top": "update 11.9, u.pointer 11.9, menu.layout 6.1, layout 6.1, menu.pages 3.4"
+   },
+   "slow": "| 30 ms: update 11.9, u.pointer 11.9, menu.layout 6.1, layout 6.1, menu.pages 3.4 | 30 ms:",
+   "raf": {
+    "frames": 103,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 103,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S0",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 158,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.6,
+    "top": "update 7.2, u.pointer 7.2, dive.start 6.8, dive.prep 5.6, dive.dio 1.5×3, GC×1"
+   },
+   "slow": "| 30 ms: update 7.2, u.pointer 7.2, dive.start 6.8, dive.prep 5.6, dive.dio 1.5×3, GC×1",
+   "raf": {
+    "frames": 169,
+    "max_ms": 17.3,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 169,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S0",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1184,
+     "max_ms": 17.3,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1184,
+     "max_ms": 17.6,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 17.6 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S0",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "b_kazan_menu",
+   "game": {
+    "flow": "b_kazan_menu",
+    "frames": 187,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0,
+    "gc": 4,
+    "s": 3.1,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 200,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 200,
+    "max_ms": 17.3,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 0 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S1",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "c_cik_menu",
+   "game": {
+    "flow": "c_cik_menu",
+    "frames": 96,
+    "max_ms": 44,
+    "over20": 2,
+    "over33": 1,
+    "gc": 3,
+    "s": 1.6,
+    "top": "update 35.1, u.pointer 34.9, menu.layout 28.7, layout 28.7, menu.pages 15.6, GC×1"
+   },
+   "slow": "| 44 ms: update 35.1, u.pointer 34.9, menu.layout 28.7, layout 28.7, menu.pages 15.6, GC×1 | 30 ms:",
+   "raf": {
+    "frames": 102,
+    "max_ms": 33.3,
+    "over20": 2,
+    "over33": 2
+   },
+   "cb": {
+    "frames": 102,
+    "max_ms": 46.5,
+    "over20": 5,
+    "over33": 2
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S1",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 159,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.7,
+    "top": "update 14.8, u.pointer 14.7, dive.start 11.7, dive.prep 8.3, dive.dio 2.5×3"
+   },
+   "slow": "| 30 ms: update 14.8, u.pointer 14.7, dive.start 11.7, dive.prep 8.3, dive.dio 2.5×3",
+   "raf": {
+    "frames": 168,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 168,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S1",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 31 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.7,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1185,
+     "max_ms": 17.3,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1185,
+     "max_ms": 17.6,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 17.6 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S1",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "b_kazan_menu",
+   "game": {
+    "flow": "b_kazan_menu",
+    "frames": 187,
+    "max_ms": 18,
+    "over20": 0,
+    "over33": 0,
+    "gc": 3,
+    "s": 3.1,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 200,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 200,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 0 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S1",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 81,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": "u.pointer 1.7, update 1.7, tab.press 1.5, art.load 0.7"
+   },
+   "slow": "| 31 ms: u.pointer 1.7, update 1.7, tab.press 1.5, art.load 0.7 | 29 ms:",
+   "raf": {
+    "frames": 83,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 83,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sekme 1"
+  },
+  {
+   "session": "S1",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 81,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": "u.pointer 1.5, update 1.5, tab.press 1.3, art.load 0.9"
+   },
+   "slow": "| 31 ms: u.pointer 1.5, update 1.5, tab.press 1.3, art.load 0.9 | 30 ms:",
+   "raf": {
+    "frames": 88,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 88,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sekme 2"
+  },
+  {
+   "session": "S1",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 81,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "| 29 ms: update 0.5 | 31 ms:",
+   "raf": {
+    "frames": 85,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 85,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sekme 0"
+  },
+  {
+   "session": "S1",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "g_pencere",
+   "game": {
+    "flow": "g_pencere",
+    "frames": 85,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 98,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 98,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1,
+     "max_ms": 16.5,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1,
+     "max_ms": 16.5,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "ayarlar aç; pencere 1.6 sn; hamle: max 16.5 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S1",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "g_pencere_kapat",
+   "game": {
+    "flow": "g_pencere_kapat",
+    "frames": 84,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 95,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 95,
+    "max_ms": 17.4,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "ayarlar kapat"
+  },
+  {
+   "session": "S1",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 159,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.7,
+    "top": "update 9.2, u.pointer 9.2, dive.start 8.8, dive.prep 7.8, dive.dio 3.1×3, GC×1"
+   },
+   "slow": "| 31 ms: update 9.2, u.pointer 9.2, dive.start 8.8, dive.prep 7.8, dive.dio 3.1×3, GC×1",
+   "raf": {
+    "frames": 172,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 172,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S1",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "c_cik_menu",
+   "game": {
+    "flow": "c_cik_menu",
+    "frames": 96,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 2,
+    "s": 1.6,
+    "top": "update 8.7, u.pointer 8.6, menu.layout 5.5, layout 5.5, menu.pages 3.3, GC×1"
+   },
+   "slow": "| 31 ms: update 8.7, u.pointer 8.6, menu.layout 5.5, layout 5.5, menu.pages 3.3, GC×1 | 30 ms:",
+   "raf": {
+    "frames": 105,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 105,
+    "max_ms": 19.3,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S1",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 159,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 2.7,
+    "top": "update 8.3, u.pointer 8.3, dive.start 8.0, dive.prep 7.1, dive.dio 2.5×3"
+   },
+   "slow": "| 31 ms: update 8.3, u.pointer 8.3, dive.start 8.0, dive.prep 7.1, dive.dio 2.5×3",
+   "raf": {
+    "frames": 173,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 173,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S1",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1173,
+     "max_ms": 17.1,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1173,
+     "max_ms": 17.7,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 17.7 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S1",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "b_kazan_menu",
+   "game": {
+    "flow": "b_kazan_menu",
+    "frames": 187,
+    "max_ms": 18,
+    "over20": 0,
+    "over33": 0,
+    "gc": 3,
+    "s": 3.1,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 200,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 200,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 3,
+     "max_ms": 16.9,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 3,
+     "max_ms": 16.9,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 16.9 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S1",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 81,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": "u.pointer 0.5, update 0.5"
+   },
+   "slow": "| 31 ms: u.pointer 0.5, update 0.5 | 30 ms:",
+   "raf": {
+    "frames": 90,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 90,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sekme 1"
+  },
+  {
+   "session": "S1",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 82,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "| 29 ms: u.pointer 0.5, update 0.5 | 30 ms:",
+   "raf": {
+    "frames": 84,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 84,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sekme 2"
+  },
+  {
+   "session": "S1",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 81,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": "u.pointer 0.5, update 0.5"
+   },
+   "slow": "| 31 ms: u.pointer 0.5, update 0.5 | 31 ms:",
+   "raf": {
+    "frames": 90,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 90,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sekme 0"
+  },
+  {
+   "session": "S1",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "g_pencere",
+   "game": {
+    "flow": "g_pencere",
+    "frames": 85,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 98,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 98,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 4,
+     "max_ms": 16.7,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 4,
+     "max_ms": 16.7,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "ayarlar aç; pencere 1.6 sn; hamle: max 16.7 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S1",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "g_pencere_kapat",
+   "game": {
+    "flow": "g_pencere_kapat",
+    "frames": 84,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": "late 0.5"
+   },
+   "slow": "| 31 ms: late 0.5",
+   "raf": {
+    "frames": 96,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 96,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "ayarlar kapat"
+  },
+  {
+   "session": "S1",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 159,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.7,
+    "top": "update 8.1, u.pointer 8.0, dive.start 7.7, dive.prep 6.5, dive.dio 2.0×3, GC×1"
+   },
+   "slow": "| 31 ms: update 8.1, u.pointer 8.0, dive.start 7.7, dive.prep 6.5, dive.dio 2.0×3, GC×1",
+   "raf": {
+    "frames": 173,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 173,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S1",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "c_cik_menu",
+   "game": {
+    "flow": "c_cik_menu",
+    "frames": 96,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 2,
+    "s": 1.6,
+    "top": ""
+   },
+   "slow": "| 30 ms: update 11.9, u.pointer 11.8, menu.layout 7.0, layout 7.0, menu.pages 4.0, GC×1 | 31 ms:",
+   "raf": {
+    "frames": 103,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 103,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S1",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 158,
+    "max_ms": 29,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 2.6,
+    "top": "update 7.2, u.pointer 7.2, dive.start 6.9, dive.prep 6.0, dive.dio 1.8×3"
+   },
+   "slow": "| 29 ms: update 7.2, u.pointer 7.2, dive.start 6.9, dive.prep 6.0, dive.dio 1.8×3",
+   "raf": {
+    "frames": 170,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 170,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S1",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.4,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1183,
+     "max_ms": 17.2,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1183,
+     "max_ms": 17.3,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 17.3 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S1",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "b_kazan_menu",
+   "game": {
+    "flow": "b_kazan_menu",
+    "frames": 187,
+    "max_ms": 18,
+    "over20": 0,
+    "over33": 0,
+    "gc": 2,
+    "s": 3.1,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 197,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 197,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S1",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 81,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "| 31 ms:  | 30 ms:",
+   "raf": {
+    "frames": 89,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 89,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sekme 1"
+  },
+  {
+   "session": "S1",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 81,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": "update 0.5"
+   },
+   "slow": "| 31 ms: update 0.5 | 29 ms:",
+   "raf": {
+    "frames": 86,
+    "max_ms": 17.3,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 86,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sekme 2"
+  },
+  {
+   "session": "S1",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 82,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "| 29 ms: update 0.5 | 31 ms:",
+   "raf": {
+    "frames": 90,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 90,
+    "max_ms": 17.3,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sekme 0"
+  },
+  {
+   "session": "S1",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "g_pencere",
+   "game": {
+    "flow": "g_pencere",
+    "frames": 84,
+    "max_ms": 18,
+    "over20": 0,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 98,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 98,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 2,
+     "max_ms": 16.9,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 2,
+     "max_ms": 16.8,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "ayarlar aç; pencere 1.6 sn; hamle: max 16.8 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S1",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "g_pencere_kapat",
+   "game": {
+    "flow": "g_pencere_kapat",
+    "frames": 84,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "| 31 ms:",
+   "raf": {
+    "frames": 97,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 97,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "ayarlar kapat"
+  },
+  {
+   "session": "S1",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 158,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.6,
+    "top": "update 9.3, u.pointer 9.3, dive.start 8.9, dive.prep 7.8, dive.dio 2.7×3"
+   },
+   "slow": "| 30 ms: update 9.3, u.pointer 9.3, dive.start 8.9, dive.prep 7.8, dive.dio 2.7×3",
+   "raf": {
+    "frames": 170,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 170,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1,
+     "max_ms": 16.7,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1,
+     "max_ms": 16.6,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 2.9 sn; hamle: max 16.6 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S1",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "c_cik_menu",
+   "game": {
+    "flow": "c_cik_menu",
+    "frames": 96,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 2,
+    "s": 1.6,
+    "top": "update 8.3, u.pointer 8.3, menu.layout 4.7, layout 4.7, menu.pages 2.6"
+   },
+   "slow": "| 31 ms: update 8.3, u.pointer 8.3, menu.layout 4.7, layout 4.7, menu.pages 2.6 | 31 ms:",
+   "raf": {
+    "frames": 105,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 105,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S1",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 159,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.7,
+    "top": "update 6.9, u.pointer 6.9, dive.start 6.5, dive.prep 5.5, dive.dio 1.4×3, GC×1"
+   },
+   "slow": "| 30 ms: update 6.9, u.pointer 6.9, dive.start 6.5, dive.prep 5.5, dive.dio 1.4×3, GC×1",
+   "raf": {
+    "frames": 172,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 172,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S1",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 29,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 29 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1177,
+     "max_ms": 17.2,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1177,
+     "max_ms": 21.1,
+     "over20": 1,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 21.1 ms, >20 1, >33 0"
+  },
+  {
+   "session": "S1",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "b_kazan_menu",
+   "game": {
+    "flow": "b_kazan_menu",
+    "frames": 187,
+    "max_ms": 18,
+    "over20": 0,
+    "over33": 0,
+    "gc": 3,
+    "s": 3.1,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 200,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 200,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1,
+     "max_ms": 16.4,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1,
+     "max_ms": 16.3,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 16.3 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S1",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 81,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "| 31 ms:  | 30 ms:",
+   "raf": {
+    "frames": 88,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 89,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sekme 1"
+  },
+  {
+   "session": "S1",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 81,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": "update 0.5"
+   },
+   "slow": "| 31 ms: update 0.5 | 29 ms:",
+   "raf": {
+    "frames": 89,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 89,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sekme 2"
+  },
+  {
+   "session": "S1",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 81,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": "update 0.6, u.pointer 0.5"
+   },
+   "slow": "| 31 ms: update 0.6, u.pointer 0.5 | 30 ms:",
+   "raf": {
+    "frames": 88,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 88,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sekme 0"
+  },
+  {
+   "session": "S1",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "g_pencere",
+   "game": {
+    "flow": "g_pencere",
+    "frames": 85,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 99,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 98,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 2,
+     "max_ms": 16.7,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 2,
+     "max_ms": 16.8,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "ayarlar aç; pencere 1.6 sn; hamle: max 16.8 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S1",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "g_pencere_kapat",
+   "game": {
+    "flow": "g_pencere_kapat",
+    "frames": 84,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 97,
+    "max_ms": 16.9,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 97,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "ayarlar kapat"
+  },
+  {
+   "session": "S1",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 159,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.7,
+    "top": "update 6.6, u.pointer 6.6, dive.start 6.3, dive.prep 5.3, dive.dio 1.6×3, GC×1"
+   },
+   "slow": "| 30 ms: update 6.6, u.pointer 6.6, dive.start 6.3, dive.prep 5.3, dive.dio 1.6×3, GC×1",
+   "raf": {
+    "frames": 173,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 173,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S1",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "c_cik_menu",
+   "game": {
+    "flow": "c_cik_menu",
+    "frames": 96,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 2,
+    "s": 1.6,
+    "top": "update 9.8, u.pointer 9.8, menu.layout 4.7, layout 4.7, commit 3.1, GC×1"
+   },
+   "slow": "| 30 ms: update 9.8, u.pointer 9.8, menu.layout 4.7, layout 4.7, commit 3.1, GC×1 | 29 ms:",
+   "raf": {
+    "frames": 103,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 103,
+    "max_ms": 17.4,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S1",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 159,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.7,
+    "top": "update 7.1, u.pointer 7.0, dive.start 6.6, dive.prep 5.6, dive.dio 1.8×3"
+   },
+   "slow": "| 30 ms: update 7.1, u.pointer 7.0, dive.start 6.6, dive.prep 5.6, dive.dio 1.8×3",
+   "raf": {
+    "frames": 173,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 173,
+    "max_ms": 17.4,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S1",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 31 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.5,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1180,
+     "max_ms": 17.1,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1180,
+     "max_ms": 17.4,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 17.4 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S1",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "b_kazan_menu",
+   "game": {
+    "flow": "b_kazan_menu",
+    "frames": 187,
+    "max_ms": 18,
+    "over20": 0,
+    "over33": 0,
+    "gc": 3,
+    "s": 3.1,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 198,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 198,
+    "max_ms": 17.3,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S1",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 82,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "| 30 ms: update 0.5 | 31 ms:",
+   "raf": {
+    "frames": 88,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 88,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sekme 1"
+  },
+  {
+   "session": "S1",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 82,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "| 30 ms:  | 31 ms:",
+   "raf": {
+    "frames": 90,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 90,
+    "max_ms": 19.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sekme 2"
+  },
+  {
+   "session": "S1",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 81,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": "u.pointer 0.5, update 0.5"
+   },
+   "slow": "| 30 ms: u.pointer 0.5, update 0.5 | 30 ms:",
+   "raf": {
+    "frames": 84,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 84,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sekme 0"
+  },
+  {
+   "session": "S1",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "g_pencere",
+   "game": {
+    "flow": "g_pencere",
+    "frames": 85,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 98,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 98,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 4,
+     "max_ms": 16.9,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 4,
+     "max_ms": 16.8,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "ayarlar aç; pencere 1.6 sn; hamle: max 16.8 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S1",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "g_pencere_kapat",
+   "game": {
+    "flow": "g_pencere_kapat",
+    "frames": 84,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 96,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 96,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "ayarlar kapat"
+  },
+  {
+   "session": "S1",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 158,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 2.6,
+    "top": "update 6.9, u.pointer 6.9, dive.start 6.4, dive.prep 4.9, dive.dio 1.2×3"
+   },
+   "slow": "| 31 ms: update 6.9, u.pointer 6.9, dive.start 6.4, dive.prep 4.9, dive.dio 1.2×3",
+   "raf": {
+    "frames": 170,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 170,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 2.9 sn; hamle: max 0 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S2",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "d_kaybet_menu",
+   "game": {
+    "flow": "d_kaybet_menu",
+    "frames": 95,
+    "max_ms": 47,
+    "over20": 3,
+    "over33": 1,
+    "gc": 3,
+    "s": 1.6,
+    "top": "update 39.1, u.pointer 39.0, menu.layout 36.7, layout 36.7, menu.pages 18.7, GC×1"
+   },
+   "slow": "| 47 ms: update 39.1, u.pointer 39.0, menu.layout 36.7, layout 36.7, menu.pages 18.7, GC×1 | 30 ms:  | 31 ms: update 5.5, menu.cards 5.3, u.pages 5.3",
+   "raf": {
+    "frames": 99,
+    "max_ms": 33.4,
+    "over20": 2,
+    "over33": 2
+   },
+   "cb": {
+    "frames": 98,
+    "max_ms": 49.5,
+    "over20": 3,
+    "over33": 2
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S2",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 158,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.6,
+    "top": "update 16.7, u.pointer 16.6, dive.start 13.8, dive.prep 9.4, dive.dio 3.6×3"
+   },
+   "slow": "| 31 ms: update 16.7, u.pointer 16.6, dive.start 13.8, dive.prep 9.4, dive.dio 3.6×3",
+   "raf": {
+    "frames": 170,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 170,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S2",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "d_kaybetme",
+   "game": {
+    "flow": "d_kaybetme",
+    "frames": 105,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.7,
+    "top": ""
+   },
+   "slow": "| 29 ms: update 8.0, u.pointer 7.9, commit 3.7, loss.show 2.4, tel.plays 1.4 | 30 ms:",
+   "raf": null,
+   "note": "sayfa ölçümü yok (süre doldu)"
+  },
+  {
+   "session": "S2",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "d_kaybet_menu",
+   "game": {
+    "flow": "d_kaybet_menu",
+    "frames": 96,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 2,
+    "s": 1.6,
+    "top": ""
+   },
+   "slow": "| 30 ms: update 7.7, u.pointer 7.6, menu.layout 7.1, layout 7.0, menu.home 4.2 | 31 ms:",
+   "raf": {
+    "frames": 102,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 102,
+    "max_ms": 19.9,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S2",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 158,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.6,
+    "top": "update 7.8, u.pointer 7.8, dive.start 7.5, dive.prep 6.3, dive.dio 2.2×3, GC×1"
+   },
+   "slow": "| 30 ms: update 7.8, u.pointer 7.8, dive.start 7.5, dive.prep 6.3, dive.dio 2.2×3, GC×1",
+   "raf": {
+    "frames": 169,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 169,
+    "max_ms": 18.3,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S2",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "d_kaybetme",
+   "game": {
+    "flow": "d_kaybetme",
+    "frames": 108,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.8,
+    "top": "update 4.7, u.pointer 4.5, commit 1.7, late 1.5, loss.show 1.4"
+   },
+   "slow": "| 30 ms: update 4.7, u.pointer 4.5, commit 1.7, late 1.5, loss.show 1.4 | 30 ms:",
+   "raf": null,
+   "note": "sayfa ölçümü yok (süre doldu)"
+  },
+  {
+   "session": "S2",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "d_kaybet_menu",
+   "game": {
+    "flow": "d_kaybet_menu",
+    "frames": 96,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 2,
+    "s": 1.6,
+    "top": ""
+   },
+   "slow": "| 29 ms: update 5.9, u.pointer 5.9, menu.layout 5.4, layout 5.4, menu.home 3.3, GC×1 | 30 ms:",
+   "raf": {
+    "frames": 103,
+    "max_ms": 17.3,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 103,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S2",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 159,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.7,
+    "top": "update 7.5, u.pointer 7.3, dive.start 7.1, dive.prep 6.1, dive.dio 2.0×3"
+   },
+   "slow": "| 31 ms: update 7.5, u.pointer 7.3, dive.start 7.1, dive.prep 6.1, dive.dio 2.0×3",
+   "raf": {
+    "frames": 172,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 172,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S2",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "d_kaybetme",
+   "game": {
+    "flow": "d_kaybetme",
+    "frames": 108,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.8,
+    "top": "update 5.3, u.pointer 5.1, commit 2.3, loss.show 1.5, tel.plays 1.4"
+   },
+   "slow": "| 30 ms: update 5.3, u.pointer 5.1, commit 2.3, loss.show 1.5, tel.plays 1.4 | 29 ms:",
+   "raf": null,
+   "note": "sayfa ölçümü yok (süre doldu)"
+  },
+  {
+   "session": "S2",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "d_kaybet_menu",
+   "game": {
+    "flow": "d_kaybet_menu",
+    "frames": 96,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 2,
+    "s": 1.6,
+    "top": ""
+   },
+   "slow": "| 30 ms: update 5.6, u.pointer 5.6, menu.layout 5.1, layout 5.1, menu.pages 2.8 | 30 ms:",
+   "raf": {
+    "frames": 103,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 103,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S2",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 158,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 2.6,
+    "top": "update 8.1, u.pointer 8.1, dive.start 7.7, dive.prep 6.5, dive.dio 1.9×3"
+   },
+   "slow": "| 30 ms: update 8.1, u.pointer 8.1, dive.start 7.7, dive.prep 6.5, dive.dio 1.9×3",
+   "raf": {
+    "frames": 170,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 170,
+    "max_ms": 17.5,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 2.9 sn; hamle: max 0 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S2",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "d_kaybetme",
+   "game": {
+    "flow": "d_kaybetme",
+    "frames": 108,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.8,
+    "top": "update 4.5, u.pointer 4.3, commit 1.8, loss.show 1.2, tel.plays 1.0"
+   },
+   "slow": "| 30 ms: update 4.5, u.pointer 4.3, commit 1.8, loss.show 1.2, tel.plays 1.0 | 30 ms:",
+   "raf": null,
+   "note": "sayfa ölçümü yok (süre doldu)"
+  },
+  {
+   "session": "S2",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "d_kaybet_menu",
+   "game": {
+    "flow": "d_kaybet_menu",
+    "frames": 96,
+    "max_ms": 31,
+    "over20": 2,
+    "over33": 0,
+    "gc": 2,
+    "s": 1.6,
+    "top": "update 5.9, u.pointer 5.7, layout 5.0, menu.layout 5.0, menu.home 3.2, GC×1"
+   },
+   "slow": "| 31 ms: update 5.9, u.pointer 5.7, layout 5.0, menu.layout 5.0, menu.home 3.2, GC×1 | 30 ms:",
+   "raf": {
+    "frames": 103,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 103,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S2",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "a_menu_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 159,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.7,
+    "top": "update 7.5, u.pointer 7.5, dive.start 7.1, dive.prep 6.1, dive.dio 1.8×3"
+   },
+   "slow": "| 30 ms: update 7.5, u.pointer 7.5, dive.start 7.1, dive.prep 6.1, dive.dio 1.8×3",
+   "raf": {
+    "frames": 171,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 171,
+    "max_ms": 17.3,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S4",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "e_kazanma_sandik",
+   "game": {
+    "flow": "e_kazanma_sandik",
+    "frames": 174,
+    "max_ms": 125,
+    "over20": 4,
+    "over33": 1,
+    "gc": 1,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 125 ms:  | 32 ms: update 26.3, u.playing 26.3, win.show 25.8, art.load 5.4×4, win.chest 3.2 | 30 ms:  | 21 ms:",
+   "raf": {
+    "frames": 188,
+    "max_ms": 99.9,
+    "over20": 2,
+    "over33": 2
+   },
+   "cb": {
+    "frames": 188,
+    "max_ms": 124.4,
+    "over20": 3,
+    "over33": 1
+   },
+   "pre": {
+    "raf": {
+     "frames": 1481,
+     "max_ms": 49.9,
+     "over20": 1,
+     "over33": 1
+    },
+    "cb": {
+     "frames": 1482,
+     "max_ms": 53.9,
+     "over20": 2,
+     "over33": 2
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 53.9 ms, >20 2, >33 2"
+  },
+  {
+   "session": "S4",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "e_sandik_odul",
+   "game": {
+    "flow": "e_sandik_odul",
+    "frames": 209,
+    "max_ms": 39,
+    "over20": 3,
+    "over33": 1,
+    "gc": 0,
+    "s": 3.5,
+    "top": ""
+   },
+   "slow": "| 30 ms: update 1.5, u.pointer 1.2, win.press 0.9, late 0.8, late.sound 0.7 | 29 ms:  | 39 ms:",
+   "raf": {
+    "frames": 214,
+    "max_ms": 33.4,
+    "over20": 1,
+    "over33": 1
+   },
+   "cb": {
+    "frames": 214,
+    "max_ms": 39.4,
+    "over20": 1,
+    "over33": 1
+   },
+   "pre": null,
+   "note": "sandık 1. dokunuş"
+  },
+  {
+   "session": "S4",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "e_sandik_menu",
+   "game": {
+    "flow": "e_sandik_menu",
+    "frames": 186,
+    "max_ms": 43,
+    "over20": 2,
+    "over33": 2,
+    "gc": 3,
+    "s": 3.1,
+    "top": "menu.layout 34.9, layout 34.9, menu.pages 20.3, menu.home 19.6, menu.extras 17.6, GC×1"
+   },
+   "slow": "| 43 ms: menu.layout 34.9, layout 34.9, menu.pages 20.3, menu.home 19.6, menu.extras 17.6, GC×1 | 35 ms: menu.cards 6.0, u.pages 6.0, update 6.0",
+   "raf": {
+    "frames": 197,
+    "max_ms": 33.3,
+    "over20": 3,
+    "over33": 3
+   },
+   "cb": {
+    "frames": 196,
+    "max_ms": 42.7,
+    "over20": 2,
+    "over33": 2
+   },
+   "pre": {
+    "raf": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 0 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S4",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "e_kazanma_sandik",
+   "game": {
+    "flow": "e_kazanma_sandik",
+    "frames": 180,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 31 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 19.3,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1851,
+     "max_ms": 66.6,
+     "over20": 2,
+     "over33": 2
+    },
+    "cb": {
+     "frames": 1852,
+     "max_ms": 87.9,
+     "over20": 3,
+     "over33": 3
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 87.9 ms, >20 3, >33 3"
+  },
+  {
+   "session": "S4",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "e_sandik_odul",
+   "game": {
+    "flow": "e_sandik_odul",
+    "frames": 210,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 3.5,
+    "top": "update 2.0, u.pointer 1.8, win.press 1.3, late.sound 0.7, late 0.7"
+   },
+   "slow": "| 30 ms: update 2.0, u.pointer 1.8, win.press 1.3, late.sound 0.7, late 0.7 | 30 ms:",
+   "raf": {
+    "frames": 215,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 215,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sandık 1. dokunuş"
+  },
+  {
+   "session": "S4",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "e_sandik_menu",
+   "game": {
+    "flow": "e_sandik_menu",
+    "frames": 188,
+    "max_ms": 28,
+    "over20": 1,
+    "over33": 0,
+    "gc": 3,
+    "s": 3.1,
+    "top": "update 5.8, menu.cards 5.7, u.pages 5.7"
+   },
+   "slow": "| 28 ms: update 5.8, menu.cards 5.7, u.pages 5.7",
+   "raf": {
+    "frames": 198,
+    "max_ms": 33.3,
+    "over20": 2,
+    "over33": 2
+   },
+   "cb": {
+    "frames": 197,
+    "max_ms": 37,
+    "over20": 3,
+    "over33": 1
+   },
+   "pre": {
+    "raf": {
+     "frames": 2,
+     "max_ms": 16.8,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 2,
+     "max_ms": 16.7,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 16.7 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S4",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "e_kazanma_sandik",
+   "game": {
+    "flow": "e_kazanma_sandik",
+    "frames": 180,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.4,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1710,
+     "max_ms": 83.2,
+     "over20": 4,
+     "over33": 4
+    },
+    "cb": {
+     "frames": 1711,
+     "max_ms": 115.9,
+     "over20": 6,
+     "over33": 5
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 115.9 ms, >20 6, >33 5"
+  },
+  {
+   "session": "S4",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "e_sandik_odul",
+   "game": {
+    "flow": "e_sandik_odul",
+    "frames": 210,
+    "max_ms": 30,
+    "over20": 3,
+    "over33": 0,
+    "gc": 0,
+    "s": 3.5,
+    "top": "update 1.8, u.pointer 1.6, win.press 1.2, late.sound 0.5, late 0.5"
+   },
+   "slow": "| 30 ms: update 1.8, u.pointer 1.6, win.press 1.2, late.sound 0.5, late 0.5 | 30 ms:  | 20 ms:",
+   "raf": {
+    "frames": 217,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 217,
+    "max_ms": 19.7,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sandık 1. dokunuş"
+  },
+  {
+   "session": "S4",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "e_sandik_menu",
+   "game": {
+    "flow": "e_sandik_menu",
+    "frames": 187,
+    "max_ms": 19,
+    "over20": 0,
+    "over33": 0,
+    "gc": 3,
+    "s": 3.1,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 198,
+    "max_ms": 33.2,
+    "over20": 2,
+    "over33": 2
+   },
+   "cb": {
+    "frames": 198,
+    "max_ms": 33.7,
+    "over20": 4,
+    "over33": 1
+   },
+   "pre": {
+    "raf": {
+     "frames": 1,
+     "max_ms": 16.7,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1,
+     "max_ms": 16.7,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 16.7 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S4",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "e_kazanma_sandik",
+   "game": {
+    "flow": "e_kazanma_sandik",
+    "frames": 180,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 19.5,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1702,
+     "max_ms": 49.9,
+     "over20": 1,
+     "over33": 1
+    },
+    "cb": {
+     "frames": 1703,
+     "max_ms": 54.4,
+     "over20": 2,
+     "over33": 2
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 54.4 ms, >20 2, >33 2"
+  },
+  {
+   "session": "S4",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "e_sandik_odul",
+   "game": {
+    "flow": "e_sandik_odul",
+    "frames": 210,
+    "max_ms": 29,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 3.5,
+    "top": "update 1.8, u.pointer 1.5, win.press 1.1"
+   },
+   "slow": "| 29 ms: update 1.8, u.pointer 1.5, win.press 1.1 | 29 ms:",
+   "raf": {
+    "frames": 216,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 216,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "sandık 1. dokunuş"
+  },
+  {
+   "session": "S4",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "e_sandik_menu",
+   "game": {
+    "flow": "e_sandik_menu",
+    "frames": 188,
+    "max_ms": 18,
+    "over20": 0,
+    "over33": 0,
+    "gc": 3,
+    "s": 3.1,
+    "top": "menu.layout 25.3, layout 25.3, menu.pages 15.2, menu.home 14.7, menu.extras 13.0, GC×1"
+   },
+   "slow": "",
+   "raf": {
+    "frames": 199,
+    "max_ms": 33.4,
+    "over20": 1,
+    "over33": 1
+   },
+   "cb": {
+    "frames": 198,
+    "max_ms": 31.2,
+    "over20": 1,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 0 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S5",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 179,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1151,
+     "max_ms": 166.6,
+     "over20": 7,
+     "over33": 7
+    },
+    "cb": {
+     "frames": 1152,
+     "max_ms": 190.5,
+     "over20": 5,
+     "over33": 5
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 190.5 ms, >20 5, >33 5"
+  },
+  {
+   "session": "S5",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "b_kazan_menu",
+   "game": {
+    "flow": "b_kazan_menu",
+    "frames": 186,
+    "max_ms": 36,
+    "over20": 2,
+    "over33": 1,
+    "gc": 3,
+    "s": 3.1,
+    "top": "menu.layout 28.8, layout 28.8, menu.pages 17.0, menu.home 16.6, menu.extras 15.1, GC×1"
+   },
+   "slow": "| 22 ms:  | 36 ms: menu.layout 28.8, layout 28.8, menu.pages 17.0, menu.home 16.6, menu.extras 15.1, GC×1",
+   "raf": {
+    "frames": 197,
+    "max_ms": 33.6,
+    "over20": 3,
+    "over33": 3
+   },
+   "cb": {
+    "frames": 196,
+    "max_ms": 40.9,
+    "over20": 3,
+    "over33": 2
+   },
+   "pre": {
+    "raf": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 0 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S5",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "a_menu_yeni_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 158,
+    "max_ms": 35,
+    "over20": 2,
+    "over33": 1,
+    "gc": 1,
+    "s": 2.7,
+    "top": "update 11.8, u.playing 11.7"
+   },
+   "slow": "| 31 ms: update 19.5, u.pointer 19.5, dive.start 16.0, dive.prep 11.7, dive.dio 3.8×3 | 35 ms: update 11.8, u.playing 11.7",
+   "raf": {
+    "frames": 167,
+    "max_ms": 33.3,
+    "over20": 2,
+    "over33": 2
+   },
+   "cb": {
+    "frames": 166,
+    "max_ms": 34.8,
+    "over20": 1,
+    "over33": 1
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S5",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 29,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 29 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1844,
+     "max_ms": 50,
+     "over20": 2,
+     "over33": 2
+    },
+    "cb": {
+     "frames": 1845,
+     "max_ms": 73.7,
+     "over20": 3,
+     "over33": 3
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 73.7 ms, >20 3, >33 3"
+  },
+  {
+   "session": "S5",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "b_kazan_menu",
+   "game": {
+    "flow": "b_kazan_menu",
+    "frames": 186,
+    "max_ms": 34,
+    "over20": 2,
+    "over33": 1,
+    "gc": 3,
+    "s": 3.1,
+    "top": "menu.layout 26.8, layout 26.8, menu.pages 16.6, menu.home 16.1, menu.extras 14.0, GC×1"
+   },
+   "slow": "| 34 ms: menu.layout 26.8, layout 26.8, menu.pages 16.6, menu.home 16.1, menu.extras 14.0, GC×1 | 21 ms:",
+   "raf": {
+    "frames": 198,
+    "max_ms": 33.1,
+    "over20": 2,
+    "over33": 1
+   },
+   "cb": {
+    "frames": 197,
+    "max_ms": 34.4,
+    "over20": 2,
+    "over33": 2
+   },
+   "pre": {
+    "raf": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 0 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S5",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "a_menu_yeni_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 159,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 2.7,
+    "top": "update 18.1, u.pointer 18.1, dive.start 14.7, dive.prep 11.2, dive.dio 3.8×3"
+   },
+   "slow": "| 30 ms: update 18.1, u.pointer 18.1, dive.start 14.7, dive.prep 11.2, dive.dio 3.8×3",
+   "raf": {
+    "frames": 168,
+    "max_ms": 33.4,
+    "over20": 1,
+    "over33": 1
+   },
+   "cb": {
+    "frames": 167,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S5",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 195,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 2522,
+     "max_ms": 66.4,
+     "over20": 3,
+     "over33": 3
+    },
+    "cb": {
+     "frames": 2523,
+     "max_ms": 87.5,
+     "over20": 4,
+     "over33": 3
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 87.5 ms, >20 4, >33 3"
+  },
+  {
+   "session": "S5",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "b_kazan_menu",
+   "game": {
+    "flow": "b_kazan_menu",
+    "frames": 186,
+    "max_ms": 37,
+    "over20": 2,
+    "over33": 1,
+    "gc": 3,
+    "s": 3.1,
+    "top": "menu.layout 29.7, layout 29.7, menu.pages 18.1, menu.home 17.7, menu.extras 15.9, GC×1"
+   },
+   "slow": "| 37 ms: menu.layout 29.7, layout 29.7, menu.pages 18.1, menu.home 17.7, menu.extras 15.9, GC×1 | 32 ms: update 6.7, menu.cards 6.6, u.pages 6.6",
+   "raf": {
+    "frames": 197,
+    "max_ms": 33.4,
+    "over20": 3,
+    "over33": 1
+   },
+   "cb": {
+    "frames": 196,
+    "max_ms": 38.8,
+    "over20": 4,
+    "over33": 2
+   },
+   "pre": {
+    "raf": {
+     "frames": 1,
+     "max_ms": 16.8,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1,
+     "max_ms": 16.7,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 16.7 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S5",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "a_menu_yeni_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 158,
+    "max_ms": 37,
+    "over20": 2,
+    "over33": 1,
+    "gc": 1,
+    "s": 2.7,
+    "top": "dive.build 20.8, level.start 20.8, level.layout 18.1, layout 18.1, prefs.set 0.6×5, GC×1"
+   },
+   "slow": "| 31 ms: update 14.3, u.pointer 14.3, dive.start 11.4, dive.prep 8.0, dive.step 2.1 | 37 ms: dive.build 20.8, level.start 20.8, level.layout 18.1, layout 18.1, prefs.set 0.6×5, GC×1",
+   "raf": {
+    "frames": 167,
+    "max_ms": 33,
+    "over20": 2,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 167,
+    "max_ms": 39.5,
+    "over20": 2,
+    "over33": 2
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S5",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 31 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.5,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1697,
+     "max_ms": 83.4,
+     "over20": 3,
+     "over33": 3
+    },
+    "cb": {
+     "frames": 1698,
+     "max_ms": 105.3,
+     "over20": 3,
+     "over33": 3
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 105.3 ms, >20 3, >33 3"
+  },
+  {
+   "session": "S5",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "b_kazan_menu",
+   "game": {
+    "flow": "b_kazan_menu",
+    "frames": 186,
+    "max_ms": 34,
+    "over20": 1,
+    "over33": 1,
+    "gc": 3,
+    "s": 3.1,
+    "top": "menu.layout 26.6, layout 26.6, menu.pages 15.5, menu.home 14.9, menu.extras 12.7, GC×1"
+   },
+   "slow": "| 34 ms: menu.layout 26.6, layout 26.6, menu.pages 15.5, menu.home 14.9, menu.extras 12.7, GC×1",
+   "raf": {
+    "frames": 198,
+    "max_ms": 33.3,
+    "over20": 2,
+    "over33": 2
+   },
+   "cb": {
+    "frames": 197,
+    "max_ms": 36.4,
+    "over20": 2,
+    "over33": 2
+   },
+   "pre": {
+    "raf": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 0 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S5",
+   "rep": 4,
+   "cpu": 1,
+   "flow": "a_menu_yeni_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 159,
+    "max_ms": 44,
+    "over20": 2,
+    "over33": 1,
+    "gc": 1,
+    "s": 2.7,
+    "top": "dive.build 29.6, level.start 29.4, level.layout 26.6, layout 26.6, prefs.set 0.6×5, GC×1"
+   },
+   "slow": "| 30 ms: update 15.0, u.pointer 14.9, dive.start 11.8, dive.prep 8.5, dive.dio 2.9×3 | 44 ms: dive.build 29.6, level.start 29.4, level.layout 26.6, layout 26.6, prefs.set 0.6×5, GC×1",
+   "raf": {
+    "frames": 169,
+    "max_ms": 33.4,
+    "over20": 2,
+    "over33": 2
+   },
+   "cb": {
+    "frames": 169,
+    "max_ms": 44.2,
+    "over20": 2,
+    "over33": 2
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S5",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 29,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 29 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1551,
+     "max_ms": 66.6,
+     "over20": 3,
+     "over33": 3
+    },
+    "cb": {
+     "frames": 1552,
+     "max_ms": 68.5,
+     "over20": 4,
+     "over33": 3
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 68.5 ms, >20 4, >33 3"
+  },
+  {
+   "session": "S5",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "b_kazan_menu",
+   "game": {
+    "flow": "b_kazan_menu",
+    "frames": 187,
+    "max_ms": 39,
+    "over20": 1,
+    "over33": 1,
+    "gc": 4,
+    "s": 3.1,
+    "top": "menu.layout 31.8, layout 31.8, menu.pages 18.8, menu.home 18.5, menu.extras 16.9, GC×1"
+   },
+   "slow": "| 39 ms: menu.layout 31.8, layout 31.8, menu.pages 18.8, menu.home 18.5, menu.extras 16.9, GC×1",
+   "raf": {
+    "frames": 197,
+    "max_ms": 33.4,
+    "over20": 3,
+    "over33": 3
+   },
+   "cb": {
+    "frames": 196,
+    "max_ms": 38.9,
+    "over20": 4,
+    "over33": 1
+   },
+   "pre": {
+    "raf": {
+     "frames": 3,
+     "max_ms": 16.7,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 3,
+     "max_ms": 16.7,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.4 sn; hamle: max 16.7 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S5",
+   "rep": 5,
+   "cpu": 1,
+   "flow": "a_menu_yeni_bolum",
+   "game": {
+    "flow": "a_menu_bolum",
+    "frames": 158,
+    "max_ms": 34,
+    "over20": 2,
+    "over33": 1,
+    "gc": 1,
+    "s": 2.7,
+    "top": "update 12.3, u.playing 12.2"
+   },
+   "slow": "| 31 ms: update 17.0, u.pointer 16.9, dive.start 14.3, dive.prep 10.2, dive.dio 3.7×3 | 34 ms: update 12.3, u.playing 12.2",
+   "raf": {
+    "frames": 170,
+    "max_ms": 33.5,
+    "over20": 2,
+    "over33": 2
+   },
+   "cb": {
+    "frames": 170,
+    "max_ms": 37.1,
+    "over20": 2,
+    "over33": 2
+   },
+   "pre": null,
+   "note": ""
+  },
+  {
+   "session": "S6",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 175,
+    "max_ms": 123,
+    "over20": 2,
+    "over33": 1,
+    "gc": 1,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 27 ms:  | 123 ms:",
+   "raf": {
+    "frames": 189,
+    "max_ms": 83.3,
+    "over20": 2,
+    "over33": 2
+   },
+   "cb": {
+    "frames": 189,
+    "max_ms": 123.3,
+    "over20": 1,
+    "over33": 1
+   },
+   "pre": {
+    "raf": {
+     "frames": 1174,
+     "max_ms": 66.6,
+     "over20": 1,
+     "over33": 1
+    },
+    "cb": {
+     "frames": 1175,
+     "max_ms": 78.8,
+     "over20": 2,
+     "over33": 2
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 78.8 ms, >20 2, >33 2"
+  },
+  {
+   "session": "S6",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "b_kazan_sonraki",
+   "game": {
+    "flow": "b_kazan_sonraki",
+    "frames": 258,
+    "max_ms": 37,
+    "over20": 3,
+    "over33": 2,
+    "gc": 2,
+    "s": 4.3,
+    "top": ""
+   },
+   "slow": "| 37 ms:  | 21 ms: dive.build 16.9, level.start 16.8, level.layout 13.6, layout 13.5, art.load 1.2 | 36 ms: update 10.8, u.playing 10.7, GC×1",
+   "raf": {
+    "frames": 270,
+    "max_ms": 33.3,
+    "over20": 2,
+    "over33": 2
+   },
+   "cb": {
+    "frames": 270,
+    "max_ms": 46.2,
+    "over20": 4,
+    "over33": 3
+   },
+   "pre": {
+    "raf": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 4.5 sn; hamle: max 0 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S6",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 18.6,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1849,
+     "max_ms": 50,
+     "over20": 2,
+     "over33": 2
+    },
+    "cb": {
+     "frames": 1850,
+     "max_ms": 61.7,
+     "over20": 4,
+     "over33": 4
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 61.7 ms, >20 4, >33 4"
+  },
+  {
+   "session": "S6",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "b_kazan_sonraki",
+   "game": {
+    "flow": "b_kazan_sonraki",
+    "frames": 258,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0,
+    "gc": 1,
+    "s": 4.3,
+    "top": ""
+   },
+   "slow": "",
+   "raf": {
+    "frames": 271,
+    "max_ms": 33.1,
+    "over20": 1,
+    "over33": 1
+   },
+   "cb": {
+    "frames": 271,
+    "max_ms": 39.7,
+    "over20": 1,
+    "over33": 1
+   },
+   "pre": {
+    "raf": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 0,
+     "max_ms": 0,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 4.5 sn; hamle: max 0 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S6",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "fail": true,
+   "note": ""
+  },
+  {
+   "session": "S7",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1180,
+     "max_ms": 17.1,
+     "over20": 0,
+     "over33": 0
+    },
+    "cb": {
+     "frames": 1180,
+     "max_ms": 17.9,
+     "over20": 0,
+     "over33": 0
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 17.9 ms, >20 0, >33 0"
+  },
+  {
+   "session": "S7",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 82,
+    "max_ms": 34,
+    "over20": 2,
+    "over33": 1,
+    "gc": 2,
+    "s": 1.4,
+    "top": "update 29.0, u.pointer 16.3, tab.press 15.5, menu.cards 12.7, u.pages 12.7"
+   },
+   "slow": "| 34 ms: update 29.0, u.pointer 16.3, tab.press 15.5, menu.cards 12.7, u.pages 12.7 | 27 ms:",
+   "raf": {
+    "frames": 85,
+    "max_ms": 33.4,
+    "over20": 1,
+    "over33": 1
+   },
+   "cb": {
+    "frames": 84,
+    "max_ms": 37.8,
+    "over20": 1,
+    "over33": 1
+   },
+   "pre": null,
+   "note": "koleksiyon, menüden 0.3 sn sonra"
+  },
+  {
+   "session": "S7",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 81,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": "u.pointer 0.5, update 0.5"
+   },
+   "slow": "| 30 ms: u.pointer 0.5, update 0.5 | 30 ms:",
+   "raf": {
+    "frames": 84,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 84,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "ana sayfaya dönüş"
+  },
+  {
+   "session": "S7",
+   "rep": 1,
+   "cpu": 1,
+   "flow": "h_dalis_ilk_hamle",
+   "game": {
+    "flow": "h_dalis_ilk_hamle",
+    "max_ms": 0,
+    "over20": 0,
+    "over33": 0,
+    "top": "(sayfa ölçüsü)"
+   },
+   "slow": [],
+   "raf": {
+    "frames": 133,
+    "max_ms": 33.4,
+    "over20": 2,
+    "over33": 2
+   },
+   "cb": {
+    "frames": 133,
+    "max_ms": 38.8,
+    "over20": 2,
+    "over33": 2
+   },
+   "note": "1500 ms"
+  },
+  {
+   "session": "S7",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 30,
+    "over20": 1,
+    "over33": 0,
+    "gc": 0,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 30 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 17.2,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 1845,
+     "max_ms": 100.2,
+     "over20": 1,
+     "over33": 1
+    },
+    "cb": {
+     "frames": 1846,
+     "max_ms": 130.2,
+     "over20": 3,
+     "over33": 3
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 130.2 ms, >20 3, >33 3"
+  },
+  {
+   "session": "S7",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 82,
+    "max_ms": 25,
+    "over20": 2,
+    "over33": 0,
+    "gc": 2,
+    "s": 1.4,
+    "top": "image.decode 1.2"
+   },
+   "slow": "| 21 ms: update 13.7, menu.cards 9.8, u.pages 9.8, u.pointer 3.9, tab.press 2.4 | 25 ms: image.decode 1.2",
+   "raf": {
+    "frames": 88,
+    "max_ms": 50,
+    "over20": 5,
+    "over33": 5
+   },
+   "cb": {
+    "frames": 87,
+    "max_ms": 60.9,
+    "over20": 4,
+    "over33": 3
+   },
+   "pre": null,
+   "note": "koleksiyon, menüden 0.3 sn sonra"
+  },
+  {
+   "session": "S7",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 81,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": "u.pointer 0.5, update 0.5"
+   },
+   "slow": "| 30 ms: u.pointer 0.5, update 0.5 | 30 ms:",
+   "raf": {
+    "frames": 84,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 84,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "ana sayfaya dönüş"
+  },
+  {
+   "session": "S7",
+   "rep": 2,
+   "cpu": 1,
+   "flow": "h_dalis_ilk_hamle",
+   "game": {
+    "flow": "h_dalis_ilk_hamle",
+    "max_ms": 0,
+    "over20": 0,
+    "over33": 0,
+    "top": "(sayfa ölçüsü)"
+   },
+   "slow": [],
+   "raf": {
+    "frames": 132,
+    "max_ms": 33.3,
+    "over20": 1,
+    "over33": 1
+   },
+   "cb": {
+    "frames": 132,
+    "max_ms": 33.6,
+    "over20": 1,
+    "over33": 1
+   },
+   "note": "1500 ms"
+  },
+  {
+   "session": "S7",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "b_kazanma",
+   "game": {
+    "flow": "b_kazanma",
+    "frames": 180,
+    "max_ms": 31,
+    "over20": 1,
+    "over33": 0,
+    "gc": 1,
+    "s": 3,
+    "top": ""
+   },
+   "slow": "| 31 ms:",
+   "raf": {
+    "frames": 194,
+    "max_ms": 17.1,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 194,
+    "max_ms": 19.6,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": {
+    "raf": {
+     "frames": 2520,
+     "max_ms": 233.2,
+     "over20": 3,
+     "over33": 3
+    },
+    "cb": {
+     "frames": 2521,
+     "max_ms": 259.5,
+     "over20": 4,
+     "over33": 3
+    }
+   },
+   "note": "pencere 3.3 sn; hamle: max 259.5 ms, >20 4, >33 3"
+  },
+  {
+   "session": "S7",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 82,
+    "max_ms": 32,
+    "over20": 2,
+    "over33": 0,
+    "gc": 2,
+    "s": 1.4,
+    "top": "update 26.7, u.pointer 13.6, menu.cards 13.0, u.pages 13.0, tab.press 12.2"
+   },
+   "slow": "| 32 ms: update 26.7, u.pointer 13.6, menu.cards 13.0, u.pages 13.0, tab.press 12.2 | 23 ms: image.decode 1.0",
+   "raf": {
+    "frames": 88,
+    "max_ms": 33.3,
+    "over20": 2,
+    "over33": 2
+   },
+   "cb": {
+    "frames": 88,
+    "max_ms": 33.3,
+    "over20": 3,
+    "over33": 2
+   },
+   "pre": null,
+   "note": "koleksiyon, menüden 0.3 sn sonra"
+  },
+  {
+   "session": "S7",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "g_sekme",
+   "game": {
+    "flow": "g_sekme",
+    "frames": 82,
+    "max_ms": 30,
+    "over20": 2,
+    "over33": 0,
+    "gc": 0,
+    "s": 1.4,
+    "top": ""
+   },
+   "slow": "| 30 ms: update 0.5 | 30 ms:",
+   "raf": {
+    "frames": 90,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "cb": {
+    "frames": 90,
+    "max_ms": 17,
+    "over20": 0,
+    "over33": 0
+   },
+   "pre": null,
+   "note": "ana sayfaya dönüş"
+  },
+  {
+   "session": "S7",
+   "rep": 3,
+   "cpu": 1,
+   "flow": "h_dalis_ilk_hamle",
+   "game": {
+    "flow": "h_dalis_ilk_hamle",
+    "max_ms": 0,
+    "over20": 0,
+    "over33": 0,
+    "top": "(sayfa ölçüsü)"
+   },
+   "slow": [],
+   "raf": {
+    "frames": 132,
+    "max_ms": 33.3,
+    "over20": 1,
+    "over33": 1
+   },
+   "cb": {
+    "frames": 132,
+    "max_ms": 41,
+    "over20": 1,
+    "over33": 1
+   },
+   "note": "1500 ms"
+  }
+ ]
+}

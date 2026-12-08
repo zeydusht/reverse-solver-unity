@@ -1,0 +1,1297 @@
+[gecis] koridor a dalis a ting - cizgi c geri a hud a sekme a
+
+[perf] layout 308,9 ms (mode Playing)
+
+[perf] start S42 leave 0 | images 4 | session 2 | save 1 | prep 10 | world 12 | hud 164 | board 91 | image+drag 1 | bar 21 | refresh 7 | tutorial 8 | boosters 5 | layout 44 | 
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[perf] frame 70 ms
+
+[perf] frame 1380 ms
+
+[perf] image painting-03 1024x1024: decode 40 ms, tone 6 ms, upload 1 ms
+
+[perf] frame 16 ms
+
+[perf] image painting-02 1024x1024: decode 30 ms, tone 3 ms, upload 0 ms
+
+[perf] press 33,8 ms (card pause, mode Playing)
+
+[ui] {"mode":"card","busy":0,"pause":[317,756,62,62],"card":"pause","cbtn":[["resume",91,315,208,82],["sound",70,413,74,90],["music",158,413,74,90],["haptics",246,413,74,90],["menu",120,536,150,59]],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 4,9 ms (card quit126, mode Playing)
+
+[ui] {"mode":"card","busy":0,"pause":[317,756,62,62],"card":"quit126","cbtn":[["stay",77,439,113,49],["quit",200,439,113,49]],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[perf] layout 27,1 ms (mode Menu)
+
+[perf] press 32,9 ms (card , mode Menu)
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] page 1 built ahead: 8,5 ms
+
+[perf] image kucuk-painting-01 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-02 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-04 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-03 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-05 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-06 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-07 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-09 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-08 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-11 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-10 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-12 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-15 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-14 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-13 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[gecis] {"flow":"c_cik_menu","frames":96,"max_ms":43,"over20":2,"over33":1,"gc":3,"s":1.6,"top":"update 33.3, u.pointer 33.2, menu.layout 27.5, layout 27.5, menu.pages 15.4, GC×1"} | 43 ms: update 33.3, u.pointer 33.2, menu.layout 27.5, layout 27.5, menu.pages 15.4, GC×1 | 31 ms: 
+
+[sekme] page 2 built ahead: 30,1 ms
+
+[sekme] page 3 built ahead: 21,6 ms
+
+[perf] tap quad 0 | fader 1 | setup 0 | run 12 | dive 0 | 
+
+[perf] frame 31 ms
+
+[perf] frame 16 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[perf] layout 8,6 ms (mode Playing)
+
+[perf] start S42 leave 0 | images 0 | session 0 | save 1 | prep 1 | world 1 | hud 1 | board 2 | image+drag 0 | bar 2 | refresh 1 | tutorial 1 | boosters 1 | layout 0 | 
+
+[perf] frame 20 ms
+
+[perf] frame 13 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"dive","busy":1,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"a_menu_bolum","frames":158,"max_ms":31,"over20":1,"over33":0,"gc":1,"s":2.6,"top":"update 15.6, u.pointer 15.5, dive.start 12.7, dive.prep 8.9, dive.dio 3.3×3"} | 31 ms: update 15.6, u.pointer 15.5, dive.start 12.7, dive.prep 8.9, dive.dio 3.3×3
+
+[perf] press 0,7 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":15,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":14,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":13,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":12,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":11,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":10,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":9,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":8,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":7,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":6,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":5,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":4,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":3,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":2,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,2 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":1,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,2 ms (card , mode Playing)
+
+[ui] {"mode":"over","busy":0,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"win","busy":0,"pause":[317,756,62,62],"next":[59,662,272,76],"menuBtn":[97,748,196,60],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"b_kazanma","frames":180,"max_ms":28,"over20":1,"over33":0,"gc":1,"s":3.0,"top":""} | 28 ms: 
+
+[perf] press 1,7 ms (card , mode Playing)
+
+[ui] {"mode":"corridor","busy":1,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[perf] layout 7,4 ms (mode Menu)
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] page 1 built ahead: 1,4 ms
+
+[perf] image kucuk-painting-01 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-08 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-09 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-10 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-11 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-12 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-13 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-14 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-15 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-02 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-03 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-04 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-05 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-06 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-07 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[gecis] {"flow":"b_kazan_menu","frames":187,"max_ms":17,"over20":0,"over33":0,"gc":2,"s":3.1,"top":""}
+
+[sekme] page 2 built ahead: 4,7 ms
+
+[sekme] page 3 built ahead: 8,3 ms
+
+[sekme] press 1: 1,4 ms on the touch's frame (sound and haptics 0,0), input 1,0 ms old, pages at 0,216
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":1}
+
+[sekme] slide to 1: input 1,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 31,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":1}
+
+[gecis] {"flow":"g_sekme","frames":81,"max_ms":31,"over20":2,"over33":0,"gc":0,"s":1.4,"top":"u.pointer 1.7, update 1.7, tab.press 1.4, art.load 0.7"} | 31 ms: u.pointer 1.7, update 1.7, tab.press 1.4, art.load 0.7 | 31 ms: 
+
+[sekme] press 2: 1,4 ms on the touch's frame (sound and haptics 0,0), input 0,0 ms old, pages at 1,216
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":2}
+
+[sekme] slide to 2: input 0,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 31,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":2}
+
+[gecis] {"flow":"g_sekme","frames":81,"max_ms":31,"over20":2,"over33":0,"gc":0,"s":1.4,"top":"u.pointer 1.6, update 1.6, tab.press 1.4, art.load 1.0"} | 31 ms: u.pointer 1.6, update 1.6, tab.press 1.4, art.load 1.0 | 29 ms: 
+
+[sekme] press 0: 0,1 ms on the touch's frame (sound and haptics 0,0), input 1,0 ms old, pages at 1,567
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] slide to 0: input 1,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 30,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[gecis] {"flow":"g_sekme","frames":81,"max_ms":30,"over20":2,"over33":0,"gc":0,"s":1.4,"top":"update 0.8, u.pointer 0.7, late.sound 0.6, late 0.6"} | 30 ms: update 0.8, u.pointer 0.7, late.sound 0.6, late 0.6 | 30 ms: 
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0,"panel":[["close",330,167,48,48],["sound",266,265,72,48],["music",266,331,72,48],["haptics",266,397,72,48],["tr",128,478,94,50],["en",222,478,94,50],["privacy",69,554,54,54],["story",168,554,54,54],["contact",267,554,54,54],["version",125,647,140,32]]}
+
+[gecis] {"flow":"g_pencere","frames":85,"max_ms":18,"over20":0,"over33":0,"gc":0,"s":1.4,"top":""}
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[gecis] {"flow":"g_pencere_kapat","frames":84,"max_ms":30,"over20":1,"over33":0,"gc":0,"s":1.4,"top":""} | 30 ms: 
+
+[perf] tap quad 0 | fader 0 | setup 0 | run 7 | dive 0 | 
+
+[perf] frame 31 ms
+
+[perf] frame 16 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[perf] layout 7,8 ms (mode Playing)
+
+[perf] start S42 leave 0 | images 0 | session 0 | save 1 | prep 1 | world 1 | hud 1 | board 2 | image+drag 0 | bar 1 | refresh 1 | tutorial 1 | boosters 1 | layout 0 | 
+
+[perf] frame 17 ms
+
+[perf] frame 16 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"dive","busy":1,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"a_menu_bolum","frames":158,"max_ms":31,"over20":1,"over33":0,"gc":1,"s":2.6,"top":"update 7.7, u.pointer 7.7, dive.start 7.3, dive.prep 6.3, dive.dio 2.1×3, GC×1"} | 31 ms: update 7.7, u.pointer 7.7, dive.start 7.3, dive.prep 6.3, dive.dio 2.1×3, GC×1
+
+[perf] press 1,5 ms (card pause, mode Playing)
+
+[ui] {"mode":"card","busy":0,"pause":[317,756,62,62],"card":"pause","cbtn":[["resume",91,315,208,82],["sound",70,413,74,90],["music",158,413,74,90],["haptics",246,413,74,90],["menu",120,536,150,59]],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 1,5 ms (card quit126, mode Playing)
+
+[ui] {"mode":"card","busy":0,"pause":[317,756,62,62],"card":"quit126","cbtn":[["stay",77,439,113,49],["quit",200,439,113,49]],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[perf] layout 5,8 ms (mode Menu)
+
+[perf] press 9,6 ms (card , mode Menu)
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] page 1 built ahead: 1,5 ms
+
+[perf] image kucuk-painting-01 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-10 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-11 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-12 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-13 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-14 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-15 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-02 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-03 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-04 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-05 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-06 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-07 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-08 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-09 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[gecis] {"flow":"c_cik_menu","frames":96,"max_ms":30,"over20":2,"over33":0,"gc":2,"s":1.6,"top":"update 10.0, u.pointer 9.9, menu.layout 6.2, layout 6.2, menu.pages 3.7, GC×1"} | 30 ms: update 10.0, u.pointer 9.9, menu.layout 6.2, layout 6.2, menu.pages 3.7, GC×1 | 30 ms: 
+
+[sekme] page 2 built ahead: 4,0 ms
+
+[sekme] page 3 built ahead: 6,5 ms
+
+[perf] tap quad 0 | fader 0 | setup 0 | run 8 | dive 0 | 
+
+[perf] frame 30 ms
+
+[perf] frame 17 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[perf] layout 7,8 ms (mode Playing)
+
+[perf] start S42 leave 0 | images 0 | session 0 | save 0 | prep 1 | world 1 | hud 1 | board 2 | image+drag 0 | bar 2 | refresh 1 | tutorial 0 | boosters 1 | layout 0 | 
+
+[perf] frame 16 ms
+
+[perf] frame 17 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"dive","busy":1,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"a_menu_bolum","frames":159,"max_ms":30,"over20":1,"over33":0,"gc":1,"s":2.7,"top":"update 8.3, u.pointer 8.2, dive.start 7.8, dive.prep 6.6, dive.dio 2.3×3"} | 30 ms: update 8.3, u.pointer 8.2, dive.start 7.8, dive.prep 6.6, dive.dio 2.3×3
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":15,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":14,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":13,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":12,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":11,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":10,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,2 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":9,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":8,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":7,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":6,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":5,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":4,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":3,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":2,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":1,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"over","busy":0,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"win","busy":0,"pause":[317,756,62,62],"next":[59,662,272,76],"menuBtn":[97,748,196,60],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"b_kazanma","frames":180,"max_ms":30,"over20":1,"over33":0,"gc":1,"s":3.0,"top":""} | 30 ms: 
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"corridor","busy":1,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[perf] layout 6,8 ms (mode Menu)
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] page 1 built ahead: 1,6 ms
+
+[perf] image kucuk-painting-01 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-10 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-11 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-12 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-13 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-14 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-15 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-02 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-03 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-04 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-05 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-06 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-07 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-08 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-09 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[gecis] {"flow":"b_kazan_menu","frames":187,"max_ms":18,"over20":0,"over33":0,"gc":2,"s":3.1,"top":""}
+
+[sekme] page 2 built ahead: 3,0 ms
+
+[sekme] page 3 built ahead: 5,3 ms
+
+[sekme] press 1: 0,2 ms on the touch's frame (sound and haptics 0,0), input 0,0 ms old, pages at 0,216
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":1}
+
+[sekme] slide to 1: input 0,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 31,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":1}
+
+[gecis] {"flow":"g_sekme","frames":82,"max_ms":31,"over20":2,"over33":0,"gc":0,"s":1.4,"top":"update 0.5, late 0.5"} | 31 ms: update 0.5, late 0.5 | 29 ms: 
+
+[sekme] press 2: 0,1 ms on the touch's frame (sound and haptics 0,0), input 1,0 ms old, pages at 1,216
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":2}
+
+[sekme] slide to 2: input 1,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 30,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":2}
+
+[gecis] {"flow":"g_sekme","frames":82,"max_ms":30,"over20":2,"over33":0,"gc":0,"s":1.4,"top":""} | 30 ms:  | 30 ms: 
+
+[sekme] press 0: 0,0 ms on the touch's frame (sound and haptics 0,0), input 0,0 ms old, pages at 1,567
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] slide to 0: input 0,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 31,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[gecis] {"flow":"g_sekme","frames":81,"max_ms":31,"over20":2,"over33":0,"gc":0,"s":1.4,"top":"update 0.5"} | 31 ms: update 0.5 | 30 ms: 
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0,"panel":[["close",330,167,48,48],["sound",266,265,72,48],["music",266,331,72,48],["haptics",266,397,72,48],["tr",128,478,94,50],["en",222,478,94,50],["privacy",69,554,54,54],["story",168,554,54,54],["contact",267,554,54,54],["version",125,647,140,32]]}
+
+[gecis] {"flow":"g_pencere","frames":84,"max_ms":17,"over20":0,"over33":0,"gc":0,"s":1.4,"top":""}
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[gecis] {"flow":"g_pencere_kapat","frames":84,"max_ms":31,"over20":1,"over33":0,"gc":0,"s":1.4,"top":""} | 31 ms: 
+
+[perf] tap quad 0 | fader 0 | setup 0 | run 8 | dive 0 | 
+
+[perf] frame 30 ms
+
+[perf] frame 17 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[perf] layout 5,9 ms (mode Playing)
+
+[perf] start S42 leave 0 | images 0 | session 0 | save 0 | prep 1 | world 1 | hud 1 | board 2 | image+drag 0 | bar 1 | refresh 1 | tutorial 0 | boosters 1 | layout 0 | 
+
+[perf] frame 16 ms
+
+[ui] {"mode":"dive","busy":1,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[perf] frame 17 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"a_menu_bolum","frames":159,"max_ms":30,"over20":1,"over33":0,"gc":1,"s":2.7,"top":"update 8.6, u.pointer 8.6, dive.start 8.3, dive.prep 6.9, dive.dio 2.2×3, GC×1"} | 30 ms: update 8.6, u.pointer 8.6, dive.start 8.3, dive.prep 6.9, dive.dio 2.2×3, GC×1
+
+[perf] press 1,9 ms (card pause, mode Playing)
+
+[ui] {"mode":"card","busy":0,"pause":[317,756,62,62],"card":"pause","cbtn":[["resume",91,315,208,82],["sound",70,413,74,90],["music",158,413,74,90],["haptics",246,413,74,90],["menu",120,536,150,59]],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 1,5 ms (card quit126, mode Playing)
+
+[ui] {"mode":"card","busy":0,"pause":[317,756,62,62],"card":"quit126","cbtn":[["stay",77,439,113,49],["quit",200,439,113,49]],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[perf] layout 6,5 ms (mode Menu)
+
+[perf] press 11,0 ms (card , mode Menu)
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] page 1 built ahead: 2,2 ms
+
+[perf] image kucuk-painting-01 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-05 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-12 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-13 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-14 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-15 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-06 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-07 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-08 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-09 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-10 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-11 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-02 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-03 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-04 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[gecis] {"flow":"c_cik_menu","frames":75,"max_ms":381,"over20":3,"over33":1,"gc":2,"s":1.6,"top":"update 3.5, menu.cards 3.4, u.pages 3.4, image.decode 1.2"} | 31 ms: update 11.3, u.pointer 11.3, menu.layout 6.9, layout 6.9, menu.pages 3.8, GC×1 | 30 ms:  | 381 ms: update 3.5, menu.cards 3.4, u.pages 3.4, image.decode 1.2
+
+[sekme] page 2 built ahead: 3,7 ms
+
+[sekme] page 3 built ahead: 6,9 ms
+
+[perf] tap quad 0 | fader 0 | setup 0 | run 8 | dive 0 | 
+
+[perf] frame 30 ms
+
+[perf] frame 16 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[perf] layout 5,3 ms (mode Playing)
+
+[perf] start S42 leave 0 | images 0 | session 0 | save 0 | prep 1 | world 1 | hud 1 | board 1 | image+drag 0 | bar 1 | refresh 0 | tutorial 0 | boosters 1 | layout 0 | 
+
+[perf] frame 16 ms
+
+[perf] frame 17 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"dive","busy":1,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"a_menu_bolum","frames":158,"max_ms":30,"over20":1,"over33":0,"gc":0,"s":2.6,"top":"update 9.2, u.pointer 9.1, dive.start 8.7, dive.prep 7.3, dive.dio 2.2×3"} | 30 ms: update 9.2, u.pointer 9.1, dive.start 8.7, dive.prep 7.3, dive.dio 2.2×3
+
+[perf] press 0,2 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":15,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":14,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":13,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":12,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":11,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":10,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":9,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":8,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":7,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":6,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,2 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":5,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":4,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":3,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":2,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":1,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"over","busy":0,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"win","busy":0,"pause":[317,756,62,62],"next":[59,662,272,76],"menuBtn":[97,748,196,60],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"b_kazanma","frames":180,"max_ms":31,"over20":1,"over33":0,"gc":1,"s":3.0,"top":""} | 31 ms: 
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"corridor","busy":1,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[perf] layout 6,7 ms (mode Menu)
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] page 1 built ahead: 1,0 ms
+
+[perf] image kucuk-painting-01 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-07 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-08 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-09 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-10 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-11 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-12 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-13 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-14 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-15 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-02 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-03 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-04 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-05 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-06 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[gecis] {"flow":"b_kazan_menu","frames":187,"max_ms":17,"over20":0,"over33":0,"gc":3,"s":3.1,"top":""}
+
+[sekme] page 2 built ahead: 3,7 ms
+
+[sekme] page 3 built ahead: 6,4 ms
+
+[sekme] press 1: 0,1 ms on the touch's frame (sound and haptics 0,0), input 0,0 ms old, pages at 0,216
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":1}
+
+[sekme] slide to 1: input 0,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 31,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":1}
+
+[gecis] {"flow":"g_sekme","frames":82,"max_ms":31,"over20":2,"over33":0,"gc":0,"s":1.4,"top":"u.pointer 0.5, update 0.5, late 0.5"} | 31 ms: u.pointer 0.5, update 0.5, late 0.5 | 30 ms: 
+
+[sekme] press 2: 0,1 ms on the touch's frame (sound and haptics 0,0), input 0,0 ms old, pages at 1,216
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":2}
+
+[sekme] slide to 2: input 0,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 30,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":2}
+
+[gecis] {"flow":"g_sekme","frames":81,"max_ms":30,"over20":2,"over33":0,"gc":0,"s":1.4,"top":"u.pointer 0.5, update 0.5"} | 30 ms: u.pointer 0.5, update 0.5 | 29 ms: 
+
+[sekme] press 0: 0,0 ms on the touch's frame (sound and haptics 0,0), input 0,0 ms old, pages at 1,567
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] slide to 0: input 0,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 31,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[gecis] {"flow":"g_sekme","frames":81,"max_ms":31,"over20":2,"over33":0,"gc":0,"s":1.4,"top":"update 0.5"} | 31 ms: update 0.5 | 30 ms: 
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0,"panel":[["close",330,167,48,48],["sound",266,265,72,48],["music",266,331,72,48],["haptics",266,397,72,48],["tr",128,478,94,50],["en",222,478,94,50],["privacy",69,554,54,54],["story",168,554,54,54],["contact",267,554,54,54],["version",125,647,140,32]]}
+
+[gecis] {"flow":"g_pencere","frames":85,"max_ms":18,"over20":0,"over33":0,"gc":0,"s":1.4,"top":""}
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[gecis] {"flow":"g_pencere_kapat","frames":84,"max_ms":30,"over20":1,"over33":0,"gc":0,"s":1.4,"top":""} | 30 ms: 
+
+[perf] tap quad 0 | fader 0 | setup 0 | run 7 | dive 0 | 
+
+[perf] frame 30 ms
+
+[perf] frame 17 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[perf] layout 6,2 ms (mode Playing)
+
+[perf] start S42 leave 0 | images 0 | session 0 | save 1 | prep 1 | world 1 | hud 2 | board 1 | image+drag 0 | bar 1 | refresh 1 | tutorial 0 | boosters 0 | layout 0 | 
+
+[perf] frame 17 ms
+
+[perf] frame 16 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"dive","busy":1,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"a_menu_bolum","frames":158,"max_ms":30,"over20":1,"over33":0,"gc":1,"s":2.6,"top":"update 7.8, u.pointer 7.8, dive.start 7.4, dive.prep 6.3, dive.dio 2.4×3, GC×1"} | 30 ms: update 7.8, u.pointer 7.8, dive.start 7.4, dive.prep 6.3, dive.dio 2.4×3, GC×1
+
+[perf] press 1,8 ms (card pause, mode Playing)
+
+[ui] {"mode":"card","busy":0,"pause":[317,756,62,62],"card":"pause","cbtn":[["resume",91,315,208,82],["sound",70,413,74,90],["music",158,413,74,90],["haptics",246,413,74,90],["menu",120,536,150,59]],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 1,2 ms (card quit126, mode Playing)
+
+[ui] {"mode":"card","busy":0,"pause":[317,756,62,62],"card":"quit126","cbtn":[["stay",77,439,113,49],["quit",200,439,113,49]],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[perf] layout 4,8 ms (mode Menu)
+
+[perf] press 9,5 ms (card , mode Menu)
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] page 1 built ahead: 1,4 ms
+
+[perf] image kucuk-painting-01 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-06 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-13 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-14 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-15 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-07 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-08 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-09 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-10 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-11 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-12 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-02 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-03 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-04 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-05 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[gecis] {"flow":"c_cik_menu","frames":96,"max_ms":30,"over20":2,"over33":0,"gc":2,"s":1.6,"top":"update 9.7, u.pointer 9.7, menu.layout 5.1, layout 5.1, late 2.8, GC×1"} | 30 ms: update 9.7, u.pointer 9.7, menu.layout 5.1, layout 5.1, late 2.8, GC×1 | 29 ms: 
+
+[sekme] page 2 built ahead: 3,8 ms
+
+[sekme] page 3 built ahead: 5,6 ms
+
+[perf] tap quad 0 | fader 0 | setup 0 | run 6 | dive 0 | 
+
+[perf] frame 30 ms
+
+[perf] frame 17 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[perf] layout 6,9 ms (mode Playing)
+
+[perf] start S42 leave 0 | images 0 | session 0 | save 0 | prep 1 | world 1 | hud 1 | board 2 | image+drag 0 | bar 1 | refresh 1 | tutorial 0 | boosters 1 | layout 0 | 
+
+[perf] frame 16 ms
+
+[perf] frame 17 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"dive","busy":1,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"a_menu_bolum","frames":158,"max_ms":30,"over20":1,"over33":0,"gc":1,"s":2.6,"top":"update 7.3, u.pointer 7.1, dive.start 6.8, dive.prep 5.3, dive.dio 1.6×3"} | 30 ms: update 7.3, u.pointer 7.1, dive.start 6.8, dive.prep 5.3, dive.dio 1.6×3
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":15,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":14,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":13,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":12,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":11,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":10,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":9,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":8,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":7,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":6,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":5,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":4,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":3,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":2,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":1,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"over","busy":0,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"win","busy":0,"pause":[317,756,62,62],"next":[59,662,272,76],"menuBtn":[97,748,196,60],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"b_kazanma","frames":180,"max_ms":30,"over20":1,"over33":0,"gc":1,"s":3.0,"top":""} | 30 ms: 
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"corridor","busy":1,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[perf] layout 5,6 ms (mode Menu)
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] page 1 built ahead: 1,1 ms
+
+[perf] image kucuk-painting-01 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-10 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-11 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-12 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-13 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-14 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-15 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-02 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-03 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-04 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-05 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-06 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-07 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-08 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-09 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[gecis] {"flow":"b_kazan_menu","frames":188,"max_ms":17,"over20":0,"over33":0,"gc":2,"s":3.1,"top":""}
+
+[sekme] page 2 built ahead: 2,8 ms
+
+[sekme] page 3 built ahead: 4,0 ms
+
+[sekme] press 1: 0,0 ms on the touch's frame (sound and haptics 0,0), input 0,0 ms old, pages at 0,216
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":1}
+
+[sekme] slide to 1: input 0,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 31,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":1}
+
+[gecis] {"flow":"g_sekme","frames":81,"max_ms":31,"over20":2,"over33":0,"gc":0,"s":1.4,"top":"u.pointer 0.8, update 0.8"} | 31 ms: u.pointer 0.8, update 0.8 | 30 ms: 
+
+[sekme] press 2: 0,2 ms on the touch's frame (sound and haptics 0,0), input 1,0 ms old, pages at 1,216
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":2}
+
+[sekme] slide to 2: input 1,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 30,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":2}
+
+[gecis] {"flow":"g_sekme","frames":81,"max_ms":30,"over20":2,"over33":0,"gc":0,"s":1.4,"top":""} | 29 ms: update 0.6, u.pointer 0.5 | 30 ms: 
+
+[sekme] press 0: 0,1 ms on the touch's frame (sound and haptics 0,0), input 1,0 ms old, pages at 1,567
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] slide to 0: input 1,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 30,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[gecis] {"flow":"g_sekme","frames":81,"max_ms":30,"over20":2,"over33":0,"gc":0,"s":1.4,"top":"update 0.6, u.pointer 0.5"} | 30 ms: update 0.6, u.pointer 0.5 | 30 ms: 
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0,"panel":[["close",330,167,48,48],["sound",266,265,72,48],["music",266,331,72,48],["haptics",266,397,72,48],["tr",128,478,94,50],["en",222,478,94,50],["privacy",69,554,54,54],["story",168,554,54,54],["contact",267,554,54,54],["version",125,647,140,32]]}
+
+[gecis] {"flow":"g_pencere","frames":84,"max_ms":17,"over20":0,"over33":0,"gc":0,"s":1.4,"top":""}
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[gecis] {"flow":"g_pencere_kapat","frames":84,"max_ms":30,"over20":1,"over33":0,"gc":0,"s":1.4,"top":""} | 30 ms: 
+
+[perf] tap quad 0 | fader 0 | setup 0 | run 6 | dive 0 | 
+
+[perf] frame 30 ms
+
+[perf] frame 17 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[perf] layout 6,5 ms (mode Playing)
+
+[perf] start S42 leave 0 | images 0 | session 0 | save 0 | prep 1 | world 1 | hud 1 | board 2 | image+drag 0 | bar 1 | refresh 1 | tutorial 0 | boosters 1 | layout 0 | 
+
+[ui] {"mode":"dive","busy":1,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[perf] frame 16 ms
+
+[perf] frame 17 ms
+
+[perf] frame 16 ms
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"a_menu_bolum","frames":159,"max_ms":30,"over20":1,"over33":0,"gc":1,"s":2.7,"top":"update 6.7, u.pointer 6.6, dive.start 6.2, dive.prep 5.2, dive.dio 1.5×3, GC×1"} | 30 ms: update 6.7, u.pointer 6.6, dive.start 6.2, dive.prep 5.2, dive.dio 1.5×3, GC×1
+
+[perf] press 1,4 ms (card pause, mode Playing)
+
+[ui] {"mode":"card","busy":0,"pause":[317,756,62,62],"card":"pause","cbtn":[["resume",91,315,208,82],["sound",70,413,74,90],["music",158,413,74,90],["haptics",246,413,74,90],["menu",120,536,150,59]],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 1,5 ms (card quit126, mode Playing)
+
+[ui] {"mode":"card","busy":0,"pause":[317,756,62,62],"card":"quit126","cbtn":[["stay",77,439,113,49],["quit",200,439,113,49]],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[perf] layout 4,8 ms (mode Menu)
+
+[perf] press 8,6 ms (card , mode Menu)
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] page 1 built ahead: 1,5 ms
+
+[perf] image kucuk-painting-01 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-07 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-08 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-09 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-10 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-11 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-12 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-13 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-14 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-15 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-02 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-03 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-04 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-05 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-06 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[gecis] {"flow":"c_cik_menu","frames":96,"max_ms":31,"over20":2,"over33":0,"gc":2,"s":1.6,"top":"update 8.9, u.pointer 8.9, menu.layout 5.2, layout 5.2, menu.pages 3.1, GC×1"} | 31 ms: update 8.9, u.pointer 8.9, menu.layout 5.2, layout 5.2, menu.pages 3.1, GC×1 | 30 ms: 
+
+[sekme] page 2 built ahead: 3,2 ms
+
+[sekme] page 3 built ahead: 4,8 ms
+
+[perf] tap quad 0 | fader 0 | setup 0 | run 6 | dive 0 | 
+
+[perf] frame 31 ms
+
+[perf] frame 16 ms
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[perf] frame 17 ms
+
+[perf] layout 7,5 ms (mode Playing)
+
+[perf] start S42 leave 0 | images 0 | session 0 | save 1 | prep 1 | world 1 | hud 2 | board 2 | image+drag 0 | bar 2 | refresh 1 | tutorial 0 | boosters 1 | layout 1 | 
+
+[perf] frame 17 ms
+
+[perf] frame 16 ms
+
+[perf] frame 17 ms
+
+[ui] {"mode":"dive","busy":1,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"a_menu_bolum","frames":158,"max_ms":31,"over20":1,"over33":0,"gc":0,"s":2.6,"top":"update 7.0, u.pointer 7.0, dive.start 6.6, dive.prep 5.6, dive.dio 1.5×3"} | 31 ms: update 7.0, u.pointer 7.0, dive.start 6.6, dive.prep 5.6, dive.dio 1.5×3
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":15,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":14,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":13,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":12,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":11,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":10,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":9,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":8,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":7,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":6,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":5,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":4,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,2 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":3,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":2,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":1,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,1 ms (card , mode Playing)
+
+[ui] {"mode":"over","busy":0,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"win","busy":0,"pause":[317,756,62,62],"next":[59,662,272,76],"menuBtn":[97,748,196,60],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"b_kazanma","frames":180,"max_ms":30,"over20":1,"over33":0,"gc":1,"s":3.0,"top":""} | 30 ms: 
+
+[perf] press 0,0 ms (card , mode Playing)
+
+[ui] {"mode":"corridor","busy":1,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[perf] layout 4,1 ms (mode Menu)
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] page 1 built ahead: 1,6 ms
+
+[perf] image kucuk-painting-01 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-05 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-06 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-07 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-08 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-09 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-10 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-11 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-12 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-13 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-14 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-15 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-02 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-03 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-04 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[gecis] {"flow":"b_kazan_menu","frames":188,"max_ms":19,"over20":0,"over33":0,"gc":3,"s":3.1,"top":""}
+
+[sekme] page 2 built ahead: 3,5 ms
+
+[sekme] page 3 built ahead: 5,1 ms
+
+[sekme] press 1: 0,2 ms on the touch's frame (sound and haptics 0,0), input 0,0 ms old, pages at 0,216
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":1}
+
+[sekme] slide to 1: input 0,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 31,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":1}
+
+[gecis] {"flow":"g_sekme","frames":81,"max_ms":31,"over20":2,"over33":0,"gc":0,"s":1.4,"top":"u.pointer 0.6, update 0.6"} | 31 ms: u.pointer 0.6, update 0.6 | 29 ms: 
+
+[sekme] press 2: 0,1 ms on the touch's frame (sound and haptics 0,0), input 0,0 ms old, pages at 1,216
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":2}
+
+[sekme] slide to 2: input 0,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 30,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":2}
+
+[gecis] {"flow":"g_sekme","frames":81,"max_ms":30,"over20":2,"over33":0,"gc":0,"s":1.4,"top":"update 0.6, u.pointer 0.5"} | 30 ms: update 0.6, u.pointer 0.5 | 29 ms: 
+
+[sekme] press 0: 0,0 ms on the touch's frame (sound and haptics 0,0), input 1,0 ms old, pages at 1,567
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] slide to 0: input 1,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 31,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[gecis] {"flow":"g_sekme","frames":81,"max_ms":31,"over20":2,"over33":0,"gc":0,"s":1.4,"top":"update 0.5"} | 31 ms: update 0.5 | 30 ms: 
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0,"panel":[["close",330,167,48,48],["sound",266,265,72,48],["music",266,331,72,48],["haptics",266,397,72,48],["tr",128,478,94,50],["en",222,478,94,50],["privacy",69,554,54,54],["story",168,554,54,54],["contact",267,554,54,54],["version",125,647,140,32]]}
+
+[gecis] {"flow":"g_pencere","frames":85,"max_ms":17,"over20":0,"over33":0,"gc":0,"s":1.4,"top":""}
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[gecis] {"flow":"g_pencere_kapat","frames":84,"max_ms":31,"over20":1,"over33":0,"gc":0,"s":1.4,"top":""} | 31 ms: 
+
+[perf] tap quad 0 | fader 0 | setup 0 | run 5 | dive 0 | 
+
+[perf] frame 31 ms
+
+[perf] frame 17 ms
+
+[perf] frame 16 ms
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[perf] layout 6,0 ms (mode Playing)
+
+[perf] start S42 leave 0 | images 0 | session 0 | save 1 | prep 1 | world 1 | hud 1 | board 2 | image+drag 0 | bar 1 | refresh 1 | tutorial 0 | boosters 1 | layout 0 | 
+
+[perf] frame 16 ms
+
+[perf] frame 17 ms
+
+[perf] frame 16 ms
+
+[ui] {"mode":"dive","busy":1,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"a_menu_bolum","frames":158,"max_ms":31,"over20":1,"over33":0,"gc":1,"s":2.6,"top":"update 5.9, u.pointer 5.9, dive.start 5.5, dive.prep 4.7, dive.dio 1.1×3, GC×1"} | 31 ms: update 5.9, u.pointer 5.9, dive.start 5.5, dive.prep 4.7, dive.dio 1.1×3, GC×1

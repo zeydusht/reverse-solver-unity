@@ -1,0 +1,28 @@
+# 25. bölüm, düz itiş
+
+- k01.jpg (1.6 sn): Bölüm açıldı; bekledim.
+- k02.jpg (2.7 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k03.jpg (3.9 sn): Parmağı kaldırdım (düz itiş, işaretli parça, yukarı).
+- k04.jpg (9.6 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k05.jpg (11.1 sn): Işıklı düğmeye dokundum.
+- k06.jpg (13.2 sn): Elin gösterdiği yere dokundum.
+- k07.jpg (16.1 sn): Elin gösterdiği yere dokundum.
+- k08.jpg (19 sn): Bir şey oldu; baktım.
+- k09.jpg (23.1 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k10.jpg (24.1 sn): Parmağı kaldırdım (düz itiş, işaretli parça, yukarı).
+- k11.jpg (26.1 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k12.jpg (26.3 sn): Bir şey oldu; baktım.
+- k13.jpg (28.5 sn): Ekran değişti; bir an bekleyip baktım.
+- k14.jpg (29.5 sn): Parmağı kaldırdım (düz itiş, yukarı).
+- k15.jpg (30.7 sn): Parmağı kaldırdım (düz itiş, yukarı).
+- k16.jpg (46 sn): Bölüm bitti; ilk an.
+- k17.jpg (46.7 sn): Girişi geçmek için ekranın üstüne bir kez dokundum.
+- k18.jpg (49.3 sn): Dokunmadan 3 sn bekledim.
+- k19.jpg (49.8 sn): Sandığa 1. kez dokundum.
+- k20.jpg (50.5 sn): Sandığa 2. kez dokundum.
+- k21.jpg (51.4 sn): Sandığa 3. kez dokundum.
+- k22.jpg (52.2 sn): Ödüller çıkıyor; baktım.
+- k23.jpg (53.2 sn): Bekledim.
+- k24.jpg (53.7 sn): Ekrana dokundum.
+- k25.jpg (54.8 sn): Bekledim.
+- k26.jpg (55.8 sn): Bekledim.

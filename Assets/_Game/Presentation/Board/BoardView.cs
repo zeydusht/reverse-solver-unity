@@ -18,11 +18,12 @@ namespace ReverseSolver.Presentation
         /* PM_133_EK §5 (the rings covered a neighbour's tab): a chained piece rests under every other piece (ChainedHome133
            + its rank among the chained), its links over it and under the rest (ChainLink133), so a piece not in the chain
            covers them and its tab line always shows; the links show in the gaps and the two anchors stay on top
-           (ChainOrder + 2). The blind viewer could not see the chain this way ("zinciri göremedim", PM's stop rule), so
-           until the PM decides it is shown only with &zinciralt=1; by default the links lie over every piece, as before. */
+           (ChainOrder + 2). The blind viewer could not see the chain this way ("zinciri göremedim", PM's stop rule); PM_136
+           §2 chose to keep the links over every piece, thinner and see-through over the others' tabs (ChainRope.Thin136),
+           and the &zinciralt=1 switch is gone. */
         public const int ChainedHome133 = 20, ChainLink133 = 98;
-        public static bool ChainUnder133 => Host.Current != null && Host.Current.Query("zinciralt") == "1";
-        int ChainLinkRest => ChainUnder133 ? ChainLink133 : ChainOrder;
+        public const bool ChainUnder133 = false;   // PM_136 §2: the PM chose (c): the chain stays over the pieces
+        int ChainLinkRest => ChainOrder;
         int ChainAnchorRest => ChainOrder + 2;
         void RopeHome(ChainRope rope) { if (rope != null) rope.SetOrder(ChainLinkRest, ChainAnchorRest); }
         public int ChainLinkOrder(int piece) => _ropes.TryGetValue(piece, out var r) && r != null ? r.LinkOrder : -1;
@@ -203,6 +204,7 @@ namespace ReverseSolver.Presentation
                         Vector2 max = transform.TransformPoint(Draw.W(W - inset, inset));
                         // Above every resting piece, below walls and the tutorial hand (PM_MESAJ_20); lifted only while its piece is dragged.
                         _ropes[i] = ChainView.BuildT28(pv.transform, Center(cells[0]), Center(cells[1]), S, chainNo++, ChainLinkRest, min, max, ChainAnchorRest);
+                        if (_ropes[i] != null) { _ropes[i].Piece136 = i; _ropes[i].Tabs136 = TabCircles136; }   // PM_136 §2
                     }
                     else ChainView.Build(pv.transform, Center(cells[0]), Center(cells[1]), S,
                                          ChainView.Tints[chainNo++ % ChainView.Tints.Length], ChainOrder);
@@ -997,15 +999,36 @@ namespace ReverseSolver.Presentation
             }, () => { pv.SortingOrder = home; pv.SetLift(0); RopeHome(rope); });
         }
 
+        /* PM_136 §2 (zincir c): the tabs on the board now, world points (x, y) and radius, each with its piece: a rope
+           thins its links over the tabs of pieces not in it. Rebuilt at most every .2 s (pieces leave, the wand). */
+        readonly System.Collections.Generic.List<(Vector2 at, float r, int owner)> _tabs136 = new System.Collections.Generic.List<(Vector2, float, int)>();
+        float _tabsAt136 = -1;
+        System.Collections.Generic.List<(Vector2 at, float r, int owner)> TabCircles136()
+        {
+            if (_tabsAt136 >= 0 && Time.unscaledTime - _tabsAt136 < .2f) return _tabs136;
+            _tabsAt136 = Time.unscaledTime;
+            _tabs136.Clear();
+            var b = Session.Board; var l = b.Level;
+            float r = (Cell * .18f + 3) * transform.lossyScale.x;
+            for (int y = 0; y < l.Height; y++)
+                for (int x = 0; x < l.Width; x++)
+                {
+                    int owner = b.PieceAt(new Cell(x, y));
+                    if (owner < 0) continue;
+                    foreach (var side in new[] { Dir.L, Dir.R, Dir.U, Dir.D })
+                    {
+                        var n = new Cell(x, y).Step(side);
+                        if (!l.OnBoard(n) || b.PieceAt(n) == owner || TravelRule.EdgeOf(b, x, y, side) <= 0) continue;
+                        var local = (new Vector2(x + .5f, y + .5f) + new Vector2(side.Dx(), side.Dy()) * .58f) * Cell;
+                        _tabs136.Add((transform.TransformPoint(Draw.W(local)), r, owner));
+                    }
+                }
+            return _tabs136;
+        }
+
         int HomeOrder(int piece)
         {
             // PM_133_EK §5: a chained piece under every other piece (its rope's links over it, under them)
-            if (Art.T28 && Art.On && ChainUnder133 && Session.Level.Pieces[piece].Length > 1)
-            {
-                int rank = 0;
-                for (int p = 0; p < piece; p++) if (Session.Level.Pieces[p].Length > 1) rank++;
-                return ChainedHome133 + Mathf.Min(rank, 5) * PieceStride;
-            }
             // Legacy boost put the whole chained mesh (including its shadow) over neighbours.
             // T28 ropes have their own sorting order, so only the chain needs that priority.
             return PieceOrder + piece * PieceStride + (!(Art.T28 && Art.On) && Session.Level.Pieces[piece].Length > 1 ? ChainedBoost : 0);
@@ -1223,6 +1246,7 @@ namespace ReverseSolver.Presentation
                     if (e.Kind == EventKind.JointsReshuffled && Session.WandFlattened.Count > 0) MeltTabs(Session.WandFlattened);
                     // PM_131 §4.8: tabs the wand turned (not flattened) leave a faint copy of the old outline for .6 s
                     if (e.Kind == EventKind.JointsReshuffled) OldTabs131();
+                    if (e.Kind == EventKind.JointsReshuffled && MeltLinger130 > 0) PopTabs136();
                     // PM_130 tur 1 (blind watcher on 6: "kesilen bağ görünmüyor"): the cut tab melts the same way, so the
                     // scissors' work is seen, not only read
                     if (e.Kind == EventKind.JointCut) MeltTabs(new[] { (e.X, e.Y, e.Vertical) });
@@ -1283,6 +1307,45 @@ namespace ReverseSolver.Presentation
                 }, () => { if (ghost != null) Destroy(ghost.gameObject); if (mesh != null) Destroy(mesh); });
             }
         }
+        /* PM_136 §2 (PM_133_EK2 1, the wand lesson 25: "what did the wand change?"): each changed joint's tab (now on one
+           side or the other) swells to 115 % and back in 1 s, a gold ring on its circle, as the melt's light comes up;
+           a joint that went flat has no tab: its gold edge (MeltTabs) swells the same way. */
+        public const float PopScale136 = 1.15f, PopSeconds136 = 1f;
+        public static float Pop136(float sec) => sec <= 0 || sec >= PopSeconds136 ? 1 : 1 + (PopScale136 - 1) * Mathf.Sin(Mathf.PI * sec / PopSeconds136);
+        public int TabsPopped136 { get; private set; }
+        void PopTabs136()
+        {
+            var flat = new System.Collections.Generic.HashSet<(int, int, bool)>(Session.WandFlattened);
+            var gold = Draw.Hex("#FFD27A");
+            TabsPopped136 = 0;
+            foreach (var (x, y, vertical) in Session.WandChanged)
+            {
+                if (flat.Contains((x, y, vertical))) continue;
+                var a = vertical ? new Cell(x - 1, y) : new Cell(x, y - 1);
+                var b = new Cell(x, y);
+                Dir toB = vertical ? Dir.R : Dir.D;
+                Cell owner; Dir side;
+                if (TravelRule.EdgeOf(Session.Board, a.X, a.Y, toB) > 0) { owner = a; side = toB; }
+                else if (TravelRule.EdgeOf(Session.Board, b.X, b.Y, toB.Opposite()) > 0) { owner = b; side = toB.Opposite(); }
+                else continue;
+                var centre = (new Vector2(owner.X + .5f, owner.Y + .5f) + new Vector2(side.Dx(), side.Dy()) * .58f) * Cell;
+                float d = (Cell * .18f + 3) * 2;
+                var ring = ShapeView.Create(transform, "tab pop", Vector2.one * d, 8, LiftOrder + 39).Radius(d / 2)
+                    .Fill(Draw.Rgba(255, 210, 122, .22f)).Stroke(gold, Mathf.Max(3f, Cell * .045f)).Glow(gold, 8);
+                ring.transform.localPosition = Draw.W(centre);
+                ring.Alpha(0);
+                TabsPopped136++;
+                float from = MeltSeconds * .6f, total = from + PopSeconds136 + Mathf.Max(.3f, MeltLinger130 - PopSeconds136);
+                Tweens.Run(ring, total, t =>
+                {
+                    if (ring == null) return;
+                    float sec = t * total;
+                    ring.Alpha(Mathf.Clamp01((sec - from) / .15f) * Mathf.Clamp01((total - sec) / .3f));
+                    ring.transform.localScale = Vector3.one * Pop136(sec - from);
+                }, () => { if (ring != null) Destroy(ring.gameObject); });
+            }
+        }
+
         void MeltTabs(System.Collections.Generic.IReadOnlyList<(int x, int y, bool vertical)> joints)
         {
             var touched = new System.Collections.Generic.HashSet<int>();
@@ -1314,6 +1377,7 @@ namespace ReverseSolver.Presentation
                         float sec = t * total;
                         float on = Mathf.Clamp01((sec - from) / .25f) * Mathf.Clamp01((total - sec) / .3f);
                         edge.Alpha(on * (.8f + .2f * Mathf.Cos((sec - from) * 2 * Mathf.PI / 1.1f)));
+                        edge.transform.localScale = Vector3.one * Pop136(sec - from);   // PM_136 §2: with the changed tabs
                     }, () => { if (edge != null) Destroy(edge.gameObject); });
                 }
             foreach (int piece in touched)

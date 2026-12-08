@@ -161,7 +161,7 @@ namespace ReverseSolver.Presentation
             _aQueue135.Remove(_rowId);
             _aQueue135.Add(_rowId, Row135(_session.Record, false));
             if (QaLog135) Debug.Log($"[log135] row {_rowId} {_alog135.Count} events {_aQueue135.Rows[_aQueue135.Rows.Count - 1].Row.Length} B");
-            if (!_pageHidden) _aSender135.Flush();
+            if (!_pageHidden) SendSoon136(_aSender135);   // PM_136: after the level's end transition
         }
 
         /* &log135=1: rows are queued in the editor and with ?debug=1 too (not sent: the sender is off there). */

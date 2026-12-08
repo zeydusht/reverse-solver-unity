@@ -86,7 +86,7 @@ namespace ReverseSolver.Presentation
             c = CorridorTransition.Play(_screen, CorridorOrder, won, nextPic, () =>
             {
                 _corridor = null;
-                if (!Dive75.On) { StartLevel(next); return; }
+                if (!Dive75.On) { StartLevel(next); GecisDone136(.6f); return; }
                 var tex = c.NextTexture;
                 var quad = c.NextQuad();
                 var level = _set.Levels[next];
@@ -99,7 +99,7 @@ namespace ReverseSolver.Presentation
                 setup.Walls.Add(c.Strip);
                 // PM_77: the old slide (PM_MESAJ_24, 3 s) ends with the next painting nearly square on: no arc, the
                 // approach starts from there (its last slight perspective eases out on the way in)
-                if (tex == null || quad == null || !StartDive75(setup, next)) { StartLevel(next); return; }
+                if (tex == null || quad == null || !StartDive75(setup, next)) { StartLevel(next); GecisDone136(.6f); return; }
                 c.DestroyNow();
             }, handoff: Dive75.On);
             if (c == null) return false;
@@ -130,7 +130,7 @@ namespace ReverseSolver.Presentation
             setup.Build = () =>
             {
                 _deferNextImage = true;
-                try { StartLevel(index); } finally { _deferNextImage = false; }
+                try { using (Cost136.Of("dive.build")) StartLevel(index); } finally { _deferNextImage = false; }
                 if (_board == null || _hud == null || _bar == null) return null;
                 _board.SkipDeal();
                 hud = _hud.Root; bar = _bar.Root;
@@ -147,6 +147,7 @@ namespace ReverseSolver.Presentation
             setup.Done = () =>
             {
                 _diving = false; _dive75 = null;
+                GecisDone136();   // PM_136 (a): the level is on screen
                 if (card != null) card.gameObject.SetActive(true);
                 if (_deferredImage != null) { _images.Get(_deferredImage); _deferredImage = null; }
             };

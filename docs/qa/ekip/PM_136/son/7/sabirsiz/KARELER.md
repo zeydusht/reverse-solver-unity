@@ -1,0 +1,24 @@
+# 7. bölüm, sabırsız
+
+- k01.jpg (1.3 sn): Bölüm açıldı; bekledim.
+- k02.jpg (2 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k03.jpg (6 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k04.jpg (7 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k05.jpg (11.2 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k06.jpg (12.1 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k07.jpg (14 sn): Kutu çıkar çıkmaz iki kez ekrana dokundum.
+- k08.jpg (15 sn): Parmağı kaldırdım (sabırsız, işaretli parça, sağa).
+- k09.jpg (15.7 sn): Bir şey oldu; baktım.
+- k10.jpg (16.9 sn): Ekran değişti; bir an bekleyip baktım.
+- k11.jpg (17.8 sn): Parmağı kaldırdım (sabırsız, yukarı).
+- k12.jpg (19 sn): Parmağı kaldırdım (sabırsız, yukarı).
+- k13.jpg (30.8 sn): Bölüm bitti; ilk an.
+- k14.jpg (31.6 sn): Girişi geçmek için ekranın üstüne bir kez dokundum.
+- k15.jpg (34.2 sn): Dokunmadan 3 sn bekledim.
+- k16.jpg (34.9 sn): Sandığa çok hızlı üç kez dokundum.
+- k17.jpg (35.5 sn): Bekledim.
+- k18.jpg (36.3 sn): Ödüller çıkıyor; baktım.
+- k19.jpg (37.2 sn): Bekledim.
+- k20.jpg (37.8 sn): Ekrana dokundum.
+- k21.jpg (38.8 sn): Bekledim.
+- k22.jpg (39.8 sn): Bekledim.

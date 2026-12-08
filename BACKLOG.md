@@ -1,6 +1,6 @@
 # Reverse Solver — BACKLOG
 
-Son güncelleme: 7 Aralık 2026 (Claude Code, PM_133_EK + PM_135; önceki: PM_133, PM_132, PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
+Son güncelleme: 8 Aralık 2026 (Claude Code, PM_136; önceki: PM_133_EK + PM_135, PM_133, PM_132, PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
 
 Kurallar:
 - PM yalnız "PM" bölümünü, Claude Code yalnız "Mühendislik" bölümünü günceller.
@@ -66,6 +66,8 @@ Kurallar:
 
 | İş | Durum | Tahmini süre |
 |---|---|---|
+| PM_136 geçişler: `p136/` önizleme (build 5, canlı 4/4); hedef tutmadı (yeni bölümden menüye dönüş 34–41 ms, oturumun ilk menüsü 43–50, yeni bölüm kurulumu 27–30; 4× 150–330 ms) → mağaza ve TestFlight yapılmadı. Sıradaki: menüyü bölüm sırasında canlı tutmak (`docs/art/pm136/RAPOR.md`, PM'e 5 soru) | ⛔ PM kararı | ~1 gece |
+| PM_136 iOS 1.0.0 (13): kod hazır (gömülü bölümler, `live/`'a dokunmadan); build + internal TestFlight PM/Zeyd onayıyla | ⛔ onay | ~30 dk |
 | PM_133 + PM_133_EK: önizleme `p133/` (build 4) hazır; son tur KRİTİK/ÖNEMLİ 0, değnek kör izleyiciden geçti; yayın PM onayından sonra (`docs/art/pm133/RAPOR_EK.md`) | ⛔ PM onayı | |
 | PM_133_EK zincir altta: kör izleyici "zinciri göremedim" → durdu; önizlemede eski hal, yeni hal `&zinciralt=1`; seçenek a/b/c PM'de | 🔜 PM kararı | ~1 sa |
 | PM_135 veri v3: kod oyunda (attempt_logs, g, oturum, örnekleme); SQL 023/024 Zeyd "çalıştır" deyince; `log_moves_legacy` kapatma ve Supabase planı PM kararı (`docs/veri/RAPOR_135.md`) | ⛔ Zeyd + PM | |

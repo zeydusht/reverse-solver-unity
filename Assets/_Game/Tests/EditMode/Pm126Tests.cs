@@ -223,7 +223,7 @@ namespace ReverseSolver.Core.Tests
         [Test]
         public void TheVersionLineIsTheAppsVersion()
         {
-            Assert.AreEqual("12", ReverseSolver.EditorTools.IosBuild.BuildNumber);
+            Assert.AreEqual("13", ReverseSolver.EditorTools.IosBuild.BuildNumber);
             StringAssert.Contains("\\\"build_no\\\": \\\"\" + BuildNumber", File.ReadAllText("Assets/_Game/Editor/IosBuild.cs"));
             StringAssert.Contains("DeviceInfo.VersionLabel", File.ReadAllText("Assets/_Game/Presentation/Ui/MenuSettings.cs"));
         }

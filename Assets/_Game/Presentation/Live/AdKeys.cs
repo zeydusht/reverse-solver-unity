@@ -76,6 +76,20 @@ namespace ReverseSolver.Presentation
            (only IosBuild.Build writes it); the test build, the web and the editor keep the menu. On the store build a
            test device comes from "test_devices" in ads.json or AdMob's own test device list. */
         public static bool HiddenMenuAllowed(string build) => build != "store";
+        /* PM_136 §4.1: the app's own levels (Resources/Live/levels), not live/'s: IosBuild writes "levels": "app". */
+        public static bool OwnLevels
+        {
+            get
+            {
+                if (_ownLevels.HasValue) return _ownLevels.Value;
+                var t = UnityEngine.Resources.Load<UnityEngine.TextAsset>("ads");
+                _ownLevels = false;
+                if (t != null) try { _ownLevels = Str(JsonReader.Parse(t.text), "levels") == "app"; } catch (JsonException) { }
+                return _ownLevels.Value;
+            }
+        }
+        static bool? _ownLevels;
+
         static string _build;
         public static string CurrentBuild
         {

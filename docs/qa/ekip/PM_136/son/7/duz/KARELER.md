@@ -1,0 +1,25 @@
+# 7. bölüm, düz itiş
+
+- k01.jpg (1.3 sn): Bölüm açıldı; bekledim.
+- k02.jpg (2 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k03.jpg (6 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k04.jpg (7 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k05.jpg (11.3 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k06.jpg (12.3 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k07.jpg (14.2 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k08.jpg (15.2 sn): Parmağı kaldırdım (düz itiş, işaretli parça, sağa).
+- k09.jpg (15.9 sn): Bir şey oldu; baktım.
+- k10.jpg (17.1 sn): Ekran değişti; bir an bekleyip baktım.
+- k11.jpg (18.1 sn): Parmağı kaldırdım (düz itiş, yukarı).
+- k12.jpg (19.3 sn): Parmağı kaldırdım (düz itiş, yukarı).
+- k13.jpg (31.2 sn): Bölüm bitti; ilk an.
+- k14.jpg (31.9 sn): Girişi geçmek için ekranın üstüne bir kez dokundum.
+- k15.jpg (34.5 sn): Dokunmadan 3 sn bekledim.
+- k16.jpg (34.9 sn): Sandığa 1. kez dokundum.
+- k17.jpg (35.5 sn): Sandığa 2. kez dokundum.
+- k18.jpg (36.4 sn): Sandığa 3. kez dokundum.
+- k19.jpg (37.2 sn): Ödüller çıkıyor; baktım.
+- k20.jpg (38.1 sn): Bekledim.
+- k21.jpg (38.7 sn): Ekrana dokundum.
+- k22.jpg (39.7 sn): Bekledim.
+- k23.jpg (40.7 sn): Bekledim.

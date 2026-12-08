@@ -507,6 +507,7 @@ namespace ReverseSolver.Presentation
            reset the thinking clock: think_ms runs from the last real action. */
         void WriteMove(string kind, int piece, string dir, int? holdMs = null)
         {
+            using var cost136 = Cost136.Of("tel.move");
             using var _m126 = MMove126.Auto();
             if (_moveQueue == null && _aQueue135 == null || _session == null) return;
             float now = Time.unscaledTime;
@@ -522,7 +523,8 @@ namespace ReverseSolver.Presentation
             bool action = kind != "touch" && kind != "hide" && kind != "show" && kind != "start" && kind != "quit";
             if (action) _moveLast = now;
             // sent on hide, on quit and every 10 rows, so a closed tab loses at most the last few (PM_MESAJ_25)
-            if (kind == "hide" || kind == "quit" || no % 10 == 0) _moveSender?.Flush();
+            if (kind == "hide") _moveSender?.Flush();
+            else if (kind == "quit" || no % 10 == 0) SendSoon136(_moveSender);   // PM_136: not while a transition runs
         }
 
         static bool HasLevels(TextAsset file)
@@ -546,6 +548,8 @@ namespace ReverseSolver.Presentation
         bool _pauseOnReturn;
         void OnVisibility(bool visible)
         {
+            if (!visible) PlayerPrefsStore.Flush();   // PM_136 §1.3: the waiting write first (below adds more and saves again)
+            if (!visible && _sendAfter136.Count > 0) { foreach (var s in _sendAfter136) s.Flush(); _sendAfter136.Clear(); }   // PM_136: sends held for a transition go now
             _pageHidden = !visible;
             AppVisibility135(visible);   // PM_135: the app session first (sl_events takes it)
             SlTelemetry.Visibility(visible);   // PM_81: session_end / session_start
@@ -583,6 +587,7 @@ namespace ReverseSolver.Presentation
                 if (!_previewWins) _save.Store(_log);
             }
             Visibility135(visible);
+            if (!visible) PlayerPrefsStore.Flush();   // PM_136: hidden: no frame may come to write it
         }
 
         // ---- flow -------------------------------------------------------------------------
@@ -616,8 +621,9 @@ namespace ReverseSolver.Presentation
             _mode = Mode.Menu;
             _menuVisit118 = new object();   // PM_118: R4's offer counts once per menu visit
             Music.Play(Music.Scene.Lobby);   // PM_96: the level's music fades out, the lobby's comes back
-            Layout();
+            using (Cost136.Of("menu.layout")) Layout();
             AskProfileIfDue();
+            GecisDone136(MenuEnter76.Seconds);   // PM_136: the menu's entrance, then 1 s
         }
 
         /* PM_MESAJ_43: asked once, after "Next" or "Menu" on the first won level numbered 2 or more. On the next level
@@ -644,6 +650,7 @@ namespace ReverseSolver.Presentation
 
         void StartLevel(int index)
         {
+            using var cost136 = Cost136.Of("level.start");
             PerfClock.Restart(); PerfLine.Clear();
             _r1Used = false;   // PM_81: one R1 ad continue per attempt
             ResetLadder106();   // PM_106: the exit ladder (&cikisperde=1) starts over each level
@@ -668,6 +675,7 @@ namespace ReverseSolver.Presentation
             _playReal126 = 0;   // PM_126 §4
             _perf126.Reset();   // PM_126 §18
             _session.TestMode = _testMode;
+            if (_testMode && int.TryParse(Host.Current.Query("perfsure"), out int perfSure136) && perfSure136 > 0) _session.SetTimeLeft(perfSure136);   // PM_136: a quick loss
             _session.ClockFreezesTime = P21Boosters;
             _session.WandFlattens = Host.Current.Query("degnek") != "eski";   // PM_76: the wand flattens a piece's tabs when nothing else frees one
             _session.WandLessonFrees = _slSet;   // PM_130 §2.6: the wand's lesson frees pieces as a real use does
@@ -697,7 +705,7 @@ namespace ReverseSolver.Presentation
             ResetScriptedTutorial(firstVisit);
             ResetP21Tutorial();
             Perf("prep");
-            Layout();
+            using (Cost136.Of("level.layout")) Layout();
             Perf("layout");
             _board?.Deal();                                    // web render(true): pieces deal in on a fresh start
             PerfFlush("start " + level.Id); _perfFrames = 3;
@@ -1007,7 +1015,7 @@ namespace ReverseSolver.Presentation
                 {
                     string action = _paintingDetail.Hit(pt);
                     if (action == "replay") { int index = _paintingDetail.Index; _paintingDetail.Destroy(); _paintingDetail = null; Replay93(index); }
-                    else if (action == "close") { UiSounds.Request(UiSounds.Kind.Close); _paintingDetail.Destroy(); _paintingDetail = null; }
+                    else if (action == "close") { Gecis136("g_pencere_kapat"); GecisDone136(.4f); UiSounds.Request(UiSounds.Kind.Close); _paintingDetail.Destroy(); _paintingDetail = null; }
                     return;
                 }
                 int tab = _tabs?.Hit(pt) ?? -1;
@@ -1037,7 +1045,7 @@ namespace ReverseSolver.Presentation
                     if (hit >= 0)
                     {
                         if (!_progress.Won(hit) && hit == _progress.Next()) StartLevel(hit);
-                        else { UiSounds.Request(UiSounds.Kind.Open); _paintingDetail = new PaintingDetail(_world, _screen, hit, _images, CardOrder, i => _stats.Of(_set.Levels[i].Id)?.BestWinSeconds); }
+                        else { Gecis136("g_pencere"); GecisDone136(.4f); UiSounds.Request(UiSounds.Kind.Open); _paintingDetail = new PaintingDetail(_world, _screen, hit, _images, CardOrder, i => _stats.Of(_set.Levels[i].Id)?.BestWinSeconds); }
                     }
                     return;
                 }
@@ -1056,10 +1064,12 @@ namespace ReverseSolver.Presentation
             else if (_menu.Play.Contains(pt))
             {
                 PerfClock.Restart(); PerfLine.Clear();
+                Gecis136("a_menu_bolum");   // PM_136 §1.1 (a)
                 int play = MenuNext82();   // the button's level (a test link's &sonraki=N plays N; else the next)
-                bool dove = DiveFromMenu75(play);   // PM_75: the slow dive
+                bool dove;
+                using (Cost136.Of("dive.start")) dove = DiveFromMenu75(play);   // PM_75: the slow dive
                 Perf("dive"); PerfFlush("tap"); _perfFrames = 3;
-                if (!dove) StartLevel(play);
+                if (!dove) { StartLevel(play); GecisDone136(.6f); }
             }
             else if (_menu.Levels.Contains(pt))
             {
@@ -1124,12 +1134,13 @@ namespace ReverseSolver.Presentation
             if (id == null) return;
             if (id == "version")
             {
-                // PM_81: the hidden test menu: the version line tapped 5 times (within 3 s); PM_101: the ad test card
-                // PM_122: never in the store build (App Review 2.3.1)
-                if (!AdKeys.HiddenMenuAllowed(AdKeys.CurrentBuild)) return;
+                // PM_136 §1.5: 5 taps (within 3 s, each within 3 s of the last) turn the corner FPS readout on or off,
+                // in every build (a readout, nothing to play). PM_81/PM_101: the ad test card moved to 8 taps (the 5th
+                // tap's toggle is undone), never in the store build (PM_122, App Review 2.3.1).
                 _versionTaps = Time.unscaledTime - _versionTapAt > 3 ? 1 : _versionTaps + 1;
                 _versionTapAt = Time.unscaledTime;
-                if (_versionTaps >= 5) { _versionTaps = 0; OpenAdTest101(); }
+                if (_versionTaps == 5) { FpsOn136 = !FpsOn136; UiSounds.AsTok(); }
+                if (_versionTaps >= 8 && AdKeys.HiddenMenuAllowed(AdKeys.CurrentBuild)) { _versionTaps = 0; FpsOn136 = !FpsOn136; OpenAdTest101(); }
                 return;
             }
             if (id == "story")
@@ -1152,7 +1163,7 @@ namespace ReverseSolver.Presentation
             // PM_122: a switch redraws the panel where it is (it used to close and open again, so it vanished a moment)
             if (id == "sound" || id == "music" || id == "haptics") { RebuildSettingsInPlace(); return; }
             _menuSettings.Destroy(); _menuSettings = null;
-            if (id != "close") OpenSettings(); else { UiSounds.AsTok(); UiSounds.Request(UiSounds.Kind.Close); }
+            if (id != "close") OpenSettings(); else { Gecis136("g_pencere_kapat"); GecisDone136(.4f); UiSounds.AsTok(); UiSounds.Request(UiSounds.Kind.Close); }
         }
 
         int TotalStars()
@@ -1187,8 +1198,8 @@ namespace ReverseSolver.Presentation
         {
             if (Art.On)
             {
-                if (_menuSettings == null) { UiSounds.AsTok(); UiSounds.Request(UiSounds.Kind.Open); }   // PM_98 §4 (rebuilt in place: no swish); PM_104 §3: Ayarlar's tok
-                _menuSettings?.Destroy(); _menuSettings = new MenuSettings(_world, _screen, CardOrder);
+                if (_menuSettings == null) { UiSounds.AsTok(); UiSounds.Request(UiSounds.Kind.Open); Gecis136("g_pencere"); GecisDone136(.4f); }   // PM_98 §4 (rebuilt in place: no swish); PM_104 §3: Ayarlar's tok
+                using (Cost136.Of("panel.settings")) { _menuSettings?.Destroy(); _menuSettings = new MenuSettings(_world, _screen, CardOrder); }
                 PanelMotion76.Open(_menuSettings.Root, _screen / 2 + new Vector2(0, 17));   // PM_76: a soft open
                 return;
             }
@@ -1569,6 +1580,10 @@ namespace ReverseSolver.Presentation
         // Only this method commits an outcome; offered losses wait here until a decision.
         void CommitFinished()
         {
+            // PM_136 §1.1 (b, d): the level's end is the transition's start (a quit is already measured from its tap)
+            if (_session.Outcome == Outcome.Win) Gecis136("b_kazanma");
+            else if (_session.Outcome == Outcome.Time || _session.Outcome == Outcome.Bomb) Gecis136("d_kaybetme");
+            using var cost136 = Cost136.Of("commit");
             _log.Add(_session.Record);
             if (!_previewWins)
             {
@@ -1578,9 +1593,9 @@ namespace ReverseSolver.Presentation
                     SlTelemetry.Emit("perf", value: _perf126.Json(DeviceInfo.LowPower(), DeviceInfo.Thermal(), SystemInfo.deviceModel),
                         level: _session.Level.Number, levelId: _session.Level.Id);
                 _perf126.Reset();
-                _stats.Save(Host.Current.Store);
+                using (Cost136.Of("save.stats")) _stats.Save(Host.Current.Store);
             }
-            if (!_previewWins) _save.Store(_log);
+            if (!_previewWins) using (Cost136.Of("save.log")) _save.Store(_log);
             if (!_previewWins && P21WinArt && _session.Outcome == Outcome.Win) _save.RecordChestWin21(_session.Level.Number);
             // G8: the attempt that gets the 👍/👎 question waits for the answer (or the card closing)
             // before its row goes; asked once per level, on the win or after the third loss
@@ -1595,8 +1610,8 @@ namespace ReverseSolver.Presentation
             if (ask) _save.MarkFunAsked(levelId);
             // PM_MESAJ_29: the row goes now, empty answers; the 1-10 and 👍/👎 fill it later (rpc/set_rating)
             _rated = ask || _askHard ? (_session.Record, _rowId) : null;
-            _telemetry.Finished(_session.Record, _rowId);
-            Finished135();
+            using (Cost136.Of("tel.plays")) _telemetry.Finished(_session.Record, _rowId);
+            using (Cost136.Of("tel.attempt")) Finished135();
             if (Host.Debug) Debug.Log("[attempt] " + _session.Record);
             if (!_previewWins && ContinueEnabled && _session.Outcome == Outcome.Win)
                 _save.SetCoins((int)System.Math.Min(int.MaxValue, (long)_save.Coins + _continueRules.WinCoins));
@@ -1665,7 +1680,7 @@ namespace ReverseSolver.Presentation
             _continueQueue.Add(id, ContinueRow.Json(id, _rowId, _save.Player, _deferredLoss,
                 _deferredLoss.Continues + 1, offer.Kind == ContinueKind.Time ? "time" : "bomb",
                 type == "ad" ? 0 : offer.Price, offer.Seconds, coinsBefore, decision, Cohort == "sl1" ? type : null));
-            if (!_pageHidden) _continueSender.Flush();
+            if (!_pageHidden) SendSoon136(_continueSender);
         }
 
         void RecordContinueFinal(AttemptRecord record, bool flush)
@@ -1675,7 +1690,7 @@ namespace ReverseSolver.Presentation
             _continueQueue.Remove(id);
             _continueQueue.Add(id, ContinueRow.Json(id, _rowId, _save.Player, record, record.Continues,
                 "final", 0, 0, _save.Coins, record.Result == "win" ? "won_after_continue" : record.Result));
-            if (flush && !_pageHidden) _continueSender.Flush();
+            if (flush && !_pageHidden) SendSoon136(_continueSender);
         }
 
         /* The level's picture: its own (G1) or, in SET40 v3, painting-NN for level N (manifest order). */
@@ -1698,9 +1713,14 @@ namespace ReverseSolver.Presentation
 
         void Layout()
         {
+            using var cost136 = Cost136.Of("layout");
             var layoutPerf = PerfOn ? System.Diagnostics.Stopwatch.StartNew() : null;
+            // the visit's first level layout (an early layout before the levels were in, in Menu mode, used up the old "first
+            // layout" check: build 4's log had no warm-up at all)
+            bool firstPlay136 = _mode == Mode.Playing && !_laidOut136; if (_mode == Mode.Playing) _laidOut136 = true;
             try { LayoutBody(); }
             finally { if (layoutPerf != null) Debug.Log($"[perf] layout {layoutPerf.Elapsed.TotalMilliseconds:0.0} ms (mode {_mode})"); }
+            if (firstPlay136) WarmMenuOnce136();   // PM_136: a visit that starts in a level (its first frame is long anyway)
         }
 
         void LayoutBody()
@@ -1720,7 +1740,7 @@ namespace ReverseSolver.Presentation
         void Build(bool immediate = false)
         {
             RememberMenuScroll();
-            if (_world != null) { if (immediate) DestroyImmediate(_world.gameObject); else Destroy(_world.gameObject); }
+            if (_world != null) { if (immediate) DestroyImmediate(_world.gameObject); else DestroySoon136(_world.gameObject); }
             _world = new GameObject("World").transform;
             CancelCardTap();
             _continuePanel = null;
@@ -1750,12 +1770,12 @@ namespace ReverseSolver.Presentation
                         if (!_previewWins && completed != seen) { Host.Current.Store.Set("rs_ach_seen", completed.ToString()); Host.Current.Store.Save(); }
                         seen = completed;
                     }
-                    _tabs = new MenuTabs(_world, _screen, _safe, _tab, BarOrder + 100, Mathf.Max(0, completed - seen));
+                    using (Cost136.Of("menu.tabs")) _tabs = new MenuTabs(_world, _screen, _safe, _tab, BarOrder + 100, Mathf.Max(0, completed - seen));
                     float bottom = _tabs.Top - 28;
                     var pageSafe = menuSafe;
                     menuSafe.w = _screen.y - _tabs.Top;   // Home: the Level button sits 16 pt above the bar
                     if (_levelsMapOpen) _levelsMap = new LevelsMap(_world, _screen, menuSafe.y, bottom, _set.Levels, _progress, _images, HudOrder, _mapOffset);
-                    else BuildPages88(pageSafe, menuSafe, bottom);   // PM_88 §3: the four pages side by side
+                    else using (Cost136.Of("menu.pages")) BuildPages88(pageSafe, menuSafe, bottom);   // PM_88 §3: the four pages side by side
                 }
                 if (!Art.On)
                 {
@@ -1764,13 +1784,13 @@ namespace ReverseSolver.Presentation
                     HomeExtras();
                 }
                 MenuArt.Busy = () => this != null && _mode == Mode.Playing;
-                MenuArt.Instance.Preload();
-                WarmLevelOnce();
-                ArcAssets76.Preload(this, transform);   // PM_76: the dive's views and the corridor's layers, ahead of time
+                using (Cost136.Of("menu.preload")) MenuArt.Instance.Preload();
+                using (Cost136.Of("menu.warm")) WarmLevelOnce();
+                using (Cost136.Of("menu.arc")) ArcAssets76.Preload(this, transform);   // PM_76: the dive's views and the corridor's layers, ahead of time
                 if (_menuEnter && _menu != null && Art.On)
                 {
                     _menuEnter = false;
-                    MenuEnter76.Run(_menu.Root, _tabs?.Root, _screen, _menuEnterVeil, Draw.Hex("#0E2244"), CardOrder + 50);
+                    using (Cost136.Of("menu.enter")) MenuEnter76.Run(_menu.Root, _tabs?.Root, _screen, _menuEnterVeil, Draw.Hex("#0E2244"), CardOrder + 50);
                     _menuEnterVeil = false;
                 }
             }
@@ -1836,7 +1856,7 @@ namespace ReverseSolver.Presentation
                 float dy = _safe.y + BodyPad + Hud.TopPad + Hud.Height + 14;
                 _debug.transform.localPosition = Draw.W(Hud.Side + 5, dy);
             }
-            if (Host.Current.Query("fps") == "1")
+            if (Host.Current.Query("fps") == "eski")   // PM_136 §1.5: &fps=1 shows FpsOverlay136 (GameRoot.Perf136)
             {
                 _fpsLabel = TextView.Create(_world, "fps", "FPS --", 13, Palette.Cream, true,
                                             TMPro.TextAlignmentOptions.Left, DebugOrder).Outline(Palette.Navy, .25f);
@@ -1991,7 +2011,8 @@ namespace ReverseSolver.Presentation
             {
                 CancelCardTap(); _card?.Destroy(); _card = null; _cardKind = null;
                 _loss74?.Destroy();
-                _loss74 = LossView74.Loss(_world, _screen, CardOrder, _session);
+                using (Cost136.Of("loss.show")) _loss74 = LossView74.Loss(_world, _screen, CardOrder, _session);
+                GecisDone136(.8f);
                 return;
             }
             CancelCardTap();
@@ -2222,6 +2243,7 @@ namespace ReverseSolver.Presentation
         bool PanelOpen98 => _cardKind == "pause" || _cardKind == "settings" || _menuSettings != null;
         void LateUpdate()
         {
+            using var late136 = Cost136.Of("late");   // PM_136: the frame's own work after Update (the UI sounds, the save)
             bool panel = _started && PanelOpen98;
             if (panel != _panelPaused)
             {
@@ -2229,8 +2251,13 @@ namespace ReverseSolver.Presentation
                 Music.Panel(panel);
                 AudioListener.pause = panel;
             }
-            foreach (var kind in UiSounds.Take()) PlayUi(kind);
+            using (Cost136.Of("late.sound")) foreach (var kind in UiSounds.Take()) PlayUi(kind);
+            PlayerPrefsStore.EndOfFrame(Busy136, Time.unscaledTime);   // PM_136 §1.3
+            SendsAfter136();
+            TickTrash136();
         }
+
+        void OnApplicationQuit() => PlayerPrefsStore.Flush();   // PM_136: the waiting write before the app goes
 
         /* PM_98 §4: the UI's sounds on their own few sources (a pause does not stop them; overlapping ones keep their
            pitch); the old tick when there is none. */
@@ -2273,19 +2300,21 @@ namespace ReverseSolver.Presentation
         void Update()
         {
             Mix107.Tick(Time.unscaledDeltaTime);   // PM_107 §C3: the buses glide to their ducks
+            TickPerf136();   // PM_136 §1: the last frame into the open transition (first: its length and parts)
+            using var update136 = Cost136.Of("update");
             if (!_started) return;   // PM_81: the content is still being read
             FontTest131();   // PM_131 §1: &fonttest=1
-            AdsTick81();
-            Tick82();
+            using (Cost136.Of("u.ads")) AdsTick81();
+            using (Cost136.Of("u.tick82")) Tick82();
             Rattle105();
             // PM_127 §2.3: no strips while aiming a booster; PM_132 §7: the clock's flight does not stop a push (its strip shows)
             if (_board != null) _board.StripsOff = BoosterSelection21 || BoosterBusy21 && _effect21 != Booster.Clock;
             if (_perfFrames > 0 && PerfOn) { Debug.Log($"[perf] frame {Time.unscaledDeltaTime * 1000:0} ms"); _perfFrames--; }
             if (_introPlaying) return;
             _continuePanel?.Tick();
-            _loss74?.Tick();
-            _win21?.Tick();
-            _levelsMap?.Tick();
+            using (Cost136.Of("u.loss")) _loss74?.Tick();
+            using (Cost136.Of("u.win")) _win21?.Tick();
+            using (Cost136.Of("u.map")) _levelsMap?.Tick();
             if ((ForcedScreen127 ?? new Vector2Int(Screen.width, Screen.height)) != _screenPx)
             {
                 _drag?.Cancel();
@@ -2300,8 +2329,8 @@ namespace ReverseSolver.Presentation
             // PM_MESAJ_40: before the clock runs (intro, card, spotlight, any tutorial step) a jam is a 'tut' row, never a jam
             if (_mode == Mode.Playing && _session != null)
                 _session.TutorialMove = P21Guided || TutorialActive || _introOpen || _card != null || _tutorialClockHold && _session.Moves == 0;
-            if (!_awaitingName) using (MPointer126.Auto()) HandlePointer();
-            TickPages88();   // PM_88 §3
+            if (!_awaitingName) using (MPointer126.Auto()) using (Cost136.Of("u.pointer")) HandlePointer();
+            using (Cost136.Of("u.pages")) TickPages88();   // PM_88 §3
             if (_celebration != null && _celebration.Tick(_screen)) EndCelebration();
             if (_pendingHard > 0 && Time.unscaledTime >= _hardDue)
             {
@@ -2313,10 +2342,11 @@ namespace ReverseSolver.Presentation
                     if (action == null) ShowResult(); else NavigateResult(action);
                 }
             }
-            Tick135();   // PM_135: the guide flag, lesson steps, hint and assist (before this frame's input)
-            if (Time.unscaledTime >= _nextFlush) using (MFlush126.Auto()) { _nextFlush = Time.unscaledTime + 15f; _telemetry.Flush(); _moveSender?.Flush(); Flush135(); _introSender?.Flush(); _tutorialSender?.Flush(); if (!_pageHidden) _continueSender?.Flush(); }
+            using (Cost136.Of("u.tick135")) Tick135();   // PM_135: the guide flag, lesson steps, hint and assist (before this frame's input)
+            if (Time.unscaledTime >= _nextFlush && !Busy136) using (MFlush126.Auto()) using (Cost136.Of("u.flush")) { _nextFlush = Time.unscaledTime + 15f; _telemetry.Flush(); _moveSender?.Flush(); Flush135(); _introSender?.Flush(); _tutorialSender?.Flush(); if (!_pageHidden) _continueSender?.Flush(); }
 
             if (_mode == Mode.Playing)
+            using (Cost136.Of("u.playing"))
             {
                 using (MClock126.Auto()) TickPlayingClock();
                 using (MBoosters126.Auto()) TickBoosters21();
@@ -2346,7 +2376,7 @@ namespace ReverseSolver.Presentation
             }
             if (_debug != null) UpdateDebug();
             if (_fpsLabel != null) UpdateFpsLabel();
-            TickQa130();
+            using (Cost136.Of("u.qa")) TickQa130();
         }
         bool _debugCorridor;
         LossView74 _loss74;
@@ -2603,12 +2633,18 @@ namespace ReverseSolver.Presentation
 
         void Press(Vector2 pt)
         {
-            if (_win21 != null) { _win21.Press(pt); return; }
+            if (_win21 != null)
+            {
+                int taps136 = _win21.HasChest83 ? _win21.ChestTaps133 : 0;
+                using (Cost136.Of("win.press")) _win21.Press(pt);
+                if (_win21 != null && _win21.HasChest83 && _win21.ChestTaps133 != taps136) { Gecis136("e_sandik_odul"); GecisDone136(2.5f); }
+                return;
+            }
             if (_loss74 != null)
             {
                 string lossId = _loss74.Hit(pt);
                 if (lossId != null) Haptics.Button();   // PM_86 §4
-                if (lossId != null) { _loss74.Destroy(); _loss74 = null; NavigateResult(lossId); }
+                if (lossId != null) { if (lossId != "retry") Gecis136("d_kaybet_menu"); _loss74.Destroy(); _loss74 = null; NavigateResult(lossId); }
                 return;
             }
             if (_corridor != null) { _corridor.Skip(); return; }   // a tap skips the slide
@@ -2696,7 +2732,7 @@ namespace ReverseSolver.Presentation
                         break;
                     case "quit126":                                 // PM_126 §12: Quit asks first
                         CloseCard();
-                        if (id == "quit") ShowMenu();
+                        if (id == "quit") { Gecis136(LessonFlow136 ? "f_ders_menu" : "c_cik_menu"); ShowMenu(); }
                         break;
                     case "ask":
                         if (id == "yes") _boosters.Confirm(); else _boosters.CancelAsk();

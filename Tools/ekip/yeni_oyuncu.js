@@ -390,11 +390,13 @@ async function playRun(base, lv, style, dir, port = PORT) {
         const g = await gesture(p, style, at, L.move[1], {});
         g.piece = L.move[0]; g.lesson = L.key; g.guide = s.strips ? s.strips[1] : 0; run.gestures.push(g);
         await sleep(220); await key(`Parmağı kaldırdım (${styleName(style)}, işaretli parça, ${dirName(L.move[1])}).`);
-        await sleep(570);
+        // PM_136: a jam's red comes after the bump; the frame 0.22 s after the release missed it
+        if (L.tur === 'hata') { await sleep(600); await key('Bir an sonra parçaya baktım.'); }
+        else await sleep(570);
         continue;
       }
       if (L.tur === 'booster' && L.slot) { await sleep(600); await p.tap(L.slot[0], L.slot[1]); run.taps.push({ t: Date.now() - t0, why: 'yuva' }); await sleep(500); await key('Işıklı düğmeye dokundum.'); await sleep(400); continue; }
-      if ((L.tur === 'booster_hedef' || L.tur === 'booster_ret' || (L.tur === 'booster' && s.sel)) && L.hand) { await sleep(600); await p.tap(L.hand[0], L.hand[1]); run.taps.push({ t: Date.now() - t0, why: 'hedef' }); await sleep(600); await key('Elin gösterdiği yere dokundum.'); await sleep(1200); continue; }
+      if ((L.tur === 'booster_hedef' || L.tur === 'booster_ret' || (L.tur === 'booster' && s.sel)) && L.hand) { await sleep(600); await p.tap(L.hand[0], L.hand[1]); run.taps.push({ t: Date.now() - t0, why: 'hedef' }); await sleep(600); await key('Elin gösterdiği yere dokundum.'); await sleep(1000); await key('Bir an sonra tahtaya baktım.'); await sleep(700); await key('Biraz daha baktım.'); continue; }
       // an explanation: its button if it has one, else a tap anywhere once it takes taps (or it goes on by itself)
       if (L.button) { if (waited > 900) { await p.tap(L.button[0], L.button[1]); run.taps.push({ t: Date.now() - t0, why: 'düğme' }); await sleep(500); } else await sleep(150); continue; }
       // PM_130: no button; a tap anywhere once the player has read it (the impatient: at once and again)

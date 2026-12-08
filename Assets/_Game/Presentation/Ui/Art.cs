@@ -56,10 +56,27 @@ namespace ReverseSolver.Presentation
             string cacheKey = (T28 ? "yeni/" : "") + key;
             if (!_cache.TryGetValue(cacheKey, out var o))
             {
-                o = T28 ? Resources.Load<T>("Art/yeni/" + key) : null;
-                _cache[cacheKey] = o = o != null ? o : Resources.Load<T>("Art/" + key);
+                double t0 = Cost136.Ms;
+                using (Cost136.Of("art.load"))
+                {
+                    o = T28 ? Resources.Load<T>("Art/yeni/" + key) : null;
+                    _cache[cacheKey] = o = o != null ? o : Resources.Load<T>("Art/" + key);
+                }
+                // PM_136: &perf=1: a first load over .5 ms by its key (the warm-up lists come from these)
+                double ms = Cost136.Ms - t0;
+                if (ms > .5 && Host.Current != null && Host.Current.Query("perf") == "1") Debug.Log($"[art] {key} {ms:0.0} ms");
             }
             return o as T;
+        }
+
+        /* PM_136 §1.3: loaded ahead (the warm-up in idle frames): the next one's load, true when it loaded. */
+        public static bool Warm(string key)
+        {
+            if (!On || key == null) return false;
+            string cacheKey = (T28 ? "yeni/" : "") + key;
+            if (_cache.ContainsKey(cacheKey)) return false;
+            Load<Sprite>(key);
+            return true;
         }
 
         public static Sprite Get(string key)
