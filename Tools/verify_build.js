@@ -40,6 +40,8 @@ const args = process.argv.slice(2);
 const flag = n => args.includes('--' + n);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
 const KAYIT = opt('kayit') ? path.resolve(opt('kayit')) : null;
+// PM_137 §1: --ek c=sl1 adds these query values to every page that is not ?debug=1 (the store cohort sends sl_events, the perf rows)
+const EK = new URLSearchParams(opt('ek', ''));
 const local = opt('local', null);
 let base = local ? '' : (args[0] || '').replace(/\/+$/, '');
 if (!local && !/^https?:\/\//.test(base)) { console.error('usage: node Tools/verify_build.js <base url> | --local <build folder>  [--send --player TEST_NAME]'); process.exit(2); }
@@ -110,13 +112,19 @@ async function newPage() {
     if (m.method === 'Network.requestWillBeSent' && /supabase\.co/.test(m.params.request.url)) page.supabase.push(m.params.request.method);
     // PM_136 §4.4: --kayit <file>: what the page sent to Supabase (passively, the requests still go), in the
     // yeni_oyuncu --yakala format, for Tools/veri/e2e_136.js (the attempt log against the moves rows on the server)
-    if (KAYIT && m.method === 'Network.requestWillBeSent' && /supabase\.co\/rest\//.test(m.params.request.url) && m.params.request.method === 'POST')
-      fs.appendFileSync(KAYIT, JSON.stringify({ t: Date.now(), run: 0, offline: false, method: 'POST', url: m.params.request.url.replace(/^https:\/\/[^/]+/, ''), body: m.params.request.postData || null }) + '\n');
+    if (KAYIT && m.method === 'Network.requestWillBeSent' && /supabase\.co\/rest\//.test(m.params.request.url) && m.params.request.method === 'POST') {
+      const rq = m.params.request, t = Date.now(), put = body => fs.appendFileSync(KAYIT, JSON.stringify({ t, run: 0, offline: false, method: 'POST', url: rq.url.replace(/^https:\/\/[^/]+/, ''), body }) + '\n');
+      // PM_137: Unity's request carries its body as bytes, so postData is empty here: ask for it
+      if (rq.postData || !rq.hasPostData) put(rq.postData || null);
+      else cdp('Network.getRequestPostData', { requestId: m.params.requestId }).then(a => put(a.result?.postData ?? null));
+    }
+    if (KAYIT && m.method === 'Network.responseReceived' && /supabase\.co\/rest\//.test(m.params.response.url))   // PM_137: the server's answer
+      fs.appendFileSync(KAYIT, JSON.stringify({ t: Date.now(), resp: m.params.response.status, url: m.params.response.url.replace(/^https:\/\/[^/]+/, '') }) + '\n');
   });
   const cdp = (method, params = {}) => new Promise(r => {
     if (method === 'Page.navigate' && /^https?:/.test(params.url)) {
       const url = new URL(params.url);
-      if (url.searchParams.get('debug') !== '1') url.searchParams.set('intro', '0');
+      if (url.searchParams.get('debug') !== '1') { url.searchParams.set('intro', '0'); for (const [k, v] of EK) url.searchParams.set(k, v); }
       params = { ...params, url: url.href };
     }
     const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params }));

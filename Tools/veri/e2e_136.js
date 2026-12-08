@@ -49,10 +49,22 @@ const get = async q => { const r = await fetch(`${SUPA}/rest/v1/${q}`, { headers
     L.push('', `## ${a.row_id.slice(0, 8)} · ${p ? `${p.player} ${p.level_id} ${p.result} deneme ${p.attempt} ${p.app_version}` : 'plays satırı yok'} · olay ${(a.events || []).length}, v_moves ${v.length}, sunucuda moves ${m.length}, attempt_logs satırı sunucuda: ${arrived ? 'var' : 'YOK'}`, '',
       diffs.length ? diffs.map(d => '- ' + d).join('\n') : `- **v_moves = moves:** ${v.length} satır, ${COLS.length} sütun, olay olay aynı (${[...new Set(v.map(r => r.kind))].join(', ')})`);
   }
+  // PM_137 §1: the store cohort's sl_events (verify_build --ek c=sl1): every row sent, the perf rows on the server
+  // (anon reads row_id only, 020b) and the server's answers per table (verify_build writes them with --kayit)
+  const sl = [];
+  for (const r of reqs) if (r.body && table(r.url) === 'sl_events') for (const row of JSON.parse(r.body)) if (!sl.some(x => x.row_id === row.row_id)) sl.push(row);
+  const answers = {};
+  for (const r of reqs) if (r.resp) { const k = table(r.url); (answers[k] = answers[k] || {})[r.resp] = (answers[k][r.resp] || 0) + 1; }
+  let slThere = 0; const perf = sl.filter(x => x.event === 'perf');
+  for (const x of sl) { const q = await get(`sl_events?row_id=eq.${x.row_id}&select=row_id`); if (Array.isArray(q.body) && q.body.length === 1) { slThere++; x.there = true; } }
+  L.push('', '## sl_events (mağaza kohortu sl1)', '',
+    `- Gönderilen: ${sl.length} satır (${[...new Set(sl.map(x => x.event))].map(e => `${e} ${sl.filter(x => x.event === e).length}`).join(', ') || 'yok'}); sunucuda: ${slThere}/${sl.length}`,
+    `- perf: ${perf.length} satır, sunucuda ${perf.filter(x => x.there).length}` + (perf.length ? ` · ilk: \`${perf[0].value}\`` : ''),
+    `- Sunucu cevapları: ${Object.entries(answers).map(([k, v]) => `${k} ${Object.entries(v).map(([s, c]) => `${s}×${c}`).join(' ')}`).join(' · ') || 'kayıt yok'}`);
   L.push('', `**Sonuç:** ${same}/${n} deneme aynı.` + (n ? '' : ' Gönderimde attempt_logs isteği yok.'),
     '', 'Not: v_moves sunucuda yayın anahtarına kapalı; buradaki v_moves, docs/sql/023\'teki görünümün JS kopyasıyla gönderilen attempt_logs satırından hesaplandı. Sunucudaki görünümle karşılaştırma için (Supabase SQL düzenleyicisi, yalnız SELECT):',
     '', '```sql', `select v.move_no, v.kind, v.piece, v.dir, v.t_ms, m.kind as m_kind, m.t_ms as m_t_ms from v_moves v full join moves m using (row_id, move_no) where row_id in (${[...att.keys()].map(k => `'${k}'`).join(', ') || "''"}) and (v.kind is distinct from m.kind or v.t_ms is distinct from m.t_ms) order by move_no;`, '```', '(0 satır = aynı.)');
   const text = L.join('\n') + '\n';
   if (outFile) fs.writeFileSync(outFile, text);
-  console.log(`[e2e136] ${same}/${n} deneme v_moves = moves; attempt_logs okuma HTTP ${probe.status}`);
+  console.log(`[e2e136] ${same}/${n} deneme v_moves = moves; attempt_logs okuma HTTP ${probe.status}; sl_events ${slThere}/${sl.length} sunucuda, perf ${perf.filter(x => x.there).length}/${perf.length}`);
 })().catch(e => { console.error(e); process.exit(1); });

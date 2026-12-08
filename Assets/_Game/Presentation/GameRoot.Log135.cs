@@ -173,7 +173,9 @@ namespace ReverseSolver.Presentation
             bool open = _mode == Mode.Playing && _session != null && !_session.IsOver;
             if (!visible)
             {
-                if (open && (_telemetry.Enabled || QaLog135)) _aQueue135.Add(_rowId, Row135(_session.PreviewQuit(), true));
+                // PM_137: a second hide before a show (a hidden tab then closed) replaces the first snapshot: Add keeps
+                // an id it already holds, so the last events would stay out of the row while moves has them
+                if (open && (_telemetry.Enabled || QaLog135)) { _aQueue135.Remove(_rowId); _aQueue135.Add(_rowId, Row135(_session.PreviewQuit(), true)); }
                 return;
             }
             if (open) _aQueue135.Remove(_rowId);
