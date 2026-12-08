@@ -28,6 +28,7 @@ namespace ReverseSolver.Presentation
             if (!_meterHooked136)
             {
                 _meterHooked136 = true; _meter136.Finished = PerfRow136;
+                if (PerfOn) TransitionMeter136.SlowMs = 50;
                 // build 4: and no finger for .8 s (a decode on the frame before a drag began was the first move's long frame)
                 LevelImages.Quiet136 = () => this != null && !Busy136 && !_meter136.Open && !(_drag != null && _drag.Active) &&
                     Time.unscaledTime - _lastPress136 > .8f;
@@ -42,6 +43,8 @@ namespace ReverseSolver.Presentation
             _fps136?.Tick(_screen, _safe);
             TickWarmMenu136();
             TickWarmWin136();
+            TickKeep137();
+            TickMem137();
             _perfUi136 ??= Host.Current != null && Host.Current.Query("perf") == "1";
             if (_perfUi136 == true) UiLine136();
         }
@@ -110,18 +113,46 @@ namespace ReverseSolver.Presentation
         {
             "T50/win/win_bg_glow", "T50/win/win_jigo_jump", "T50/win/coin", "T50/win/chest_bar_bg", "T50/win/btn_green_big",
             "T50/win/btn_blue_small", "win-next", "win-menu", "jigo/mutlu/01", "jiggle-counter", "yeni/T50/win/coin", "board-frame",
+            // PM_137 §2: what the first win and chest screens still loaded in their own frame (the pm136 logs)
+            "T50/win/win_title", "level-button-blue", "yeni/win21/Reward/Reveal/Glow/01",
+            "T50/win/chest_brush", "T50/win/chest_brush_empty", "jigo/sevinc/fx/confetti-coral", "jigo/sevinc/fx/confetti-gold",
+            "jigo/sevinc/fx/confetti-purple", "jigo/sevinc/fx/confetti-teal",
+            // PM_137 §2 (build 4's traces): the Jiggles and Trophies pages, built after a return's window, were 23-28 ms
+            // frames each, nearly all their pictures' first loads
+            "yeni/pm89/jiggles/shelf", "t20-jiggle-blue-standing", "t20-jiggle-pink-standing", "t20-jiggle-red-standing",
+            "t20-jiggle-green-standing", "t20-jiggle-purple-standing", "yeni/pm89/jiggles/avatar_ring_gold", "t20-avatar-disc",
+            "t21-check-badge", "t21-avatar-pink-round", "t21-avatar-red-round", "t21-avatar-green-round", "t21-avatar-purple-round",
+            "yeni/pm89/jiggles/reward_chest", "yeni/pm89/jiggles/lock_small", "yeni/pm89/jiggles/reward_gift", "yeni/pm89/jiggles/reward_medal",
+            "yeni/pm86/basari/pm86-ach-tile", "yeni/pm86/basari/pm86-ach-track", "yeni/pm86/basari/pm86-ach-fill",
+            "yeni/pm86/basari/pm86-ach-check", "yeni/pm86/basari/pm86-ach-lock", "yeni/pm86/basari/pm86-ach-badge-first-picture",
+            "yeni/pm86/basari/pm86-ach-badge-collector", "yeni/pm86/basari/pm86-ach-badge-chain", "yeni/pm86/basari/pm86-ach-badge-bomb",
+            "yeni/pm86/basari/pm86-ach-badge-speed", "yeni/pm86/basari/pm86-ach-badge-museum", "yeni/pm86/basari/pm86-ach-badge-hourglass",
+            "yeni/pm86/basari/pm86-ach-badge-flawless", "yeni/pm86/basari/pm86-ach-badge-baron-hat",
         };
         int _winWarm136; float _quietSince136 = -1, _lastPress136 = -10;
+
+        /* PM_137 §2: the warm-up's frames. PM_136 waited for 1.5 s of quiet 0.8 s after a press: a quick player (and the
+           tester's player, a move every 0.67 s) never gave it, and the first win and chest screens loaded their pictures
+           in their own frame (124 ms). Now any frame of the level with no finger down (0.25 s after it lifts) and no
+           transition on screen, 0.1 s into such a stretch: one picture or one 3 ms slice a frame. */
+        const float WarmHold137 = .1f;
+        bool WarmFrame137(ref float quietSince, float hold)
+        {
+            bool quiet = _mode == Mode.Playing && !Busy136 && !_meter136.Open && !(_drag != null && _drag.Active) &&
+                Time.unscaledTime - _lastPress136 > (Warm137Old ? .8f : .25f);
+            if (!quiet) { quietSince = -1; return false; }
+            if (quietSince < 0) { quietSince = Time.unscaledTime; return false; }
+            return Time.unscaledTime - quietSince >= (Warm137Old ? 1.5f : hold);
+        }
+        static bool Warm137Old => Host.Current != null && Host.Current.Query("isinma137") == "0";   // PM_136's gate
         void TickWarmWin136()
         {
             if (_winWarm136 >= WinArt136.Length || !Art.On) return;
-            bool quiet = _mode == Mode.Playing && !Busy136 && !_meter136.Open && !(_drag != null && _drag.Active) &&
-                Time.unscaledTime - _lastPress136 > .8f;
-            if (!quiet) { _quietSince136 = -1; return; }
-            if (_quietSince136 < 0) { _quietSince136 = Time.unscaledTime; return; }
-            if (Time.unscaledTime - _quietSince136 < 1.5f) return;
+            if (!WarmFrame137(ref _quietSince136, WarmHold137)) return;
             if (Host.Current != null && Host.Current.Query("isinma") == "0") { _winWarm136 = WinArt136.Length; return; }
-            using (Cost136.Of("warm.win")) Art.Warm(WinArt136[_winWarm136++]);
+            string key = WinArt136[_winWarm136++];
+            if (key == "T50/win/win_title") key = "T50/win/" + Lang.T("win_title_en", "win_title_tr");   // the language shown
+            using (Cost136.Of("warm.win")) Art.Warm(key);
         }
         void WarmMenuOnce136()
         {
@@ -132,6 +163,8 @@ namespace ReverseSolver.Presentation
                 if (log) Debug.Log($"[warm136] menu skipped: built {_menuWarm136}, art {Art.On}, set {_set != null}, progress {_progress != null}, save {_save != null}");
                 return;
             }
+            // PM_137: the real menu, built out of sight and kept for the first return (the throwaway below when it cannot be)
+            if (PrebuildMenu137()) return;
             double t0 = Cost136.Ms;
             _menuWarm136 = true;
             var px = ForcedScreen127 ?? new Vector2Int(Screen.width, Screen.height);

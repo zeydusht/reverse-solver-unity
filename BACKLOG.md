@@ -1,6 +1,6 @@
 # Reverse Solver — BACKLOG
 
-Son güncelleme: 8 Aralık 2026 (Claude Code, PM_136; önceki: PM_133_EK + PM_135, PM_133, PM_132, PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
+Son güncelleme: 8 Aralık 2026 (Claude Code, PM_137; önceki: PM_136, PM_133_EK + PM_135, PM_133, PM_132, PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
 
 Kurallar:
 - PM yalnız "PM" bölümünü, Claude Code yalnız "Mühendislik" bölümünü günceller.
@@ -66,8 +66,10 @@ Kurallar:
 
 | İş | Durum | Tahmini süre |
 |---|---|---|
-| PM_136 geçişler: `p136/` önizleme (build 5, canlı 4/4); hedef tutmadı (yeni bölümden menüye dönüş 34–41 ms, oturumun ilk menüsü 43–50, yeni bölüm kurulumu 27–30; 4× 150–330 ms) → mağaza ve TestFlight yapılmadı. Sıradaki: menüyü bölüm sırasında canlı tutmak (`docs/art/pm136/RAPOR.md`, PM'e 5 soru) | ⛔ PM kararı | ~1 gece |
-| PM_136 iOS 1.0.0 (13): kod hazır (gömülü bölümler, `live/`'a dokunmadan); build + internal TestFlight PM/Zeyd onayıyla | ⛔ onay | ~30 dk |
+| PM_137: `p137/` önizleme (build 12, canlı 4/4); menü canlı, ilk kazanma/sandık ısınması, Koleksiyon 61→19 ms; 664 Durdur + ders kutusu, zincir 7 kırmızısı, sayaç = tahtadaki parça, "Harika!" çıkıştan sonra. Sıradaki: Zeyd TestFlight 13'ü telefonda dener → iOS 1.0.0 (14) + `magaza/` (PM_137 §4) | ⛔ Zeyd onayı | ~1 sa |
+| PM_137 PM'e sorular (`docs/art/pm137/RAPOR.md`): 664'te karartılmış sıra üstündeki ders kutusu, zincir altı tokmak (tek tur yetmedi), "Harika!" öncesi 1 sn, kazanma ekranı başlığı, 25'in uzunluğu, web'de deneme kaydının son gizlenmesi, iPhone perf | 🔜 PM kararı | |
+| ~~PM_136 geçişler: `p136/` önizleme (build 5, canlı 4/4); hedef tutmadı (yeni bölümden menüye dönüş 34–41 ms, oturumun ilk menüsü 43–50, yeni bölüm kurulumu 27–30; 4× 150–330 ms) → mağaza ve TestFlight yapılmadı. Sıradaki: menüyü bölüm sırasında canlı tutmak (`docs/art/pm136/RAPOR.md`, PM'e 5 soru)~~ PM_137'de menü canlı tutuldu (RAPOR pm137) | ✅ | |
+| ~~PM_136 iOS 1.0.0 (13)~~ PM_137 §1: 8 Aralık 08:49 iç grup Ekip'e yüklendi (koşu 47994751149) | ✅ | |
 | PM_133 + PM_133_EK: önizleme `p133/` (build 4) hazır; son tur KRİTİK/ÖNEMLİ 0, değnek kör izleyiciden geçti; yayın PM onayından sonra (`docs/art/pm133/RAPOR_EK.md`) | ⛔ PM onayı | |
 | PM_133_EK zincir altta: kör izleyici "zinciri göremedim" → durdu; önizlemede eski hal, yeni hal `&zinciralt=1`; seçenek a/b/c PM'de | 🔜 PM kararı | ~1 sa |
 | PM_135 veri v3: kod oyunda (attempt_logs, g, oturum, örnekleme); SQL 023/024 Zeyd "çalıştır" deyince; `log_moves_legacy` kapatma ve Supabase planı PM kararı (`docs/veri/RAPOR_135.md`) | ⛔ Zeyd + PM | |

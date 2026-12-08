@@ -1718,6 +1718,8 @@ namespace ReverseSolver.Presentation
             // the visit's first level layout (an early layout before the levels were in, in Menu mode, used up the old "first
             // layout" check: build 4's log had no warm-up at all)
             bool firstPlay136 = _mode == Mode.Playing && !_laidOut136; if (_mode == Mode.Playing) _laidOut136 = true;
+            // PM_137 §2: a level laid out is the level's warm-up (WarmLevelOnce on the first menu cost 8-18 ms in the return's frame)
+            if (_mode == Mode.Playing && Keep137On) _warmed = true;
             try { LayoutBody(); }
             finally { if (layoutPerf != null) Debug.Log($"[perf] layout {layoutPerf.Elapsed.TotalMilliseconds:0.0} ms (mode {_mode})"); }
             if (firstPlay136) WarmMenuOnce136();   // PM_136: a visit that starts in a level (its first frame is long anyway)
@@ -1740,8 +1742,13 @@ namespace ReverseSolver.Presentation
         void Build(bool immediate = false)
         {
             RememberMenuScroll();
-            if (_world != null) { if (immediate) DestroyImmediate(_world.gameObject); else DestroySoon136(_world.gameObject); }
-            _world = new GameObject("World").transform;
+            // PM_137 §2: the menu left for a level is kept out of sight (MenuKeep137) and is the menu again on the return
+            if (!immediate && _mode == Mode.Playing && CanKeep137()) Stash137();
+            else if (_world != null) { if (immediate) DestroyImmediate(_world.gameObject); else DestroySoon136(_world.gameObject); }
+            _menuFade137 = null;
+            bool reuse = !immediate && _mode == Mode.Menu && Art.On && Fits137(_keep137);
+            if (_mode == Mode.Menu && !reuse) Drop137();   // one that no longer fits (the screen, the language ...)
+            _world = reuse ? _keep137.World : new GameObject("World").transform;
             CancelCardTap();
             _continuePanel = null;
             _card = null; _cardKind = null; _menu = null; _list = null; _board = null; _hud = null; _bar = null;
@@ -1754,7 +1761,7 @@ namespace ReverseSolver.Presentation
             _cam.orthographic = true;
             _cam.orthographicSize = _screen.y / 2;
             _cam.transform.position = new Vector3(_screen.x / 2, -_screen.y / 2, -10);
-            Background();
+            if (!reuse) Background();
 
             if (_mode == Mode.Menu)
             {
@@ -1770,12 +1777,17 @@ namespace ReverseSolver.Presentation
                         if (!_previewWins && completed != seen) { Host.Current.Store.Set("rs_ach_seen", completed.ToString()); Host.Current.Store.Save(); }
                         seen = completed;
                     }
-                    using (Cost136.Of("menu.tabs")) _tabs = new MenuTabs(_world, _screen, _safe, _tab, BarOrder + 100, Mathf.Max(0, completed - seen));
-                    float bottom = _tabs.Top - 28;
-                    var pageSafe = menuSafe;
-                    menuSafe.w = _screen.y - _tabs.Top;   // Home: the Level button sits 16 pt above the bar
-                    if (_levelsMapOpen) _levelsMap = new LevelsMap(_world, _screen, menuSafe.y, bottom, _set.Levels, _progress, _images, HudOrder, _mapOffset);
-                    else using (Cost136.Of("menu.pages")) BuildPages88(pageSafe, menuSafe, bottom);   // PM_88 §3: the four pages side by side
+                    if (reuse) using (Cost136.Of("menu.keep")) Restore137(Mathf.Max(0, completed - seen));   // PM_137 §2
+                    else
+                    {
+                        _badge137 = Mathf.Max(0, completed - seen);
+                        using (Cost136.Of("menu.tabs")) _tabs = new MenuTabs(_world, _screen, _safe, _tab, BarOrder + 100, _badge137);
+                        float bottom = _tabs.Top - 28;
+                        var pageSafe = menuSafe;
+                        menuSafe.w = _screen.y - _tabs.Top;   // Home: the Level button sits 16 pt above the bar
+                        if (_levelsMapOpen) _levelsMap = new LevelsMap(_world, _screen, menuSafe.y, bottom, _set.Levels, _progress, _images, HudOrder, _mapOffset);
+                        else using (Cost136.Of("menu.pages")) BuildPages88(pageSafe, menuSafe, bottom);   // PM_88 §3: the four pages side by side
+                    }
                 }
                 if (!Art.On)
                 {
@@ -2207,7 +2219,10 @@ namespace ReverseSolver.Presentation
         void RefreshPlaying()
         {
             if (_hud == null) return;
-            using (MHud126.Auto()) { _hud.SetLeft(_session.Board.PresentCount); _hud.SetTime(_session.TimeLeft); }
+            // PM_137 §3: the pieces seen (a chained pair is two); a piece still flying out counts until it is gone
+            // (&sayac137=0: drops as the exit starts, as before)
+            int left137 = _session.Board.CellsLeft + (_board != null && Counter137On ? _board.FlyingCells137 : 0);
+            using (MHud126.Auto()) { _hud.SetLeft(left137); _hud.SetTime(_session.TimeLeft); }
             // PM_66: the selection view shows its own title and hint; no second faint line above the bar.
             using (MWand126.Auto()) RefreshWandIdle();
             using (MBar126.Auto()) _bar.Refresh(_boosters, _session, TutorialActive || BoosterSelection21);
@@ -2351,6 +2366,7 @@ namespace ReverseSolver.Presentation
                 using (MClock126.Auto()) TickPlayingClock();
                 using (MBoosters126.Auto()) TickBoosters21();
                 TickTempo133();   // PM_133 §1
+                TickPraise137();   // PM_137 §3: "Great!" after the move's result
                 using (MTutorial126.Auto()) TickP21Tutorial();
                 if (TutorialActive && _tutorialUntil >= 0 && Time.unscaledTime >= _tutorialUntil && !BoosterBusy21) NextScriptedTutorial();
                 TickLesson127();

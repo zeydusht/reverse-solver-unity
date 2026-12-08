@@ -89,6 +89,8 @@ async function newPage(port = PORT) {
           const st = p.state.lesson ? p.state.lesson.key : p.state.part === 'practice' ? 'uygulama' : p.state.guide ? 'rehber' : null;
           for (const a of [...(p.state.aud || []), ...(p.state.taud || [])]) { const k = (st || '-') + ' · ' + a.replace(/ \d+x\d+$| \d+$/, ''); if (!p.audits.has(k)) p.audits.set(k, { step: st, item: a }); }
           if (st && p.state.mine) p.layout[st] = { where: p.state.where, mine: p.state.mine };   // the step's own rectangles (last seen)
+          // YO_LAYOUT=1: every state's placement (where, rectangles, audit), not only the last per step
+          if (process.env.YO_LAYOUT && st && p.state.mine) (p.layoutAll ||= []).push({ t: Math.round(t), st, where: p.state.where, mine: p.state.mine, aud: p.state.aud });
         } catch { }
       }
       else if (line.startsWith('[qa-dokun] ')) { try { p.dokun.push({ t, ...JSON.parse(line.slice(11)) }); } catch { } }
@@ -97,6 +99,7 @@ async function newPage(port = PORT) {
       else if (line.startsWith('[qa-ev] ')) p.events.push({ t, ev: line.slice(8) });
       else if (line.startsWith('[qa-touch] ')) p.touches.push({ t, ev: line.slice(11) });
       else if (/^\[(level-ready|live|attempt)\]/.test(line)) p.logs.push({ t, line: line.slice(0, 200) });
+      else if (process.env.YO_LAYOUT && line.startsWith('[qa-box137]')) (p.boxLog ||= []).push(line.slice(0, 400));
     }
     if (m.method === 'Runtime.exceptionThrown') p.exceptions.push((m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text || '').slice(0, 200));
     if (m.method === 'Page.screencastFrame') {
@@ -470,6 +473,8 @@ async function playRun(base, lv, style, dir, port = PORT) {
   // that point and whether a drag began. Over something and no drag of the wanted piece: the lesson swallowed it.
   run.touch = [];
   run.evTap = evs.filter(e => /^(tapq|tapgo|res\+|txt)/.test(e.ev)).map(e => [Math.round(e.t), e.ev]);
+  // PM_137 §3: seconds from a move's result ending to its "Great!" (the game logs it; >= 0 = after the piece stopped)
+  run.praiseGap = evs.filter(e => e.ev.startsWith('praise gap=')).map(e => +e.ev.slice(11));
   for (const g of run.gestures) {
     if (!g.lesson) continue;
     const d = p.dokun.find(x => x.t >= g.down - 30 && x.t <= g.down + 400);
@@ -496,6 +501,8 @@ async function playRun(base, lv, style, dir, port = PORT) {
     else if (e.ev.startsWith('boxres ')) run.tempo.push({ t: at, key: 'kutu sonuç sırasında', gap: -1, after: e.ev.slice(7), crit: true });
   }
   run.audit = [...p.audits.values()];
+  if (p.layoutAll) run.layoutAll = p.layoutAll;
+  if (p.boxLog) run.boxLog = p.boxLog;
   run.layout = p.layout;
   run.fonts = p.fonts;
   // the run's GIF (260 px, 8 fps), by the frames' own times

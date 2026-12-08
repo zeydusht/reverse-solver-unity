@@ -56,6 +56,7 @@ namespace ReverseSolver.Presentation
     public sealed class TransitionMeter136
     {
         public const float After = 1f, Cap = 12f;
+        public static float SlowMs;   // PM_137: &perf=1 sets 50
         public struct Frame { public float Ms; public string Top; public int Gc; }
         public sealed class Result
         {
@@ -117,7 +118,22 @@ namespace ReverseSolver.Presentation
         {
             var parts = Cost136.TakeFrame(out var calls);
             int gc = System.GC.CollectionCount(0); int gcNew = gc - _gcLast; _gcLast = gc;
-            if (_flow == null) return;
+            // PM_137: a long frame with no transition (a level's play): its parts in the log (&perf=1), so a frame the
+            // page saw long can be told from one the game spent (the tester's "hamle" frames)
+            if (_flow == null)
+            {
+                if (SlowMs > 0 && ms > SlowMs && !_skipFirst)
+                {
+                    var sb = new StringBuilder(96);
+                    var list = new List<KeyValuePair<string, double>>(parts);
+                    list.Sort((a, b) => b.Value.CompareTo(a.Value));
+                    for (int i = 0; i < list.Count && i < 5 && list[i].Value >= .5; i++)
+                        sb.Append(i > 0 ? ", " : "").Append(list[i].Key).Append(' ').Append(list[i].Value.ToString("0.0", CultureInfo.InvariantCulture));
+                    if (gcNew > 0) sb.Append(sb.Length > 0 ? ", " : "").Append("GC×").Append(gcNew);
+                    Debug.Log($"[perf] slow frame {ms.ToString("0", CultureInfo.InvariantCulture)} ms: {sb}");
+                }
+                return;
+            }
             if (_skipFirst) { _skipFirst = false; return; }
             string top = null;
             if (ms > 20 || gcNew > 0)

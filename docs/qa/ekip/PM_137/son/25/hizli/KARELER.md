@@ -1,0 +1,22 @@
+# 25. bölüm, hızlı fiske
+
+- k01.jpg (1.4 sn): Bölüm açıldı; bekledim.
+- k02.jpg (2.4 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k03.jpg (3.9 sn): Parmağı kaldırdım (hızlı fiske, işaretli parça, yukarı).
+- k04.jpg (4.8 sn): Bir an sonra parçaya baktım.
+- k05.jpg (8.6 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k06.jpg (10 sn): Işıklı düğmeye dokundum.
+- k07.jpg (11.8 sn): Elin gösterdiği yere dokundum.
+- k08.jpg (12.9 sn): Bir an sonra tahtaya baktım.
+- k09.jpg (13.8 sn): Biraz daha baktım.
+- k10.jpg (15.2 sn): Elin gösterdiği yere dokundum.
+- k11.jpg (16.4 sn): Bir an sonra tahtaya baktım.
+- k12.jpg (17.2 sn): Biraz daha baktım.
+- k13.jpg (18.9 sn): Bir şey oldu; baktım.
+- k14.jpg (22.5 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k15.jpg (23.4 sn): Parmağı kaldırdım (hızlı fiske, işaretli parça, yukarı).
+- k16.jpg (25.4 sn): Yeni bir şey çıktı; okudum, bekledim.
+- k17.jpg (27.8 sn): Ekran değişti; bir an bekleyip baktım.
+- k18.jpg (28.5 sn): Parmağı kaldırdım (hızlı fiske, yukarı).
+- k19.jpg (29.5 sn): Parmağı kaldırdım (hızlı fiske, yukarı).
+- k20.jpg (43.3 sn): Bölüm bitti; ekrana baktım.

@@ -38,6 +38,7 @@ namespace ReverseSolver.Presentation
             _resKind133 = ""; _boxSeen133 = false;
             _stuckDue133 = _guideStuckDue133 = _guideStuckTap133 = _guideRepushing133 = false; _jamAt133 = -1;
             _exitBefore133 = null; _blastAt133 = -1;
+            _praiseDue137 = null; _praiseAt137 = -1; _guidePraiseDue137 = null;   // PM_137 §3
         }
 
         /* A result starts and plays this long. */

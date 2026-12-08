@@ -158,25 +158,14 @@ namespace ReverseSolver.Presentation
         }
 
         /* The menu's own controls (everything but the wall and its painting) fade with the first turn of the camera. */
+        /* PM_137: kept with the menu (MenuKeep137), which undoes it while the level is played; the menu's entrance, if
+           it is still running, ends first (its alphas are the ones the fade keeps). */
         System.Action<float> MenuFader()
         {
-            var bg = _menu.Background; var painting = _menu.PaintingSprite;
-            var sprites = new List<(SpriteRenderer r, float a)>();
-            var texts = new List<(TMPro.TMP_Text t, float a)>();
-            var shapes = new List<ShapeView>();
-            foreach (var r in _world.GetComponentsInChildren<SpriteRenderer>())
-                if (r != bg && r != painting) sprites.Add((r, r.color.a));
-            foreach (var t in _world.GetComponentsInChildren<TMPro.TMP_Text>()) texts.Add((t, t.alpha));
-            foreach (var s in _world.GetComponentsInChildren<ShapeView>()) shapes.Add(s);
-            float last = -1;
-            return a =>
-            {
-                if (Mathf.Approximately(a, last)) return;
-                last = a;
-                foreach (var (r, a0) in sprites) if (r != null) { var c = r.color; c.a = a0 * a; r.color = c; }
-                foreach (var (t, a0) in texts) if (t != null) t.alpha = a0 * a;
-                foreach (var s in shapes) if (s != null) s.Alpha(a);
-            };
+            Tweens.Finish(_menu.Root);
+            var fade = new MenuFade137(_world, _menu.Background, _menu.PaintingSprite);
+            _menuFade137 = fade;
+            return fade.Set;
         }
     }
 }

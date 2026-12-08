@@ -109,7 +109,7 @@ namespace ReverseSolver.Presentation
             bool bomb = s.Outcome == Outcome.Bomb;
             v.Title(bomb ? Lang.T("The bomb exploded", "Bomba patladı") : Lang.T("Time's up", "Süre doldu"));
             v.Jigo(340, 250);
-            v.Text(v._root, string.Format(Lang.T("{0} pieces left", "{0} parça kaldı"), s.Board.PresentCount), v.At(195, 498), 30, 6)
+            v.Text(v._root, string.Format(Lang.T("{0} pieces left", "{0} parça kaldı"), s.Board.CellsLeft), v.At(195, 498), 30, 6)
                 .Heading(Draw.Hex("#153E75"));
             v.Text(v._root, bomb ? Lang.T("Clear the bomb first. The hammer breaks what blocks its way.", "Önce bombayı çıkar. Çekiç yolunu kapatanı kırar.")
                                  : Lang.T("The clock booster stops the time for 10 seconds.", "Saat booster'ı süreyi 10 saniye durdurur."),

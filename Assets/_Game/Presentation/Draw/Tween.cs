@@ -37,6 +37,21 @@ namespace ReverseSolver.Presentation
             if (_instance != null) _instance._live.RemoveAll(t => Equals(t.Key, key));
         }
 
+        /* PM_137: a running tween with this key jumps to its end now (its last step, then its done). */
+        public static void Finish(object key)
+        {
+            if (_instance == null || key == null) return;
+            for (int i = _instance._live.Count - 1; i >= 0; i--)
+            {
+                if (i >= _instance._live.Count) continue;
+                var t = _instance._live[i];
+                if (!Equals(t.Key, key)) continue;
+                _instance._live.RemoveAt(i);
+                t.Step(1);
+                t.Done?.Invoke();
+            }
+        }
+
         void Update()
         {
             float now = Time.unscaledTime;

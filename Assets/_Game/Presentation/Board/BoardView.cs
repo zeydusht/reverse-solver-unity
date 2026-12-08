@@ -591,7 +591,9 @@ namespace ReverseSolver.Presentation
                     shown = Mathf.Min(drag.Pull, reach);
                     if (drag.Pull >= reach && !_contactKnocked) { _contactKnocked = true; Knock(drag.Piece, d.Value, drag.Limit.Blocker); }
                 }
-                else if (drag.Blocker >= 0 && !_contactKnocked) { _contactKnocked = true; FlashBlocker(drag.Blocker); }
+                // PM_137 §3 (the chain lesson's first push, 7: no red): a piece already touching what stops it shows the
+                // red contact too (the release's knock is skipped once the drag has knocked)
+                else if (drag.Blocker >= 0 && !_contactKnocked) { _contactKnocked = true; FlashBlocker(drag.Blocker); Touched131?.Invoke(drag.Piece, d.Value); }
             }
             else _contactPiece = -1;
             pv.SetOffset(d.HasValue ? new Vector2(d.Value.Dx(), d.Value.Dy()) * shown : Vector2.zero);
@@ -1034,6 +1036,23 @@ namespace ReverseSolver.Presentation
             return PieceOrder + piece * PieceStride + (!(Art.T28 && Art.On) && Session.Level.Pieces[piece].Length > 1 ? ChainedBoost : 0);
         }
 
+        /* PM_137 §3 (the blind viewer: "the counter is 13 while the pair still slides out"): a piece flying out is
+           still on the board for the "Pieces" counter until its flight ends. */
+        readonly List<(int piece, float until)> _flying137 = new List<(int, float)>();
+        public int FlyingCells137
+        {
+            get
+            {
+                float now = Time.unscaledTime; int n = 0;
+                for (int i = _flying137.Count - 1; i >= 0; i--)
+                {
+                    if (now >= _flying137[i].until) { _flying137.RemoveAt(i); continue; }
+                    n += Session.Level.Pieces[_flying137[i].piece].Length;
+                }
+                return n;
+            }
+        }
+
         void FlyOut(PieceView pv, Dir dir, int travelCells, bool dragged = false, float releaseSpeed = 0)
         {
             bool pop = _juice != null;
@@ -1047,6 +1066,7 @@ namespace ReverseSolver.Presentation
                 : Breath == BreathMode.Always ? LightBreathSeconds : 0;
             float total = FlySeconds + breath * (1 - BreathSpeed);
             FlyingUntil = Mathf.Max(FlyingUntil, Time.unscaledTime + total);
+            _flying137.Add((pv.Index, Time.unscaledTime + total));
             if (dragged && _trail != null)
             {
                 // the finger's speed at release; a piece pushed to a stop still gets a short trail

@@ -161,11 +161,17 @@ namespace ReverseSolver.Presentation
         float _contactDue131 = -1, _contactAt131 = -1;
 
         public const float WandRedHold136 = 1f;
+        int _contactLast137 = -1;
+        Dir _contactLastDir137;
+        GameObject _contactRed137;   // the red now up (one per push)
 
         /* BoardView's touch moment (Knock): the red at once (level 1: 0.8 s, blinking twice). */
         void ContactFlash131(int piece, Dir dir)
         {
             if (_board == null || _session == null) return;
+            // PM_137 §3: one red per push (a piece touching at once shows it on the press; its release's knock not again)
+            if (piece == _contactLast137 && dir == _contactLastDir137 && _contactRed137 != null) { _contactAt131 = Time.unscaledTime; _contactDue131 = -1; return; }
+            _contactLast137 = piece; _contactLastDir137 = dir;
             _contactAt131 = Time.unscaledTime; _contactDue131 = -1;
             if (_session.NailAt(piece) > 0) return;   // a lock: its ring came with the press
             if (GuideRepush133) return;                // PM_133 tur 2: level 1's push again before the stuck line
@@ -174,10 +180,16 @@ namespace ReverseSolver.Presentation
             bool slow = LongRed133;
             // PM_136 §2 (25): the wand lesson's tried piece: its red stays 1 s more (why it is stuck, while the line reads)
             float hold136 = _wandTry133 >= 0 && piece == _wandTry133 && TutorialActive ? WandRedHold136 : 0;
-            Contact131.Flash(_world, shapes, _board.Cell, slow ? RedSeconds133 : .5f, slow ? RedBlinks133 : 1, hold: hold136);
+            // PM_137 §3 (7, the blind viewer: the first push's red "thin, one frame"): the chain lesson's try has the
+            // wand's red (brighter, thicker, 1 s more). &zincirkirmizi137=0: as before
+            if (hold136 == 0 && ChainTry137) hold136 = WandRedHold136;
+            _contactRed137 = Contact131.Flash(_world, shapes, _board.Cell, slow ? RedSeconds133 : .5f, slow ? RedBlinks133 : 1, hold: hold136);
             if (shapes.Count > 0) Result133("red", slow ? RedSeconds133 : .5f);
             QaContact131 = shapes.Count;
         }
+
+        bool ChainTry137 => TutorialActive && LessonStep127 is { tur: "hata", secim: "zincir" } &&
+            (Host.Current == null || Host.Current.Query("zincirkirmizi137") != "0");
 
         /* A jam with no touch drawn (no room to slide): the red a moment after the event. */
         void Jammed131(int piece)

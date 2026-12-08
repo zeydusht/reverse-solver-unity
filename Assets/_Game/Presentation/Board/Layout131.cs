@@ -19,7 +19,7 @@ namespace ReverseSolver.Presentation
        &qa=1 writes it for the tester. */
     public sealed class Bands131
     {
-        public Rect Band1, Band3, Frame;
+        public Rect Band1, Band3, Frame, Inner;   // Inner (PM_137): the board itself, inside its frame
         public float HudBottom, BarTop;
         public Vector2 Screen;
         public Vector4 Safe;
@@ -36,6 +36,7 @@ namespace ReverseSolver.Presentation
             b.BarTop = Hud54.ButtonsTop(screen, safe.w);
             float band = board != null ? Mathf.Max(GameRoot.FrameBand, board.Cell * .25f) : 0;
             b.Frame = board != null ? new Rect(board.Origin - Vector2.one * band, board.Size + Vector2.one * band * 2) : Rect.zero;
+            b.Inner = board != null ? new Rect(board.Origin, board.Size) : Rect.zero;
             float top1 = b.HudBottom + Gap, bottom1 = board != null ? b.Frame.yMin - Gap : b.BarTop - BarGap;
             b.Band1 = Rect.MinMaxRect(Edge, top1, screen.x - Edge, Mathf.Max(top1, bottom1));
             float top3 = board != null ? b.Frame.yMax + Gap : b.BarTop - BarGap, bottom3 = b.BarTop - BarGap;
@@ -169,6 +170,48 @@ namespace ReverseSolver.Presentation
             }
             frame = new Rect(screen.x / 2 - size.x / 2, b.Band1.yMin, size.x, Mathf.Max(minH, b.Band1.height)); where = 0;
             return false;
+        }
+
+        /* PM_137 §3 (390 x 664: the boxes of 7 and 25 on the board's frame): the frame's four sides, kept off by the
+           box (it may stand on the board's dark inside, or outside the frame, never across it). &cerceve137=0: off. */
+        public static bool FrameOn137 => Host.Current == null || Host.Current.Query("cerceve137") != "0";
+        public static List<Rect> FrameRing137(Bands131 b)
+        {
+            var list = new List<Rect>();
+            if (b.Frame.width <= 0 || b.Inner.width <= 0) return list;
+            Rect F = b.Frame, I = b.Inner;
+            list.Add(Rect.MinMaxRect(F.xMin, F.yMin, F.xMax, I.yMin));
+            list.Add(Rect.MinMaxRect(F.xMin, I.yMax, F.xMax, F.yMax));
+            list.Add(Rect.MinMaxRect(F.xMin, I.yMin, I.xMin, I.yMax));
+            list.Add(Rect.MinMaxRect(I.xMax, I.yMin, F.xMax, I.yMax));
+            return list;
+        }
+
+        /* PM_137 §3 (390 x 664, level 1: 63 pt over the board, a two-line box 64-66): a compact box may stand 1 pt under
+           the HUD, as TutorialSpotlight.Clear133 lets any box move, not the 6 pt gap */
+        public static Bands131 HudSnug137(Bands131 b) => new Bands131
+        {
+            Band1 = Rect.MinMaxRect(b.Band1.xMin, Mathf.Min(b.Band1.yMin, b.HudBottom + 1), b.Band1.xMax, b.Band1.yMax),
+            Band3 = b.Band3, Frame = b.Frame, Inner = b.Inner, HudBottom = b.HudBottom - (Gap - 1), BarTop = b.BarTop,
+            Screen = b.Screen, Safe = b.Safe,
+        };
+
+        /* The box against the frame, for the audit ("boxxframe"). */
+        public static void AuditFrame137(List<Item> mine, Bands131 b, List<string> into)
+        {
+            var inv = CultureInfo.InvariantCulture;
+            foreach (var m in mine)
+            {
+                if (m.Name != "box" || m.Rect.width <= 0) continue;
+                float worst = 0, ww = 0, hh = 0;
+                foreach (var f in FrameRing137(b))
+                {
+                    float w = Mathf.Min(m.Rect.xMax, f.xMax) - Mathf.Max(m.Rect.xMin, f.xMin);
+                    float h = Mathf.Min(m.Rect.yMax, f.yMax) - Mathf.Max(m.Rect.yMin, f.yMin);
+                    if (w > .5f && h > .5f && w * h > worst) { worst = w * h; ww = w; hh = h; }
+                }
+                if (worst > 0) into.Add("boxxframe " + ww.ToString("0", inv) + "x" + hh.ToString("0", inv));
+            }
         }
 
         public static bool Hits(Rect r, List<Rect> others)

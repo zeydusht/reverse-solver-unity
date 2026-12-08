@@ -423,6 +423,7 @@ namespace ReverseSolver.Presentation
             // 4. the box: band 1, a dark empty part of the board, band 3 (PM_131 §2); never on a lit thing, the hand,
             // a scene, a badge, a strip or its way out
             keepOff.AddRange(plan.Avoid);
+            if (Layout131.FrameOn137) keepOff.AddRange(Layout131.FrameRing137(bands));   // PM_137 §3: never across the frame
             void PlaceBox()
             {
             if (!plan.OldLook)
@@ -442,20 +443,48 @@ namespace ReverseSolver.Presentation
                     var cN = Layout131.PlaceBox(bands, footN, keepOff, near, out int whereN, band1, !band1 || plan.NoVeil, !plan.NoVeil);
                     if (fitsN && whereN != 0) { c = cN; where = whereN; side = true; foot = footN; size = sizeN; less = LessonBox127.SideCue; }
                 }
+                // PM_137 §3 (390 x 664, level 1: Jigo's two lines a few pt too tall for the room over the board, so the box
+                // lay across the frame): still no clean place, the box tighter (17 pt, less room over and under the
+                // words), its cue under it or beside it; a tap with no dark keeps its "no box" (PM_131 tur 5)
+                bool compact = false, cueInside = false;
+                if (PathStrip127.QaLog && where == 0)
+                    Debug.Log($"[qa-box137] where0 frameOn={Layout131.FrameOn137} noVeil={plan.NoVeil} tap={plan.HandTap} hits={Layout131.Hits(new Rect(c - foot / 2, foot), keepOff)} hud={bands.HudBottom:0.0} band1={bands.Band1} frame={bands.Frame} size={size} foot={foot} c={c} band1ok={band1}");
+                if (where == 0 && Layout131.FrameOn137 && !(plan.NoVeil && plan.HandTap) && Layout131.Hits(new Rect(c - foot / 2, foot), keepOff))
+                {
+                    var snug = Layout131.HudSnug137(bands);
+                    var sizeC = LessonBox127.MeasureBoth(screen, plan.Text, plan.StuckText, out _, out bool fitsC, plan.Jigo, 0, true);
+                    var cC = PlaceFoot131(snug, sizeC, plan.Button, keepOff, near, out int whereC, out bool sideC, out var footC, band1, !band1 || plan.NoVeil, !plan.NoVeil);
+                    if (PathStrip127.QaLog) Debug.Log($"[qa-box137] compact fits={fitsC} where={whereC} side={sideC} size={sizeC} foot={footC} snug1={snug.Band1}");
+                    if (fitsC && whereC != 0) { c = cC; where = whereC; side = sideC; foot = footC; size = sizeC; less = 0; compact = true; }
+                    else if (plan.Button)
+                    {
+                        var sizeCN = LessonBox127.MeasureBoth(screen, plan.Text, plan.StuckText, out _, out bool fitsCN, plan.Jigo, LessonBox127.SideCue, true);
+                        var footCN = new Vector2(sizeCN.x + LessonBox127.SideCue, sizeCN.y);
+                        var cCN = Layout131.PlaceBox(snug, footCN, keepOff, near, out int whereCN, band1, !band1 || plan.NoVeil, !plan.NoVeil);
+                        if (fitsCN && whereCN != 0) { c = cCN; where = whereCN; side = true; foot = footCN; size = sizeCN; less = LessonBox127.SideCue; compact = true; }
+                        // the cue in the box's corner, when its last line leaves the room
+                        else if (fitsC && LessonBox127.CueFitsInside137(plan.Text, plan.StuckText, plan.Jigo, sizeC, LessonBox127.MinPt))
+                        {
+                            var cI = Layout131.PlaceBox(snug, sizeC, keepOff, near, out int whereI, band1, !band1 || plan.NoVeil, !plan.NoVeil);
+                            if (PathStrip127.QaLog) Debug.Log($"[qa-box137] inside where={whereI}");
+                            if (whereI != 0) { c = cI; where = whereI; side = false; foot = sizeC; size = sizeC; less = 0; compact = true; cueInside = true; }
+                        }
+                    }
+                }
                 v.BoxWhere131 = where;
                 // PM_131 tur 5 (blind viewer on 25: "Şimdi onayla." on the lit board's last row): a tap with no dark and
                 // no clean place keeps no box; the glove on its button and the title's line say it
                 if (!(plan.NoVeil && plan.HandTap && where == 0))
                 {
                     var center = side ? new Vector2(c.x - LessonBox127.SideCue / 2, c.y) : new Vector2(c.x, c.y - foot.y / 2 + size.y / 2);
-                    v._box = LessonBox127.Make(v.transform, screen, plan.Text, center, plan.Button, plan.Jigo, plan.StuckText, side, less);
+                    v._box = LessonBox127.Make(v.transform, screen, plan.Text, center, plan.Button, plan.Jigo, plan.StuckText, side, less, compact, cueInside);
                     // PM_133 §7 (390 x 664, level 1: the made box 4 px on the board's wall, 1 px on the scene): the box
                     // as made, against what it keeps off; a touch of up to 10 px moves it clear (never into the HUD or the bar)
                     float shift = Clear133(v._box.Footprint, keepOff, bands);
                     if (shift != 0)
                     {
                         Destroy(v._box.Root.gameObject);
-                        v._box = LessonBox127.Make(v.transform, screen, plan.Text, center + new Vector2(0, shift), plan.Button, plan.Jigo, plan.StuckText, side, less);
+                        v._box = LessonBox127.Make(v.transform, screen, plan.Text, center + new Vector2(0, shift), plan.Button, plan.Jigo, plan.StuckText, side, less, compact, cueInside);
                     }
                     v._boxHome = v._box.Root.localPosition;
                     mine.Add(new Layout131.Item("box", v._box.Footprint));
@@ -488,6 +517,7 @@ namespace ReverseSolver.Presentation
             allow.Add("mini|darkbadge");
             v.Mine131 = mine;
             v.Audit131 = Layout131.Audit(mine, theirs, screen, bands.Safe, allow);
+            Layout131.AuditFrame137(mine, bands, v.Audit131);
             // PM_132 tur 2 (664, the chain's first step: the box over a lit piece beside the scene): no clean place for
             // both, the scene goes (its moves are shown by the next steps' hand) and the box takes the place
             if (v._mini != null && keepMini == null && v.Audit131.Exists(a => a.StartsWith("box") || a.StartsWith("mini")))
@@ -503,6 +533,7 @@ namespace ReverseSolver.Presentation
                 foreach (var m in mine) if (m.Name == "box") theirs.Add(m);
                 v.Mine131 = mine;
                 v.Audit131 = Layout131.Audit(mine, theirs, screen, bands.Safe, allow);
+                Layout131.AuditFrame137(mine, bands, v.Audit131);
             }
             return v;
         }
@@ -741,6 +772,16 @@ namespace ReverseSolver.Presentation
                 UiSounds.Request(UiSounds.Kind.Tick);
             }
             if (last && _mini != null && _praiseFor <= 0) _mini.gameObject.SetActive(false);
+        }
+
+        /* PM_137 §3 (show first, then tell): the step is done, its "Great!" waits for the move's result (the piece on
+           its way out): the hand, the finger, the arrow and the ring go now; the box stays as it is until Success. */
+        public void HideGuide137()
+        {
+            if (_hand != null) _hand.gameObject.SetActive(false);
+            if (_finger != null) _finger.gameObject.SetActive(false);
+            foreach (var a in GetComponentsInChildren<GuideArrow85>(true)) a.FadeOut();
+            if (_ring != null) _ring.gameObject.SetActive(false);
         }
 
         public const float PraiseSeconds131 = .8f;

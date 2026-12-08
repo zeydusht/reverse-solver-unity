@@ -180,7 +180,9 @@ namespace ReverseSolver.Presentation
            off. */
         public int Piece136 = -1;
         public System.Func<List<(Vector2 at, float r, int owner)>> Tabs136;
-        public const float ThinHeight136 = .55f, ThinAlpha136 = .45f;
+        // PM_137 §3 (the tab under the chain a little clearer): 42 % of its height, 30 % seen (was 55 % / 45 %), from a
+        // little further off the tab (6 % of a cell -> 10 %)
+        public const float ThinHeight136 = .42f, ThinAlpha136 = .3f, ThinReach137 = .1f;
         public static bool ThinOn136 => Host.Current == null || Host.Current.Query("zincirince") != "0";
         float[] _thin136;
         Vector3[] _linkScale136;
@@ -196,7 +198,7 @@ namespace ReverseSolver.Presentation
             }
             var tabs = Tabs136();
             Vector2 a = _sim[0], b = _sim[_sim.Count - 1];
-            float keep = _cell * .45f * _piece.lossyScale.x, half = _cell * .06f * _piece.lossyScale.x;
+            float keep = _cell * .45f * _piece.lossyScale.x, half = _cell * ThinReach137 * _piece.lossyScale.x;
             float step = Mathf.Min(1, Time.unscaledDeltaTime * 8);
             int thin = 0;
             for (int i = 0; i < _links.Count; i++)

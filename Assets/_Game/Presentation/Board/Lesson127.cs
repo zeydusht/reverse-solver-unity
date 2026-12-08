@@ -83,11 +83,13 @@ namespace ReverseSolver.Presentation
         static float Pad131(bool jigo) => jigo ? 24 : 36;
         public static Vector2 Measure(Vector2 screen, string text, out float fontPt, bool jigo = false) => Measure(screen, text, out fontPt, out _, jigo, 0);
         /* `less`: the box that much narrower (PM_133_EK, 664: room for the tap cue beside it); fits: the words fit at >= 17 pt. */
-        public static Vector2 Measure(Vector2 screen, string text, out float fontPt, out bool fits, bool jigo, float less)
+        /* compact (PM_137 §3, 390 x 664: level 1's two lines 8 pt too tall for the room over the board): 17 pt and less
+           room over and under the words, for a box with no clean place at its own size */
+        public static Vector2 Measure(Vector2 screen, string text, out float fontPt, out bool fits, bool jigo, float less, bool compact = false)
         {
             float maxW = MaxWidth131(screen, jigo) - less;
             float side = jigo ? JigoWidth : 0;
-            fontPt = 20;
+            fontPt = compact ? MinPt : 20;
             var probe = new GameObject("lesson box probe").transform;
             var t = TextView.Create(probe, "probe", Lesson127.Mark(text), fontPt, Lesson127.Ink);
             var tmp = t.GetComponent<TextMeshPro>();
@@ -95,7 +97,7 @@ namespace ReverseSolver.Presentation
             while (size.x > maxW - Pad131(jigo) - side && fontPt > MinPt) { fontPt -= 1; t.SizePt = fontPt; size = tmp.GetPreferredValues(Lesson127.Mark(text)); }
             fits = size.x <= maxW - Pad131(jigo) - side + .5f;
             Object.DestroyImmediate(probe.gameObject);
-            return new Vector2(Mathf.Min(maxW, Mathf.Max(190, size.x + Pad131(jigo) + 4 + side)), Mathf.Max(jigo ? 62 : 0, size.y + 26));
+            return new Vector2(Mathf.Min(maxW, Mathf.Max(190, size.x + Pad131(jigo) + 4 + side)), Mathf.Max(jigo ? 62 : 0, size.y + (compact ? 8 : 26)));   // the words' own line height (~1.6 em) keeps them off the edge
         }
 
         /* The box's widest: 86 % of the screen (330 pt at least); Jigo's box, with his face beside the words, the
@@ -120,19 +122,40 @@ namespace ReverseSolver.Presentation
         /* The box for text and, when the step changes its words later (its "stuck" line), for those too. */
         public static Vector2 MeasureBoth(Vector2 screen, string text, string alt, out float fontPt, bool jigo = false) =>
             MeasureBoth(screen, text, alt, out fontPt, out _, jigo, 0);
-        public static Vector2 MeasureBoth(Vector2 screen, string text, string alt, out float fontPt, out bool fits, bool jigo, float less)
+        public static Vector2 MeasureBoth(Vector2 screen, string text, string alt, out float fontPt, out bool fits, bool jigo, float less, bool compact = false)
         {
-            var size = Measure(screen, text, out fontPt, out fits, jigo, less);
+            var size = Measure(screen, text, out fontPt, out fits, jigo, less, compact);
             if (string.IsNullOrEmpty(alt)) return size;
-            var other = Measure(screen, alt, out _, out bool fitsAlt, jigo, less);
+            var other = Measure(screen, alt, out _, out bool fitsAlt, jigo, less, compact);
             fits &= fitsAlt;
             return Vector2.Max(size, other);
         }
 
-        public static LessonBox127 Make(Transform parent, Vector2 screen, string text, Vector2 center, bool button, bool jigo = false, string alt = null, bool sideCue = false, float less = 0)
+        /* PM_137 §3 (390 x 664, level 1's "Hi, I'm Jigo!": no room for the tap cue under or beside the box): the cue in
+           the box's lower right corner, when the last line (of the words and of the stuck words) leaves it 44 pt */
+        public const float CueInside137 = 44;
+        public static bool CueFitsInside137(string text, string alt, bool jigo, Vector2 size, float fontPt)
+        {
+            float room = size.x - (jigo ? JigoWidth : 0);
+            foreach (var t in new[] { text, alt })
+            {
+                if (string.IsNullOrEmpty(t)) continue;
+                var marked = Lesson127.Mark(t);
+                int i = marked.LastIndexOf('\n');
+                string last = i >= 0 ? marked.Substring(i + 1) : marked;
+                var probe = new GameObject("lesson box cue probe").transform;
+                var tv = TextView.Create(probe, "probe", last, fontPt, Lesson127.Ink);
+                float w = tv.GetComponent<TextMeshPro>().GetPreferredValues(last).x;
+                Object.DestroyImmediate(probe.gameObject);
+                if ((room - w) / 2 < CueInside137) return false;
+            }
+            return true;
+        }
+
+        public static LessonBox127 Make(Transform parent, Vector2 screen, string text, Vector2 center, bool button, bool jigo = false, string alt = null, bool sideCue = false, float less = 0, bool compact = false, bool cueInside = false)
         {
             var b = new LessonBox127();
-            var size = MeasureBoth(screen, text, alt, out float font, out _, jigo, less);
+            var size = MeasureBoth(screen, text, alt, out float font, out _, jigo, less, compact);
             b.Root = new GameObject("lesson box").transform;
             b.Root.SetParent(parent, false);
             b.Rect = new Rect(center - size / 2, size);
@@ -158,6 +181,8 @@ namespace ReverseSolver.Presentation
             if (button) b.Button = new Rect(center.x - 16, b.Rect.yMax - 2, 32, 32);
             // PM_131 tur 4 (390 x 664): no room under the box: the spot at its right, the finger level with the words
             if (button && sideCue) b.Button = new Rect(b.Rect.xMax + 1, b.Rect.center.y - 16, 32, 32);
+            // PM_137 §3: in the box's lower right corner (the fingertip 26 pt in, 32 pt up; the glove inside the box)
+            if (button && cueInside) b.Button = new Rect(b.Rect.xMax - 42, b.Rect.yMax - 36, 32, 32);
             return b;
         }
 

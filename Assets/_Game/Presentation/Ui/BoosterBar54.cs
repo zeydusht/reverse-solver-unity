@@ -47,7 +47,8 @@ namespace ReverseSolver.Presentation
                 {
                     _pause = rect; _pauseBody = body; _language = Lang.Revision;
                     _pauseLabel = TextView.Create(root, "pauseLabel", Lang.T("Pause", "Durdur"), 11 * _scale, Palette.Cream, order: order + 4).Heading(TextView.RimTeal);
-                    _pauseLabel.transform.localPosition = Draw.W(cx, cy + 39 * _scale);
+                    // PM_137 §3 (390 x 664, Safari's window: the label was cut by the screen's bottom): kept 8 pt inside it
+                    _pauseLabel.transform.localPosition = Draw.W(cx, Mathf.Min(cy + 39 * _scale, screen.y - safeBottom - 8 * _scale));
                     continue;
                 }
                 var badgeCenter = c + new Vector2(25, 25) * _scale;

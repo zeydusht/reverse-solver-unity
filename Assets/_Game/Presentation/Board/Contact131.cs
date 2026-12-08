@@ -15,6 +15,8 @@ namespace ReverseSolver.Presentation
     public static class Contact131
     {
         public static readonly Vector4 Red = Draw.Hex("#E0525A");
+        /* PM_137 §3 (the wand lesson's try, 25: the blind viewer saw it only "looking closely"): brighter and thicker */
+        public static readonly Vector4 Bright137 = Draw.Hex("#FF2E3C");
         public static bool On = true;
         public const int Order = Lesson127.PatchOrder + 2;
 
@@ -113,19 +115,23 @@ namespace ReverseSolver.Presentation
             var root = new GameObject("PM131 contact").transform;
             root.SetParent(parent, false);
             var views = new List<ShapeView>();
+            bool strong = hold > 0;   // PM_137 §3: the wand lesson's try
+            var red = strong ? Bright137 : Red;
             foreach (var sh in shapes)
             {
                 ShapeView v;
                 if (sh.Ring)
                 {
-                    float d = sh.Radius * 2;
-                    v = ShapeView.Create(root, "tab ring", Vector2.one * d, 8, order).Radius(d / 2).Fill(Draw.Rgba(224, 82, 90, .25f))
-                        .Stroke(Red, Mathf.Max(3.5f, cell * .05f)).Glow(Red, 8);
+                    float d = sh.Radius * 2 * (strong ? 1.12f : 1);
+                    v = ShapeView.Create(root, "tab ring", Vector2.one * d, 8, order).Radius(d / 2).Fill(strong ? Draw.Rgba(255, 46, 60, .38f) : Draw.Rgba(224, 82, 90, .25f))
+                        .Stroke(red, strong ? Mathf.Max(5.5f, cell * .085f) : Mathf.Max(3.5f, cell * .05f)).Glow(red, strong ? 13 : 8);
                     v.transform.localPosition = Draw.W(sh.Center);
                 }
                 else
                 {
-                    v = ShapeView.Create(root, "edge", sh.Line.size, 8, order).Radius(Mathf.Min(sh.Line.width, sh.Line.height) / 2).Fill(Red).Glow(Red, 7);
+                    var size = sh.Line.size;
+                    if (strong) { if (size.x < size.y) size.x *= 1.7f; else size.y *= 1.7f; }
+                    v = ShapeView.Create(root, "edge", size, 8, order).Radius(Mathf.Min(size.x, size.y) / 2).Fill(red).Glow(red, strong ? 12 : 7);
                     v.transform.localPosition = Draw.W(sh.Line.center);
                 }
                 views.Add(v);

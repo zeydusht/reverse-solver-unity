@@ -19,6 +19,9 @@ namespace ReverseSolver.Core
         readonly int[,] _v, _h;
 
         public int PresentCount { get; private set; }
+        /* PM_137 §3: the pieces the player sees: a chained piece is two (or more) on the board, one in PresentCount.
+           The HUD's "Pieces" counter shows this (a chained pair leaving takes it down by 2, a broken end by 1). */
+        public int CellsLeft { get; private set; }
 
         public Board(LevelData level)
         {
@@ -32,6 +35,7 @@ namespace ReverseSolver.Core
                 _present[p] = true;
                 _cells[p] = level.Pieces[p];
                 foreach (var c in level.Pieces[p]) _owner[c.Y * level.Width + c.X] = p;
+                CellsLeft += level.Pieces[p].Length;
             }
             PresentCount = level.Pieces.Count;
             _v = (int[,])level.V.Clone();
@@ -47,6 +51,7 @@ namespace ReverseSolver.Core
             _v = (int[,])other._v.Clone();
             _h = (int[,])other._h.Clone();
             PresentCount = other.PresentCount;
+            CellsLeft = other.CellsLeft;
         }
 
         /// <summary>Copies presence, occupancy, current joints, and the remaining count.</summary>
@@ -66,6 +71,7 @@ namespace ReverseSolver.Core
             System.Array.Copy(other._v, _v, _v.Length);
             System.Array.Copy(other._h, _h, _h.Length);
             PresentCount = other.PresentCount;
+            CellsLeft = other.CellsLeft;
         }
 
         public bool IsPresent(int piece) => _present[piece];
@@ -90,6 +96,7 @@ namespace ReverseSolver.Core
             if (!_present[piece]) return;
             _present[piece] = false;
             PresentCount--;
+            CellsLeft -= _cells[piece].Length;
             foreach (var c in _cells[piece]) _owner[c.Y * Level.Width + c.X] = -1;
         }
 
@@ -107,6 +114,7 @@ namespace ReverseSolver.Core
             if (k != keep.Length) return;   // not one of its cells
             _cells[piece] = keep;
             _owner[cell.Y * Level.Width + cell.X] = -1;
+            CellsLeft--;
         }
 
         public int VJoint(int x, int y) => _v[y, x];

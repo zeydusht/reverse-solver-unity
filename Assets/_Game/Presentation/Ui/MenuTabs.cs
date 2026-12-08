@@ -368,6 +368,9 @@ namespace ReverseSolver.Presentation
         public float Offset { get; private set; }
         public float Velocity { get; private set; }
         public bool Held { get; private set; }
+        /* PM_137: the menu kept out of sight while a level is played: the cards in view wait to load their pictures
+           until it is shown again (a level start lets every other picture go). */
+        public bool Hold137;
         public bool Moving => !Held && (Mathf.Abs(Velocity) > StopSpeed || Offset < 0 || Offset > _max);
         readonly float _max;
         float _grab;
@@ -377,6 +380,7 @@ namespace ReverseSolver.Presentation
             public Transform Root;
             public float Y, Half;
             public Action<Transform> Visible;
+            public Action<Transform> Show137;   // PM_137: kept, so a kept menu can show a card's picture again
         }
         readonly List<CellEntry> _cells = new List<CellEntry>();
         public MenuScroll(Transform parent, float top, float bottom, float height)
@@ -387,7 +391,30 @@ namespace ReverseSolver.Presentation
         public Transform Cell(float x, float y, float half, Action<Transform> visible = null)
         {
             var t = new GameObject("cell").transform; t.SetParent(Root, false); t.localPosition = Draw.W(x, y);
-            _cells.Add(new CellEntry { Root = t, Y = y, Half = half, Visible = visible }); return t;
+            _cells.Add(new CellEntry { Root = t, Y = y, Half = half, Visible = visible, Show137 = visible }); return t;
+        }
+
+        /* PM_137 §2 (the menu kept while a level is played): a card taken out (it is built again in its new state). */
+        public void Drop137(Transform cell)
+        {
+            _cells.RemoveAll(c => c.Root == cell);
+            if (cell != null) UnityEngine.Object.Destroy(cell.gameObject);
+        }
+
+        /* PM_137 §2: the cards whose picture went (LevelImages lets go of every picture but the level's own and the
+           next one's when a level starts) lose what is left of it and show it again when they are in view. */
+        public int Reshow137(Func<Transform, bool> lost, int from = 0, double budgetMs = double.MaxValue)
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            int n = 0, i = from;
+            for (; i < _cells.Count; i++)
+            {
+                var c = _cells[i];
+                if (c.Show137 != null && c.Visible == null && c.Root != null && lost(c.Root)) { c.Visible = c.Show137; n++; }
+                if (clock.Elapsed.TotalMilliseconds >= budgetMs) { i++; break; }
+            }
+            if (n > 0 && !Hold137) Apply(Offset);
+            return i >= _cells.Count ? -1 : i;   // where to go on (-1: all looked at)
         }
         public bool Contains(Vector2 pt) => pt.y >= Top && pt.y <= Bottom;
         public float Resting => Mathf.Clamp(Offset, 0, _max);
@@ -462,7 +489,7 @@ namespace ReverseSolver.Presentation
             {
                 bool active = c.Y - Offset + c.Half >= Top && c.Y - Offset - c.Half <= Bottom;
                 c.Root.gameObject.SetActive(active);
-                if (active && c.Visible != null)
+                if (active && c.Visible != null && !Hold137)
                 {
                     var show = c.Visible; c.Visible = null; show(c.Root);
                 }

@@ -1,0 +1,646 @@
+{
+ "lv": 5,
+ "style": "duz",
+ "steps": [],
+ "gestures": [
+  {
+   "style": "duz",
+   "dir": "L",
+   "down": 1796737108240.037,
+   "touchAt": 0,
+   "up": 1796737108377.54,
+   "ms": 138,
+   "piece": 0,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 34,
+   "afterMs": 341,
+   "shownMs": 444,
+   "holdMs": 315,
+   "halfMs": 415,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "U",
+   "down": 1796737109806.527,
+   "touchAt": 2,
+   "up": 1796737109956.611,
+   "ms": 150,
+   "piece": 1,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 28,
+   "afterMs": 309,
+   "shownMs": 431,
+   "holdMs": 316,
+   "halfMs": 416,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "U",
+   "down": 1796737111023,
+   "touchAt": 4,
+   "up": 1796737111176,
+   "ms": 153,
+   "piece": 2,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 60,
+   "afterMs": 339,
+   "shownMs": 432,
+   "holdMs": 316,
+   "halfMs": 416,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "U",
+   "down": 1796737112169.099,
+   "touchAt": 6,
+   "up": 1796737112321.967,
+   "ms": 153,
+   "piece": 3,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 31,
+   "afterMs": 327,
+   "shownMs": 448,
+   "holdMs": 316,
+   "halfMs": 417,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "L",
+   "down": 1796737113284.16,
+   "touchAt": 8,
+   "up": 1796737113451.212,
+   "ms": 167,
+   "piece": 4,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 31,
+   "afterMs": 279,
+   "shownMs": 416,
+   "holdMs": 317,
+   "halfMs": 400,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "U",
+   "down": 1796737114400.516,
+   "touchAt": 10,
+   "up": 1796737114550.138,
+   "ms": 150,
+   "piece": 5,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 49,
+   "afterMs": 313,
+   "shownMs": 414,
+   "holdMs": 317,
+   "halfMs": 417,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "L",
+   "down": 1796737115479,
+   "touchAt": 12,
+   "up": 1796737115630,
+   "ms": 151,
+   "piece": 6,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 88,
+   "afterMs": 350,
+   "shownMs": 413,
+   "holdMs": 317,
+   "halfMs": 417,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "U",
+   "down": 1796737116586,
+   "touchAt": 14,
+   "up": 1796737116736,
+   "ms": 150,
+   "piece": 7,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 80,
+   "afterMs": 326,
+   "shownMs": 397,
+   "holdMs": 316,
+   "halfMs": 400,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "U",
+   "down": 1796737117696,
+   "touchAt": 16,
+   "up": 1796737117846,
+   "ms": 150,
+   "piece": 8,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 86,
+   "afterMs": 332,
+   "shownMs": 396,
+   "holdMs": 316,
+   "halfMs": 400,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "U",
+   "down": 1796737118820,
+   "touchAt": 18,
+   "up": 1796737118970,
+   "ms": 150,
+   "piece": 9,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 76,
+   "afterMs": 358,
+   "shownMs": 432,
+   "holdMs": 316,
+   "halfMs": 416,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "L",
+   "down": 1796737119964.543,
+   "touchAt": 20,
+   "up": 1796737120115.808,
+   "ms": 151,
+   "piece": 10,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 32,
+   "afterMs": 312,
+   "shownMs": 432,
+   "holdMs": 316,
+   "halfMs": 416,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "U",
+   "down": 1796737121034,
+   "touchAt": 22,
+   "up": 1796737121184,
+   "ms": 150,
+   "piece": 11,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 79,
+   "afterMs": 326,
+   "shownMs": 397,
+   "holdMs": 316,
+   "halfMs": 400,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "L",
+   "down": 1796737122179.664,
+   "touchAt": 24,
+   "up": 1796737122329.625,
+   "ms": 150,
+   "piece": 12,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 31,
+   "afterMs": 297,
+   "shownMs": 416,
+   "holdMs": 316,
+   "halfMs": 400,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "U",
+   "down": 1796737123252,
+   "touchAt": 26,
+   "up": 1796737123402,
+   "ms": 150,
+   "piece": 13,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 75,
+   "afterMs": 340,
+   "shownMs": 415,
+   "holdMs": 317,
+   "halfMs": 400,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "R",
+   "down": 1796737124394.575,
+   "touchAt": 28,
+   "up": 1796737124545.415,
+   "ms": 151,
+   "piece": 15,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 32,
+   "afterMs": 313,
+   "shownMs": 432,
+   "holdMs": 316,
+   "halfMs": 416,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "U",
+   "down": 1796737125468,
+   "touchAt": 30,
+   "up": 1796737125621,
+   "ms": 153,
+   "piece": 14,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 74,
+   "afterMs": 353,
+   "shownMs": 432,
+   "holdMs": 316,
+   "halfMs": 416,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "U",
+   "down": 1796737126610.019,
+   "touchAt": 32,
+   "up": 1796737126760.643,
+   "ms": 151,
+   "piece": 16,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 32,
+   "afterMs": 314,
+   "shownMs": 432,
+   "holdMs": 316,
+   "halfMs": 416,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "L",
+   "down": 1796737127682,
+   "touchAt": 34,
+   "up": 1796737127832,
+   "ms": 150,
+   "piece": 17,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 76,
+   "afterMs": 341,
+   "shownMs": 415,
+   "holdMs": 317,
+   "halfMs": 400,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "L",
+   "down": 1796737128798,
+   "touchAt": 36,
+   "up": 1796737128949,
+   "ms": 151,
+   "piece": 18,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 76,
+   "afterMs": 358,
+   "shownMs": 432,
+   "holdMs": 316,
+   "halfMs": 416,
+   "holdKind": "white\n"
+  },
+  {
+   "style": "duz",
+   "dir": "U",
+   "down": 1796737129911,
+   "touchAt": 38,
+   "up": 1796737130062,
+   "ms": 151,
+   "piece": 19,
+   "lesson": null,
+   "guide": 0,
+   "strip": true,
+   "bornMs": 87,
+   "afterMs": 328,
+   "shownMs": 391,
+   "holdMs": 317,
+   "halfMs": 400,
+   "holdKind": "white\n"
+  }
+ ],
+ "taps": [],
+ "outcome": "kazandi",
+ "notes": [
+  {
+   "k": "k01.jpg",
+   "t": 1.9,
+   "note": "Bölüm açıldı; bekledim.",
+   "step": null
+  },
+  {
+   "k": "k02.jpg",
+   "t": 3.3,
+   "note": "Parmağı kaldırdım (düz itiş, sola).",
+   "step": null
+  },
+  {
+   "k": "k03.jpg",
+   "t": 4.5,
+   "note": "Parmağı kaldırdım (düz itiş, yukarı).",
+   "step": null
+  },
+  {
+   "k": "k04.jpg",
+   "t": 27.2,
+   "note": "Bölüm bitti; ekrana baktım.",
+   "step": null
+  }
+ ],
+ "seconds": 29,
+ "exceptions": [],
+ "earlyAdvance": 0,
+ "rewinds": 0,
+ "showSec": null,
+ "levelSec": 24.8,
+ "h": 664,
+ "board0": [
+  51,
+  199.7,
+  72
+ ],
+ "hammerNo": 0,
+ "win": {
+  "say": "",
+  "rule": 0,
+  "bar": [
+   100.6,
+   453.2,
+   188.8,
+   40.9
+  ],
+  "next": [
+   88,
+   524,
+   214,
+   59.8
+  ],
+  "menu": [
+   117.9,
+   588.5,
+   154.2,
+   48
+  ],
+  "chest": {
+   "taps": 0,
+   "reward": false,
+   "open": false,
+   "r": [
+    58.4,
+    184.1,
+    273.2,
+    236.1
+   ]
+  }
+ },
+ "t133": {
+  "wandNo": 0,
+  "soft": 0,
+  "blast": 0,
+  "chain": 0
+ },
+ "stock": {
+  "scissors": 999,
+  "wand": 999,
+  "hammer": 999,
+  "clock": 999
+ },
+ "touch": [],
+ "evTap": [
+  [
+   1796737108305,
+   "res+ exit\n"
+  ],
+  [
+   1796737109850,
+   "res+ exit\n"
+  ],
+  [
+   1796737111099,
+   "res+ exit\n"
+  ],
+  [
+   1796737112232,
+   "res+ exit\n"
+  ],
+  [
+   1796737113331,
+   "res+ exit\n"
+  ],
+  [
+   1796737114447,
+   "res+ exit\n"
+  ],
+  [
+   1796737115564,
+   "res+ exit\n"
+  ],
+  [
+   1796737116663,
+   "res+ exit\n"
+  ],
+  [
+   1796737117780,
+   "res+ exit\n"
+  ],
+  [
+   1796737118911,
+   "res+ exit\n"
+  ],
+  [
+   1796737120012,
+   "res+ exit\n"
+  ],
+  [
+   1796737121111,
+   "res+ exit\n"
+  ],
+  [
+   1796737122227,
+   "res+ exit\n"
+  ],
+  [
+   1796737123343,
+   "res+ exit\n"
+  ],
+  [
+   1796737124442,
+   "res+ exit\n"
+  ],
+  [
+   1796737125559,
+   "res+ exit\n"
+  ],
+  [
+   1796737126658,
+   "res+ exit\n"
+  ],
+  [
+   1796737127774,
+   "res+ exit\n"
+  ],
+  [
+   1796737128891,
+   "res+ exit\n"
+  ],
+  [
+   1796737129991,
+   "res+ exit\n"
+  ]
+ ],
+ "praiseGap": [],
+ "tempo": [],
+ "reds": [],
+ "results": [
+  [
+   2.51,
+   3.03,
+   "exit"
+  ],
+  [
+   4.06,
+   4.57,
+   "exit"
+  ],
+  [
+   5.31,
+   5.81,
+   "exit"
+  ],
+  [
+   6.44,
+   6.96,
+   "exit"
+  ],
+  [
+   7.54,
+   8.56,
+   "exit"
+  ],
+  [
+   8.66,
+   9.19,
+   "exit"
+  ],
+  [
+   9.77,
+   10.36,
+   "exit"
+  ],
+  [
+   10.87,
+   11.42,
+   "exit"
+  ],
+  [
+   11.99,
+   12.59,
+   "exit"
+  ],
+  [
+   13.12,
+   13.7,
+   "exit"
+  ],
+  [
+   14.22,
+   14.82,
+   "exit"
+  ],
+  [
+   15.32,
+   15.9,
+   "exit"
+  ],
+  [
+   16.44,
+   16.94,
+   "exit"
+  ],
+  [
+   17.55,
+   18.18,
+   "exit"
+  ],
+  [
+   18.65,
+   19.17,
+   "exit"
+  ],
+  [
+   19.77,
+   20.38,
+   "exit"
+  ],
+  [
+   20.87,
+   21.5,
+   "exit"
+  ],
+  [
+   21.98,
+   22.53,
+   "exit"
+  ],
+  [
+   23.1,
+   23.7,
+   "exit"
+  ],
+  [
+   24.2,
+   24.83,
+   "exit"
+  ]
+ ],
+ "audit": [],
+ "layout": {},
+ "fonts": [],
+ "gif": "gif/5_duz.gif",
+ "frames": 1533
+}

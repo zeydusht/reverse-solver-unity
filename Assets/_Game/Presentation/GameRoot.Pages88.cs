@@ -39,8 +39,9 @@ namespace ReverseSolver.Presentation
 
         static float OutQuint(float k) { k = 1 - Mathf.Clamp01(k); return 1 - k * k * k * k * k; }
 
-        /* From Build: the four pages, the one shown now, the others shortly after. */
-        void BuildPages88(Vector4 menuSafe, Vector4 homeSafe, float bottom)
+        /* From Build: the four pages, the one shown now, the others shortly after (build: false, PM_137's menu built
+           ahead out of sight: the empty pages only). */
+        void BuildPages88(Vector4 menuSafe, Vector4 homeSafe, float bottom, bool build = true)
         {
             _pageAnim = _swipe = false;
             MenuTabs.Sliding = false;
@@ -56,7 +57,7 @@ namespace ReverseSolver.Presentation
             _pageSafe = menuSafe; _homeSafe88 = homeSafe; _pageBottom = bottom;
             _pagePos = (int)_tab;
             PlacePages();
-            BuildPage88((int)_tab, true);
+            if (build) BuildPage88((int)_tab, true);
             _pageBuildAt = Time.unscaledTime + .6f;   // after the menu's entrance
         }
 
@@ -111,6 +112,7 @@ namespace ReverseSolver.Presentation
                     Debug.Log($"[sekme] slide to {_pageTo:0}: input {_pageInputMs:0.0} ms before its frame, moving on that frame; then {_pageFrames} frames, {_pageSlow} over 20 ms, longest {_pageMaxDt * 1000:0.0} ms");
                 }
             }
+            TickCards137();   // PM_137 §2: a kept Collection's cards, after the return's window
             // PM_136 §1.3: the Collection (≈100 cards, its one-frame build was every return's long frame) a slice of 3 ms a
             // frame from .6 s after the menu, inside the transition too (a quick tap on its tab finds it built)
             // (shown or about to be: 8 ms a frame while the pages move to it, the slide itself costs under 1 ms)

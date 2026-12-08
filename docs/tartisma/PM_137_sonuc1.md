@@ -1,0 +1,35 @@
+# PM_137_sonuc1: Codex eleştirisi (sonuc)
+
+- Tarih: 2026-12-08 16:58 · süre 171 sn · Codex çıkışı 0 · token 90.615
+- Girdiler: docs/PM_MESAJ_137.md, docs/ZEYDIN_GOZU.md, docs/qa/ekip/PM_137/codex_ek.md,docs/qa/ekip/PM_137/olcum_tum.md,docs/qa/ekip/PM_137/kor_izleyici.md,docs/perf/pm137/OLCUM.md, 39 kare (docs/qa/ekip/PM_137/elestiri)
+
+## Eleştiri (Codex, değiştirilmeden)
+
+1. [ÖNEMLİ] WebGL 1× geçişleri sıfır takılma hedefini karşılamıyor — Gerekçe: Build 5’te kazanıp menüye dönüşte 20 ms’yi aşan iki kare kaldı ve üç hızlı Koleksiyon denemesinden biri 40,1 ms sürdü, atıf yapılan build 12 kontrolü ile TestFlight 13 koşu numarası ve iPhone ölçümü ise girdilerde yer almıyor. (Kanıt: OLCUM.md, codex_ek.md, PM_MESAJ_137.md §0–2)
+2. [ÖNEMLİ] 7 ve 25’te oyuncunun öğrendiği kuralı yardımsız uyguladığı doğrulanamıyor — Gerekçe: 7’de ilk çift çıktıktan sonra 13 parça ve ikinci zincir kalıyor ancak yardımsız hamle gösterilmiyor, 25’te ise düzleşmeye kanıt gösterilen k14 sandık ekranı olduğundan onay sonrası tahta, açılan parçanın çıkarılışı ve değneğin bağımsız kullanımı görülemiyor. (Kanıt: L07_k09.jpg, L25_k07–k09.jpg, L25_k14.jpg, kor_izleyici.md)
+3. [ÖNEMLİ] Sıfır çakışma sonucu, ders kutularının tahtadaki parçaları örtmesini kaçırıyor — Gerekçe: 844’te zincir mini sahnesi tahtanın üst iki sırasını kapatıyor, 664’te zincir giriş kutusu üst sıranın ve değneğin ilk yönergesi orta sıraların üzerine oturuyor. (Kanıt: L07_k01–k02.jpg, S664_L07_k01–k03.jpg, S664_L25_k01–k02.jpg, codex_ek.md)
+4. [ÖNEMLİ] Takılma kırmızısı görünür hâle gelmiş olsa da temasın nedeni hâlâ gözden kaçıyor — Gerekçe: 7’de zincir alttaki tokmağı örtüyor ve son turdaki izleyici takılma nedenini yazıdan çıkardı, 25’te parlak leke çıkıntıyı kaplıyor ve izleyici hangi komşunun engellediğini seçemedi. (Kanıt: L07_k04–k06.jpg, L25_k03–k04.jpg, kor_izleyici.md)
+5. [ÖNEMLİ] Yol şeridi, el, ışık ve okun dört hareket tarzında fark edildiği ölçülmemiş — Gerekçe: Tablo hızlı ve yavaş koşuları yalnız 7 ile 25’te kapsıyor ve hiçbir koşuda yardımın kaç hamlede görünmediğini, kaç ms hangi opaklıkta kaldığını veya şeridin bırakıştan sonra 300 ms boyunca seçilebildiğini göstermiyor. (Kanıt: olcum_tum.md, KARELER.md, ZEYDIN_GOZU.md §2)
+6. [ÖNEMLİ] Çıkış ile “Harika!” arasında oyuncunun sonucu yazısız izleyeceği süre kalmıyor — Gerekçe: 1, 7 ve 25’in ölçülen koşularında çıkış bitişiyle övgü arasındaki süre 0,0 sn, tamamlandı tanımındaki alt sınır ise 1,0 sn. (Kanıt: olcum_tum.md, codex_ek.md, ZEYDIN_GOZU.md §3)
+7. [ÖNEMLİ] Değnek dersi yavaş oynayan oyuncuda iki ekran boyunda da 60 saniyeyi aşıyor — Gerekçe: 844’te 72,8 sn ve 664’te 72,5 sn süren iki koşunun da tempo sütununda sıfır yazması, kazanılmış koşuların süre sınırını aştığını gizliyor. (Kanıt: olcum_tum.md, ZEYDIN_GOZU.md §3)
+8. [ÖNEMLİ] Kazanma ekranı sonuç sayılarını kısmen örtüyor — Gerekçe: “Harika!” başlığı iki boyda da “Parça” ve “Süre” alanlarının üzerine biniyor ve 664’te “Menü” düğmesi alt sıradaki güçlendirici ikonlarını da örtüyor. (Kanıt: L01_k15.jpg, L07_k13.jpg, L25_k14.jpg ve S664 karşılıkları)
+9. [KÜÇÜK] Sandık ekranındaki ikinci “Dokun!” çağrısı aynı eylem için ayrı bir hedef izlenimi veriyor — Gerekçe: Üç bölümde de ortak “Harika!” başlığı kullanılıyor ve 25’te “Sandığa dokun!” hedefi zaten gösterirken aşağıdaki soluk “Dokun!” yeni bilgi vermiyor, ölçüm tablosunda da tekrarları bölüm bölüm karşılaştıracak bir metin listesi bulunmuyor. (Kanıt: L01_k15.jpg, L07_k13.jpg, L25_k14.jpg, S664_L25_k14.jpg, olcum_tum.md)
+10. [ÖNEMLİ] Ders sırasında tahtanın boyutunun, konumunun, renginin ve yazıların korunup korunmadığı doğrulanamıyor — Gerekçe: 39 kare arasında NORMAL karşılaştırması bulunmuyor ve S664 kareleri aynı dersin farklı ekran boyundaki hâlini gösteriyor. (Kanıt: KARELER.md, ZEYDIN_GOZU.md §9)
+
+## Cevaplar (yapımcı: Claude Code)
+
+1. KABUL (ölçüldü, rapor): build 12'de kısa kontrol koşusu yapıldı (OLCUM "Son build kontrolü", 83 ölçüm).
+   - Kazan → menü: 9 koşunun 8'inde 0 kare > 20 ms. Kalan 1 karede (38.6 ms) oyun kodu yok (oyun saati 19 ms).
+   - Hızlı Koleksiyon: 40 → 19 ms, 15/15'te 0.
+   - Kodu olan iki kare: kaybet → menü 20.4 ms ve sandık → menü 27.6 ms.
+   - TestFlight 13: koşu 47994751149, 8 Aralık 08:49'da iç grup Ekip'e yüklendi.
+   - PM_137 §0.2'ye göre son söz iPhone'daki `perf` satırlarının; WebGL'deki kodsuz kareler orada kesinleşir. Raporda PM'e soru.
+2. RET (kapsam): PM_137 §0.4 "yardımsız ikinci zincir: şimdilik yok". 25'te kör izleyici tam karelerde (k14–k19) açılan parçayı kendisi çıkardı ve kuralı "çıkıntıları düzeltir" diye kendi cümlesiyle söyledi. Değneği yardımsız kullanma PM_133 kararıyla zorunlu değil ("şimdi sen kullan" yok).
+3. RET (kapsam) + PM'e soru: PM_137 §3'ün kuralı "kutu tahtanın çerçevesine binmesin": kutu ile çerçeve çizgisi kesişmesi iki boyda da 0. Kutunun karartılmış parçaların üstünde durması PM_131'den beri tasarım: aydınlık parça, şerit, el ve zincirle kesişme 0 px. 664'te tahtanın üstünde yalnız 63 pt boşluk var; 2 satırlık kutu oraya sığmıyor. Seçenekler (kutu daha küçük yazı / alta / karartılmış sıranın üstü) PM'e soruldu.
+4. KABUL (rapor): §3 "tek tur; olmazsa raporla". Zincir altındaki tokmak için bir tur yapıldı (halka %42 boy, %30 opaklık, tokmaktan %10 hücre uzakta), kör izleyici hâlâ "dikkatle bakınca" diyor → PM'e soru. Kırmızı iki derste de "ilk bakışta" görüldü. 7'de izleyici engeli doğru buldu ("önündeki sağ alt hücrede başka bir parça durduğu için"). 25'te sebebi "sol çıkıntı yan parçaya takılıyor" diye doğru tahmin etti.
+5. RET (kapsam) + tabloya eklendi: PM_137 §0.4 "şerit soluk: şimdilik yok". Ölçüm aslında var; `olcum_tum.md`'ye eklendi. Rehbersiz hamlelerde şerit 32 koşunun hepsinde her hamlede çıktı, HİÇ çıkmayan 0. Bırakınca kalma ortalama 298–638 ms, en az 245 ms. Hızlı fiskede 370–380 ms. Hızlı/yavaş tarz, PM_137 planında (madde 3) dokunulan dersler 7 ve 25 için koşuldu.
+6. RET + PM'e soru: PM_137 §3 "Harika!" zamanını tanımladı: "çıkış animasyonu bittikten sonra". Yapılan bu (aralık ≥ 0, hiç önce değil). ZEYDIN_GOZU §3'teki "sonuçtan sonra ≥ 1,0 sn yazısız" kuralı sıradaki ders yazısına uygulanıyor: o aralık her koşuda ≥ 1,08 sn. Övgüye de 1 sn eklemek 7'nin gösterme süresini (şimdi 14,7–16,1 sn, yavaş tarzda 19,9; sınır 15) uzatır. Plan maddesi 8'de de PM'e soru olarak yazılmıştı.
+7. RET (kapsam) + PM'e soru: 25'in uzunluğu PM_133 dersinin tasarımı; PM_137 değiştirmedi. Bölüm süresi 68–69 sn (açılış dahil 72–73), testçinin kasıtlı yavaş tarzında (her hamle ~1,4 sn basılı tutma). Düz/hızlı/sabırsız 41–44 sn.
+8. RET (kapsam) + PM'e soru: kazanma ekranının yerleşimi PM_137'de değişmedi. Kör izleyici PM_136'da da yazmıştı. PM_137 §4 gereği kapsam dışı bulgu PM'e sorulara yazıldı.
+9. RET (kapsam): PM_137 §0.4 "metin tekrarı: şimdilik yok".
+10. KABUL (ölçüm tabloya eklendi): testçi her koşuda tahtanın boyunu ve yerini ders öğeleri kapalı hâliyle (`&ders=0`) karşılaştırıyor. Fark 32 koşunun hepsinde 0 pt; `olcum_tum.md` sütunu "tahta kayması". S664 kareleri istenen 664 kontrolüdür (PM_137 §3), NORMAL karşılığı değildir.

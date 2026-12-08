@@ -77,6 +77,14 @@ namespace ReverseSolver.Presentation
             bool last = LastLessonStep127;
             // PM_131 §2: "Great!" in the step's own box for 0.8 s, then the next step (a booster's: at its effect, EffectStarts130)
             bool praise = step.ovgu && step.tur != "booster" && step.tur != "booster_hedef";
+            // PM_137 §3: the praise after the piece's way out (TickPraise137); the hand and the arrow go now
+            if (praise && _spotlight != null && Busy133 && Praise137On)
+            {
+                _spotlight.HideGuide137();
+                _praiseDue137 = (last, PraiseText133(step));
+                if (_tutorialUntil >= 0) _tutorialUntil = 1e9f;   // the next step after the praise
+                return;
+            }
             _spotlight?.Success(last, praise, praise ? PraiseText133(step) : null);
             if (praise && _tutorialUntil >= 0) _tutorialUntil = Mathf.Max(_tutorialUntil, Time.unscaledTime + TutorialSpotlight.PraiseSeconds131);
         }

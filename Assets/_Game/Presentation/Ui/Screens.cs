@@ -116,6 +116,9 @@ namespace ReverseSolver.Presentation
                     {
                         var s = Art.Get(p.pressed);
                         if (s != null) p.sr.sprite = s;
+                        // PM_137: undone when the kept menu comes back (Unpress137): the look before the first press
+                        if (!_pressed137.ContainsKey(p.sr))
+                            _pressed137[p.sr] = (p.sr.transform.localScale, p.label != null ? p.label.localPosition : Vector3.zero, p.label != null ? p.label.localScale : Vector3.one);
                         if (p.label != null) p.label.localPosition += Draw.W(0, 2);
                         // PM_75: a press shrinks the button a little (about its own centre)
                         p.sr.transform.localScale *= .96f;
@@ -280,6 +283,101 @@ namespace ReverseSolver.Presentation
                 return true;
             }
 
+            /* PM_137 §2: the menu stays built while a level is played (GameRoot.MenuKeep137); back in it, only what
+               changed is redrawn in place: the Play button (its level, a hard or very hard level), the gold, the name.
+               The Play button is one group at its centre ("play": the button, its label, the hard line, the Count's
+               seal); MenuEnter76 raises it as one part. */
+            Rect _playBox137; int _playOrder137;
+            Transform _play137;
+            string _playSig137;
+            TextView _gold137;
+            readonly Dictionary<SpriteRenderer, (Vector3 scale, Vector3 labelAt, Vector3 labelScale)> _pressed137 =
+                new Dictionary<SpriteRenderer, (Vector3, Vector3, Vector3)>();
+            void BuildPlay137(int next, bool hard, string playLabel)
+            {
+                _playSig137 = next + "|" + hard + "|" + VeryHard + "|" + playLabel + "|" + Lang.Revision;
+                float bw = _playBox137.width, bh = _playBox137.height, cx = _playBox137.center.x, cy = _playBox137.center.y;
+                int order = _playOrder137;
+                if (_play137 != null)
+                {
+                    var old = _play137;
+                    _press.RemoveAll(p => p.sr != null && p.sr.transform.IsChildOf(old));
+                    Object.Destroy(old.gameObject);
+                }
+                _play137 = new GameObject("play").transform;
+                _play137.SetParent(Root, false);
+                _play137.localPosition = Draw.W(cx, cy);
+                // PM_82: a hard level's button is red, a very hard one dark red with the Count's seal
+                string key = VeryHard ? "level-button-darkred" : hard && Art.On ? "level-button-red" : "level-button";
+                if (Art.Get(key) == null) key = "level-button";
+                var rim = key == "level-button" ? TextView.RimGreen : Draw.Hex(VeryHard ? "#3A0608" : "#6E0B0B");
+                var play = Art.Place(_play137, key, new Vector2(bw, bh), order, true);
+                // PM_MESAJ_42: Baloo heading; a hard level adds "Hard level" under it (40 % / 27 % of the inner height)
+                bool second = Art.On && (hard || VeryHard) && playLabel == null;
+                var label = TextView.Create(_play137, "play", playLabel ?? string.Format(Art.On ? Texts.PlayLevel : Texts.Level, next), bh * (second ? .27f : .34f), Palette.Cream, false, order: order + 2);
+                if (Art.On) label.Heading(rim).FitWidth(bw - 40, bh * (second ? .19f : .24f));
+                else label.Font(Lilita).Outline(Draw.Hex("#1E5C0E"), .22f);
+                label.transform.localPosition = Draw.W(0, -(second ? bh * .12f : 2));
+                if (second)
+                {
+                    var sub = TextView.Create(_play137, "play-hard", VeryHard ? Texts.VeryHardTitle : Texts.HardTitle, bh * .18f, Palette.Cream, false, order: order + 2)
+                        .Heading(rim).FitWidth(bw - 50, bh * .13f);
+                    sub.transform.localPosition = Draw.W(0, bh * .17f);
+                }
+                if (VeryHard)
+                {
+                    var seal = Art.Place(_play137, "yeni/T50/map/badge_kont", Vector2.one * bh * .78f, order + 3);
+                    if (seal != null) seal.transform.localPosition = Draw.W(_playBox137.x + bh * .18f - cx, -bh * .30f);
+                }
+                Play = _playBox137;
+                if (play != null) _press.Add((Play, play, key, key + "-pressed", label.transform));
+            }
+
+            /* The Play button again if its level (or its kind) changed; true when it was redrawn. */
+            public bool SetPlay137(int next, bool hard, bool veryHard, string playLabel)
+            {
+                if (_play137 == null) return false;
+                if (_playSig137 == next + "|" + hard + "|" + veryHard + "|" + playLabel + "|" + Lang.Revision) return false;
+                VeryHard = veryHard;
+                BuildPlay137(next, hard, playLabel);
+                return true;
+            }
+            public bool Keeps137 => _play137 != null && _nameView != null && _gold137 != null;
+
+            /* The gold now: counted up (or down) from what the menu showed last, as a new menu would (PM_86 §6). */
+            public void SetCoins137(int coins)
+            {
+                if (_gold137 == null) return;
+                _coins = coins;
+                int now = Mathf.Max(0, coins);
+                if (ShownCoins >= 0 && ShownCoins != now) CountUp86.To(_gold137, ShownCoins, now, .6f);
+                else _gold137.Text = now.ToString();
+                ShownCoins = now;
+            }
+
+            /* A press left on a button (Play, before the dive): its sprite, size and label as they were. */
+            public void Unpress137()
+            {
+                if (_pressed137.Count == 0) return;
+                foreach (var p in _press)
+                {
+                    if (p.sr == null || !_pressed137.TryGetValue(p.sr, out var was)) continue;
+                    var s = Art.Get(p.normal);
+                    if (s != null) p.sr.sprite = s;
+                    p.sr.transform.localScale = was.scale;
+                    if (p.label != null) { p.label.localPosition = was.labelAt; p.label.localScale = was.labelScale; }
+                }
+                _pressed137.Clear();
+            }
+
+            /* The dive took the room over (HideRoom, the wall turned off): back as the menu draws it. */
+            public void ShowRoom137()
+            {
+                if (_room != null) _room.gameObject.SetActive(true);
+                if (_painting != null) _painting.enabled = true;
+                if (_bg != null) _bg.enabled = _room == null;
+            }
+
             bool Top75(Vector2 screen, Vector4 safe, int order, string player, int level = -1)
             {
                 if (!Top75Available) return false;
@@ -341,6 +439,7 @@ namespace ReverseSolver.Presentation
                     gold.Font(TextView.HeadingFont); gold.Color = Palette.Navy; gold.FitWidth(coinW * .55f, 11);
                     gold.transform.localPosition = Draw.W(coinLeft + coinW * .62f, hy + 1);
                 }
+                _gold137 = gold;
                 // PM_86 §6: gold won or spent since the menu last showed it counts to the new value
                 int nowCoins = Mathf.Max(0, _coins);
                 if (ShownCoins >= 0 && ShownCoins != nowCoins) CountUp86.To(gold, ShownCoins, nowCoins, .6f);
@@ -441,30 +540,8 @@ namespace ReverseSolver.Presentation
                 float bw = Mathf.Min(228f, w - 130f), bh = bw * 112f / 228f;
                 // PM_MESAJ_29: 12 pt clear of the selected tab icon that rises over the bar
                 float x0 = (w - bw) / 2, cy = screen.y - safe.w - (Art.On ? 28 : 22) - bh / 2;
-                // PM_82: a hard level's button is red, a very hard one dark red with the Count's seal
-                string key = VeryHard ? "level-button-darkred" : hard && Art.On ? "level-button-red" : "level-button";
-                if (Art.Get(key) == null) key = "level-button";
-                var rim = key == "level-button" ? TextView.RimGreen : Draw.Hex(VeryHard ? "#3A0608" : "#6E0B0B");
-                var play = Sprite(key, new Vector2(x0 + bw / 2, cy), new Vector2(bw, bh), order, sliced: true);
-                // PM_MESAJ_42: Baloo heading; a hard level adds "Hard level" under it (40 % / 27 % of the inner height)
-                bool second = Art.On && (hard || VeryHard) && playLabel == null;
-                var label = TextView.Create(Root, "play", playLabel ?? string.Format(Art.On ? Texts.PlayLevel : Texts.Level, next), bh * (second ? .27f : .34f), Palette.Cream, false, order: order + 2);
-                if (Art.On) label.Heading(rim).FitWidth(bw - 40, bh * (second ? .19f : .24f));
-                else label.Font(Lilita).Outline(Draw.Hex("#1E5C0E"), .22f);
-                label.transform.localPosition = Draw.W(x0 + bw / 2, cy - (second ? bh * .12f : 2));
-                if (second)
-                {
-                    var sub = TextView.Create(Root, "play-hard", VeryHard ? Texts.VeryHardTitle : Texts.HardTitle, bh * .18f, Palette.Cream, false, order: order + 2)
-                        .Heading(rim).FitWidth(bw - 50, bh * .13f);
-                    sub.transform.localPosition = Draw.W(x0 + bw / 2, cy + bh * .17f);
-                }
-                if (VeryHard)
-                {
-                    var seal = Art.Place(Root, "yeni/T50/map/badge_kont", Vector2.one * bh * .78f, order + 3);
-                    if (seal != null) seal.transform.localPosition = Draw.W(x0 + bh * .18f, cy - bh * .30f);
-                }
-                Play = new Rect(x0, cy - bh / 2, bw, bh);
-                if (play != null) _press.Add((Play, play, key, key + "-pressed", label.transform));
+                _playBox137 = new Rect(x0, cy - bh / 2, bw, bh); _playOrder137 = order;
+                BuildPlay137(next, hard, playLabel);
                 // PM_75: no breathing (Zeyd: it should not move by itself); a press shrinks it
 
                 if (Art.On && levelsButton)
@@ -617,7 +694,7 @@ namespace ReverseSolver.Presentation
                 : won ? Texts.BoardCleared : s.Outcome == Outcome.Bomb ? Texts.BombExploded : Texts.TimeUp;
             string sub = won ? string.Format(Texts.WinStats, s.TimeLeft, s.Jams)
                 : s.Outcome == Outcome.Bomb ? Texts.BombHint
-                : string.Format(Texts.TimeHint, s.Board.PresentCount);
+                : string.Format(Texts.TimeHint, s.Board.CellsLeft);
             string primary = won ? (isLast ? lastLabel : Texts.NextLevel) : Texts.Retry;
             string primaryId = won ? (isLast ? "menu" : "next") : "retry";
 

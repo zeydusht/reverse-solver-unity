@@ -213,6 +213,8 @@ namespace ReverseSolver.Presentation
                 if (Guide82 && _p21Action >= 2)
                 {
                     // PM_82 step 6: the hand goes, free play; PM_131 §2: "Great!" in the box for 0.8 s first
+                    // PM_137 §3: once the piece is out (TickPraise137)
+                    if (GuidePraiseLater137(true)) { _p21View?.Remove(); return; }
                     _guideLesson131?.Success(true, true);
                     _guideFreeAt131 = Time.unscaledTime + TutorialSpotlight.PraiseSeconds131;
                     _p21View?.Remove();
@@ -220,6 +222,7 @@ namespace ReverseSolver.Presentation
                 }
                 if (Guide82)
                 {
+                    if (GuidePraiseLater137(false)) return;   // PM_137 §3: once the piece is out
                     _guideLesson131?.Success(false, true);   // PM_131 §2: "Great!" in the box
                     _p21AdvanceAt = Time.unscaledTime + TutorialSpotlight.PraiseSeconds131;
                     return;

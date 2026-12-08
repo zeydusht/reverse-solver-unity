@@ -11,7 +11,10 @@ namespace ReverseSolver.Presentation
         readonly List<(Rect rect, int index)> _cells = new List<(Rect, int)>();
         // PM_136 §1.3: built ahead (sliced), the cards come a few per frame (BuildSome) instead of all in one frame
         readonly Vector2 _screen; readonly IReadOnlyList<LevelData> _levels; readonly Progress _progress; readonly LevelImages _images;
-        readonly int _order, _next; readonly float _start, _pitch, _gap, _offset;
+        readonly int _order; int _next; readonly float _start, _pitch, _gap, _offset;
+        // PM_137 §2: each built card's state, so the kept menu redraws only the cards a won level changed
+        readonly Dictionary<int, (Transform cell, bool current, bool unlocked)> _state137 = new Dictionary<int, (Transform, bool, bool)>();
+        readonly TextView _counter137;
         int _built;
         public bool Complete => _built >= _levels.Count;
 
@@ -22,7 +25,7 @@ namespace ReverseSolver.Presentation
             int won = 0;
             for (int i = 0; i < levels.Count; i++) if (progress.Won(i)) won++;
             MenuUi.Sprite(root, "counter-pill", new Vector2(screen.x / 2, top + 88), new Vector2(96, 36), order + 30, true);
-            MenuUi.Banner(root, $"{won} / {levels.Count}", new Vector2(screen.x / 2, top + 88), 19, order + 31);
+            _counter137 = MenuUi.Banner(root, $"{won} / {levels.Count}", new Vector2(screen.x / 2, top + 88), 19, order + 31);
             float start = top + 120, pitch = 142;
             Scroll = new MenuScroll(root, start, bottom, Mathf.CeilToInt(levels.Count / 3f) * pitch);
             MenuUi.Viewport(root, "collection", screen, start, bottom, order + 20);
@@ -104,7 +107,58 @@ namespace ReverseSolver.Presentation
                 }
                 else MenuUi.Label(cell, string.Format(Texts.CollectionLevel, i + 1), new Vector2(0, 59), 14, order + 5, width: gap - 4);
                 if (unlocked) _cells.Add((new Rect(x - 41, y - 59, 82, 126), i));
+                _state137[i] = (cell, current, unlocked);
             }
+        }
+
+        /* PM_137 §2: the menu kept while a level was played: the counter, the cards whose state changed (a level won:
+           its card opens, the next one gets the ribbon) built again, the pictures that were let go shown again when in
+           view. Returns how many cards were built again. */
+        public int Refresh137()
+        {
+            int won = 0;
+            for (int i = 0; i < _levels.Count; i++) if (_progress.Won(i)) won++;
+            if (_counter137 != null) _counter137.Text = $"{won} / {_levels.Count}";
+            _next = _progress.Next();
+            int changed = 0;
+            for (int i = 0; i < _built; i++)
+            {
+                bool current = !_progress.Won(i) && i == _next;
+                bool unlocked = _progress.UnlockAll || _progress.Won(i) || current;
+                if (!_state137.TryGetValue(i, out var st) || st.cell != null && st.current == current && st.unlocked == unlocked) continue;
+                Scroll.Drop137(st.cell);
+                int index = i;
+                _cells.RemoveAll(c => c.index == index);
+                BuildCell(i);
+                changed++;
+            }
+            ReshowSome137(double.MaxValue);   // what the level's quiet frames did not reach
+            Scroll.Set(Scroll.Resting);
+            return changed;
+        }
+
+        /* The pictures the level let go, looked for a slice at a time (from where the last slice stopped; 0 again each
+           time the menu is put aside). True when all cards were looked at. */
+        public int ReshowFrom137;
+        public bool ReshowSome137(double budgetMs)
+        {
+            if (ReshowFrom137 < 0) return true;
+            ReshowFrom137 = Scroll.Reshow137(LostPicture137, ReshowFrom137, budgetMs);
+            return ReshowFrom137 < 0;
+        }
+
+        /* A card's picture whose texture was let go: taken off (it comes again when the card is in view). */
+        static bool LostPicture137(Transform cell)
+        {
+            bool lost = false;
+            foreach (var p in cell.GetComponentsInChildren<MenuPainting>(true))
+            {
+                var r = p.GetComponent<SpriteRenderer>();
+                if (r != null && r.sprite != null && r.sprite.texture != null) continue;
+                UnityEngine.Object.Destroy(p.gameObject);
+                lost = true;
+            }
+            return lost;
         }
         public int Hit(Vector2 pt)
         {

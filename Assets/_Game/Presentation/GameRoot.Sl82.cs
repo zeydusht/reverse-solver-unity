@@ -172,8 +172,14 @@ namespace ReverseSolver.Presentation
         void BuildGift82()
         {
             _gift82 = default;
-            if (_menu == null || !Ads.CanOffer(AdPlacement.R4Gift, true)) return;
-            Ads.Offered(AdPlacement.R4Gift, _menuVisit118);   // PM_118: the menu built again in one visit writes nothing
+            if (_menu == null) return;
+            // PM_137: a menu built ahead out of sight (a level is played) has the gift built and not offered: it is
+            // offered (or taken off) when the menu is shown (RefreshHome137)
+            if (!_prebuild137)
+            {
+                if (!Ads.CanOffer(AdPlacement.R4Gift, true)) return;
+                Ads.Offered(AdPlacement.R4Gift, _menuVisit118);   // PM_118: the menu built again in one visit writes nothing
+            }
             var at = new Vector2(_screen.x - 44, _menu.Play.yMin - 52);
             _giftView82 = new GameObject("R4 gift").transform;
             _giftView82.SetParent(_menu.Root, false);

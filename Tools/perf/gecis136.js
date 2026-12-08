@@ -52,7 +52,7 @@ async function page(base, query, session) {
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise(r => ws.addEventListener('open', r));
   let id = 0; const pend = new Map();
-  const p = { ui: null, uiAt: 0, gecis: [], logs: [], exceptions: 0 };
+  const p = { ui: null, uiAt: 0, gecis: [], logs: [], exceptions: 0, trace: [] };
   const cdp = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
   ws.addEventListener('message', e => {
     const m = JSON.parse(e.data);
@@ -64,9 +64,11 @@ async function page(base, query, session) {
         const j = line.indexOf('}');
         try { p.gecis.push({ at: Date.now(), r: JSON.parse(line.slice(8, j + 1)), frames: line.slice(j + 1).trim() }); } catch { }
       }
-      if (/^\[(gecis|perf|ui|boot|log135|fps|sekme|warm136|art)\]/.test(line) || /xception/.test(line)) p.logs.push(line.slice(0, 600));
+      if (/^\[(gecis|perf|ui|boot|log135|fps|sekme|warm136|art|keep137|qa-ev)]/.test(line) || /xception/.test(line)) p.logs.push(line.slice(0, 600));
     }
     if (m.method === 'Runtime.exceptionThrown') p.exceptions++;
+    if (m.method === 'Tracing.dataCollected') p.trace.push(...m.params.value);
+    if (m.method === 'Tracing.tracingComplete' && p.traceDone) p.traceDone();
     if (m.method === 'Fetch.requestPaused') {
       const u = m.params.request.url; const t = (u.split('/rest/v1/')[1] || u).split('?')[0];
       caught.n++; caught.tables[t] = (caught.tables[t] || 0) + 1;
@@ -74,6 +76,11 @@ async function page(base, query, session) {
         responseHeaders: [{ name: 'Content-Type', value: 'application/json' }, { name: 'Access-Control-Allow-Origin', value: '*' }], body: '' }), 120);
     }
   });
+  // PM_137 --iz <flows>: a Chrome trace of those flows' windows (what the browser did in a frame the game did not spend)
+  p.traceOn = () => { p.trace = []; return cdp('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories:
+    ['toplevel', 'devtools.timeline', 'disabled-by-default-devtools.timeline', 'gpu', 'gpu.service', 'v8', 'blink', 'cc', 'viz', 'disabled-by-default-gpu.service', '__metadata'] } }); };
+  p.traceOff = async file => { const done = new Promise(r => p.traceDone = r); await cdp('Tracing.end'); await Promise.race([done, sleep(20000)]);
+    fs.writeFileSync(file, JSON.stringify({ traceEvents: p.trace })); return p.trace.length; };
   p.ev = async x => (await cdp('Runtime.evaluate', { expression: x, returnByValue: true })).result?.result?.value;
   const touch = (type, x, y) => cdp('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1, radiusX: 6, radiusY: 6, force: 1 }] });
   p.tap = async (x, y) => { await touch('touchStart', x, y); await sleep(60); await touch('touchEnd'); };
@@ -108,15 +115,20 @@ const until = async (p, f, ms, what) => {
 };
 
 /* An action, then the game's [gecis] for one of `flows`: the page's frames between the action and that line. */
+const IZ = opt('iz', '').split(',').filter(Boolean);
 async function measure(p, session, rep, flows, action, note = '') {
   const n0 = p.gecis.length;
+  const iz = flows.some(f => IZ.includes(f));
+  if (iz) await p.traceOn();
   const t0 = await p.ev('performance.now()');
   await action();
   const ms = T(25000), s = Date.now();
   let got = null;
   while (Date.now() - s < ms && !got) { await sleep(100); got = p.gecis.slice(n0).find(g => flows.includes(g.r.flow)); }
+  if (!got && iz) await p.traceOff(path.join(outDir, `trace_${session}_${rep}_yok.json`));
   if (!got) { log(`  ${session} rep ${rep}: no [gecis] ${flows.join('|')}`); results.push({ session, rep, cpu: CPU, flow: flows[0], fail: true, note }); return null; }
   const t1 = await p.ev('performance.now()');
+  if (iz) { const f = path.join(outDir, `trace_${session}_${rep}_${got.r.flow}.json`); log(`  trace ${await p.traceOff(f)} events -> ${path.basename(f)}`); }
   // a flow that starts with no tap (the level's end) has its window inside the action (the winning moves): the page's
   // window is the game's own (its length "s", read back from now) plus the line's latency, never before the action
   const t0w = Math.max(t0, t1 - (got.r.s || 0) * 1000 - 250);
