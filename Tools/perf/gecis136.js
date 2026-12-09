@@ -64,7 +64,7 @@ async function page(base, query, session) {
         const j = line.indexOf('}');
         try { p.gecis.push({ at: Date.now(), r: JSON.parse(line.slice(8, j + 1)), frames: line.slice(j + 1).trim() }); } catch { }
       }
-      if (/^\[(gecis|perf|ui|boot|log135|fps|sekme|warm136|art|keep137|qa-ev)]/.test(line) || /xception/.test(line)) p.logs.push(line.slice(0, 600));
+      if (/^\[(gecis|perf|ui|boot|log135|fps|sekme|warm136|art|keep137|warm138|qa-ev)]/.test(line) || /xception/.test(line)) p.logs.push(line.slice(0, 600));
     }
     if (m.method === 'Runtime.exceptionThrown') p.exceptions++;
     if (m.method === 'Tracing.dataCollected') p.trace.push(...m.params.value);

@@ -46,13 +46,25 @@ namespace ReverseSolver.Presentation
 
         /* The box (its footprint `foot`: the box and the tap cue under it): band 1, then the dark part of the board
            nearest `near`, then band 3. where: 1, 2, 3; 0 nothing clean (the least overlap then). */
+        static readonly List<Rect> Row138 = new List<Rect>(64);
         public static Vector2 PlaceBox(Bands131 b, Vector2 foot, List<Rect> protect, Vector2 near, out int where, bool band1 = true, bool band3First = false, bool onBoard = true)
         {
             var screen = b.Screen;
             float cx = screen.x / 2;
             Rect At(float x, float y) => new Rect(x - foot.x / 2, y, foot.x, foot.y);
-            bool Clean(Rect r) => r.xMin >= Edge - .01f && r.xMax <= screen.x - Edge + .01f && r.yMin >= b.HudBottom + Gap - .01f &&
-                r.yMax <= b.BarTop - BarGap + .01f && !Hits(r, protect);
+            bool Clean(Rect r) => CleanIn(r, protect);
+            bool CleanIn(Rect r, List<Rect> list) => r.xMin >= Edge - .01f && r.xMax <= screen.x - Edge + .01f && r.yMin >= b.HudBottom + Gap - .01f &&
+                r.yMax <= b.BarTop - BarGap + .01f && !Hits(r, list);
+            // PM_138 §1 (a lesson step's first frame: the searches below were ~3 ms, every candidate against every kept-off
+            // thing): a row's candidates are tried against the things that reach into that row only (one that does not
+            // cannot overlap them: the same places, the same choice)
+            List<Rect> Row(float y)
+            {
+                var a = At(cx, y);
+                Row138.Clear();
+                foreach (var p in protect) if (p.yMin < a.yMax && p.yMax > a.yMin) Row138.Add(p);
+                return Row138;
+            }
             // band 3: the whole band, not only its top (tur 2: a hand or a button under the board took the top)
             bool Band3(out Rect found)
             {
@@ -60,14 +72,18 @@ namespace ReverseSolver.Presentation
                 if (b.Band3.height < foot.y - .01f) return false;
                 float minX = Edge + foot.x / 2, maxX = screen.x - Edge - foot.x / 2;
                 for (float y = b.Band3.yMin; y <= b.Band3.yMax - foot.y + .01f; y += 2)
+                {
+                    var row = Row(y);
                     for (float x = minX; x <= maxX + .01f; x += 6)
-                        foreach (float xx in new[] { x, cx })
+                        for (int i = 0; i < 2; i++)
                         {
+                            float xx = i == 0 ? x : cx;
                             var r = At(xx, y);
-                            if (!Clean(r)) continue;
+                            if (!CleanIn(r, row)) continue;
                             float d = (y - b.Band3.yMin) + Mathf.Abs(xx - cx) * .6f;
                             if (d < bestD) { bestD = d; found = r; }
                         }
+                }
                 return bestD < float.MaxValue;
             }
             // 1: band 1, as near the board as it goes (the box belongs to the board, not the HUD)
@@ -87,13 +103,16 @@ namespace ReverseSolver.Presentation
                 float minX = Edge + foot.x / 2, maxX = screen.x - Edge - foot.x / 2;
                 for (float x = minX; x <= maxX + .01f; x += 6) xs.Add(x);
                 for (float y = b.Frame.yMin - foot.y * .5f; y <= b.Frame.yMax - foot.y * .5f; y += 2)
+                {
+                    var row = Row(y);
                     foreach (float x in xs)
                     {
                         var r = At(x, y);
-                        if (!Clean(r)) continue;
+                        if (!CleanIn(r, row)) continue;
                         float d = Mathf.Abs(r.center.y - near.y) + Mathf.Abs(x - cx) * .6f;
                         if (d < bestD) { bestD = d; best = r; }
                     }
+                }
                 if (bestD < float.MaxValue) { where = 2; return best.center; }
             }
             // 3: under the board, over the bar

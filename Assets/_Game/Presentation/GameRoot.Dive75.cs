@@ -27,7 +27,10 @@ namespace ReverseSolver.Presentation
         Dive75.Setup MenuDiveSetup138(int index, bool ui, Screens.Menu menu = null, float shiftX = 0)
         {
             var m = menu ?? _menu;
-            if (!Dive75.On || m == null || m.Background == null || m.PaintingTexture == null || !_p21Lessons) return null;
+            // the warm-up: a menu kept before its painting came (built out of sight in a level, the level's picture not in
+            // yet either) warms with any texture: only the code and the meshes are warmed
+            var picture = m?.PaintingTexture ?? (ui ? null : _board?.Image as Texture2D ?? Texture2D.whiteTexture);
+            if (!Dive75.On || m == null || m.Background == null || picture == null || !_p21Lessons) return null;
             var quad = m.PaintingQuad();
             if (quad == null) return null;
             for (int i = 0; i < quad.Length; i++) quad[i].x -= shiftX;
@@ -38,7 +41,7 @@ namespace ReverseSolver.Presentation
             var bg = m.Background;
             var setup = new Dive75.Setup
             {
-                Cam = _cam, Screen = _screen, Quad = quad, Crop = m.PaintingCrop, Picture = m.PaintingTexture,
+                Cam = _cam, Screen = _screen, Quad = quad, Crop = m.PaintingCrop, Picture = picture,
                 // the copies take the wall's own place (the menu's controls above them fade), then rise over everything
                 BoardAspect = (float)level.Width / level.Height, Order = bg.sortingOrder - 2, TopOrder = DiveOrder,
                 Backdrop = Draw.Hex("#0B2A3A"), FadeUi = fade,
