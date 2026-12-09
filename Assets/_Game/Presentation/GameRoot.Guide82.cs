@@ -327,6 +327,9 @@ namespace ReverseSolver.Presentation
             bool due = _hint84At >= 0 ? Time.unscaledTime >= _hint84At : Time.unscaledTime - _guideIdleAt82 > 5;
             if (_hint84 != null || !due || BoosterBusy21) return;
             if (SoftScope133 && (!Tempo133Ready || _selected21.HasValue || _task130 != null)) return;   // PM_133 §1: after the result and 1.0 s; not over a task box or a chosen booster
+            // PM_138 (25, the blind viewer: the wand's "when" line and "For example, slide this." up together): not while
+            // a task box is still coming either; the support comes after the line has gone
+            if (SoftScope133 && _taskAt130 >= 0) return;
             _hint84At = -1;
             var move = HintPicker.Next(_session);
             if (!move.HasValue) { _guideIdleAt82 = Time.unscaledTime; return; }

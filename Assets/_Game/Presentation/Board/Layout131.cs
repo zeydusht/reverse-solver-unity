@@ -47,7 +47,7 @@ namespace ReverseSolver.Presentation
         /* The box (its footprint `foot`: the box and the tap cue under it): band 1, then the dark part of the board
            nearest `near`, then band 3. where: 1, 2, 3; 0 nothing clean (the least overlap then). */
         static readonly List<Rect> Row138 = new List<Rect>(64);
-        public static Vector2 PlaceBox(Bands131 b, Vector2 foot, List<Rect> protect, Vector2 near, out int where, bool band1 = true, bool band3First = false, bool onBoard = true)
+        public static Vector2 PlaceBox(Bands131 b, Vector2 foot, List<Rect> protect, Vector2 near, out int where, bool band1 = true, bool band3First = false, bool onBoard = true, bool slide1 = false)
         {
             var screen = b.Screen;
             float cx = screen.x / 2;
@@ -91,6 +91,18 @@ namespace ReverseSolver.Presentation
             {
                 var r = At(cx, b.Band1.yMax - foot.y);
                 if (Clean(r)) { where = 1; return r.center; }
+                // PM_138 §2.1 (390 x 664, 25: the piece's way and the hand take the middle of the strip over the board): a
+                // one-line box slides along it, the nearest clean place to the middle
+                if (slide1)
+                {
+                    var row = Row(r.y);
+                    for (float dx = 6; dx <= screen.x / 2; dx += 6)
+                        for (int s = -1; s <= 1; s += 2)
+                        {
+                            var rs = At(cx + s * dx, r.y);
+                            if (CleanIn(rs, row)) { where = 1; return rs.center; }
+                        }
+                }
             }
             // PM_131 §4.4: under a scene the box goes under the board (band 3) before the board's dark part
             if (band3First && Band3(out var r3)) { where = 3; return r3.center; }

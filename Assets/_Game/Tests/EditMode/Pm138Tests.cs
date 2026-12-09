@@ -210,6 +210,33 @@ namespace ReverseSolver.Core.Tests
             string setup = File.ReadAllText("Assets/_Game/Presentation/GameRoot.Dive75.cs");
             StringAssert.Contains("if (ui) setup.Hide =", setup);
             StringAssert.Contains("var fade = ui ? MenuFader() : null;", setup);
+            StringAssert.Contains("m?.PaintingTexture ?? (ui ? null : _board?.Image as Texture2D ?? Texture2D.whiteTexture)", setup);
+        }
+
+        [Test]
+        public void AOneLineBoxSlidesBesideAWayOverTheBoard()
+        {
+            // 390 x 664, 25's first step: the piece's way (and the hand) in the middle of the strip over the board
+            var bands = new Bands131 { Screen = new Vector2(390, 664), HudBottom = 160, BarTop = 600,
+                Band1 = new Rect(8, 169, 374, 29.2f), Band3 = new Rect(8, 561.2f, 374, 22.2f), Frame = new Rect(22, 207, 346, 340) };
+            var way = new Rect(195, 150, 78, 60);
+            var keep = new System.Collections.Generic.List<Rect> { way };
+            var foot = new Vector2(131, 27);
+            var c = Layout131.PlaceBox(bands, foot, keep, new Vector2(234, 250), out int where, true, false, false, true);
+            Assert.AreEqual(1, where);
+            var r = new Rect(c - foot / 2, foot);
+            Assert.IsFalse(r.Overlaps(way), $"{r}");
+            Assert.That(r.xMin, Is.GreaterThanOrEqualTo(Layout131.Edge - .01f));
+            Layout131.PlaceBox(bands, foot, keep, new Vector2(234, 250), out int old, true, false, false);
+            Assert.AreNotEqual(1, old, "without the slide: as before");
+        }
+
+        [Test]
+        public void TheFreePlaySupportWaitsForTheLessonsLine()
+        {
+            string guide = File.ReadAllText("Assets/_Game/Presentation/GameRoot.Guide82.cs");
+            StringAssert.Contains("if (SoftScope133 && _taskAt130 >= 0) return;", guide);
+            Assert.Less(guide.IndexOf("if (SoftScope133 && _taskAt130 >= 0) return;"), guide.IndexOf("var move = HintPicker.Next(_session);"));
         }
     }
 }

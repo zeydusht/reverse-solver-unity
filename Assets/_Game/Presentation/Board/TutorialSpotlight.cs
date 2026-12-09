@@ -485,7 +485,7 @@ namespace ReverseSolver.Presentation
                     var snugL = Layout131.HudSnug137(bands);
                     var sizeL = LessonBox127.MeasureBoth(screen, plan.ShortText, plan.StuckText, out _, out bool fitsL, false, plan.Button ? LessonBox127.LineCue138 : 0, true, true);
                     if (plan.Button) sizeL.x += LessonBox127.LineCue138;
-                    var cL = Layout131.PlaceBox(snugL, sizeL, keepOff, near, out int whereL, true, false, false);
+                    var cL = Layout131.PlaceBox(snugL, sizeL, keepOff, near, out int whereL, true, false, false, true);
                     if (PathStrip127.QaLog) Debug.Log($"[qa-box138] line fits={fitsL} where={whereL} size={sizeL} band1={snugL.Band1} band3={snugL.Band3} was={where}");
                     if (fitsL && (whereL == 1 || whereL == 3)) { c = cL; where = whereL; side = false; foot = sizeL; size = sizeL; less = 0; compact = true; cueInside = false; line = true; boxText = plan.ShortText; }
                 }
