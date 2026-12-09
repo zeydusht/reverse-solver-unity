@@ -98,7 +98,7 @@ async function newPage(port = PORT) {
       else if (line.startsWith('[qa-font] ')) { if (!p.fonts.includes(line.slice(0, 200))) p.fonts.push(line.slice(0, 200)); }
       else if (line.startsWith('[qa-ev] ')) p.events.push({ t, ev: line.slice(8) });
       else if (line.startsWith('[qa-touch] ')) p.touches.push({ t, ev: line.slice(11) });
-      else if (/^\[(level-ready|live|attempt)\]/.test(line)) p.logs.push({ t, line: line.slice(0, 200) });
+      else if (/^\[(level-ready|live|attempt|kazan138|qa-box138)\]/.test(line)) p.logs.push({ t, line: line.slice(0, 300) });   // PM_138: the win screen's fit, the slim line
       else if (process.env.YO_LAYOUT && line.startsWith('[qa-box137]')) (p.boxLog ||= []).push(line.slice(0, 400));
     }
     if (m.method === 'Runtime.exceptionThrown') p.exceptions.push((m.params.exceptionDetails?.exception?.description || m.params.exceptionDetails?.text || '').slice(0, 200));
@@ -501,6 +501,7 @@ async function playRun(base, lv, style, dir, port = PORT) {
     else if (e.ev.startsWith('boxres ')) run.tempo.push({ t: at, key: 'kutu sonuç sırasında', gap: -1, after: e.ev.slice(7), crit: true });
   }
   run.audit = [...p.audits.values()];
+  run.pm138 = p.logs.filter(l => /^\[(kazan138|qa-box138)\]/.test(l.line)).map(l => l.line);   // PM_138: the win screen's fit, the slim line
   if (p.layoutAll) run.layoutAll = p.layoutAll;
   if (p.boxLog) run.boxLog = p.boxLog;
   run.layout = p.layout;

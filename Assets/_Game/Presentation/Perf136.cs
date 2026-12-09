@@ -141,7 +141,7 @@ namespace ReverseSolver.Presentation
                 var sb = new StringBuilder(96);
                 var list = new List<KeyValuePair<string, double>>(parts);
                 list.Sort((a, b) => b.Value.CompareTo(a.Value));
-                for (int i = 0; i < list.Count && i < 5; i++)
+                for (int i = 0; i < list.Count && i < (SlowMs > 0 ? 10 : 5); i++)   // PM_138: the parts of a part with &perf=1
                 {
                     if (list[i].Value < .5) break;
                     if (sb.Length > 0) sb.Append(", ");

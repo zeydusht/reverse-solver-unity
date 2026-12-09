@@ -18,32 +18,43 @@ namespace ReverseSolver.Presentation
         /* Menu -> level: the camera comes round to face the menu's painting, dives in, the level comes out of it. */
         bool DiveFromMenu75(int index)
         {
-            if (!Dive75.On || _menu == null || _menu.Background == null || _menu.PaintingTexture == null || !_p21Lessons) return false;
-            var quad = _menu.PaintingQuad();
-            if (quad == null) return false;
-            Perf("quad");
+            var setup = MenuDiveSetup138(index, true);
+            return setup != null && StartDive75(setup, index);
+        }
+
+        /* The menu's dive (its setup): `ui` false for PM_138's warm-up (no fader, nothing hidden), which may use the menu
+           kept out of sight during a level (`menu`, its world moved by `shiftX` points: taken off again). */
+        Dive75.Setup MenuDiveSetup138(int index, bool ui, Screens.Menu menu = null, float shiftX = 0)
+        {
+            var m = menu ?? _menu;
+            if (!Dive75.On || m == null || m.Background == null || m.PaintingTexture == null || !_p21Lessons) return null;
+            var quad = m.PaintingQuad();
+            if (quad == null) return null;
+            for (int i = 0; i < quad.Length; i++) quad[i].x -= shiftX;
+            if (ui) Perf("quad");
             var level = _set.Levels[Mathf.Clamp(index, 0, _set.Levels.Count - 1)];
-            var fade = MenuFader();
-            Perf("fader");
-            var bg = _menu.Background;
+            var fade = ui ? MenuFader() : null;
+            if (ui) Perf("fader");
+            var bg = m.Background;
             var setup = new Dive75.Setup
             {
-                Cam = _cam, Screen = _screen, Quad = quad, Crop = _menu.PaintingCrop, Picture = _menu.PaintingTexture,
+                Cam = _cam, Screen = _screen, Quad = quad, Crop = m.PaintingCrop, Picture = m.PaintingTexture,
                 // the copies take the wall's own place (the menu's controls above them fade), then rise over everything
                 BoardAspect = (float)level.Width / level.Height, Order = bg.sortingOrder - 2, TopOrder = DiveOrder,
                 Backdrop = Draw.Hex("#0B2A3A"), FadeUi = fade,
-                Hide = () => { if (bg != null) bg.enabled = false; if (_menu?.PaintingSprite != null) _menu.PaintingSprite.enabled = false; _menu?.HideRoom(); },
             };
+            if (ui) setup.Hide = () => { if (bg != null) bg.enabled = false; if (_menu?.PaintingSprite != null) _menu.PaintingSprite.enabled = false; _menu?.HideRoom(); };
             // PM_78: &gecis=yay: the camera flies Zeyd's path through the menu picture as a 3D diorama first (waiting
             // for Zeyd's approval); otherwise the slow approach straight from the menu's view
-            bool mapped = _menu.ImageMap(out var centre, out float k);
+            bool mapped = m.ImageMap(out var centre, out float k);
+            centre.x -= shiftX;
             setup.Diorama = Dive75.Orbit && mapped ? ArcAssets76.Diorama : null;
             setup.ImageCentre = centre; setup.ImageK = k;
-            setup.Seamless = setup.Diorama != null && _menu.ShowsDiorama;
+            setup.Seamless = setup.Diorama != null && m.ShowsDiorama;
             if (setup.Diorama == null) setup.Walls.Add(bg);
             else if (setup.Seamless) setup.Order = bg.sortingOrder - 4;   // the room's own place, under the menu's controls
             else setup.Order = bg.sortingOrder + 1;   // over the menu's wall, under its controls: it fades in over the room
-            return StartDive75(setup, index);
+            return setup;
         }
 
         /* PM_93 §2: a level played again from the Collection dives in as from the menu: the pages go to Home at once,

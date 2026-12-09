@@ -868,12 +868,12 @@ namespace ReverseSolver.Presentation
                 {
                     // PM_127: the lessons' language v2
                     var keep = _keepMini127; _keepMini127 = null;
-                    SceneBefore130(step);   // PM_130 §2.4: the bomb's little scene
-                    WandScene131(step);     // PM_131 §4.8: the wand's before/after
+                    using (Cost136.Of("les.scene")) { SceneBefore130(step);   // PM_130 §2.4: the bomb's little scene
+                    WandScene131(step); }    // PM_131 §4.8: the wand's before/after
                     if ((step.tur == "booster" || step.tur == "booster_hedef") && _tutorialUntil < 0 && _trainingUse.HasValue) SnapExits133();   // PM_133 §3.4
-                    _plan127 = Plan127(step, booster);
-                    _spotlight = TutorialSpotlight.Lesson(_world, _screen, _board, _plan127, keep);
-                    SceneAfter130(step, keep == null);   // PM_130 §2.1: the tap's wait, the scene's start
+                    using (Cost136.Of("les.plan")) _plan127 = Plan127(step, booster);
+                    using (Cost136.Of("les.spot")) _spotlight = TutorialSpotlight.Lesson(_world, _screen, _board, _plan127, keep);
+                    using (Cost136.Of("les.after")) SceneAfter130(step, keep == null);   // PM_130 §2.1: the tap's wait, the scene's start
                     if (_tutorialUntil >= 0)
                     {
                         if (step.tur == "hata") { if (_stuckDue133) _spotlight.HideBox133(); else _spotlight.Stuck(); }
@@ -1096,11 +1096,11 @@ namespace ReverseSolver.Presentation
             else if (_menu.Play.Contains(pt))
             {
                 PerfClock.Restart(); PerfLine.Clear();
-                Gecis136("a_menu_bolum");   // PM_136 §1.1 (a)
+                using (Cost136.Of("tap.gecis")) Gecis136("a_menu_bolum");   // PM_136 §1.1 (a)
                 int play = MenuNext82();   // the button's level (a test link's &sonraki=N plays N; else the next)
                 bool dove;
                 using (Cost136.Of("dive.start")) dove = DiveFromMenu75(play);   // PM_75: the slow dive
-                Perf("dive"); PerfFlush("tap"); _perfFrames = 3;
+                using (Cost136.Of("tap.log")) { Perf("dive"); PerfFlush("tap"); } _perfFrames = 3;
                 if (!dove) { StartLevel(play); GecisDone136(.6f); }
             }
             else if (_menu.Levels.Contains(pt))
@@ -2431,14 +2431,14 @@ namespace ReverseSolver.Presentation
             if (_mode == Mode.Playing && !Staging138)   // PM_138: a level being built in steps (the dive) is not played yet
             using (Cost136.Of("u.playing"))
             {
-                using (MClock126.Auto()) TickPlayingClock();
-                using (MBoosters126.Auto()) TickBoosters21();
-                TickTempo133();   // PM_133 §1
-                TickPraise137();   // PM_137 §3: "Great!" after the move's result
-                using (MTutorial126.Auto()) TickP21Tutorial();
-                if (TutorialActive && _tutorialUntil >= 0 && Time.unscaledTime >= _tutorialUntil && !BoosterBusy21) NextScriptedTutorial();
-                TickLesson127();
-                using (MExits126.Auto()) FlushExits();
+                using (MClock126.Auto()) using (Cost136.Of("p.clock")) TickPlayingClock();
+                using (MBoosters126.Auto()) using (Cost136.Of("p.boosters")) TickBoosters21();
+                using (Cost136.Of("p.tempo")) TickTempo133();   // PM_133 §1
+                using (Cost136.Of("p.praise")) TickPraise137();   // PM_137 §3: "Great!" after the move's result
+                using (MTutorial126.Auto()) using (Cost136.Of("p.tutorial")) TickP21Tutorial();
+                if (TutorialActive && _tutorialUntil >= 0 && Time.unscaledTime >= _tutorialUntil && !BoosterBusy21) using (Cost136.Of("p.next")) NextScriptedTutorial();
+                using (Cost136.Of("p.lesson")) TickLesson127();
+                using (MExits126.Auto()) using (Cost136.Of("p.exits")) FlushExits();
                 if (_endAt > 0 && Time.unscaledTime >= _endAt && (_board == null || Time.unscaledTime >= _board.FlyingUntil) && !GuideLastHolds82)
                 {
                     _endAt = -1;
@@ -2446,7 +2446,7 @@ namespace ReverseSolver.Presentation
                     else if (Art.T54 && _session.Outcome == Outcome.Win) BeginCelebration(true);
                     else ShowResult();
                 }
-                using (MRefresh126.Auto()) RefreshPlaying();
+                using (MRefresh126.Auto()) using (Cost136.Of("p.refresh")) RefreshPlaying();
             }
             if (_debugCorridor && _mode == Mode.Menu && Time.unscaledTime > 2 && _corridor == null)
             {

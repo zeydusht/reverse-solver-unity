@@ -93,13 +93,13 @@ namespace ReverseSolver.Presentation
             float maxW = MaxWidth131(screen, jigo) - less;
             float side = jigo ? JigoWidth : 0;
             fontPt = compact || line ? MinPt : 20;
-            var probe = new GameObject("lesson box probe").transform;
-            var t = TextView.Create(probe, "probe", Lesson127.Mark(text), fontPt, Lesson127.Ink);
+            using var cost = Cost136.Of("box.measure");
+            var t = Probe138(Lesson127.Mark(text), fontPt);
             var tmp = t.GetComponent<TextMeshPro>();
             var size = tmp.GetPreferredValues(Lesson127.Mark(text));
             while (size.x > maxW - Pad131(jigo) - side && fontPt > MinPt) { fontPt -= 1; t.SizePt = fontPt; size = tmp.GetPreferredValues(Lesson127.Mark(text)); }
             fits = size.x <= maxW - Pad131(jigo) - side + .5f;
-            Object.DestroyImmediate(probe.gameObject);
+            Done138();
             if (line)
             {
                 fits = !text.Contains('\n') && size.x <= maxW - LinePad138 + .5f;
@@ -113,15 +113,39 @@ namespace ReverseSolver.Presentation
         public static float MaxWidth131(Vector2 screen, bool jigo) =>
             jigo ? screen.x - 2 * Layout131.Edge : Mathf.Min(screen.x - 2 * Layout131.Edge, Mathf.Max(screen.x * .86f, 330));
 
+        /* PM_138 §1 (WebGL 1x: a lesson step's first frame 12 ms, 5 of it the box's measuring): the words are measured
+           on one text made once and kept, its renderer off, instead of a new text object each time (up to 8 a step).
+           The same font, settings and numbers. */
+        static TextView _probe138;
+        static TextView Probe138(string text, float pt)
+        {
+            if (_probe138 == null)
+            {
+                var root = new GameObject("lesson box probe 138").transform;
+                _probe138 = TextView.Create(root, "probe", text, pt, Lesson127.Ink);
+                var r = _probe138.GetComponent<MeshRenderer>();
+                if (r != null) r.enabled = false;
+            }
+            _probe138.SizePt = pt;
+            _probe138.Text = text;
+            return _probe138;
+        }
+        /* Outside Play (EditMode tests) the probe is not kept: nothing is left in the scene. */
+        static void Done138()
+        {
+            if (Application.isPlaying || _probe138 == null) return;
+            Object.DestroyImmediate(_probe138.transform.parent.gameObject);
+            _probe138 = null;
+        }
+
         /* PM_131 §2's check: the size the box gives the text, its lines, and whether it fits the box at that size. */
         public static (float pt, int lines, bool fits) Check131(Vector2 screen, string text, bool jigo = false)
         {
             Measure(screen, text, out float pt, jigo);
             float room = MaxWidth131(screen, jigo) - Pad131(jigo) - (jigo ? JigoWidth : 0);
-            var probe = new GameObject("lesson box check").transform;
-            var t = TextView.Create(probe, "probe", Lesson127.Mark(text), pt, Lesson127.Ink);
+            var t = Probe138(Lesson127.Mark(text), pt);
             var size = t.GetComponent<TextMeshPro>().GetPreferredValues(Lesson127.Mark(text));
-            Object.DestroyImmediate(probe.gameObject);
+            Done138();
             int lines = 1;
             foreach (char c in text) if (c == '\n') lines++;
             return (pt, lines, size.x <= room + .5f);
@@ -151,10 +175,9 @@ namespace ReverseSolver.Presentation
                 var marked = Lesson127.Mark(t);
                 int i = marked.LastIndexOf('\n');
                 string last = i >= 0 ? marked.Substring(i + 1) : marked;
-                var probe = new GameObject("lesson box cue probe").transform;
-                var tv = TextView.Create(probe, "probe", last, fontPt, Lesson127.Ink);
+                var tv = Probe138(last, fontPt);
                 float w = tv.GetComponent<TextMeshPro>().GetPreferredValues(last).x;
-                Object.DestroyImmediate(probe.gameObject);
+                Done138();
                 if ((room - w) / 2 < CueInside137) return false;
             }
             return true;
@@ -169,7 +192,7 @@ namespace ReverseSolver.Presentation
             b.Root = new GameObject("lesson box").transform;
             b.Root.SetParent(parent, false);
             b.Rect = new Rect(center - size / 2, size);
-            Lesson127.Panel(b.Root, b.Rect, Lesson127.BoxOrder);
+            using (Cost136.Of("box.panel")) Lesson127.Panel(b.Root, b.Rect, Lesson127.BoxOrder);
             float side = jigo ? JigoWidth : 0;
             if (jigo)
             {
@@ -184,7 +207,7 @@ namespace ReverseSolver.Presentation
             }
             b._center = center + new Vector2(side / 2, 0);
             b._font = font;
-            b._text = TextView.Create(b.Root, "lesson text", Lesson127.Mark(text), font, Lesson127.Ink, order: Lesson127.BoxOrder + 3);
+            using (Cost136.Of("box.text")) b._text = TextView.Create(b.Root, "lesson text", Lesson127.Mark(text), font, Lesson127.Ink, order: Lesson127.BoxOrder + 3);
             b._text.transform.localPosition = Draw.W(b._center);
             b.HasButton = button;
             // PM_130 §2.1, PM_131: no button; the spot at the box's lower edge where the tap cue (TapCue130) beats

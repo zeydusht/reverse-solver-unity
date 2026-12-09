@@ -1,0 +1,15 @@
+ReverseSolver.EditorTools.WebBuild.BuildFromCommandLine: 607 s, Unity exit 0, log /c/Users/zeydt/Downloads/Reverse Solver/ReverseSolver/Logs/batch/WebBuild.BuildFromCommandLine-20261209-165215.log
+[usbmuxd] Start listen thread
+[usbmuxd] Listen thread started
+[usbmuxd] Send listen message
+[ses] cikis u (1 kayıt, Loaded) carpma a (4 kayıt, Loaded) bitis a (1 kayıt, Loaded) kazan b (1 kayıt, Loaded) tik eski kalkis eski bomba a (1 kayıt, Loaded) kilit a (1 kayıt, Loaded) kalkisk eski
+[gecis] koridor a dalis a ting - cizgi c geri a hud a sekme a
+[ses105] zincir f (3) zincirger f (2) kilitdokun a (3) kilitac a (2) patlama a (1) duvar a (3)
+[web] sesler: 56 dosya ham örnek (seçilenler ve eski sesler), 2173 KB
+[ses] cikis u (1 kayıt, Loaded) carpma a (4 kayıt, Loaded) bitis a (1 kayıt, Loaded) kazan b (1 kayıt, Loaded) tik eski kalkis eski bomba a (1 kayıt, Loaded) kilit a (1 kayıt, Loaded) kalkisk eski
+[gecis] koridor a dalis a ting - cizgi c geri a hud a sekme a
+[ses105] zincir f (3) zincirger f (2) kilitdokun a (3) kilitac a (2) patlama a (1) duvar a (3)
+[web] sesler: 56 dosya ham örnek (seçilenler ve eski sesler), 2173 KB
+[usbmuxd] Stop listen thread
+[usbmuxd] Error: 
+[usbmuxd] Listen thread exiting

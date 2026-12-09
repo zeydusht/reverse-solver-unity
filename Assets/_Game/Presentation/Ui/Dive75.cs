@@ -248,10 +248,25 @@ namespace ReverseSolver.Presentation
             using (Cost136.Of("dive.prep")) d.Prepare();
             d.Note($"prepare {clock.Elapsed.TotalMilliseconds:0} ms");
             d._calm = Fix114;   // PM_114: the press's long frame a beat, not a jump
-            if (s.Diorama == null || s.Seamless) s.Hide?.Invoke();   // otherwise the diorama fades in over the menu first (CrossIn)
+            if (s.Diorama == null || s.Seamless) using (Cost136.Of("dive.hide")) s.Hide?.Invoke();   // otherwise the diorama fades in over the menu first (CrossIn)
             d._lastFrame = Time.frameCount;      // the clock starts on the next frame
             using (Cost136.Of("dive.step")) d.Step();
             return d;
+        }
+
+        /* PM_138 §1 (WebGL 1x: a session's first dive from the menu was a 16 ms tap frame, a later one 6.5 ms: its code's
+           first run and its meshes' first build): the same preparation once, in a quiet frame, its objects off and destroyed
+           in that frame (Unity destroys before it draws). Nothing else of the dive runs (no hide, no step, no camera). */
+        public static void Warm138(Setup s)
+        {
+            if (s == null || s.Cam == null) return;
+            float lines = LinesEnd;
+            var d = new GameObject("PM138 dive warm-up").AddComponent<Dive75>();
+            d.enabled = false;
+            d._s = s;
+            d._homePos = s.Cam.transform.position; d._homeSize = s.Cam.orthographicSize;
+            try { d.Prepare(); if (d._overlay != null) d._overlay.gameObject.SetActive(false); }
+            finally { LinesEnd = lines; Destroy(d.gameObject); }
         }
 
         /* A tap: twice as fast (a first visit is not in a hurry; a returning player may be); the second one ends it. */
@@ -269,7 +284,7 @@ namespace ReverseSolver.Presentation
             _backdrop = ShapeView.Create(_overlay, "backdrop", screen * 1.6f, 0, _s.Order).Radius(0).Fill(_s.Backdrop);
             _backdrop.transform.localPosition = Draw.W(screen / 2);
             Material baseMat = null;
-            foreach (var w in _s.Walls)
+            using (Cost136.Of("dive.walls")) foreach (var w in _s.Walls)
             {
                 if (w == null || w.sprite == null) continue;
                 baseMat = baseMat ?? w.sharedMaterial;
@@ -299,7 +314,7 @@ namespace ReverseSolver.Presentation
                 _c = new Rect(screen.x / 2 - cw2 / 2, screen.y / 2 - ch2 / 2, cw2, ch2);
                 // the wall and the floor; over the wall the painting in its canvas; in front the column, its banner and
                 // its sconce
-                using (Cost136.Of("dive.dio")) _dio = new Diorama78(_s.Diorama, screen, _s.ImageCentre, _s.ImageK);
+                using (Cost136.Of("dive.dio.new")) _dio = new Diorama78(_s.Diorama, screen, _s.ImageCentre, _s.ImageK);
                 if (!Legacy)
                 {
                     // PM_80: the flight by length, a soft start over its first third, then even; the approach ends
@@ -320,7 +335,7 @@ namespace ReverseSolver.Presentation
                     _endFix = new Rect(_c.position - new Vector2(zr.center.x - bw / 2, zr.yMin), _c.size - new Vector2(bw, zr.height));
                     Note($"end framing off by {_endFix.position} {_endFix.size}");
                 }
-                using (Cost136.Of("dive.dio")) _dio.Build(_overlay, baseMat, _s.Order + 1, _dioLayers);
+                using (Cost136.Of("dive.dio.build")) _dio.Build(_overlay, baseMat, _s.Order + 1, _dioLayers);
                 if (!Legacy)
                 {
                     // PM_86: the split where the canvas's speed on the screen carries over from the flight to the approach
@@ -352,7 +367,7 @@ namespace ReverseSolver.Presentation
                     _paint = Layer.Grid(_overlay, _s.Picture, baseMat, 12, _s.Order + 2);
                     if (!Legacy) { _ghost = Layer.Grid(_overlay, _s.Picture, baseMat, 12, _s.Order + 3); _ghost.SetActive(false); }
                 }
-                using (Cost136.Of("dive.dio")) _dio.BuildFronts(_overlay, baseMat, _s.Order + 4, _dioLayers);
+                using (Cost136.Of("dive.dio.fronts")) _dio.BuildFronts(_overlay, baseMat, _s.Order + 4, _dioLayers);
                 Debug.Log($"[yay] start {_dio.StartAngle:0.0} deg {_dio.Describe(0)}, end {_dio.Describe(1)}, Zeyd's path x{_dio.Scale:0.000} W per metre, {_dio.Length:0.00} W long; approach to {_zEnd:0.00} W");
                 var front = _dio.CanvasAt(1);
                 _r = Rect.MinMaxRect(Mathf.Min(front[0].x, front[3].x), Mathf.Min(front[0].y, front[1].y), Mathf.Max(front[1].x, front[2].x), Mathf.Max(front[2].y, front[3].y));

@@ -44,6 +44,7 @@ namespace ReverseSolver.Presentation
             _fps136?.Tick(_screen, _safe);
             TickWarmMenu136();
             TickWarmWin136();
+            TickWarmDive138();   // PM_138 §1
             TickKeep137();
             TickMem137();
             _perfUi136 ??= Host.Current != null && Host.Current.Query("perf") == "1";
@@ -129,6 +130,8 @@ namespace ReverseSolver.Presentation
             "yeni/pm86/basari/pm86-ach-badge-collector", "yeni/pm86/basari/pm86-ach-badge-chain", "yeni/pm86/basari/pm86-ach-badge-bomb",
             "yeni/pm86/basari/pm86-ach-badge-speed", "yeni/pm86/basari/pm86-ach-badge-museum", "yeni/pm86/basari/pm86-ach-badge-hourglass",
             "yeni/pm86/basari/pm86-ach-badge-flawless", "yeni/pm86/basari/pm86-ach-badge-baron-hat",
+            // PM_138 §1: the pressed buttons the taps into the next level loaded in their own frame (1.1-1.7 ms)
+            "level-button-pressed", "win-next-pressed", "win-menu-pressed",
         };
         int _winWarm136; float _quietSince136 = -1, _lastPress136 = -10;
 

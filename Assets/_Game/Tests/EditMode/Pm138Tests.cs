@@ -177,5 +177,39 @@ namespace ReverseSolver.Core.Tests
             // the boxes' edge: the Pieces panel's centre and half its body (Hud54.Panel)
             StringAssert.Contains("PanelsBottom(Vector2 screen, float safeTop) => ((181 + 145) / 3f + 290f / 6) * Scale(screen.x)", File.ReadAllText("Assets/_Game/Presentation/Ui/Hud54.cs"));
         }
+
+        /* §1 (the lesson step's first frame): the box's words are measured on one kept text in Play; outside Play nothing
+           is left behind, and the same words give the same size twice (the kept text keeps no old size). */
+        [Test]
+        public void TheLessonBoxMeasuresOnOneTextAndLeavesNothing()
+        {
+            var screen = new Vector2(390, 664);
+            string text = Texts.TutorialCopy("chain_intro");
+            var a = LessonBox127.Measure(screen, text, out float ptA, out bool fitsA, false, 0);
+            var line = LessonBox127.Measure(screen, Texts.TutorialCopy("chain_intro_short"), out _, out _, false, 0, false, true);
+            var b = LessonBox127.Measure(screen, text, out float ptB, out bool fitsB, false, 0);
+            Assert.AreEqual(a, b); Assert.AreEqual(ptA, ptB); Assert.AreEqual(fitsA, fitsB);
+            Assert.AreEqual(LessonBox127.LineH138, line.y);
+            Assert.IsNull(GameObject.Find("lesson box probe 138"), "the probe is not kept outside Play");
+            Assert.IsNull(GameObject.Find("lesson box probe"), "no old probe either");
+        }
+
+        /* §1 (a session's first dive): the warm-up prepares the menu's dive and throws it away (no hide, no step, the
+           shared lines' share kept); it waits for a quiet frame and can be turned off. */
+        [Test]
+        public void TheFirstDiveIsWarmedOutOfSight()
+        {
+            string dive = File.ReadAllText("Assets/_Game/Presentation/Ui/Dive75.cs");
+            StringAssert.Contains("public static void Warm138(Setup s)", dive);
+            StringAssert.Contains("finally { LinesEnd = lines; Destroy(d.gameObject); }", dive);
+            string warm = File.ReadAllText("Assets/_Game/Presentation/GameRoot.Warm138.cs");
+            StringAssert.Contains("MenuDiveSetup138(MenuNext82(), false, menu, shift)", warm);
+            StringAssert.Contains("catch (System.Exception e) { error = e.GetType().Name; }", warm);
+            StringAssert.Contains("\"dalisisinma138\") == \"0\"", warm);
+            StringAssert.Contains("WarmFrame137(ref _diveQuiet138", warm);
+            string setup = File.ReadAllText("Assets/_Game/Presentation/GameRoot.Dive75.cs");
+            StringAssert.Contains("if (ui) setup.Hide =", setup);
+            StringAssert.Contains("var fade = ui ? MenuFader() : null;", setup);
+        }
     }
 }

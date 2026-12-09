@@ -342,9 +342,9 @@ namespace ReverseSolver.Presentation
             if (plan.OldLook && plan.HandTap && !plan.Slot.HasValue)
                 foreach (int p in plan.Lit)
                     if (p >= 0 && board.Session.Board.IsPresent(p)) PieceHoles(holes, board.Origin, s, board.Session.Level.Pieces[p]);
-            if (!plan.NoVeil) v.Veil(screen, holes, plan.OldLook ? .6f : plan.VeilAlpha);
-            if (!plan.OldLook) board.Light127(v, plan.Lit, plan.Walls, Lesson127.LitOrder);
-            board.Guide127(v, plan.Strips, Lesson127.LitOrder - 1);   // PM_127 §2.3: over the dark, under the lit pieces
+            using (Cost136.Of("spot.veil")) if (!plan.NoVeil) v.Veil(screen, holes, plan.OldLook ? .6f : plan.VeilAlpha);
+            using (Cost136.Of("spot.light")) if (!plan.OldLook) board.Light127(v, plan.Lit, plan.Walls, Lesson127.LitOrder);
+            using (Cost136.Of("spot.strip")) board.Guide127(v, plan.Strips, Lesson127.LitOrder - 1);   // PM_127 §2.3: over the dark, under the lit pieces
             foreach (var r in plan.Half)
             {
                 var patch = ShapeView.Create(v.transform, "half lit", r.size, 3, Lesson127.PatchOrder).Radius(s * .2f).Fill(Draw.Rgba(0, 0, 0, .5f));
@@ -391,7 +391,7 @@ namespace ReverseSolver.Presentation
                     }
                 }
                 var tip = ChooseTip(screen, plan, s, height, out var travel, out bool mirror, out bool flip);
-                v._hand = Hand127.Show(v.transform, tip, travel, height, Lesson127.HandOrder, mirror, flip);
+                using (Cost136.Of("spot.hand")) v._hand = Hand127.Show(v.transform, tip, travel, height, Lesson127.HandOrder, mirror, flip);
                 foreach (var c in Hand127.Covered(tip, travel, height, mirror, flip)) { keepOff.Add(c); mine.Add(new Layout131.Item("hand", c)); }
             }
             if (plan.Slot.HasValue)
@@ -419,7 +419,7 @@ namespace ReverseSolver.Presentation
             {
                 Layout131.PlaceScene(bands, ChainMini127.Size(screen), ChainMini127.MinHeight, keepOff, out var frame, out int where);
                 if (keepMini != null) { keepMini.transform.SetParent(v.transform, false); keepMini.SetScene(plan.Mini); v._mini = keepMini; }
-                else v._mini = ChainMini127.Show(v.transform, frame, board, plan.MiniPair, plan.MiniEndA, plan.MiniOpener, plan.MiniDir, plan.Mini);
+                else using (Cost136.Of("spot.mini")) v._mini = ChainMini127.Show(v.transform, frame, board, plan.MiniPair, plan.MiniEndA, plan.MiniOpener, plan.MiniDir, plan.Mini);
                 keepOff.Add(v._mini.Frame);
                 mine.Add(new Layout131.Item("mini", v._mini.Frame));
                 if (v._mini.Frame.yMax <= bands.Band1.yMax + 1) band1 = false;
@@ -509,7 +509,7 @@ namespace ReverseSolver.Presentation
                 }
             }
             }
-            PlaceBox();
+            using (Cost136.Of("spot.box")) PlaceBox();
             v._stuckText = plan.StuckText;
             // 5. the audit (PM_131 §1): mine against theirs, the HUD, the bar and the screen's edges
             // PM_132 tur 2: a scene on the dark board of a tapped step may stand on the badges under the dark (not on
