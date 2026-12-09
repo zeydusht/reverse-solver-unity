@@ -237,6 +237,38 @@ namespace ReverseSolver.Core.Tests
         }
 
         [Test]
+        public void CodexSonuc1Fixes()
+        {
+            // #7: the chain's try has a one line at 664, its way named; the way a box keeps off runs to the screen's edge
+            bool was = Lang.Tr, art = Art.On;
+            try
+            {
+                Art.On = true;
+                foreach (bool tr in new[] { true, false })
+                {
+                    Lang.Tr = tr;
+                    foreach (var d in new[] { Dir.U, Dir.D, Dir.L, Dir.R })
+                    {
+                        string text = Texts.TutorialCopy("chain_try_short").Replace("{dir}", Texts.Toward131(d));
+                        LessonBox127.MeasureBoth(new Vector2(390, 664), text, Texts.TutorialCopy("chain_try_stuck"), out _, out bool fits, false, 0, true, true);
+                        Assert.IsTrue(fits, $"{text} on one line");
+                    }
+                }
+            }
+            finally { Lang.Tr = was; Art.On = art; }
+            string lesson = File.ReadAllText("Assets/_Game/Presentation/GameRoot.Lesson131.cs");
+            StringAssert.Contains("Dir.U => Rect.MinMaxRect(r.xMin, Mathf.Min(b.yMin, 0), r.xMax, r.yMax),", lesson);
+            StringAssert.Contains("_ => Rect.MinMaxRect(r.xMin, r.yMin, r.xMax, Mathf.Max(b.yMax, _screen.y))", lesson);
+            // #4 and 25's show: a held red's line comes while the red still shows
+            StringAssert.Contains("Result133(\"red\", hold136 > 0 ? HeldRedResult138 :", lesson);
+            Assert.Less(GameRoot.HeldRedResult138, GameRoot.RedSeconds133);
+            // #3: the lesson's wand (it works on the area at once) does not say "then confirm"
+            Assert.IsFalse(Texts.WandPickHint138.Contains(","));
+            StringAssert.Contains("P21BoosterView.WandAutoHint138 = WandAuto138 && TutorialActive && _trainingUse == Booster.Wand;",
+                File.ReadAllText("Assets/_Game/Presentation/GameRoot.Boosters21.cs"));
+        }
+
+        [Test]
         public void TheFreePlaySupportWaitsForTheLessonsLine()
         {
             string guide = File.ReadAllText("Assets/_Game/Presentation/GameRoot.Guide82.cs");

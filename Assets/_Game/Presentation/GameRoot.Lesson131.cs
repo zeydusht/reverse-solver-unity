@@ -53,10 +53,12 @@ namespace ReverseSolver.Presentation
             var b = new Rect(_board.Origin - Vector2.one * band, _board.Size + Vector2.one * band * 2);
             return dir switch
             {
-                Dir.L => Rect.MinMaxRect(b.xMin, r.yMin, r.xMax, r.yMax),
-                Dir.R => Rect.MinMaxRect(r.xMin, r.yMin, b.xMax, r.yMax),
-                Dir.U => Rect.MinMaxRect(r.xMin, b.yMin, r.xMax, r.yMax),
-                _ => Rect.MinMaxRect(r.xMin, r.yMin, r.xMax, b.yMax)
+                // PM_138 (Codex sonuc1 #7, 664: the one-line box over the board ran into the lit way): the way's strip goes
+                // on past the frame to the screen's edge, and so does what a box keeps off
+                Dir.L => Rect.MinMaxRect(Mathf.Min(b.xMin, 0), r.yMin, r.xMax, r.yMax),
+                Dir.R => Rect.MinMaxRect(r.xMin, r.yMin, Mathf.Max(b.xMax, _screen.x), r.yMax),
+                Dir.U => Rect.MinMaxRect(r.xMin, Mathf.Min(b.yMin, 0), r.xMax, r.yMax),
+                _ => Rect.MinMaxRect(r.xMin, r.yMin, r.xMax, Mathf.Max(b.yMax, _screen.y))
             };
         }
 
@@ -184,7 +186,9 @@ namespace ReverseSolver.Presentation
             // wand's red (brighter, thicker, 1 s more). &zincirkirmizi137=0: as before
             if (hold136 == 0 && ChainTry137) hold136 = WandRedHold136;
             _contactRed137 = Contact131.Flash(_world, shapes, _board.Cell, slow ? RedSeconds133 : .5f, slow ? RedBlinks133 : 1, hold: hold136);
-            if (shapes.Count > 0) Result133("red", slow ? RedSeconds133 : .5f);
+            // PM_138 (25's show ≤ 15 s; Codex sonuc1 #4: the red alone did not say why): a held red's line comes while the
+            // red still shows (the tempo's result is its first 0.6 s, the red stays 2.2 s)
+            if (shapes.Count > 0) Result133("red", hold136 > 0 ? HeldRedResult138 : slow ? RedSeconds133 : .5f);
             QaContact131 = shapes.Count;
         }
 

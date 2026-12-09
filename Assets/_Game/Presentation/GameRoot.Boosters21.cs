@@ -209,6 +209,7 @@ namespace ReverseSolver.Presentation
         void TickBoosters21()
         {
             if (!P21Boosters || _boosterView21 == null) return;
+            P21BoosterView.WandAutoHint138 = WandAuto138 && TutorialActive && _trainingUse == Booster.Wand;
             bool active = !_pageHidden && _card == null && _list == null && _continuePanel == null && _celebration == null;
             if (active && _clockAge21 >= 0) _clockAge21 += Time.unscaledDeltaTime;
             if (active && _effect21.HasValue)

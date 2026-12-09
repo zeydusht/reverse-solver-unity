@@ -30,6 +30,7 @@ namespace ReverseSolver.Presentation
         public static string BoosterHint21(Booster b) => b == Booster.Hammer ? Lang.T("Tap a piece to smash it", "Kırmak istediğin parçaya dokun")
             : b == Booster.Scissors ? Lang.T("Tap a tabbed seam to cut it", "Kesmek istediğin birleşime dokun")
             : Lang.T("Choose a region, then confirm", "Bir bölge seç, sonra onayla");
+        public static string WandPickHint138 => Lang.T("Choose a region", "Bir bölge seç");   // PM_138: the lesson's wand, no confirm
         public static string P21StoryStart => Lang.T("Let's rescue these Jiggles! Slide a piece with an open path.", "Bu Jiggle'ları kurtaralım! Önü açık bir parçayı kaydır.");
         public static string P21StoryLast => Lang.T("Clear every piece to free the picture!", "Bütün parçaları çıkarınca resim kurtulur!");
         public static string ObstacleIntro(string scene) => scene switch
@@ -134,6 +135,7 @@ namespace ReverseSolver.Presentation
             // PM_138 §2.1: one line for a screen with no room over the board (390 x 664)
             "chain_intro_short" => Lang.T("**CHAINED**: they move together.", "**ZİNCİRLİ**: birlikte kayarlar."),
             "chain_try" => Lang.T("Try sliding this **{dir}**.", "Bunu **{dir}** kaydırmayı dene."),
+            "chain_try_short" => Lang.T("Try sliding this **{dir}**.", "Bunu **{dir}** kaydırmayı dene."),   // PM_138 (Codex sonuc1 #7): one line over the board at 664
             "chain_try_stuck" => Lang.T("Stuck! The other end is **blocked**.", "Takıldı! Öbür ucu **sıkışık**."),
             "chain_open" => Lang.T("First clear **this** one's way.", "Önce **bunun** yolunu aç."),
             "chain_go" => Lang.T("Now they leave **TOGETHER**!", "Şimdi ikisi **BİRLİKTE** çıkar!"),

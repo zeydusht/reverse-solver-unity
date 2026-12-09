@@ -139,6 +139,8 @@ namespace ReverseSolver.Presentation
         public Rect TitleArea { get; private set; }
         /* PM_131 §4.9: the hammer's lesson: its box alone speaks (no title badge, no hint over the board). */
         public static bool QuietTitle131;
+        /* PM_138 (Codex sonuc1 #3: the lesson's wand works on the chosen area at once, its line said "then confirm") */
+        public static bool WandAutoHint138;
 
         void SelectionBuild(Booster? selected, int zone, bool[] valid)
         {
@@ -194,7 +196,8 @@ namespace ReverseSolver.Presentation
                 var title = TextView.Create(_selection, "title", Texts.BoosterTitle21(b), 22 * scale, Palette.Cream, order: Order + 3).Heading(TextView.RimTeal)
                     .FitWidth(196 * scale, 16 * scale);
                 title.transform.localPosition = Draw.W(_screen.x / 2 + (medallion ? 14 * scale : 0), top + 57 * scale);
-                string hintText = b == Booster.Wand && zone == WandRegion.WholeBoard ? Texts.WholeBoardHint : Texts.BoosterHint21(b);
+                string hintText = b == Booster.Wand && zone == WandRegion.WholeBoard ? Texts.WholeBoardHint
+                    : b == Booster.Wand && WandAutoHint138 ? Texts.WandPickHint138 : Texts.BoosterHint21(b);
                 var hint = TextView.Create(_selection, "instruction", hintText, 13 * scale, Palette.Cream, order: Order + 3);
                 hint.transform.localPosition = Draw.W(_screen.x / 2, top + 94 * scale);
                 TitleArea = Rect.MinMaxRect(_screen.x / 2 - 150 * scale, top + 31 * scale, _screen.x / 2 + 150 * scale, top + 106 * scale);
