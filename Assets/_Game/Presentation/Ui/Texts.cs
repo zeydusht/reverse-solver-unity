@@ -170,7 +170,8 @@ namespace ReverseSolver.Presentation
             // PM_133_EK §1: try it, it sticks; after the wand the same piece gets out
             "lesson_wand_try" => Lang.T("Try sliding **this**.", "**Bunu** kaydırmayı dene."),
             "lesson_wand_try_stuck" => Lang.T("This area is **jammed**!", "Bu bölge **sıkışık**!"),
-            "lesson_wand_try_short" => Lang.T("Slide **this**.", "**Bunu** kaydır."),   // PM_138 §2.1 (664: short enough to sit beside its way)
+            "lesson_wand_try_short" => Lang.T("Try sliding **this**.", "**Bunu** kaydırmayı dene."),   // PM_138 §2.1
+            "lesson_wand_try_tiny" => Lang.T("Slide **this**.", "**Bunu** kaydır."),   // PM_138 §2.1 (664: short enough to sit beside its way)
             // PM_138 §2.5: the jam's line and the wand's choice in one box (no stuck line and 2.4 s wait before it)
             "lesson_wand_jam" => Lang.T("This area is **jammed**!\nTap the **WAND**!", "Bu bölge **sıkışık**!\n**DEĞNEĞİ** seç!"),
             "lesson_wand_out" => Lang.T("Now it **got out**!", "Şimdi **çıktı**!"),

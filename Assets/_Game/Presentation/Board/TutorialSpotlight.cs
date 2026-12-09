@@ -256,6 +256,7 @@ namespace ReverseSolver.Presentation
             public string Text, StuckText;
             /* PM_138 §2.1: the step's one short line, for a screen with no room over the board (null: none) */
             public string ShortText;
+            public string TinyText;   // PM_138: a shorter line still, only where it slides beside a way over the board
             public List<int> Lit = new List<int>();
             public bool Walls, Button;
             public List<Rect> Half = new List<Rect>();      // the "a little lit" ones: a half dark patch over them
@@ -483,11 +484,17 @@ namespace ReverseSolver.Presentation
                 if (LineOn138 && !plan.OldLook && !plan.Jigo && !string.IsNullOrEmpty(plan.ShortText) && (where == 2 || where == 0))
                 {
                     var snugL = Layout131.HudSnug137(bands);
-                    var sizeL = LessonBox127.MeasureBoth(screen, plan.ShortText, plan.StuckText, out _, out bool fitsL, false, plan.Button ? LessonBox127.LineCue138 : 0, true, true);
-                    if (plan.Button) sizeL.x += LessonBox127.LineCue138;
-                    var cL = Layout131.PlaceBox(snugL, sizeL, keepOff, near, out int whereL, true, false, false, true);
-                    if (PathStrip127.QaLog) Debug.Log($"[qa-box138] line fits={fitsL} where={whereL} size={sizeL} band1={snugL.Band1} band3={snugL.Band3} was={where}");
-                    if (fitsL && (whereL == 1 || whereL == 3)) { c = cL; where = whereL; side = false; foot = sizeL; size = sizeL; less = 0; compact = true; cueInside = false; line = true; boxText = plan.ShortText; }
+                    int was = where;
+                    // the short line where it goes as it is (390 x 844: its words as before); else beside the way over the board
+                    foreach (bool slide in new[] { false, true })
+                    {
+                        string lineText = slide ? plan.TinyText ?? plan.ShortText : plan.ShortText;
+                        var sizeL = LessonBox127.MeasureBoth(screen, lineText, plan.StuckText, out _, out bool fitsL, false, plan.Button ? LessonBox127.LineCue138 : 0, true, true);
+                        if (plan.Button) sizeL.x += LessonBox127.LineCue138;
+                        var cL = Layout131.PlaceBox(snugL, sizeL, keepOff, near, out int whereL, true, false, false, slide);
+                        if (PathStrip127.QaLog) Debug.Log($"[qa-box138] line fits={fitsL} where={whereL} slide={slide} size={sizeL} band1={snugL.Band1} band3={snugL.Band3} was={was}");
+                        if (fitsL && (whereL == 1 || whereL == 3)) { c = cL; where = whereL; side = false; foot = sizeL; size = sizeL; less = 0; compact = true; cueInside = false; line = true; boxText = lineText; break; }
+                    }
                 }
                 v.BoxWhere131 = where;
                 // PM_131 tur 5 (blind viewer on 25: "Şimdi onayla." on the lit board's last row): a tap with no dark and

@@ -229,6 +229,11 @@ namespace ReverseSolver.Core.Tests
             Assert.That(r.xMin, Is.GreaterThanOrEqualTo(Layout131.Edge - .01f));
             Layout131.PlaceBox(bands, foot, keep, new Vector2(234, 250), out int old, true, false, false);
             Assert.AreNotEqual(1, old, "without the slide: as before");
+            // 390 x 844 keeps its words: the short line first as it is, the tiny one only to slide
+            Assert.Less(Texts.TutorialCopy("lesson_wand_try_tiny").Length, Texts.TutorialCopy("lesson_wand_try_short").Length);
+            string spot = File.ReadAllText("Assets/_Game/Presentation/Board/TutorialSpotlight.cs");
+            StringAssert.Contains("string lineText = slide ? plan.TinyText ?? plan.ShortText : plan.ShortText;", spot);
+            StringAssert.Contains("foreach (bool slide in new[] { false, true })", spot);
         }
 
         [Test]
