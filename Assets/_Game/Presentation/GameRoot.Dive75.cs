@@ -130,7 +130,7 @@ namespace ReverseSolver.Presentation
             setup.Build = () =>
             {
                 _deferNextImage = true;
-                try { using (Cost136.Of("dive.build")) StartLevel(index); } finally { _deferNextImage = false; }
+                try { using (Cost136.Of("dive.build")) FinishLevel138(index); } finally { _deferNextImage = false; }
                 if (_board == null || _hud == null || _bar == null) return null;
                 _board.SkipDeal();
                 hud = _hud.Root; bar = _bar.Root;
@@ -139,6 +139,7 @@ namespace ReverseSolver.Presentation
                 if (card != null) card.gameObject.SetActive(false);
                 return _board;
             };
+            setup.Prebuild = () => PrebuildLevel138(index);   // PM_138 §1
             setup.Slide = k =>
             {
                 if (hud != null) hud.localPosition = Draw.W(0, -top * (1 - k));

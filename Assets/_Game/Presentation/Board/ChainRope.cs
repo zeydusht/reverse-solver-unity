@@ -184,6 +184,9 @@ namespace ReverseSolver.Presentation
         // little further off the tab (6 % of a cell -> 10 %)
         public const float ThinHeight136 = .42f, ThinAlpha136 = .3f, ThinReach137 = .1f;
         public static bool ThinOn136 => Host.Current == null || Host.Current.Query("zincirince") != "0";
+        /* PM_138 §2.2 (the PM: the chain passes behind the tab): over a tab of a piece not in this chain the links are not
+           drawn at all (opacity 0), so that tab shows whole. &tokmak138=0: PM_137's thin, 30 % seen links. */
+        public static bool Behind138 => Host.Current == null || Host.Current.Query("tokmak138") != "0";
         float[] _thin136;
         Vector3[] _linkScale136;
         public int ThinLinks136 { get; private set; }
@@ -201,6 +204,7 @@ namespace ReverseSolver.Presentation
             float keep = _cell * .45f * _piece.lossyScale.x, half = _cell * ThinReach137 * _piece.lossyScale.x;
             float step = Mathf.Min(1, Time.unscaledDeltaTime * 8);
             int thin = 0;
+            bool behind = Behind138;
             for (int i = 0; i < _links.Count; i++)
             {
                 Vector2 at = _links[i].transform.position;
@@ -211,8 +215,8 @@ namespace ReverseSolver.Presentation
                 _thin136[i] = Mathf.MoveTowards(_thin136[i], over ? 1 : 0, step);
                 if (_thin136[i] > .5f) thin++;
                 var s = _linkScale136[i];
-                _links[i].transform.localScale = new Vector3(s.x, s.y * Mathf.Lerp(1, ThinHeight136, _thin136[i]), s.z);
-                float alpha = _tinted * Mathf.Lerp(1, ThinAlpha136, _thin136[i]);
+                _links[i].transform.localScale = behind ? s : new Vector3(s.x, s.y * Mathf.Lerp(1, ThinHeight136, _thin136[i]), s.z);
+                float alpha = _tinted * Mathf.Lerp(1, behind ? 0 : ThinAlpha136, _thin136[i]);
                 var c = _links[i].color; c.a = alpha; _links[i].color = c;
                 foreach (Transform child in _links[i].transform)
                     if (child.TryGetComponent<SpriteRenderer>(out var rim)) { var rc = rim.color; rc.a = alpha; rim.color = rc; }

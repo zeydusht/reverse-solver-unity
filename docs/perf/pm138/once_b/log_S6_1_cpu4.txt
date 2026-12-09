@@ -1,0 +1,441 @@
+[gecis] koridor a dalis a ting - cizgi c geri a hud a sekme a
+
+[art] game-background 8,2 ms
+
+[art] hud/top-strip 3,5 ms
+
+[art] hud/counter-panel 1,4 ms
+
+[art] hud/portrait-window 1,3 ms
+
+[art] jigo/normal/01 1,4 ms
+
+[art] jigo/tedirgin/01 1,2 ms
+
+[art] jigo/korku/01 1,2 ms
+
+[art] jigo/mutlu/01 1,5 ms
+
+[art] jigo-clip/uzgun/01 1,3 ms
+
+[art] hud/jigo-portrait-open 11,4 ms
+
+[art] hud/jigo-portrait-closed 9,5 ms
+
+[art] hud/jigo-shield-grip 0,9 ms
+
+[art] jigo/normal/02 1,4 ms
+
+[art] jigo/normal/03 2,0 ms
+
+[art] jigo/normal/04 2,6 ms
+
+[art] jigo/normal/05 1,3 ms
+
+[art] jigo/normal/06 1,4 ms
+
+[art] jigo/tedirgin/02 1,4 ms
+
+[art] jigo/tedirgin/03 1,3 ms
+
+[art] jigo/tedirgin/04 1,3 ms
+
+[art] jigo/tedirgin/05 1,3 ms
+
+[art] jigo/tedirgin/06 1,2 ms
+
+[art] jigo/korku/02 1,0 ms
+
+[art] jigo/korku/03 1,1 ms
+
+[art] jigo/korku/04 1,2 ms
+
+[art] jigo/korku/05 1,0 ms
+
+[art] jigo/korku/06 1,1 ms
+
+[art] jigo/mutlu/02 1,0 ms
+
+[art] jigo/mutlu/03 1,0 ms
+
+[art] jigo/mutlu/04 1,2 ms
+
+[art] jigo/mutlu/05 1,2 ms
+
+[art] jigo/mutlu/06 1,2 ms
+
+[art] jigo-clip/uzgun/02 1,0 ms
+
+[art] jigo-clip/uzgun/03 1,0 ms
+
+[art] jigo-clip/uzgun/04 1,2 ms
+
+[art] jigo-clip/uzgun/05 1,0 ms
+
+[art] jigo-clip/uzgun/06 1,2 ms
+
+[art] T46/jigo/normal_loop/01 1,0 ms
+
+[art] T46/jigo/normal_loop/02 0,8 ms
+
+[art] T46/jigo/normal_loop/03 0,8 ms
+
+[art] T46/jigo/normal_loop/04 0,9 ms
+
+[art] T46/jigo/normal_loop/05 0,9 ms
+
+[art] T46/jigo/normal_loop/06 0,7 ms
+
+[art] T46/jigo/normal_loop/07 0,9 ms
+
+[art] T46/jigo/normal_loop/08 0,8 ms
+
+[art] T46/jigo/normal_loop/09 0,8 ms
+
+[art] T46/jigo/normal_loop/10 0,9 ms
+
+[art] T46/jigo/normal_loop/11 0,9 ms
+
+[art] T46/jigo/normal_loop/12 0,8 ms
+
+[art] T46/jigo/happy_loop/01 0,7 ms
+
+[art] T46/jigo/happy_loop/02 0,9 ms
+
+[art] T46/jigo/happy_loop/03 0,8 ms
+
+[art] T46/jigo/happy_loop/04 0,8 ms
+
+[art] T46/jigo/happy_loop/05 1,0 ms
+
+[art] T46/jigo/happy_loop/06 0,8 ms
+
+[art] T46/jigo/happy_loop/07 0,8 ms
+
+[art] T46/jigo/happy_loop/08 0,9 ms
+
+[art] T46/jigo/happy_loop/09 0,8 ms
+
+[art] T46/jigo/happy_loop/10 0,8 ms
+
+[art] T46/jigo/happy_loop/11 0,8 ms
+
+[art] T46/jigo/happy_loop/12 0,9 ms
+
+[art] T46/jigo/normal_to_happy/01 0,7 ms
+
+[art] T46/jigo/normal_to_happy/02 0,7 ms
+
+[art] T46/jigo/normal_to_happy/03 0,8 ms
+
+[art] T46/jigo/normal_to_happy/04 0,7 ms
+
+[art] T46/jigo/normal_to_happy/05 0,9 ms
+
+[art] T46/jigo/happy_to_normal/01 0,9 ms
+
+[art] T46/jigo/happy_to_normal/02 0,9 ms
+
+[art] T46/jigo/happy_to_normal/03 0,8 ms
+
+[art] T46/jigo/happy_to_normal/04 0,6 ms
+
+[art] T46/jigo/happy_to_normal/05 0,7 ms
+
+[art] board-tray 1,7 ms
+
+[art] loss-reason-bomb 0,8 ms
+
+[art] board-frame 3,6 ms
+
+[art] cell-slot 0,6 ms
+
+[art] kit-mask 10,0 ms
+
+[art] kit-overlay 13,9 ms
+
+[art] kit-flat 12,3 ms
+
+[art] bomb-v2 1,2 ms
+
+[art] hud/bottom-strip 1,2 ms
+
+[art] hud/hammer 0,6 ms
+
+[art] hud/settings-normal 0,6 ms
+
+[perf] layout 296,2 ms (mode Playing)
+
+[art] yeni/pm86/menu/pm86-tab-strip 1,1 ms
+
+[art] yeni/pm86/menu/pm86-tab-glow 1,5 ms
+
+[art] yeni/pm86/menu/pm86-tab-selected 0,9 ms
+
+[art] t21-tab-icon-home-normal 0,7 ms
+
+[art] t21-tab-icon-collection-normal 0,6 ms
+
+[art] t21-tab-icon-jiggles-normal 0,9 ms
+
+[art] t21-tab-icon-trophy-normal 0,9 ms
+
+[art] t21-tab-icon-home-selected-large 1,0 ms
+
+[art] yeni/pm75/menu/B_name_plate 1,2 ms
+
+[art] t21-avatar-blue-round 0,6 ms
+
+[art] yeni/pm107/altin 1,4 ms
+
+[art] yeni/pm75/menu/B_settings 1,2 ms
+
+[art] level-button 2,0 ms
+
+[art] t20-button-levels 0,6 ms
+
+[art] yeni/win21/Reward/Chest/closed 1,0 ms
+
+[keep137] mem prebuilt: total 44,3 MB, mono 14,6 MB, gc 14,6 MB, objects 205
+
+[keep137] first menu built out of sight: 58,3 ms (kept)
+
+[perf] start S42 leave 0 | images 7 | session 3 | save 1 | prep 12 | world 16 | hud 172 | board 82 | image+drag 1 | bar 13 | refresh 4 | tutorial 5 | boosters 3 | layout 60 | 
+
+[perf] slow frame 101 ms: level.start 380.4, level.layout 355.6, layout 355.5, art.load 167.3, keep.prebuild 58.2, GC×1
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":16,"board":[39,306.64,78],"lesson":0}
+
+[perf] frame 101 ms
+
+[perf] slow frame 1285 ms: update 12.4, u.playing 3.4, late 0.6, u.qa 0.5, GC×1
+
+[art] T50/win/win_bg_glow 3,1 ms
+
+[perf] frame 1285 ms
+
+[perf] image painting-03 1024x1024: decode 199 ms, tone 19 ms, upload 3 ms
+
+[art] T50/win/win_jigo_jump 18,4 ms
+
+[perf] frame 20 ms
+
+[perf] slow frame 296 ms: warm.win 20.4, art.load 18.4, update 3.2, u.playing 0.7, u.map 0.6, GC×1
+
+[perf] image painting-02 1024x1024: decode 200 ms, tone 19 ms, upload 3 ms
+
+[perf] slow frame 271 ms: image.decode 199.8, image.tone 18.7, image.upload 2.4, update 1.7, u.playing 0.9, GC×1
+
+[art] T50/win/chest_bar_bg 6,9 ms
+
+[perf] slow frame 103 ms: warm.win 8.1, art.load 6.7, update 1.2, u.playing 0.8
+
+[art] T50/win/btn_green_big 6,6 ms
+
+[art] T50/win/btn_blue_small 4,2 ms
+
+[art] win-next 6,8 ms
+
+[art] win-menu 4,9 ms
+
+[art] jiggle-counter 4,4 ms
+
+[art] T50/win/win_title_tr 8,0 ms
+
+[art] level-button-blue 5,7 ms
+
+[art] yeni/win21/Reward/Reveal/Glow/01 8,3 ms
+
+[art] T50/win/chest_brush 2,8 ms
+
+[art] T50/win/chest_brush_empty 2,7 ms
+
+[perf] slow frame 60 ms: warm.win 4.4, art.load 2.7, update 1.3, u.playing 0.7
+
+[art] jigo/sevinc/fx/confetti-coral 1,9 ms
+
+[art] jigo/sevinc/fx/confetti-gold 2,7 ms
+
+[art] jigo/sevinc/fx/confetti-purple 2,0 ms
+
+[art] jigo/sevinc/fx/confetti-teal 1,9 ms
+
+[art] yeni/pm89/jiggles/shelf 14,6 ms
+
+[art] t20-jiggle-blue-standing 6,1 ms
+
+[art] t20-jiggle-pink-standing 6,6 ms
+
+[art] t20-jiggle-red-standing 6,7 ms
+
+[art] t20-jiggle-green-standing 6,8 ms
+
+[art] t20-jiggle-purple-standing 6,3 ms
+
+[art] yeni/pm89/jiggles/avatar_ring_gold 4,7 ms
+
+[art] t20-avatar-disc 3,8 ms
+
+[art] t21-check-badge 2,3 ms
+
+[art] t21-avatar-pink-round 3,8 ms
+
+[art] t21-avatar-red-round 3,1 ms
+
+[art] t21-avatar-green-round 2,9 ms
+
+[art] t21-avatar-purple-round 3,8 ms
+
+[art] yeni/pm89/jiggles/reward_chest 3,4 ms
+
+[art] yeni/pm89/jiggles/lock_small 2,7 ms
+
+[art] yeni/pm89/jiggles/reward_gift 4,8 ms
+
+[art] yeni/pm89/jiggles/reward_medal 3,8 ms
+
+[art] yeni/pm86/basari/pm86-ach-tile 5,5 ms
+
+[art] yeni/pm86/basari/pm86-ach-track 2,4 ms
+
+[art] yeni/pm86/basari/pm86-ach-fill 2,0 ms
+
+[art] yeni/pm86/basari/pm86-ach-check 3,6 ms
+
+[art] yeni/pm86/basari/pm86-ach-lock 5,3 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-first-picture 4,7 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-collector 4,8 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-chain 4,7 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-bomb 4,9 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-speed 5,2 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-museum 5,0 ms
+
+[perf] press 5,9 ms (card , mode Playing)
+
+[perf] slow frame 71 ms: update 42.9, u.pointer 41.1, tel.move 3.2, prefs.set 1.3, u.playing 1.0
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":15,"board":[39,306.64,78],"lesson":0}
+
+[keep137] mem level S42 (menu kept): total 48,1 MB, mono 5,3 MB, gc 5,3 MB, objects 209
+
+[art] yeni/pm86/basari/pm86-ach-badge-hourglass 4,8 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-flawless 5,6 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-baron-hat 5,9 ms
+
+[perf] press 0,4 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":14,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,5 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":13,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,9 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":12,"board":[39,306.64,78],"lesson":0}
+
+[art] hud/booster-zero 3,8 ms
+
+[perf] press 0,3 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":11,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,6 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":10,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,5 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":9,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,4 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":8,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,3 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":7,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,3 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":6,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,6 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":5,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,3 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":4,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,8 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":3,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,4 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":2,"board":[39,306.64,78],"lesson":0}
+
+[perf] slow frame 55 ms: update 1.5, u.playing 0.9
+
+[perf] press 0,4 ms (card , mode Playing)
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":2,"left":1,"board":[39,306.64,78],"lesson":0}
+
+[perf] press 0,6 ms (card , mode Playing)
+
+[ui] {"mode":"over","busy":0,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"win","busy":0,"pause":[317,756,62,62],"next":[59,662,272,76],"menuBtn":[97,748,196,60],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[gecis] {"flow":"b_kazanma","frames":161,"max_ms":108,"over20":20,"over33":3,"gc":1,"s":3.0,"top":"update 71.9, u.playing 71.6, win.show 69.7, late 5.3, tel.after 4.8"} | 57 ms: update 31.4, u.pointer 30.5, commit 20.2, tel.plays 6.5, prefs.set 5.8×11 | 21 ms: update 1.4, u.playing 0.6 | 23 ms: update 0.7 | 23 ms: update 1.1, u.playing 0.7 | 108 ms: update 71.9, u.playing 71.6, win.show 69.7, late 5.3, tel.after 4.8 | 32 ms: update 13.2, u.flush 8.3, u.win 3.4, u.playing 0.9 | 23 ms: update 1.2, u.win 0.6 | 23 ms: update 1.5, u.win 0.6
+
+[art] win-next-pressed 3,7 ms
+
+[perf] press 6,1 ms (card , mode Playing)
+
+[ui] {"mode":"corridor","busy":1,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[ui] {"mode":"dive","busy":1,"pause":[317,756,62,62],"lv":2,"left":0,"board":[39,306.64,78],"lesson":0}
+
+[art] obstacles_v3/padlock-b/closed 4,1 ms
+
+[perf] layout 57,8 ms (mode Playing)
+
+[perf] start L130K leave 2 | images 0 | session 1 | save 2 | prep 5 | world 3 | hud 8 | board 29 | image+drag 1 | bar 8 | refresh 2 | tutorial 3 | boosters 5 | layout 3 | 
+
+[perf] frame 97 ms
+
+[perf] frame 72 ms
+
+[perf] frame 19 ms
+
+[ui] {"mode":"dive","busy":1,"pause":[317,756,62,62],"lv":3,"left":16,"board":[39,306.64,78],"lesson":1}
+
+[ui] {"mode":"play","busy":0,"pause":[317,756,62,62],"lv":3,"left":16,"board":[39,306.64,78],"lesson":1}
+
+[gecis] {"flow":"b_kazan_sonraki","frames":233,"max_ms":128,"over20":31,"over33":8,"gc":2,"s":4.5,"top":"update 67.4, u.playing 67.1, GC×1"} | 66 ms: update 45.8, u.win 45.3 | 20 ms: update 0.6 | 22 ms: update 0.8, u.playing 0.5 | 21 ms: update 0.6 | 22 ms: update 1.0, u.playing 0.6 | 35 ms: update 1.3, u.playing 0.7 | 23 ms: update 1.6, u.playing 0.7 | 65 ms: dive.prep 24.8, dive.step 5.9, update 1.4, u.playing 0.8, GC×1
+
+[perf] image painting-04 1024x1024: decode 145 ms, tone 12 ms, upload 4 ms
+
+[perf] slow frame 214 ms: image.decode 144.7, image.tone 11.5, late 9.9, trash 9.9, image.upload 3.3, GC×1
+
+[art] T48/menu/bottom-strip 6,5 ms
+
+[art] T48/menu/menu_baslik_isik 9,1 ms
+
+[art] T48/menu/profile-pill 5,0 ms
+
+[sekme] page 1 built ahead: 70,4 ms
+
+[perf] slow frame 98 ms: keep.tick 73.2, art.load 20.6, update 0.9, u.playing 0.5
+
+[perf] slow frame 129 ms: keep.tick 3.5, update 0.9, u.playing 0.7

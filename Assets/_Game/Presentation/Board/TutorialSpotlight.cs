@@ -254,6 +254,8 @@ namespace ReverseSolver.Presentation
         public sealed class Plan
         {
             public string Text, StuckText;
+            /* PM_138 §2.1: the step's one short line, for a screen with no room over the board (null: none) */
+            public string ShortText;
             public List<int> Lit = new List<int>();
             public bool Walls, Button;
             public List<Rect> Half = new List<Rect>();      // the "a little lit" ones: a half dark patch over them
@@ -284,6 +286,10 @@ namespace ReverseSolver.Presentation
         }
 
         public Rect ButtonRect => _box != null && _box.HasButton ? _box.Button : Rect.zero;
+        /* PM_138: where the tap cue's fingertip beats (the slim line: in its right end). */
+        public Vector2 CueAt => _box != null && _box.HasButton ? _box.CueAt : Vector2.zero;
+        public bool Line138 => _box != null && _box.Line;
+        public static bool LineOn138 = true;
         public Rect BoxRect => _box != null ? _box.Footprint : _line != null ? LineRect : Rect.zero;
         public Rect LitBounds => _litBounds;
         public Hand127 Hand => _hand;
@@ -471,20 +477,32 @@ namespace ReverseSolver.Presentation
                         }
                     }
                 }
+                // PM_138 §2.1 (390 x 664: no room over the board, the box lay on the dark rows): the step's short line in
+                // a slim strip over the board, else under it; never on the board
+                bool line = false; string boxText = plan.Text;
+                if (LineOn138 && !plan.OldLook && !plan.Jigo && !string.IsNullOrEmpty(plan.ShortText) && (where == 2 || where == 0))
+                {
+                    var snugL = Layout131.HudSnug137(bands);
+                    var sizeL = LessonBox127.MeasureBoth(screen, plan.ShortText, plan.StuckText, out _, out bool fitsL, false, plan.Button ? LessonBox127.LineCue138 : 0, true, true);
+                    if (plan.Button) sizeL.x += LessonBox127.LineCue138;
+                    var cL = Layout131.PlaceBox(snugL, sizeL, keepOff, near, out int whereL, true, false, false);
+                    if (PathStrip127.QaLog) Debug.Log($"[qa-box138] line fits={fitsL} where={whereL} size={sizeL} band1={snugL.Band1} band3={snugL.Band3} was={where}");
+                    if (fitsL && (whereL == 1 || whereL == 3)) { c = cL; where = whereL; side = false; foot = sizeL; size = sizeL; less = 0; compact = true; cueInside = false; line = true; boxText = plan.ShortText; }
+                }
                 v.BoxWhere131 = where;
                 // PM_131 tur 5 (blind viewer on 25: "Şimdi onayla." on the lit board's last row): a tap with no dark and
                 // no clean place keeps no box; the glove on its button and the title's line say it
                 if (!(plan.NoVeil && plan.HandTap && where == 0))
                 {
                     var center = side ? new Vector2(c.x - LessonBox127.SideCue / 2, c.y) : new Vector2(c.x, c.y - foot.y / 2 + size.y / 2);
-                    v._box = LessonBox127.Make(v.transform, screen, plan.Text, center, plan.Button, plan.Jigo, plan.StuckText, side, less, compact, cueInside);
+                    v._box = LessonBox127.Make(v.transform, screen, boxText, center, plan.Button, plan.Jigo, plan.StuckText, side, less, compact, cueInside, line);
                     // PM_133 §7 (390 x 664, level 1: the made box 4 px on the board's wall, 1 px on the scene): the box
                     // as made, against what it keeps off; a touch of up to 10 px moves it clear (never into the HUD or the bar)
                     float shift = Clear133(v._box.Footprint, keepOff, bands);
                     if (shift != 0)
                     {
                         Destroy(v._box.Root.gameObject);
-                        v._box = LessonBox127.Make(v.transform, screen, plan.Text, center + new Vector2(0, shift), plan.Button, plan.Jigo, plan.StuckText, side, less, compact, cueInside);
+                        v._box = LessonBox127.Make(v.transform, screen, boxText, center + new Vector2(0, shift), plan.Button, plan.Jigo, plan.StuckText, side, less, compact, cueInside, line);
                     }
                     v._boxHome = v._box.Root.localPosition;
                     mine.Add(new Layout131.Item("box", v._box.Footprint));

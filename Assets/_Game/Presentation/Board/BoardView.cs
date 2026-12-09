@@ -62,6 +62,15 @@ namespace ReverseSolver.Presentation
 
         public static BoardView Create(Transform parent, GameSession session, float cell, Vector2 origin, bool animatedBoosters = false)
         {
+            var v = Begin(parent, session, cell, origin, animatedBoosters);
+            var steps = v.BuildSteps();
+            while (steps.MoveNext()) { }
+            return Finish(v);
+        }
+
+        /* PM_138 §1: Create in three parts (the level's build in steps): Begin, every step of BuildSteps, Finish. */
+        public static BoardView Begin(Transform parent, GameSession session, float cell, Vector2 origin, bool animatedBoosters = false)
+        {
             var v = new GameObject("Board").AddComponent<BoardView>();
             v.transform.SetParent(parent, false);
             v.Session = session;
@@ -69,11 +78,18 @@ namespace ReverseSolver.Presentation
             v.Origin = origin;
             v._animatedBoosters = animatedBoosters;
             v.transform.localPosition = Draw.W(origin);
-            v.Build();
-            if (P21JuiceView.Enabled) { v._juice = P21JuiceView.Create(v); v._trail = ExitTrail.Create(v.transform, cell); }
-            session.EventRaised += v.OnEvent;
             return v;
         }
+
+        public static BoardView Finish(BoardView v)
+        {
+            if (P21JuiceView.Enabled) { v._juice = P21JuiceView.Create(v); v._trail = ExitTrail.Create(v.transform, v.Cell); }
+            v.Session.EventRaised += v.OnEvent;
+            return v;
+        }
+
+        /* The pieces built between two yields (the dive's steps): about this many ms of them. */
+        public static float StepMs138 = 3f;
 
         void OnDestroy()
         {
@@ -81,7 +97,7 @@ namespace ReverseSolver.Presentation
             foreach (var p in _pieces.Values) if (p != null) Tweens.Kill(p);
         }
 
-        void Build()
+        public IEnumerator<int> BuildSteps()
         {
             var l = Session.Level;
             float S = Cell, W = l.Width * S, H = l.Height * S;
@@ -122,6 +138,8 @@ namespace ReverseSolver.Presentation
                         .Radius(4).Fill(Draw.Rgba(4, 20, 23, .42f)).Inner(Draw.Rgba(0, 0, 0, .5f), 2, 3);
                     slot.transform.localPosition = Draw.W((x + .5f) * S, (y + .5f) * S);
                 }
+
+            yield return 0;   // PM_138: the tray, the frame and the slots; then the walls, then the pieces
 
             // .wall: repeating-linear-gradient(45deg, #d9412f 0 9px, #f6efe6 9px 18px), ring 2px #7d1f16
             // PM_MESAJ_13 (preview): ~20 % of the cell, thick sparse #D9332B / white bands, thin dark rim; consecutive
@@ -186,9 +204,12 @@ namespace ReverseSolver.Presentation
                 }
             }
 
+            yield return 0;
+            var clock138 = System.Diagnostics.Stopwatch.StartNew();
             int chainNo = 0;
             for (int i = 0; i < l.Pieces.Count; i++)
             {
+                if (clock138.Elapsed.TotalMilliseconds > StepMs138) { yield return 0; clock138.Restart(); }
                 var cells = Session.Board.CellsOf(i);   // PM_132: a chain the hammer broke is a plain piece now
                 if (!Session.Board.IsPresent(i) || cells.Length < l.Pieces[i].Length) { if (l.Pieces[i].Length > 1) chainNo++; if (!Session.Board.IsPresent(i)) continue; }
                 bool chained = cells.Length > 1;

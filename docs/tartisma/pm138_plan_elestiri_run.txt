@@ -1,0 +1,2 @@
+[elestir] docs/tartisma/PM_138_plan.md | 10 madde | 90 sn | exit 0
+EXIT 0

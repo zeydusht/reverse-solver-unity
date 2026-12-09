@@ -113,9 +113,24 @@ namespace ReverseSolver.Presentation
        IndexedDB, and Save() flushes it there. */
     public sealed class PlayerPrefsStore : IKeyValueStore
     {
-        public string Get(string key) => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null;
-        public void Set(string key, string value) { using (Cost136.Of("prefs.set")) PlayerPrefs.SetString(key, value); }
-        public void Delete(string key) => PlayerPrefs.DeleteKey(key);
+        public string Get(string key) => Held.TryGetValue(key, out var v) ? v : PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : null;
+        public void Set(string key, string value)
+        {
+            if (!HoldOn138) { using (Cost136.Of("prefs.set")) PlayerPrefs.SetString(key, value); return; }
+            if (!Held.ContainsKey(key)) HeldOrder.Add(key);
+            Held[key] = value;
+        }
+        public void Delete(string key) { if (Held.Remove(key)) HeldOrder.Remove(key); PlayerPrefs.DeleteKey(key); }
+
+        /* PM_138 §1 (iPhone: "prefs.set x5" in the level's start frame): a value set is kept here (every Get sees it at
+           once) and goes into PlayerPrefs with the write below: the last value of each key, in the order they were first
+           set, at the end of a frame with no transition on screen (at most MaxWait s later), or at once when hidden,
+           paused or quitting. &prefs138=0: into PlayerPrefs at once, as before. */
+        public static bool HoldOn138 = true;
+        static readonly System.Collections.Generic.Dictionary<string, string> Held = new System.Collections.Generic.Dictionary<string, string>();
+        static readonly System.Collections.Generic.List<string> HeldOrder = new System.Collections.Generic.List<string>();
+        public static int HeldCount => Held.Count;
+        public static int SetsWritten { get; private set; }   // PlayerPrefs.SetString calls made by the write (tests)
         /* PM_136 §1.3: the values are in PlayerPrefs at once (every Get sees them); the write to disk (iOS: the
            plist, web: IndexedDB) is one per frame at its end, and while a transition is on screen it waits for its
            end (at most MaxWait s). Hidden, paused or quitting: written at once (GameRoot.OnVisibility/OnApplicationQuit). */
@@ -130,7 +145,7 @@ namespace ReverseSolver.Presentation
         /* The end of every frame: `busy` while a transition is on screen. */
         public static void EndOfFrame(bool busy, float now)
         {
-            if (!Pending) { _pendingSince = -1; return; }
+            if (!Pending && Held.Count == 0) { _pendingSince = -1; return; }
             if (_pendingSince < 0) _pendingSince = now;
             if (busy && now - _pendingSince < MaxWait) return;
             Flush();
@@ -138,7 +153,13 @@ namespace ReverseSolver.Presentation
 
         public static void Flush()
         {
-            if (!Pending) return;
+            if (Held.Count > 0)
+                using (Cost136.Of("prefs.set"))
+                {
+                    foreach (var key in HeldOrder) { PlayerPrefs.SetString(key, Held[key]); SetsWritten++; }
+                    Held.Clear(); HeldOrder.Clear();
+                }
+            if (!Pending) { _pendingSince = -1; return; }
             Pending = false; _pendingSince = -1; Written++;
             using (Cost136.Of("prefs.save")) PlayerPrefs.Save();
         }

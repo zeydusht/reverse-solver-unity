@@ -12,6 +12,10 @@ namespace ReverseSolver.Presentation
         {
             var targets = new Rect[4];
             foreach (var b in BoosterExt.All) targets[(int)b] = _bar.RectOf(b);
+            // PM_138 §2.4: the HUD's edges for the win screen (its title under the boxes, Menu over the bar)
+            bool fit138 = Host.Current == null || Host.Current.Query("kazan138") != "0";
+            P21WinView.PanelsBottom138 = fit138 ? Hud54.PanelsBottom(_screen, _safe.y) : -1;
+            P21WinView.BarTop138 = fit138 ? Hud54.ButtonsTop(_screen, _safe.w) : -1;
             return targets;
         }
         void ShowWin21(bool chest = false, bool preview = false)

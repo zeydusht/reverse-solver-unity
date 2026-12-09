@@ -85,11 +85,14 @@ namespace ReverseSolver.Presentation
         /* `less`: the box that much narrower (PM_133_EK, 664: room for the tap cue beside it); fits: the words fit at >= 17 pt. */
         /* compact (PM_137 §3, 390 x 664: level 1's two lines 8 pt too tall for the room over the board): 17 pt and less
            room over and under the words, for a box with no clean place at its own size */
-        public static Vector2 Measure(Vector2 screen, string text, out float fontPt, out bool fits, bool jigo, float less, bool compact = false)
+        /* line (PM_138 §2.1, 390 x 664: no room over the board for the box, which lay on the dark rows): the step's
+           short words on one line in a slim strip, 17 pt, LineH138 tall, 15 pt a side */
+        public const float LineH138 = 27, LinePad138 = 30, LineCue138 = 32;   // the cue's room in a tapped step's line
+        public static Vector2 Measure(Vector2 screen, string text, out float fontPt, out bool fits, bool jigo, float less, bool compact = false, bool line = false)
         {
             float maxW = MaxWidth131(screen, jigo) - less;
             float side = jigo ? JigoWidth : 0;
-            fontPt = compact ? MinPt : 20;
+            fontPt = compact || line ? MinPt : 20;
             var probe = new GameObject("lesson box probe").transform;
             var t = TextView.Create(probe, "probe", Lesson127.Mark(text), fontPt, Lesson127.Ink);
             var tmp = t.GetComponent<TextMeshPro>();
@@ -97,6 +100,11 @@ namespace ReverseSolver.Presentation
             while (size.x > maxW - Pad131(jigo) - side && fontPt > MinPt) { fontPt -= 1; t.SizePt = fontPt; size = tmp.GetPreferredValues(Lesson127.Mark(text)); }
             fits = size.x <= maxW - Pad131(jigo) - side + .5f;
             Object.DestroyImmediate(probe.gameObject);
+            if (line)
+            {
+                fits = !text.Contains('\n') && size.x <= maxW - LinePad138 + .5f;
+                return new Vector2(Mathf.Min(maxW, Mathf.Max(120, size.x + LinePad138)), LineH138);
+            }
             return new Vector2(Mathf.Min(maxW, Mathf.Max(190, size.x + Pad131(jigo) + 4 + side)), Mathf.Max(jigo ? 62 : 0, size.y + (compact ? 8 : 26)));   // the words' own line height (~1.6 em) keeps them off the edge
         }
 
@@ -122,11 +130,11 @@ namespace ReverseSolver.Presentation
         /* The box for text and, when the step changes its words later (its "stuck" line), for those too. */
         public static Vector2 MeasureBoth(Vector2 screen, string text, string alt, out float fontPt, bool jigo = false) =>
             MeasureBoth(screen, text, alt, out fontPt, out _, jigo, 0);
-        public static Vector2 MeasureBoth(Vector2 screen, string text, string alt, out float fontPt, out bool fits, bool jigo, float less, bool compact = false)
+        public static Vector2 MeasureBoth(Vector2 screen, string text, string alt, out float fontPt, out bool fits, bool jigo, float less, bool compact = false, bool line = false)
         {
-            var size = Measure(screen, text, out fontPt, out fits, jigo, less, compact);
+            var size = Measure(screen, text, out fontPt, out fits, jigo, less, compact, line);
             if (string.IsNullOrEmpty(alt)) return size;
-            var other = Measure(screen, alt, out _, out bool fitsAlt, jigo, less, compact);
+            var other = Measure(screen, alt, out _, out bool fitsAlt, jigo, less, compact, line);
             fits &= fitsAlt;
             return Vector2.Max(size, other);
         }
@@ -152,10 +160,12 @@ namespace ReverseSolver.Presentation
             return true;
         }
 
-        public static LessonBox127 Make(Transform parent, Vector2 screen, string text, Vector2 center, bool button, bool jigo = false, string alt = null, bool sideCue = false, float less = 0, bool compact = false, bool cueInside = false)
+        public static LessonBox127 Make(Transform parent, Vector2 screen, string text, Vector2 center, bool button, bool jigo = false, string alt = null, bool sideCue = false, float less = 0, bool compact = false, bool cueInside = false, bool line = false)
         {
             var b = new LessonBox127();
-            var size = MeasureBoth(screen, text, alt, out float font, out _, jigo, less, compact);
+            var size = MeasureBoth(screen, text, alt, out float font, out _, jigo, less, compact, line);
+            if (line && button) size.x += LineCue138;
+            b._line = line;
             b.Root = new GameObject("lesson box").transform;
             b.Root.SetParent(parent, false);
             b.Rect = new Rect(center - size / 2, size);
@@ -183,8 +193,17 @@ namespace ReverseSolver.Presentation
             if (button && sideCue) b.Button = new Rect(b.Rect.xMax + 1, b.Rect.center.y - 16, 32, 32);
             // PM_137 §3: in the box's lower right corner (the fingertip 26 pt in, 32 pt up; the glove inside the box)
             if (button && cueInside) b.Button = new Rect(b.Rect.xMax - 42, b.Rect.yMax - 36, 32, 32);
+            // PM_138 §2.1: the slim line: the spot in its right end, the fingertip on the words' level (the glove hangs
+            // under the strip, over the frame's rim, never on the dark rows)
+            if (button && line) { b.Button = new Rect(b.Rect.xMax - LineCue138 - 4, b.Rect.yMin, LineCue138, b.Rect.height); b.CueAt = new Vector2(b.Rect.xMax - 20, b.Rect.center.y + 2); }
+            else if (button) b.CueAt = b.Button.center + new Vector2(0, -12);
+            if (line) b._text.transform.localPosition = Draw.W(b.Rect.center + new Vector2(button ? -LineCue138 / 2 : 0, 0));
             return b;
         }
+        /* Where the tap cue's fingertip beats (TapCue130). */
+        public Vector2 CueAt;
+        bool _line;
+        public bool Line => _line;
 
         /* The whole footprint: the box and the button under it (or beside it). */
         public Rect Footprint => HasButton ? Rect.MinMaxRect(Rect.xMin, Mathf.Min(Rect.yMin, Button.yMin), Mathf.Max(Rect.xMax, Button.xMax), Mathf.Max(Rect.yMax, Button.yMax)) : Rect;
@@ -200,7 +219,7 @@ namespace ReverseSolver.Presentation
         {
             if (_text == null) return;
             _text.Text = Lesson127.Mark(text);
-            _text.SizePt = _font; _text.FitWidth(Rect.width - 36, MinPt);
+            _text.SizePt = _font; _text.FitWidth(Rect.width - (_line ? LinePad138 : 36), MinPt);
         }
 
         Vector2 _center;
@@ -212,8 +231,8 @@ namespace ReverseSolver.Presentation
             if (_text == null) return;
             // PM_133_EK §1: the wand lesson's "Now it got out!" (marked like a step's line) in place of "Great!"
             _text.Text = text != null ? "<b>" + Lesson127.Mark(text) + "</b>" : "<b><color=#2456D6>" + Lang.T("Great!", "Harika!") + "</color></b>";
-            _text.SizePt = Mathf.Max(_font, 24);
-            _text.FitWidth(Rect.width - 36, MinPt);
+            _text.SizePt = _line ? _font : Mathf.Max(_font, 24);   // PM_138: the slim line keeps its height
+            _text.FitWidth(Rect.width - (_line ? LinePad138 : 36), _line ? 14 : MinPt);
         }
 
         public void TickPraise(float k)

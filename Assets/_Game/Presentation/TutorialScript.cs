@@ -31,6 +31,9 @@ namespace ReverseSolver.Presentation
         public string sahne;
         public float bekle;
         public bool hafif, acik;
+        /* PM_138 §2.5: a "hata" step with no stuck line (the next step's box says it, at once: birlestir); a step whose
+           line is the practice's first, not a lesson step (uygulamada) */
+        public bool birlestir, uygulamada;
     }
 
     [Serializable]

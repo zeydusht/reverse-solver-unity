@@ -50,6 +50,8 @@ namespace ReverseSolver.Presentation
             Mathf.Max(screen.y * .19f + 9 * Scale(screen.x), 168 * Scale(screen.x) + TopOffset(screen.x, safeTop));
         public static float BottomTop(Vector2 screen, float safeBottom) => screen.y - screen.y * .086f - safeBottom;
         public static float ButtonsTop(Vector2 screen, float safeBottom) => BottomTop(screen, safeBottom) - 15.5f * Scale(screen.x);
+        /* PM_138 §2.4: the Pieces and Time boxes' lower edge (Panel: centre (181 + 145) / 3, body 290 / 3 tall). */
+        public static float PanelsBottom(Vector2 screen, float safeTop) => ((181 + 145) / 3f + 290f / 6) * Scale(screen.x) + TopOffset(screen.x, safeTop);
 
         public Hud54(Transform root, Vector2 screen, float safeTop, int order, GameSession session)
         {

@@ -131,6 +131,8 @@ namespace ReverseSolver.Presentation
             "bomb_go" => Lang.T("Its way is clear.\nTake the **BOMB** out!", "Yolu açık.\n**BOMBAYI** çıkar!"),
             "practice_bomb" => Lang.T("This bomb goes off in\n**{0} moves**. Get it out!", "Bu bomba **{0} hamle**\nsonra patlar. Çıkar!"),
             "chain_intro" => Lang.T("These two are **CHAINED**.\nThey move together.", "Bu ikisi **ZİNCİRLİ**.\nBirlikte hareket ederler."),
+            // PM_138 §2.1: one line for a screen with no room over the board (390 x 664)
+            "chain_intro_short" => Lang.T("**CHAINED**: they move together.", "**ZİNCİRLİ**: birlikte kayarlar."),
             "chain_try" => Lang.T("Try sliding this **{dir}**.", "Bunu **{dir}** kaydırmayı dene."),
             "chain_try_stuck" => Lang.T("Stuck! The other end is **blocked**.", "Takıldı! Öbür ucu **sıkışık**."),
             "chain_open" => Lang.T("First clear **this** one's way.", "Önce **bunun** yolunu aç."),
@@ -168,6 +170,9 @@ namespace ReverseSolver.Presentation
             // PM_133_EK §1: try it, it sticks; after the wand the same piece gets out
             "lesson_wand_try" => Lang.T("Try sliding **this**.", "**Bunu** kaydırmayı dene."),
             "lesson_wand_try_stuck" => Lang.T("This area is **jammed**!", "Bu bölge **sıkışık**!"),
+            "lesson_wand_try_short" => Lang.T("Try sliding **this**.", "**Bunu** kaydırmayı dene."),   // PM_138 §2.1
+            // PM_138 §2.5: the jam's line and the wand's choice in one box (no stuck line and 2.4 s wait before it)
+            "lesson_wand_jam" => Lang.T("This area is **jammed**!\nTap the **WAND**!", "Bu bölge **sıkışık**!\n**DEĞNEĞİ** seç!"),
             "lesson_wand_out" => Lang.T("Now it **got out**!", "Şimdi **çıktı**!"),
             "lesson_wand_target" => Lang.T("Pick **this** area.", "**Bu** bölgeyi seç."),
             "lesson_wand_confirm" => Lang.T("Now **confirm**.", "Şimdi **onayla**."),

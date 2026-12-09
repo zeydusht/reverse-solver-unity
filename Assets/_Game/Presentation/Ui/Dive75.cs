@@ -195,6 +195,7 @@ namespace ReverseSolver.Presentation
             public Action<float> FadeUi;         // the start screen's own controls, 1 -> 0 at the start
             public Action Hide;                  // the originals of the copied walls (and their painting) go away
             public Func<BoardView> Build;        // builds the level (during the hold); its board, or null
+            public Func<bool> Prebuild;          // PM_138 §1: a few of the level's build steps, each frame of the window before Build (false: none left)
             public Action<float> Slide;          // the HUD and bar, 0 (out) .. 1 (home)
             public Action Done;
             public Diorama78.Art Diorama;        // PM_78 &gecis=yay: Zeyd's path through the menu picture before the dive
@@ -633,6 +634,7 @@ namespace ReverseSolver.Presentation
                 // the level is built as the approach comes to rest (the screen barely moves: a long frame is not seen);
                 // the cuts take over on the next frame
                 if (!_built && (_new91 ? t + _step >= h0 : u >= .94f)) BuildLevel();
+                else if (!_built) Prebuild138(t, h0);
                 LogOverlay(t);
                 return;
             }
@@ -1457,13 +1459,26 @@ namespace ReverseSolver.Presentation
         readonly System.Text.StringBuilder _notes = new System.Text.StringBuilder();
         void Note(string what) => _notes.Append(what).Append(", ");
 
+        /* PM_138 §1: the level's build starts PrebuildLead138 s before its moment, once the menu is gone under the cover
+           (the cover is opaque and over everything): a few steps a frame, unseen. */
+        public static float PrebuildLead138 = .35f;
+        bool _prebuilt138;
+        int _prebuildFrames138;
+        void Prebuild138(float t, float h0)
+        {
+            if (_prebuilt138 || _s.Prebuild == null || t < h0 - PrebuildLead138 || !_raised) return;
+            if (_s.Diorama != null && !_s.Seamless && !_hidden) return;
+            _prebuildFrames138++;
+            using (Cost136.Of("dive.prebuild")) if (!_s.Prebuild()) _prebuilt138 = true;
+        }
+
         void BuildLevel()
         {
             _built = true;
             var clock = System.Diagnostics.Stopwatch.StartNew();
             _calm = _new91;
             _board = _s.Build?.Invoke();
-            Note($"build {clock.Elapsed.TotalMilliseconds:0} ms at {_clock:0.00} s");
+            Note($"build {clock.Elapsed.TotalMilliseconds:0} ms at {_clock:0.00} s (ahead: {_prebuildFrames138} frames{(_prebuilt138 ? ", done" : "")})");
             _s.Slide?.Invoke(0);
             // the level's own home view (as built), where the pull back ends
             _homePos = _s.Cam.transform.position; _homeSize = _s.Cam.orthographicSize;

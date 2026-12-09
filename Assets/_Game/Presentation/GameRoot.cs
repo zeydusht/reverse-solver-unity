@@ -650,7 +650,32 @@ namespace ReverseSolver.Presentation
 
         void StartLevel(int index)
         {
-            using var cost136 = Cost136.Of("level.start");
+            var steps = StartLevelSteps(index);
+            while (steps.MoveNext()) { }
+        }
+
+        /* PM_138 §1 (iPhone: the level's start was one 42-64 ms frame in the dive): the same start, in steps. Each yield
+           is a place where a frame may end; StartLevel runs them all at once, the dive runs them a few per frame while its
+           approach is still under its opaque cover (Stage138) and ends them where it built the level before. The order of
+           everything is unchanged; only the music waits for the last step (it started at the build's moment). */
+        IEnumerator<int> StartLevelSteps(int index)
+        {
+            LevelData level;
+            using (Cost136.Of("level.start")) level = StartLevelBegin138(index);
+            yield return 0;
+            var layout = LayoutSteps();
+            while (true)
+            {
+                bool more;
+                using (Cost136.Of("level.start")) using (Cost136.Of("level.layout")) more = layout.MoveNext();
+                if (!more) break;
+                yield return 0;
+            }
+            using (Cost136.Of("level.start")) StartLevelEnd138(level);
+        }
+
+        LevelData StartLevelBegin138(int index)
+        {
             PerfClock.Restart(); PerfLine.Clear();
             _r1Used = false;   // PM_81: one R1 ad continue per attempt
             ResetLadder106();   // PM_106: the exit ladder (&cikisperde=1) starts over each level
@@ -689,7 +714,6 @@ namespace ReverseSolver.Presentation
                 i => i >= 0 && i + (_p21Flow ? 2 : 0) < _set.Levels.Count && _progress.Won(i + (_p21Flow ? 2 : 0))) : null;
             _inventory?.Apply(_session);
             _session.EventRaised += OnEvent;
-            Music.Play(Music.Scene.Level);   // PM_96: as the dive pulls back from the painting; the lobby's fades out
             _boosters = new BoosterControls(_session);
             _moveT0 = _moveLast = Time.unscaledTime;
             _moveNo = 0;
@@ -705,7 +729,14 @@ namespace ReverseSolver.Presentation
             ResetScriptedTutorial(firstVisit);
             ResetP21Tutorial();
             Perf("prep");
-            using (Cost136.Of("level.layout")) Layout();
+            return level;
+        }
+
+        void StartLevelEnd138(LevelData level)
+        {
+            Music.Play(Music.Scene.Level);   // PM_96: as the dive pulls back from the painting; the lobby's fades out
+            // PM_138: built in steps, the attempt's clock starts where the level is on screen (the "start" row is 0 ms)
+            if (Time.unscaledTime > _moveT0) _moveT0 = _moveLast = Time.unscaledTime;
             Perf("layout");
             _board?.Deal();                                    // web render(true): pieces deal in on a fresh start
             PerfFlush("start " + level.Id); _perfFrames = 3;
@@ -769,6 +800,7 @@ namespace ReverseSolver.Presentation
             // PM_130 §2.6: a booster's whole lesson (its "what happened" and "when" steps too) goes when it is learnt
             _tutorialSteps.RemoveAll(step => !string.IsNullOrEmpty(step.booster) &&
                 (!TutorialScript.BoosterOf(step.booster, out var b) || _inventory == null || _inventory.Trained(b) || !_session.IsUnlocked(b)));
+            TakePracticeLine138();   // PM_138 §2.5: the "when" line is the practice's first
             _tutorialAt = 0;
             _tutorialUntil = -1;
             _session.TutorialMove = false;
@@ -1713,33 +1745,59 @@ namespace ReverseSolver.Presentation
 
         void Layout()
         {
-            using var cost136 = Cost136.Of("layout");
-            var layoutPerf = PerfOn ? System.Diagnostics.Stopwatch.StartNew() : null;
-            // the visit's first level layout (an early layout before the levels were in, in Menu mode, used up the old "first
-            // layout" check: build 4's log had no warm-up at all)
-            bool firstPlay136 = _mode == Mode.Playing && !_laidOut136; if (_mode == Mode.Playing) _laidOut136 = true;
-            // PM_137 §2: a level laid out is the level's warm-up (WarmLevelOnce on the first menu cost 8-18 ms in the return's frame)
-            if (_mode == Mode.Playing && Keep137On) _warmed = true;
-            try { LayoutBody(); }
-            finally { if (layoutPerf != null) Debug.Log($"[perf] layout {layoutPerf.Elapsed.TotalMilliseconds:0.0} ms (mode {_mode})"); }
-            if (firstPlay136) WarmMenuOnce136();   // PM_136: a visit that starts in a level (its first frame is long anyway)
+            var steps = LayoutSteps();
+            while (steps.MoveNext()) { }
         }
 
-        void LayoutBody()
+        /* PM_138 §1: Layout in steps (the level's build yields between its parts; see StartLevelSteps). */
+        IEnumerator<int> LayoutSteps()
         {
-            _screenPx = ForcedScreen127 ?? new Vector2Int(Screen.width, Screen.height);
-            _dpr = ForcedScreen127.HasValue ? ForcedDpr127 : Mathf.Max(1f, Host.Current.PixelRatio);
-            _screen = new Vector2(_screenPx.x, _screenPx.y) / _dpr;
-            _safe = Host.Current.SafeInsets / (Application.isEditor ? _dpr : 1f);
-            Build();
-            _celebration?.Layout(_screen);
-            _win21?.Layout(_screen, WinTargets21());
-            if (_continuePreview || _deferredLoss != null && _endAt < 0) ShowContinue();
+            var layoutPerf = PerfOn ? System.Diagnostics.Stopwatch.StartNew() : null;
+            bool firstPlay136;
+            using (Cost136.Of("layout"))
+            {
+                // the visit's first level layout (an early layout before the levels were in, in Menu mode, used up the old "first
+                // layout" check: build 4's log had no warm-up at all)
+                firstPlay136 = _mode == Mode.Playing && !_laidOut136; if (_mode == Mode.Playing) _laidOut136 = true;
+                // PM_137 §2: a level laid out is the level's warm-up (WarmLevelOnce on the first menu cost 8-18 ms in the return's frame)
+                if (_mode == Mode.Playing && Keep137On) _warmed = true;
+                _screenPx = ForcedScreen127 ?? new Vector2Int(Screen.width, Screen.height);
+                _dpr = ForcedScreen127.HasValue ? ForcedDpr127 : Mathf.Max(1f, Host.Current.PixelRatio);
+                _screen = new Vector2(_screenPx.x, _screenPx.y) / _dpr;
+                _safe = Host.Current.SafeInsets / (Application.isEditor ? _dpr : 1f);
+            }
+            var build = BuildSteps(false);
+            while (true)
+            {
+                bool more;
+                using (Cost136.Of("layout")) more = build.MoveNext();
+                if (!more) break;
+                yield return 0;
+            }
+            using (Cost136.Of("layout"))
+            {
+                _celebration?.Layout(_screen);
+                _win21?.Layout(_screen, WinTargets21());
+                if (_continuePreview || _deferredLoss != null && _endAt < 0) ShowContinue();
+            }
+            if (layoutPerf != null) Debug.Log($"[perf] layout {layoutPerf.Elapsed.TotalMilliseconds:0.0} ms (mode {_mode})");
+            if (firstPlay136)
+            {
+                yield return 0;
+                using (Cost136.Of("layout")) WarmMenuOnce136();   // PM_136: a visit that starts in a level (its first frame is long anyway)
+            }
         }
 
         /* immediate: screenshots build several screens in one frame, so the
            old world must be gone before the next one is drawn. */
         void Build(bool immediate = false)
+        {
+            var steps = BuildSteps(immediate);
+            while (steps.MoveNext()) { }
+        }
+
+        /* PM_138 §1: a level's build yields between its parts (the board's own build too); a menu's never does. */
+        IEnumerator<int> BuildSteps(bool immediate)
         {
             RememberMenuScroll();
             // PM_137 §2: the menu left for a level is kept out of sight (MenuKeep137) and is the menu again on the return
@@ -1809,11 +1867,17 @@ namespace ReverseSolver.Presentation
             else
             {
                 Perf("world");
+                yield return 0;
                 _hud = new Hud(_world, _screen.x, _safe.y + BodyPad, HudOrder, _screen, _safe.y, _session, UseHud54);
                 Perf("hud");
                 _hud.SetLevel(_p21Flow ? _index + 1 : _session.Level.Number);
                 var origin = PlayingBoardPlacement(_screen, _safe, _session.Level, out float cell);
-                _board = BoardView.Create(_world, _session, cell, origin, P21Boosters);
+                yield return 0;
+                // PM_138: the board's own build in steps too; _board is set once it is whole
+                var board138 = BoardView.Begin(_world, _session, cell, origin, P21Boosters);
+                var boardSteps = board138.BuildSteps();
+                while (boardSteps.MoveNext()) yield return 0;
+                _board = BoardView.Finish(board138);
                 _board.ContactHit = _ => { if (!Knock105(_board.LastContactWall, _board.LastContactChained)) PlaySound(Art.Sound("pm75-tok") != null ? "pm75-tok" : "piece", .9f); Haptics.Play(Haptics.Kind.Jam); };
                 _board.Touched131 = ContactFlash131;   // PM_131 §4.2
                 // PM_100 §2: a jam that slides first: a short soft lift-off as it sets off, over before the knock at the
@@ -1846,16 +1910,20 @@ namespace ReverseSolver.Presentation
                 _drag = new DragModel(new SessionDragTarget(_session), cell);
                 _bedQuietUntil = 0;   // PM_107 §B: the player moves a piece: the chain is heard from the first touch
                 Perf("image+drag");
+                yield return 0;
                 _bar = new BoosterBar(_world, _screen, _safe.w, BarOrder, UseHud54);
                 _wandIdleDirty = true;
                 Perf("bar");
+                yield return 0;
                 if (_session.Level.Tutorial > 0 || TutorialActive) ShowTutorialStep();
                 if (_introOpen) OpenCard("intro", Screens.Intro(_world, _screen, _session.Level, CardOrder, P21ObstacleLesson));
                 else if (_session.IsOver && _endAt < 0 && _celebration == null && _deferredLoss == null) ShowResult();
                 RefreshPlaying();
                 Perf("refresh");
+                yield return 0;
                 BuildP21Tutorial();
                 Perf("tutorial");
+                yield return 0;
                 BuildBoosters21();
                 Perf("boosters");
             }
@@ -2357,10 +2425,10 @@ namespace ReverseSolver.Presentation
                     if (action == null) ShowResult(); else NavigateResult(action);
                 }
             }
-            using (Cost136.Of("u.tick135")) Tick135();   // PM_135: the guide flag, lesson steps, hint and assist (before this frame's input)
+            if (!Staging138) using (Cost136.Of("u.tick135")) Tick135();   // PM_135: the guide flag, lesson steps, hint and assist (before this frame's input)
             if (Time.unscaledTime >= _nextFlush && !Busy136) using (MFlush126.Auto()) using (Cost136.Of("u.flush")) { _nextFlush = Time.unscaledTime + 15f; _telemetry.Flush(); _moveSender?.Flush(); Flush135(); _introSender?.Flush(); _tutorialSender?.Flush(); if (!_pageHidden) _continueSender?.Flush(); }
 
-            if (_mode == Mode.Playing)
+            if (_mode == Mode.Playing && !Staging138)   // PM_138: a level being built in steps (the dive) is not played yet
             using (Cost136.Of("u.playing"))
             {
                 using (MClock126.Auto()) TickPlayingClock();

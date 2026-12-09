@@ -98,11 +98,16 @@ namespace ReverseSolver.Presentation
                 _stuckDue133 = false;
                 if (TutorialActive && _tutorialSteps[_tutorialAt].tur == "hata" && _spotlight != null)
                 {
-                    _spotlight.Stuck();
                     var step = _tutorialSteps[_tutorialAt];
                     _jamAt130 = now;   // a tap goes on TapGate130 after the line
-                    _tutorialUntil = now + (step.bekle > 0 ? step.bekle : 1.2f);
-                    Text133("stuck");
+                    // PM_138 §2.5: no stuck line; the next step's box says it ("This area is jammed! Tap the WAND!")
+                    if (step.birlestir) _tutorialUntil = now;
+                    else
+                    {
+                        _spotlight.Stuck();
+                        _tutorialUntil = now + (step.bekle > 0 ? step.bekle : 1.2f);
+                        Text133("stuck");
+                    }
                 }
                 else if (TutorialActive && _tutorialSteps[_tutorialAt].tur == "booster_ret" && _spotlight != null)
                 {

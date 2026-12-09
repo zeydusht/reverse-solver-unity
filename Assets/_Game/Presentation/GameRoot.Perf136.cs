@@ -29,6 +29,7 @@ namespace ReverseSolver.Presentation
             {
                 _meterHooked136 = true; _meter136.Finished = PerfRow136;
                 if (PerfOn) TransitionMeter136.SlowMs = 50;
+                PlayerPrefsStore.HoldOn138 = Host.Current == null || Host.Current.Query("prefs138") != "0";   // PM_138 §1
                 // build 4: and no finger for .8 s (a decode on the frame before a drag began was the first move's long frame)
                 LevelImages.Quiet136 = () => this != null && !Busy136 && !_meter136.Open && !(_drag != null && _drag.Active) &&
                     Time.unscaledTime - _lastPress136 > .8f;

@@ -180,6 +180,8 @@ namespace ReverseSolver.Presentation
             if (text.Contains("{dir}")) text = text.Replace("{dir}", Texts.Toward131(_tutorialMove.Dir));   // PM_131 §4.4
             plan.Text = text;
             plan.StuckText = Texts.TutorialCopy(step.metinAnahtari + "_stuck");
+            string short138 = Texts.TutorialCopy(step.metinAnahtari + "_short");   // PM_138 §2.1: 390 x 664's one line
+            plan.ShortText = string.IsNullOrEmpty(short138) ? null : short138;
             plan.Button = TapStep130(step);   // PM_130 §2.1: no button, the tap cue's spot under the box
             plan.Top = Hud54.TopBottom(_screen, _safe.y) + 6;
             if (_bombMini130 != null) plan.Top = _bombMini130.Frame.yMax + 10;   // PM_130 §2.4: under the bomb's scene

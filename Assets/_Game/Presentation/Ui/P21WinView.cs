@@ -241,7 +241,35 @@ namespace ReverseSolver.Presentation
         Transform _bBar, _bButtons;
         Vector2 _bJigoAt;
         bool _bSettled;
-        Vector2 AtB(float x, float y) => new Vector2(_screen.x * .5f + (x - 195) * _bScale, _bTop + y * _bScale);
+        Vector2 AtB(float x, float y) => new Vector2(_screen.x * .5f + (x - 195) * _bScale, MapY138(y));
+
+        /* PM_138 §2.4: "Great!" never on the Pieces/Time boxes (its letters 8 pt under them) and Menu 16 pt over the
+           bottom bar (390 x 664, and the iPhone's safe area): the title and what is under it move down, the gold row,
+           the chest bar and the buttons move up, and Jigo (or the chest) between them takes the room that is left.
+           GameRoot sets the HUD's two edges; -1: as before (&kazan138=0). */
+        public static float PanelsBottom138 = -1, BarTop138 = -1;
+        public const float TitleGap138 = 8, MenuGap138 = 16, MidTop138 = 200;
+        const float LettersTop138 = 120;   // the title art's letters (its centre 158, 102 tall, 13 of air over them)
+        float _shiftTop138, _shiftBot138, _k138 = 1;
+        public float JigoScale138 => _k138;
+        float MidBottom138 => RowY - 32;
+        float MapY138(float y)
+        {
+            float yy = _bTop + y * _bScale;
+            if (_shiftTop138 == 0 && _shiftBot138 == 0) return yy;
+            float a = MidTop138, b = MidBottom138;
+            if (y <= a) return yy + _shiftTop138;
+            if (y >= b) return yy + _shiftBot138;
+            return yy + Mathf.Lerp(_shiftTop138, _shiftBot138, (y - a) / (b - a));
+        }
+        void Fit138()
+        {
+            _shiftTop138 = _shiftBot138 = 0; _k138 = 1;
+            if (PanelsBottom138 > 0) _shiftTop138 = Mathf.Max(0, PanelsBottom138 + TitleGap138 - (_bTop + LettersTop138 * _bScale));
+            if (BarTop138 > 0) _shiftBot138 = Mathf.Min(0, BarTop138 - MenuGap138 - (_bTop + (MenuY + 30) * _bScale));
+            float span = (MidBottom138 - MidTop138) * _bScale;
+            if (span > 0) _k138 = Mathf.Clamp((span + _shiftBot138 - _shiftTop138) / span, .4f, 1);
+        }
         SpriteRenderer PlaceB(Transform parent, string key, Vector2 at, float w, float h, int layer)
         {
             var r = Art.Place(parent, WinArt + key, new Vector2(w, h) * _bScale, Order + layer);
@@ -255,6 +283,7 @@ namespace ReverseSolver.Presentation
         void Glow()
         {
             _bScale = Mathf.Min(_screen.x / 390, _screen.y / 844); _bTop = (_screen.y - 844 * _bScale) * .5f;
+            Fit138();
             // the light covers the screen (its own rays fade to the edges)
             float cover = Mathf.Max(_screen.x / 390, _screen.y / 844);
             _bGlow = PlaceB(_content, "win_bg_glow", _screen * .5f, 390 * cover / _bScale, 844 * cover / _bScale, 1);
@@ -274,7 +303,7 @@ namespace ReverseSolver.Presentation
             using (Cost136.Of("win.glow")) Glow();
             _bTitle = PlaceB(_content, Lang.T("win_title_en", "win_title_tr"), AtB(195, 158), 320, 102, 4);
             _bJigoAt = AtB(195, 388 - (_unlock126 != null ? 8 : 0));
-            _bJigo = _c83 == null ? PlaceB(_content, "win_jigo_jump", _bJigoAt, 262, 294, 3) : null;   // PM_83: the chest in Jigo's place
+            _bJigo = _c83 == null ? PlaceB(_content, "win_jigo_jump", _bJigoAt, 262 * _k138, 294 * _k138, 3) : null;   // PM_83: the chest in Jigo's place
             if (_c83 != null) using (Cost136.Of("win.chest")) LayoutChest83();
             _beats = null;   // PM_99: no extra Jiggles; one element per beat
             _bHard = null;
@@ -335,6 +364,10 @@ namespace ReverseSolver.Presentation
             _bButtons = Group("next button"); _bMenuGroup = Group("menu button");   // PM_99: each on its own beat
             Buttons(AtB(195, NextY), AtB(195, MenuY), Texts.NextLevel21, _bButtons, _bMenuGroup);
             _bSettled = false;
+            if (PathStrip127.QaLog)   // PM_138 §2.4: the tester's numbers (pt)
+                UnityEngine.Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "[kazan138] ekran {0:0}x{1:0} kutular_alt {2:0.0} baslik_harf_ust {3:0.0} menu_alt {4:0.0} cubuk_ust {5:0.0} jigo {6:0.00}",
+                    _screen.x, _screen.y, PanelsBottom138, MapY138(LettersTop138), MapY138(MenuY) + 30 * _bScale, BarTop138, _k138));
         }
         /* Green Next Level (300x72) and blue Menu (136x48) with their labels in the game's font. */
         /* PM_75: "Level N+1" on the Next button (GameRoot sets it before the view is built); null: "Next Level". */
@@ -865,7 +898,7 @@ namespace ReverseSolver.Presentation
 
         void LayoutChest83()
         {
-            _c83At = AtB(195, 384); _c83Size = new Vector2(280, 242) * _bScale;
+            _c83At = AtB(195, 384); _c83Size = new Vector2(280, 242) * _bScale * _k138;
             _c83Rect = new Rect(_c83At - _c83Size * .62f, _c83Size * 1.24f);
             _c83Case = Layer("chest83", Order + 5); _c83Light = Layer("chest83 light", Order + 6);
             Paint(_c83Case, _c83Taps >= 3 ? ChestArt + "/Open/08" : ChestArt + "/closed", _c83At, _c83Size);
@@ -885,7 +918,7 @@ namespace ReverseSolver.Presentation
             if (PlayerPrefs.GetInt("rs_c86_tap", 0) == 0)
             {
                 _c83Tap = TextView.Create(_content, "chest tap", Lang.T("Tap!", "Dokun!"), 18 * _bScale, Palette.Cream, order: Order + 10).Heading(Draw.Hex("#153E75"));
-                _c83Tap.transform.localPosition = Draw.W(_screen.x / 2, _screen.y - 128 * _bScale);   // above the booster bar
+                _c83Tap.transform.localPosition = Draw.W(_screen.x / 2, BarTop138 > 0 ? Mathf.Min(_screen.y - 128 * _bScale, BarTop138 - MenuGap138 - 12 * _bScale) : _screen.y - 128 * _bScale);   // above the booster bar
             }
             _c83Amount = TextView.Create(_content, "chest amount", "", 26 * _bScale, Palette.Cream, order: Order + 16).Title3D();
             _c83Amount.transform.localPosition = Draw.W(AtB(195, 524));   // where "Tap the chest!" was, clear of the title

@@ -118,7 +118,7 @@ namespace ReverseSolver.Presentation
             _jamAt130 = -1;
             _stepGate130 = TapGate130;
             if (_bombMiniNew130) _stepGate130 = BombMini130.Loop;   // one whole loop of the scene (PM_131: 3.0 s)
-            else if (step.mini > 0 && newMini) _stepGate130 = step.mini == 3 ? ChainMini127.Loop3 : SceneGate130;
+            else if (step.mini > 0 && newMini) _stepGate130 = step.mini == 3 ? (ChainGate138 > 0 ? ChainGate138 : ChainMini127.Loop3) : SceneGate130;   // PM_138 §2.3
             if (step.sahne == "kilit") { _stepGate130 = LockGate130; _lockShakeAt130 = now + .35f; }
             if (step.sahne == "titre" && _board != null) _board.ShakeBombs130();
             if (Host.Debug) Debug.Log($"[ders] adim {step.slot}.{step.adim} {step.tur} {step.metinAnahtari} kapi {_stepGate130:0.0}");
@@ -151,7 +151,7 @@ namespace ReverseSolver.Presentation
                 var step = _tutorialSteps[_tutorialAt];
                 // the tap cue, once a tap goes on
                 if (TapStep130(step) && step.sure <= 0 && _cue130 == null && TapOpen130 && _spotlight.ButtonRect.width > 0)
-                    _cue130 = TapCue130.Show(_spotlight.transform, _spotlight.ButtonRect.center + new Vector2(0, -12), Lesson127.BoxOrder + 6);
+                    _cue130 = TapCue130.Show(_spotlight.transform, _spotlight.CueAt, Lesson127.BoxOrder + 6);   // PM_138: the slim line's cue in its end
                 // the lock tries to slide and rattles, again and again
                 if (step.sahne == "kilit" && _lockShakeAt130 >= 0 && now >= _lockShakeAt130)
                 {
@@ -167,6 +167,7 @@ namespace ReverseSolver.Presentation
             }
             if (LessonLevel130 && _mark130 == null && !TutorialActive && !_diving && _board != null && !_introOpen) BeginPractice130();
             if (_taskAt130 >= 0 && now >= _taskAt130) { _taskAt130 = -1; ShowTask130(); }
+            TickPracticeLine138();
         }
 
         /* PM_130 §2.1: the clock stands still while the lesson shows (the clock lesson: its freeze runs, and after it
@@ -258,6 +259,8 @@ namespace ReverseSolver.Presentation
                 default:
                     // PM_133 §3.6: after a booster lesson no "Now you use it!" box and no pulse (using it is not forced);
                     // the soft way into free play instead: "For example, slide this." (§2)
+                    // PM_138 §2.5: the lesson's "when" line first, by the slot (no pulse), then that support
+                    if (taught && PracticeLine138(out var line138)) key = line138;
                     if (taught) SoftFirst133();
                     break;
             }
@@ -279,9 +282,10 @@ namespace ReverseSolver.Presentation
             var rect = onSlot ? _bar.RectOf(_practiceBooster132.Value) : PieceRect130(_practicePiece130);
             _task130 = LessonNote130.Task(_world, _screen, text, rect, Bands131(), TaskKeep131(onSlot ? -1 : _practicePiece130));   // PM_131 §2
             if (!onSlot) _board.GlowFreed(new[] { _practicePiece130 });
+            if (_practiceQuiet138) _taskUntil138 = Time.unscaledTime + PracticeLineSeconds138;   // PM_138: goes by itself
             if (_practiceBooster132.HasValue)
             {
-                _bar.Pulse(_practiceBooster132.Value, PracticePulse132);
+                if (!_practiceQuiet138) _bar.Pulse(_practiceBooster132.Value, PracticePulse132);
                 _boosterTaskShown132 = true; _practiceKey130 = null;   // once (a rewind does not bring it back)
             }
         }
@@ -467,14 +471,15 @@ namespace ReverseSolver.Presentation
         /* The wand's area was chosen in its lesson: the hand goes to the OK. */
         void WandZoneChosen130()
         {
-            if (TutorialActive && _trainingUse == Booster.Wand && _region21 == _wandZone130) WandSpot130(true);
+            if (TutorialActive && _trainingUse == Booster.Wand && _region21 == _wandZone130 && !WandAutoUse138()) WandSpot130(true);   // PM_138 §2.5
         }
 
         /* The effect starts: the lesson's spotlight goes (the effect plays in the open) and what was free is kept for
            the "what happened" step. */
         void EffectStarts130(Booster b)
         {
-            BoardView.MeltLinger130 = LessonLevel130 && TutorialActive && (b == Booster.Scissors || b == Booster.Wand) ? 4f : 0f;
+            // PM_138 §2.5: the wand's changed tabs 0.3 s after their grow (was 4 s); the scissors' as they were
+            BoardView.MeltLinger130 = LessonLevel130 && TutorialActive && (b == Booster.Scissors || b == Booster.Wand) ? (b == Booster.Wand ? WandLinger138 : 4f) : 0f;
             _freeBefore130 = new HashSet<int>(TravelRule.FreePieces(_session.Board));
             if (_trainingUse == b && _spotlight != null) { _spotlight.EffectPraise131(); _spotlight = null; }   // PM_131 §2: "Great!" in its box
             // the clock lesson: the freeze takes over from the lesson's pause, and the timer runs when it ends (it
