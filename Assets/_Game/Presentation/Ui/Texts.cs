@@ -173,6 +173,8 @@ namespace ReverseSolver.Presentation
             "lesson_wand_try" => Lang.T("Try sliding **this**.", "**Bunu** kaydırmayı dene."),
             "lesson_wand_try_stuck" => Lang.T("This area is **jammed**!", "Bu bölge **sıkışık**!"),
             "lesson_wand_try_short" => Lang.T("Try sliding **this**.", "**Bunu** kaydırmayı dene."),   // PM_138 §2.1
+            "bomb_try_tiny" => Lang.T("Clear **its way**.", "**Yolunu** aç."),   // PM_139 §5 (664, 11: the way up splits the strip over the board)
+            "bomb_go_tiny" => Lang.T("Take the **BOMB** out!", "**BOMBAYI** çıkar!"),
             "lesson_wand_try_tiny" => Lang.T("Slide **this**.", "**Bunu** kaydır."),   // PM_138 §2.1 (664: short enough to sit beside its way)
             // PM_138 §2.5: the jam's line and the wand's choice in one box (no stuck line and 2.4 s wait before it)
             "lesson_wand_jam" => Lang.T("This area is **jammed**!\nTap the **WAND**!", "Bu bölge **sıkışık**!\n**DEĞNEĞİ** seç!"),
@@ -183,6 +185,21 @@ namespace ReverseSolver.Presentation
             "lesson_wand_what" => Lang.T("The wand **flips the tabs** in that\narea: stuck pieces slip free.", "Değnek bölgedeki çıkıntıların\n**yönünü çevirir**: sıkışan kurtulur."),
             "lesson_wand_what_flat" => Lang.T("The wand **flattens the tabs** in that\narea: stuck pieces slip free.", "Değnek bölgedeki çıkıntıları\n**düzleştirir**: sıkışan kurtulur."),
             "lesson_wand_when" => Lang.T("Use the **wand** when\nan area is jammed.", "Bir bölge sıkışınca\n**değneği** kullan."),
+            /* PM_139 §5 (5)(6): 390 x 664, no room over the board for the box: the step's one line (its subject and its
+               pointer word kept). A step with none says its own words on one line when they fit (GameRoot.Lesson127). */
+            "lock_intro_line" => Lang.T("**LOCKED**: it can't move till it opens.", "**KİLİTLİ**: açılmadan çıkamaz."),
+            "bomb_lesson_line" => Lang.T("**BOMBS** drop by **1** each move.", "**BOMBA**: her hamlede **1 azalır**."),
+            "bomb_rule_line" => Lang.T("Get the **bomb** out before **0**!", "**0** olmadan **bombayı** çıkar!"),
+            "bomb_go_line" => Lang.T("Way clear! Take the **BOMB** out!", "Yolu açık! **BOMBAYI** çıkar!"),
+            "wall_try_line" => Lang.T("Slide this toward the **WALL**.", "Bunu **DUVARA** doğru kaydır."),
+            "wall_why_line" => Lang.T("The **WALL** stopped it! No exit.", "**DUVAR** durdurdu! Çıkış yok."),
+            "wall_go_line" => Lang.T("Take it out where there's **no wall**.", "**Duvarsız** yönden çıkar."),
+            "lesson_scissors_when_line" => Lang.T("Free caught pieces with **scissors**.", "Takılanı **makasla** aç."),
+            "lesson_wand_when_line" => Lang.T("Jammed area? Use the **wand**.", "Bir bölge sıkışınca **değneği** kullan."),
+            "lesson_clock_intro_line" => Lang.T("Time is **running out**! Can't finish.", "Süre **azalıyor**! Bitiremezsin."),
+            "lesson_clock_when_line" => Lang.T("Time running low? Use the **clock**.", "Süre azalınca **saati** kullan."),
+            "lesson_hammer_intro_line" => Lang.T("This bomb's way is **closed**.", "Bu bombanın yolu **kapalı**."),
+            "lesson_hammer_when_line" => Lang.T("Break a blocker with the **hammer**.", "Yolu kapatanı **çekiçle** kır."),
             "retry" => Lang.T("Try again!", "Tekrar dene!"),
             "lock_open" => Lang.T("Unlocked!", "Kilit açıldı!"),
             "bomb_clear" => Lang.T("Bomb cleared!", "Bomba söndü!"),

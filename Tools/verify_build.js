@@ -48,6 +48,8 @@ if (!local && !/^https?:\/\//.test(base)) { console.error('usage: node Tools/ver
 if (local && !fs.existsSync(path.join(local, 'index.html'))) { console.error(`--local: no index.html in ${local}`); process.exit(2); }
 const send = flag('send'), player = opt('player', '');
 if (send && !/^TEST_[A-Z0-9_]+$/.test(player)) { console.error('--send needs --player TEST_NAME (TEST_ names are left out of the analysis)'); process.exit(2); }
+// PM_139 §5 (7): the game keeps a name's first 12 characters, so a longer one never matches its rows ("satır yok")
+if (send && player.length > 12) { console.error(`--player ${player} is ${player.length} characters: the game keeps 12 (${player.slice(0, 12)}); give at most 12`); process.exit(2); }
 if (!send && player) { console.error('--player only makes sense with --send'); process.exit(2); }
 const only = flag('intro') ? ['intro'] : opt('only', 'boot,k1,fps,card' + (send ? ',a6b,m5,zeydsend' : '')).split(',');
 const out = opt('out', null) || fs.mkdtempSync(path.join(os.tmpdir(), 'rs-verify-'));
@@ -1414,7 +1416,7 @@ async function replay() {
   const rows = await (await fetch(`${SUPA}/rest/v1/plays?player=eq.${name}&select=level_id,result,attempt,cohort,platform,device_id,app_version&order=created_at`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })).json();
   console.log('PLAYS ' + JSON.stringify(rows));
   const s41 = rows.filter(r => r.level_id === 'S41');
-  const ok = s41.some(r => r.attempt === 1) && s41.some(r => r.attempt === 2) && rows.every(r => r.cohort === 'ic' && r.platform && r.device_id && /^web-p20/.test(r.app_version || ''));
+  const ok = s41.some(r => r.attempt === 1) && s41.some(r => r.attempt === 2) && rows.every(r => r.cohort === 'ic' && r.platform && r.device_id && /^web-/.test(r.app_version || ''));
   check('replay', ok, `S41 denemeleri ${s41.map(r => r.attempt + ':' + r.result).join(' ')}; ${rows[0] ? rows[0].app_version : '-'}`);
 }
 

@@ -154,6 +154,7 @@ namespace ReverseSolver.EditorTools
             PlayerSettings.SetApplicationIdentifier(t, BundleId);
             PlayerSettings.bundleVersion = Version;
             PlayerSettings.iOS.buildNumber = BuildNumber;
+            PlayerSettings.enableFrameTimingStats = true;   // PM_139 §4: the perf rows' cpu / gpu (FrameTimingManager)
             PlayerSettings.productName = "Reverse Solver";
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.allowedAutorotateToPortrait = true;

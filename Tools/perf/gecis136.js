@@ -64,7 +64,7 @@ async function page(base, query, session) {
         const j = line.indexOf('}');
         try { p.gecis.push({ at: Date.now(), r: JSON.parse(line.slice(8, j + 1)), frames: line.slice(j + 1).trim() }); } catch { }
       }
-      if (/^\[(gecis|perf|ui|boot|log135|fps|sekme|warm136|art|keep137|warm138|qa-ev)]/.test(line) || /xception/.test(line)) p.logs.push(line.slice(0, 600));
+      if (/^\[(gecis|perf|ui|boot|log135|fps|sekme|warm136|art|keep137|warm138|warm139|qa-ev)]/.test(line) || /xception/.test(line)) p.logs.push(line.slice(0, 600));
     }
     if (m.method === 'Runtime.exceptionThrown') p.exceptions++;
     if (m.method === 'Tracing.dataCollected') p.trace.push(...m.params.value);
@@ -361,6 +361,30 @@ async function lose(p, session, rep) {
           await sleep(T(1500));
           await measure(p, S, rep, ['b_kazan_sonraki', 'e_sandik_sonraki'], () => p.tapRect(p.ui.next));
           await sleep(T(2500));
+          fs.writeFileSync(path.join(outDir, `log_${S}_${rep}_cpu${CPU}.txt`), p.logs.join('\n'));
+          await p.close();
+        }
+      } else if (S === 'S8') {
+        // PM_139 §4 (TestFlight 14: the session's first tab switch 43 ms, the next 17-22): a fresh launch on its menu, the
+        // menu's own frames (page) for --bekle8's wait, then the Collection, the next tab, the next and home; odd reps
+        // tap 0.3 s after the menu shows, even reps after 2 s (--bekle8 "0.3,2")
+        const waits = opt('bekle8', '0.3,2').split(',').map(Number);
+        for (let rep = 1; rep <= REPS; rep++) {
+          const wait = waits[(rep - 1) % waits.length];
+          const p = await page(base, '&sonraki=2', S);
+          await until(p, u => u.mode === 'menu' && u.tabs, T(20000), 'menu tabs');
+          await closeCards(p);
+          const r0 = await rawMeasure(p, S, rep, 'menu_acilis', async () => { }, wait * 1000);
+          r0.note = `menü göründükten ${wait} sn`;
+          const s = p.ui.tabs, y = s[1] + s[3] / 2 + 4;
+          await measure(p, S, rep, ['g_sekme'], () => p.tap(1.5 * W / 4, y), `ilk sekme (koleksiyon), menüden ${wait} sn sonra`);
+          await settle(p, 600);
+          await measure(p, S, rep, ['g_sekme'], () => p.tap(2.5 * W / 4, y), 'ikinci sekme');
+          await settle(p, 600);
+          await measure(p, S, rep, ['g_sekme'], () => p.tap(3.5 * W / 4, y), 'üçüncü sekme');
+          await settle(p, 600);
+          await measure(p, S, rep, ['g_sekme'], () => p.tap(.5 * W / 4, y), 'ana sayfa');
+          await sleep(T(800));
           fs.writeFileSync(path.join(outDir, `log_${S}_${rep}_cpu${CPU}.txt`), p.logs.join('\n'));
           await p.close();
         }

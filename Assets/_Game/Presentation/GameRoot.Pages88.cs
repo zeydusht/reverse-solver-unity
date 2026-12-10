@@ -47,6 +47,7 @@ namespace ReverseSolver.Presentation
             MenuTabs.Sliding = false;
             _pages = new GameObject("pages").transform;
             _pages.SetParent(_world, false);
+            ResetPages139();
             for (int i = 0; i < 4; i++)
             {
                 _page[i] = new GameObject("page " + i).transform;
@@ -91,6 +92,7 @@ namespace ReverseSolver.Presentation
         void PlacePages()
         {
             if (_pages != null) _pages.localPosition = Draw.W(-_pagePos * _screen.x, 0);
+            MarkSeen139();   // PM_139 §4
         }
 
         /* Each frame (after the pointer): the move, and the pages not built yet one at a time. */

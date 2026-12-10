@@ -280,7 +280,7 @@ namespace ReverseSolver.Presentation
             string text = Texts.TutorialCopy(_practiceKey130);
             if (text.Contains("{0}")) text = string.Format(text, _session.FuseAt(_practicePiece130));
             var rect = onSlot ? _bar.RectOf(_practiceBooster132.Value) : PieceRect130(_practicePiece130);
-            _task130 = LessonNote130.Task(_world, _screen, text, rect, Bands131(), TaskKeep131(onSlot ? -1 : _practicePiece130));   // PM_131 §2
+            _task130 = LessonNote130.Task(_world, _screen, text, rect, Bands131(), TaskKeep131(onSlot ? -1 : _practicePiece130), Line139(_practiceKey130, text));   // PM_131 §2, PM_139 §5 (6)
             if (!onSlot) _board.GlowFreed(new[] { _practicePiece130 });
             if (_practiceQuiet138) _taskUntil138 = Time.unscaledTime + PracticeLineSeconds138;   // PM_138: goes by itself
             if (_practiceBooster132.HasValue)

@@ -91,7 +91,9 @@ namespace ReverseSolver.Core.Tests
             Assert.AreEqual(4f, PathStrip127.BornPull, 1e-4f);
             Assert.AreEqual(.30f, PathStrip127.HoldSeconds, 1e-4f); Assert.AreEqual(.20f, PathStrip127.ReleaseFadeSeconds, 1e-4f);
             Assert.AreEqual(new Vector4(0xE0 / 255f, 0x52 / 255f, 0x5A / 255f, 1), PathStrip127.Red);
-            Assert.That(BoardView.StripOrder, Is.GreaterThan(1292).And.LessThan(1300), "over the chains, under the walls");
+            // PM_139 §1: the chains over every piece (a lifted one too), so the strip (under the lifted piece) is under them
+            Assert.That(BoardView.StripOrder, Is.GreaterThan(BoardView.PieceOrder + 69 * BoardView.PieceStride + 11).And.LessThan(BoardView.LiftOrder), "over the resting pieces, under the lifted one");
+            Assert.That(BoardView.StripOrder, Is.LessThan(BoardView.ChainLinkRest139(5) - 1).And.LessThan(BoardView.WallOrder), "under the chains and the walls");
             Assert.That(Lesson127.LitOrder - 1, Is.GreaterThan(Lesson127.VeilOrder), "a lesson's strips over the dark");
         }
 

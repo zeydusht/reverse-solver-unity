@@ -15,5 +15,7 @@ namespace ReverseSolver.Presentation
         public static Action AudioAmbient = () => { };
         /* The version line under Settings: the web's build stamp; the app's "1.0.0 (12)" (PM_126 §19). */
         public static string VersionLabel = BuildStamp.Value;
+        /* PM_139 §3: the app's build number (CFBundleVersion, NativeApp), for app_version; null on the web. */
+        public static string Build139;
     }
 }

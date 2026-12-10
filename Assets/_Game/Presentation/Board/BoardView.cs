@@ -12,8 +12,8 @@ namespace ReverseSolver.Presentation
     public sealed class BoardView : MonoBehaviour
     {
         // sorting: tray < slots < pieces < chained pieces < walls < lifted piece
-        const int TrayOrder = 0, SlotOrder = 5, PieceOrder = 100, PieceStride = 12, ChainedBoost = 600,
-                  WallOrder = 1300, LiftOrder = 1500, BadgeOrder = 1800,
+        public const int TrayOrder = 0, SlotOrder = 5, PieceOrder = 100, PieceStride = 12, ChainedBoost = 600,
+                  WallOrder = 1600, LiftOrder = 1500, BadgeOrder = 1800,   // PM_139 §1: the red wall is a mark, over every piece (a lifted one too) and every chain (a flying pair's rope crosses a walled lane between its two)
                   ChainOrder = 1292;   // PM_MESAJ_20: piece < chain < obstacle (walls, badges) < counter; above every piece (max ~1288)
         /* PM_133_EK §5 (the rings covered a neighbour's tab): a chained piece rests under every other piece (ChainedHome133
            + its rank among the chained), its links over it and under the rest (ChainLink133), so a piece not in the chain
@@ -23,10 +23,21 @@ namespace ReverseSolver.Presentation
            and the &zinciralt=1 switch is gone. */
         public const int ChainedHome133 = 20, ChainLink133 = 98;
         public const bool ChainUnder133 = false;   // PM_136 §2: the PM chose (c): the chain stays over the pieces
-        int ChainLinkRest => ChainOrder;
-        int ChainAnchorRest => ChainOrder + 2;
-        void RopeHome(ChainRope rope) { if (rope != null) rope.SetOrder(ChainLinkRest, ChainAnchorRest); }
+        /* PM_139 §1 (the layers, bottom to top: the pieces and their tabs; the chains; every mark the player reads: walls,
+           anchors (any chain's), locks and bombs with their numbers; the lesson): chain k's links at ChainOrder - 2k (its
+           light rim one under), so where two chains cross the first one is always on top and the other runs whole under
+           it; every anchor in the marks' layer, over all links. Its place never changes: over every piece, a lifted or a
+           flying one too (blind viewer, 7: a piece over the chain hid its links), under the walls. */
+        public const int ChainBase139 = LiftOrder + PieceStride + 18;
+        public static int ChainLinkRest139(int chain) => ChainBase139 - 2 * Mathf.Clamp(chain, 0, 5);
+        public const int ChainAnchor139 = BadgeOrder - 4;
+        void RopeHome(ChainRope rope) { if (rope != null) rope.SetOrder(rope.RestLink139, rope.RestAnchor139); }
         public int ChainLinkOrder(int piece) => _ropes.TryGetValue(piece, out var r) && r != null ? r.LinkOrder : -1;
+        /* PM_139 tests: the ropes, the badges and the walls on the board now. */
+        public IReadOnlyDictionary<int, ChainRope> Ropes139 => _ropes;
+        public IReadOnlyDictionary<int, NailBadge> Nails139 => _nails;
+        public IReadOnlyDictionary<int, BombBadge> Bombs139 => _bombs;
+        public IReadOnlyList<GameObject> Walls139 => _walls;
         public int ChainAnchorOrder(int piece) => _ropes.TryGetValue(piece, out var r) && r != null ? r.AnchorOrder : -1;
 
         public GameSession Session { get; private set; }
@@ -145,7 +156,7 @@ namespace ReverseSolver.Presentation
             // PM_MESAJ_13 (preview): ~20 % of the cell, thick sparse #D9332B / white bands, thin dark rim; consecutive
             // lanes are one strip and top/bottom strips run over the corner when the side next to it is sealed there
             bool v3 = Art.On;
-            _walls.Clear();
+            _walls.Clear(); _wallRects139.Clear();
             // PM_MESAJ_19 §5: on the new look a wall takes the place of the gold frame on its lanes: ~25 % of a cell
             // thick, at least the frame's outer band, laid over that band (the gold no longer shows under it)
             float rim = frameArt != null ? band * .7f : 0f;
@@ -175,6 +186,7 @@ namespace ReverseSolver.Presentation
                         Dir.L => new Rect(-t - gap, from, t, to - from),
                         _ => new Rect(W + gap, from, t, to - from)
                     };
+                    _wallRects139.Add(r);
                     // a soft dark shadow under the strip so it stands apart from the painting and the blue pieces
                     if (v3)
                     {
@@ -224,7 +236,8 @@ namespace ReverseSolver.Presentation
                         Vector2 min = transform.TransformPoint(Draw.W(inset, H - inset));
                         Vector2 max = transform.TransformPoint(Draw.W(W - inset, inset));
                         // Above every resting piece, below walls and the tutorial hand (PM_MESAJ_20); lifted only while its piece is dragged.
-                        _ropes[i] = ChainView.BuildT28(pv.transform, Center(cells[0]), Center(cells[1]), S, chainNo++, ChainLinkRest, min, max, ChainAnchorRest);
+                        _ropes[i] = ChainView.BuildT28(pv.transform, Center(cells[0]), Center(cells[1]), S, chainNo, ChainLinkRest139(chainNo), min, max, ChainAnchor139);
+                        chainNo++;
                         if (_ropes[i] != null) { _ropes[i].Piece136 = i; _ropes[i].Tabs136 = TabCircles136; }   // PM_136 §2
                     }
                     else ChainView.Build(pv.transform, Center(cells[0]), Center(cells[1]), S,
@@ -272,6 +285,8 @@ namespace ReverseSolver.Presentation
            children) and the wall strips are drawn as one group over the lesson's dark (order), the pieces with a gold
            halo. Clear puts them back under it. */
         readonly List<GameObject> _walls = new List<GameObject>();
+        readonly List<Rect> _wallRects139 = new List<Rect>();   // PM_139 §2: each strip's own rectangle (board px, y down), its shadow's blur not counted
+        public IReadOnlyList<Rect> WallRects139 => _wallRects139;
         readonly List<UnityEngine.Rendering.SortingGroup> _lit127 = new List<UnityEngine.Rendering.SortingGroup>();
         readonly List<PieceView> _halo127 = new List<PieceView>();
         object _litOwner127;
@@ -282,7 +297,7 @@ namespace ReverseSolver.Presentation
             if (pieces != null)
                 foreach (int p in pieces)
                     if (_pieces.TryGetValue(p, out var pv) && pv != null && !_halo127.Contains(pv))
-                    { Group127(pv.gameObject, order); pv.SetHalo(1); _halo127.Add(pv); }
+                    { Group127(pv.gameObject, _ropes.ContainsKey(p) ? order + 1 : order); pv.SetHalo(1); _halo127.Add(pv); }   // PM_139 §1 (blind viewer, 7 k06: the chain under the lit piece it crosses): a chained piece's group, its rope in it, over the other lit pieces
             if (walls) foreach (var w in _walls) if (w != null) Group127(w, order);
         }
         void Group127(GameObject go, int order)
@@ -304,7 +319,7 @@ namespace ReverseSolver.Presentation
             _halo127.Clear();
         }
         // ---- PM_127 §2.3: the path strips (PathStrip127) ------------------------------------------
-        public const int StripOrder = ChainOrder + 3;   // over resting pieces and chains, under walls and the lifted piece
+        public const int StripOrder = ChainOrder + 3;   // over resting pieces, under the chains (PM_139: over every piece), the walls and the lifted piece
         /* Set by GameRoot: no strips while a booster is chosen or at work. */
         public bool StripsOff;
         readonly List<PathStrip127> _dragStrips = new List<PathStrip127>(), _guideStrips = new List<PathStrip127>();
@@ -501,6 +516,7 @@ namespace ReverseSolver.Presentation
             Tweens.Kill(pv);
             pv.SetLift(0);
             pv.SortingOrder = HomeOrder(piece);
+            RopeHome(rope);   // PM_139: the piece's order moved its rope too
             var axis = new Vector2(direction.Dx(), direction.Dy());
             Tweens.Run(pv, .25f, t =>
             {
@@ -580,6 +596,26 @@ namespace ReverseSolver.Presentation
         /* Called every frame while a drag is active: the piece sits exactly at
            the finger (no smoothing), lifted, with the blocking piece glowing. */
         static readonly Unity.Profiling.ProfilerMarker MShow126 = new Unity.Profiling.ProfilerMarker("RS.ShowDrag"), MEnd126 = new Unity.Profiling.ProfilerMarker("RS.EndDrag"), MBoardEvent126 = new Unity.Profiling.ProfilerMarker("RS.BoardEvent");   // PM_126 §18
+        /* The piece taken by the finger: over every piece, its chain with it (the chain's anchors stay in the marks'
+           layer, PM_139). Settle139: back home (the end of a snap back). */
+        void Lift139(PieceView pv)
+        {
+            Tweens.Kill(pv);
+            Tweens.Kill((pv, "deal"));
+            pv.transform.localScale = Vector3.one; pv.ResetShape();
+            pv.SetAlpha(1);
+            pv.SortingOrder = LiftOrder;   // moves every sprite under the piece by as much (the rope's too): the rope after it
+            pv.SetLift(1);
+            if (_ropes.TryGetValue(pv.Index, out var rope) && rope != null) { rope.Kick(); RopeHome(rope); }
+        }
+        public void Lift139(int piece) { if (_pieces.TryGetValue(piece, out var pv)) Lift139(pv); }
+        public void Settle139(int piece)
+        {
+            if (!_pieces.TryGetValue(piece, out var pv)) return;
+            pv.SetOffset(Vector2.zero); pv.SortingOrder = HomeOrder(piece); pv.SetLift(0);
+            RopeHome(_ropes.TryGetValue(piece, out var rope) ? rope : null);
+        }
+
         public void ShowDrag(DragModel drag)
         {
             using var _m126 = MShow126.Auto();
@@ -588,13 +624,7 @@ namespace ReverseSolver.Presentation
             {
                 _dragged = drag.Piece;
                 _dragSpeed = 0; _dragAt = -1;
-                if (_ropes.TryGetValue(drag.Piece, out var rope) && rope != null) { rope.Kick(); rope.SetOrder(LiftOrder + PieceStride); }
-                Tweens.Kill(pv);
-                Tweens.Kill((pv, "deal"));
-                pv.transform.localScale = Vector3.one; pv.ResetShape();
-                pv.SetAlpha(1);
-                pv.SortingOrder = LiftOrder;
-                pv.SetLift(1);
+                Lift139(pv);
             }
             var d = drag.Direction;
             float shown = drag.Offset;
@@ -1495,11 +1525,13 @@ namespace ReverseSolver.Presentation
 
         void HammerPop(PieceView pv)
         {
+            _ropes.TryGetValue(pv.Index, out var popRope);
             _pieces.Remove(pv.Index); _ropes.Remove(pv.Index);
             var center = Vector2.zero;
             foreach (var c in pv.Cells) center += Center(c);
             center /= pv.Cells.Length;
             pv.SortingOrder = LiftOrder;
+            RopeHome(popRope);   // PM_139: the piece's order moved its rope too
             Tweens.Run(pv, .16f, t =>
             {
                 if (pv == null) return;
@@ -1519,11 +1551,13 @@ namespace ReverseSolver.Presentation
 
         void HammerFall(PieceView pv)
         {
+            _ropes.TryGetValue(pv.Index, out var fallRope);
             _pieces.Remove(pv.Index); _ropes.Remove(pv.Index);
             var center = Vector2.zero;
             foreach (var c in pv.Cells) center += Center(c);
             center /= pv.Cells.Length;
             pv.SortingOrder = LiftOrder;
+            RopeHome(fallRope);   // PM_139: the piece's order moved its rope too
             Tweens.Run(pv, .53f, t =>
             {
                 if (pv == null) return;

@@ -6,6 +6,7 @@
 //   RS_AudioAmbient     the audio session as Ambient (PM_126 §13): the Ring/Silent switch silences the game, other
 //                       apps' audio (Spotify) keeps playing and mixes; the Taptic Engine is not audio and keeps working
 //   RS_OtherAudio       another app is playing (secondaryAudioShouldBeSilencedHint): the game's music waits
+//   RS_BuildNumber      CFBundleVersion as a number (PM_139 §3: app_version "ios-1.0.0(15)")
 #import <Foundation/Foundation.h>
 #import <AVFoundation/AVFoundation.h>
 
@@ -33,5 +34,11 @@ extern "C" {
 
     int RS_OtherAudio() {
         return [[AVAudioSession sharedInstance] secondaryAudioShouldBeSilencedHint] ? 1 : 0;
+    }
+
+    // PM_139 §3: the build number iOS itself carries (CFBundleVersion: IosBuild's, or the CI's build_no), for app_version
+    int RS_BuildNumber() {
+        id v = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleVersion"];
+        return [v isKindOfClass:[NSString class]] ? (int)[(NSString*)v integerValue] : 0;
     }
 }

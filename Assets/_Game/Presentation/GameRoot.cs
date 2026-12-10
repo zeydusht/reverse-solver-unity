@@ -405,7 +405,7 @@ namespace ReverseSolver.Presentation
             : Application.platform == RuntimePlatform.Android ? "android"
             : Application.platform == RuntimePlatform.WebGLPlayer && Application.isMobilePlatform ? "mobile-web" : "desktop";
 
-        static string AppVersion() => (Application.platform == RuntimePlatform.IPhonePlayer ? "ios-" : "web-") + BuildStamp.Value;
+        static string AppVersion() => BuildStamp.AppVersion139(Application.platform == RuntimePlatform.IPhonePlayer, Application.version, DeviceInfo.Build139, Application.absoluteURL);
 
         string Cohort => TelemetryMeta.Current?.Cohort;
         string ProfileKey => "rs_profile_" + Cohort;
@@ -2414,6 +2414,7 @@ namespace ReverseSolver.Presentation
                 _session.TutorialMove = P21Guided || TutorialActive || _introOpen || _card != null || _tutorialClockHold && _session.Moves == 0;
             if (!_awaitingName) using (MPointer126.Auto()) using (Cost136.Of("u.pointer")) HandlePointer();
             using (Cost136.Of("u.pages")) TickPages88();   // PM_88 §3
+            TickWarmPages139();   // PM_139 §4
             if (_celebration != null && _celebration.Tick(_screen)) EndCelebration();
             if (_pendingHard > 0 && Time.unscaledTime >= _hardDue)
             {

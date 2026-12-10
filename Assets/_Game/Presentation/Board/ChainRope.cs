@@ -57,6 +57,7 @@ namespace ReverseSolver.Presentation
         {
             if (anchorOrder < 0) anchorOrder = order + 2;
             _anchorOrder = anchorOrder;
+            RestLink139 = order; RestAnchor139 = anchorOrder;   // PM_139: where the rope goes back after a lift
             var drop = new Vector2(0, AnchorDrop133 * cell);   // layout is y-down
             a += drop; b += drop;
             _piece = transform.parent; _a = Draw.W(a); _b = Draw.W(b);
@@ -89,7 +90,10 @@ namespace ReverseSolver.Presentation
             Layout();
         }
 
-        void LateUpdate()
+        void LateUpdate() => Advance139(Time.unscaledDeltaTime);
+
+        /* One frame of the rope (LateUpdate; the tests step it by hand). */
+        public void Advance139(float dt)
         {
             if (_sim == null) return;
             bool broken = _brokenAt >= 0;
@@ -98,8 +102,8 @@ namespace ReverseSolver.Presentation
             if (broken && age >= ChainTuning.Hang) _sim.Release();
             Vector2 a = broken ? _sim[0] : _endA != null ? (Vector2)_endA.position : (Vector2)_piece.TransformPoint(_a);
             Vector2 b = broken ? _sim[_sim.Count - 1] : _endB != null ? (Vector2)_endB.position : (Vector2)_piece.TransformPoint(_b);
-            _sim.Advance(Time.unscaledDeltaTime, a, b);
-            Measure();
+            _sim.Advance(dt, a, b);
+            Measure(dt);
             Layout();
             if (!broken)
             {
@@ -133,9 +137,8 @@ namespace ReverseSolver.Presentation
         /* PM_105: how fast the chain moves (cells/s, the mean of its links' speeds this frame): the rattle follows it. */
         public float Motion { get; private set; }
         Vector2[] _was;
-        void Measure()
+        void Measure(float dt)
         {
-            float dt = Time.unscaledDeltaTime;
             if (_was == null || _was.Length != _sim.Count) { _was = new Vector2[_sim.Count]; for (int i = 0; i < _was.Length; i++) _was[i] = _sim[i]; Motion = 0; return; }
             float sum = 0;
             for (int i = 0; i < _was.Length; i++) { sum += Vector2.Distance(_sim[i], _was[i]); _was[i] = _sim[i]; }
@@ -183,10 +186,11 @@ namespace ReverseSolver.Presentation
         // PM_137 §3 (the tab under the chain a little clearer): 42 % of its height, 30 % seen (was 55 % / 45 %), from a
         // little further off the tab (6 % of a cell -> 10 %)
         public const float ThinHeight136 = .42f, ThinAlpha136 = .3f, ThinReach137 = .1f;
-        public static bool ThinOn136 => Host.Current == null || Host.Current.Query("zincirince") != "0";
-        /* PM_138 §2.2 (the PM: the chain passes behind the tab): over a tab of a piece not in this chain the links are not
-           drawn at all (opacity 0), so that tab shows whole. &tokmak138=0: PM_137's thin, 30 % seen links. */
-        public static bool Behind138 => Host.Current == null || Host.Current.Query("tokmak138") != "0";
+        /* PM_139 §1 (Zeyd, level 10: the long chain was cut wherever it crossed a tab): the chain is one unbroken line from
+           anchor to anchor again; no link thins, fades or hides. PM_136/137's thin links only with &zincirince=1, PM_138's
+           hidden ones with &zincirince=1&tokmak138=1 (the report's before frames). */
+        public static bool ThinOn136 => Host.Current != null && Host.Current.Query("zincirince") == "1";
+        public static bool Behind138 => Host.Current != null && Host.Current.Query("tokmak138") == "1";
         float[] _thin136;
         Vector3[] _linkScale136;
         public int ThinLinks136 { get; private set; }
@@ -226,23 +230,26 @@ namespace ReverseSolver.Presentation
 
         public int LinkOrder => _order;
         public int AnchorOrder => _anchorOrder;
+        public int RestLink139 { get; private set; }
+        public int RestAnchor139 { get; private set; }
+        /* PM_139 tests: the rope's links, anchors and its path now. */
+        public IReadOnlyList<SpriteRenderer> Links139 => _links;
+        public IReadOnlyList<SpriteRenderer> Rims139 => _rims;
+        public Transform Anchor139(int i) => _anchors[i];
+        public int Nodes139 => _sim == null ? 0 : _sim.Count;
+        public Vector2 Node139(int i) => _sim[i];
 
         /* The links' order and the anchors' (-1: just over the links). */
         public void SetOrder(int order, int anchorOrder = -1)
         {
             if (anchorOrder < 0) anchorOrder = order + 2;
-            int delta = order - _order, ad = anchorOrder - _anchorOrder;
-            if (delta != 0)
-            {
-                for (int i = 0; i < _links.Count; i++) _links[i].sortingOrder += delta;
-                for (int i = 0; i < _rims.Count; i++) _rims[i].sortingOrder += delta;
-            }
-            if (ad != 0)
-            {
-                for (int i = 0; i < 2; i++)
-                    if (_anchors[i] != null) _anchors[i].GetComponent<SpriteRenderer>().sortingOrder += ad;
-                for (int i = 0; i < _anchorRims.Count; i++) _anchorRims[i].sortingOrder += ad;
-            }
+            // PM_139: where they belong, not by a difference (a piece's SortingOrder moves every sprite under it, the
+            // rope's too, so a difference from the last call put a lifted rope over every mark)
+            for (int i = 0; i < _links.Count; i++) _links[i].sortingOrder = order;
+            for (int i = 0; i < _rims.Count; i++) _rims[i].sortingOrder = order - 1;
+            for (int i = 0; i < 2; i++)
+                if (_anchors[i] != null) _anchors[i].GetComponent<SpriteRenderer>().sortingOrder = anchorOrder;
+            for (int i = 0; i < _anchorRims.Count; i++) _anchorRims[i].sortingOrder = anchorOrder - 1;
             _order = order; _anchorOrder = anchorOrder;
         }
 

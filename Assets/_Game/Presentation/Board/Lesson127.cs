@@ -88,6 +88,10 @@ namespace ReverseSolver.Presentation
         /* line (PM_138 §2.1, 390 x 664: no room over the board for the box, which lay on the dark rows): the step's
            short words on one line in a slim strip, 17 pt, LineH138 tall, 15 pt a side */
         public const float LineH138 = 27, LinePad138 = 30, LineCue138 = 32;   // the cue's room in a tapped step's line
+        /* PM_139 §5 (390 x 664, 6 and 13: the strip over the board 26.5 pt, the line 27): a strip at most 2 pt short takes
+           the line at its own height; 17 pt words still sit in it */
+        public const float LineMin139 = 25;
+        public static float LineFor139(float room) => room >= LineMin139 && room < LineH138 ? Mathf.Floor(room * 2) / 2 : LineH138;
         public static Vector2 Measure(Vector2 screen, string text, out float fontPt, out bool fits, bool jigo, float less, bool compact = false, bool line = false)
         {
             float maxW = MaxWidth131(screen, jigo) - less;
@@ -183,11 +187,12 @@ namespace ReverseSolver.Presentation
             return true;
         }
 
-        public static LessonBox127 Make(Transform parent, Vector2 screen, string text, Vector2 center, bool button, bool jigo = false, string alt = null, bool sideCue = false, float less = 0, bool compact = false, bool cueInside = false, bool line = false)
+        public static LessonBox127 Make(Transform parent, Vector2 screen, string text, Vector2 center, bool button, bool jigo = false, string alt = null, bool sideCue = false, float less = 0, bool compact = false, bool cueInside = false, bool line = false, float lineH = 0)
         {
             var b = new LessonBox127();
             var size = MeasureBoth(screen, text, alt, out float font, out _, jigo, less, compact, line);
             if (line && button) size.x += LineCue138;
+            if (line && lineH > 0) size.y = lineH;   // PM_139 §5: a strip over the board a touch under LineH138 (LineFor139)
             b._line = line;
             b.Root = new GameObject("lesson box").transform;
             b.Root.SetParent(parent, false);

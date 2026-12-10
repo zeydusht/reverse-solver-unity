@@ -139,11 +139,22 @@ namespace ReverseSolver.Presentation
     {
         /* PM_131 §2: the task's box goes where a lesson's box goes (band 1, the board's dark part, band 3), clear of
            the practice piece, its way out and the badges. */
-        public static LessonBox127 Task(Transform parent, Vector2 screen, string text, Rect target, Bands131 bands, List<Rect> keep)
+        public static int LastWhere139;   // the last practice box: 1, 2, 3 or 0 as Layout131.PlaceBox; -1 its one line (PM_139)
+        public static LessonBox127 Task(Transform parent, Vector2 screen, string text, Rect target, Bands131 bands, List<Rect> keep, string line = null)
         {
             var size = LessonBox127.Measure(screen, text, out _);
-            var c = Layout131.PlaceBox(bands, size, keep, target.center, out _);
-            var box = LessonBox127.Make(parent, screen, text, c, false);
+            var c = Layout131.PlaceBox(bands, size, keep, target.center, out int where);
+            // PM_139 §5 (6) (390 x 664, 25's practice line on the board's last row and its frame): on a short screen a box
+            // that would lie on the board is one line over it (else under it), sliding off the slot's way
+            bool asLine = false;
+            if (!string.IsNullOrEmpty(line) && (where == 2 || where == 0) && TutorialSpotlight.ShortScreen139(screen))
+            {
+                var sizeL = LessonBox127.Measure(screen, line, out _, out bool fitsL, false, 0, true, true);
+                var cL = Layout131.PlaceBox(Layout131.HudSnug137(bands), sizeL, keep, target.center, out int whereL, true, false, false, true);
+                if (fitsL && (whereL == 1 || whereL == 3)) { c = cL; text = line; asLine = true; }
+            }
+            LastWhere139 = asLine ? -1 : where;
+            var box = asLine ? LessonBox127.Make(parent, screen, text, c, false, false, null, false, 0, true, false, true) : LessonBox127.Make(parent, screen, text, c, false);
             var root = box.Root;
             Tweens.Run(root, .25f, k => { if (root != null) root.localScale = Vector3.one * Mathf.LerpUnclamped(.85f, 1, BoosterFx74.OutCubic(k)); });
             return box;

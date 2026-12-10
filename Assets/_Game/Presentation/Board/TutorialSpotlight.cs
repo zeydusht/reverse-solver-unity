@@ -257,6 +257,7 @@ namespace ReverseSolver.Presentation
             /* PM_138 §2.1: the step's one short line, for a screen with no room over the board (null: none) */
             public string ShortText;
             public string TinyText;   // PM_138: a shorter line still, only where it slides beside a way over the board
+            public bool LineNeedsRoom139;   // PM_139 §5: ShortText is the step's "_line" (or its words on one line): only on a short screen (ShortScreen139)
             public List<int> Lit = new List<int>();
             public bool Walls, Button;
             public List<Rect> Half = new List<Rect>();      // the "a little lit" ones: a half dark patch over them
@@ -291,6 +292,9 @@ namespace ReverseSolver.Presentation
         public Vector2 CueAt => _box != null && _box.HasButton ? _box.CueAt : Vector2.zero;
         public bool Line138 => _box != null && _box.Line;
         public static bool LineOn138 = true;
+        /* PM_139 §5: the 390 x 664 kind (Safari with its bars, an iPhone SE): the screen under 1.95 times its width
+           (664 / 390 = 1.70; the app and the home screen's 844 / 390 = 2.16 keep their boxes, "844 aynen") */
+        public static bool ShortScreen139(Vector2 screen) => screen.y < screen.x * 1.95f;
         public Rect BoxRect => _box != null ? _box.Footprint : _line != null ? LineRect : Rect.zero;
         public Rect LitBounds => _litBounds;
         public Hand127 Hand => _hand;
@@ -481,7 +485,7 @@ namespace ReverseSolver.Presentation
                 // PM_138 §2.1 (390 x 664: no room over the board, the box lay on the dark rows): the step's short line in
                 // a slim strip over the board, else under it; never on the board
                 bool line = false; string boxText = plan.Text;
-                if (LineOn138 && !plan.OldLook && !plan.Jigo && !string.IsNullOrEmpty(plan.ShortText) && (where == 2 || where == 0))
+                if (LineOn138 && !plan.OldLook && !plan.Jigo && !string.IsNullOrEmpty(plan.ShortText) && (where == 2 || where == 0) && (!plan.LineNeedsRoom139 || ShortScreen139(screen)))
                 {
                     var snugL = Layout131.HudSnug137(bands);
                     int was = where;
@@ -491,6 +495,7 @@ namespace ReverseSolver.Presentation
                         string lineText = slide ? plan.TinyText ?? plan.ShortText : plan.ShortText;
                         var sizeL = LessonBox127.MeasureBoth(screen, lineText, plan.StuckText, out _, out bool fitsL, false, plan.Button ? LessonBox127.LineCue138 : 0, true, true);
                         if (plan.Button) sizeL.x += LessonBox127.LineCue138;
+                        sizeL.y = LessonBox127.LineFor139(snugL.Band1.height);   // PM_139 §5: 6 and 13 at 664, 0.5 pt short
                         var cL = Layout131.PlaceBox(snugL, sizeL, keepOff, near, out int whereL, true, false, false, slide);
                         if (PathStrip127.QaLog) Debug.Log($"[qa-box138] line fits={fitsL} where={whereL} slide={slide} size={sizeL} band1={snugL.Band1} band3={snugL.Band3} was={was}");
                         if (fitsL && (whereL == 1 || whereL == 3)) { c = cL; where = whereL; side = false; foot = sizeL; size = sizeL; less = 0; compact = true; cueInside = false; line = true; boxText = lineText; break; }
@@ -502,14 +507,14 @@ namespace ReverseSolver.Presentation
                 if (!(plan.NoVeil && plan.HandTap && where == 0))
                 {
                     var center = side ? new Vector2(c.x - LessonBox127.SideCue / 2, c.y) : new Vector2(c.x, c.y - foot.y / 2 + size.y / 2);
-                    v._box = LessonBox127.Make(v.transform, screen, boxText, center, plan.Button, plan.Jigo, plan.StuckText, side, less, compact, cueInside, line);
+                    v._box = LessonBox127.Make(v.transform, screen, boxText, center, plan.Button, plan.Jigo, plan.StuckText, side, less, compact, cueInside, line, line ? size.y : 0);
                     // PM_133 §7 (390 x 664, level 1: the made box 4 px on the board's wall, 1 px on the scene): the box
                     // as made, against what it keeps off; a touch of up to 10 px moves it clear (never into the HUD or the bar)
                     float shift = Clear133(v._box.Footprint, keepOff, bands);
                     if (shift != 0)
                     {
                         Destroy(v._box.Root.gameObject);
-                        v._box = LessonBox127.Make(v.transform, screen, boxText, center + new Vector2(0, shift), plan.Button, plan.Jigo, plan.StuckText, side, less, compact, cueInside, line);
+                        v._box = LessonBox127.Make(v.transform, screen, boxText, center + new Vector2(0, shift), plan.Button, plan.Jigo, plan.StuckText, side, less, compact, cueInside, line, line ? size.y : 0);
                     }
                     v._boxHome = v._box.Root.localPosition;
                     mine.Add(new Layout131.Item("box", v._box.Footprint));
@@ -612,6 +617,7 @@ namespace ReverseSolver.Presentation
             return cS;
         }
 
+        const float OldLineMin139 = 22;   // the scissors' line at 18 pt at least (17 is the boxes' least)
         static void OldLook131(TutorialSpotlight v, Vector2 screen, BoardView board, Plan plan, Bands131 bands, List<Layout131.Item> mine, List<Rect> keepOff)
         {
             float s = board.Cell;
@@ -678,7 +684,29 @@ namespace ReverseSolver.Presentation
                     if (!Layout131.Hits(r, keepOff)) { y = yy; v._lineRect = r; break; }
                 }
             }
-            v._line.transform.localPosition = Draw.W(screen.x / 2, y);
+            float x = screen.x / 2;
+            // PM_139 (390 x 664, level 6: "MAKASI seç!" 18 px across the board's frame, the room over the board 11 px): a line
+            // on the frame or on a kept-off thing goes where the boxes go (over the board, else under it, along the band)
+            if (Layout131.FrameOn137)
+            {
+                var ring = Layout131.FrameRing137(bands);
+                if (Layout131.Hits(v._lineRect, ring) || Layout131.Hits(v._lineRect, keepOff))
+                {
+                    var keep = new List<Rect>(keepOff); keep.AddRange(ring);
+                    var snug = Layout131.HudSnug137(bands);
+                    var c = Layout131.PlaceBox(snug, lineSize, keep, button.center, out int w, true, false, false, true);
+                    // tur 2 (664, 6: the strip over the board 26.5 pt, the line 32): the words smaller by as much, at the strip's height
+                    if (w != 1 && w != 3 && snug.Band1.height >= OldLineMin139 && snug.Band1.height < lineSize.y)
+                    {
+                        float h = Mathf.Floor(snug.Band1.height * 2) / 2;
+                        v._line.SizePt = 24 * h / 32;
+                        lineSize = new Vector2(Mathf.Min(screen.x - 32, v._line.Width), h);
+                        c = Layout131.PlaceBox(snug, lineSize, keep, button.center, out w, true, false, false, true);
+                    }
+                    if (w == 1 || w == 3) { x = c.x; y = c.y; v._lineRect = new Rect(c - lineSize / 2, lineSize); }
+                }
+            }
+            v._line.transform.localPosition = Draw.W(x, y);
             v._lineHome = v._line.transform.localPosition;
             mine.Add(new Layout131.Item("box", v._lineRect));
             v.BoxWhere131 = y > board.Origin.y + board.Size.y ? 3 : 1;

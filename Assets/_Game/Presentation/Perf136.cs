@@ -31,6 +31,10 @@ namespace ReverseSolver.Presentation
         /* using (Cost136.Of("save")) { ... } */
         public static Scope Of(string name) => new Scope { Name = name, T0 = Ms, G0 = System.GC.CollectionCount(0) };
 
+        /* PM_139 §4: something that happened in this frame (a page's first draw, a warm-up), shown in the frame's "top"
+           whatever it cost. */
+        public static void Mark(string name) => Add("!" + name, 0);
+
         public static void Add(string name, double ms)
         {
             _now[name] = (_now.TryGetValue(name, out var t) ? t : 0) + ms;
@@ -57,17 +61,20 @@ namespace ReverseSolver.Presentation
     {
         public const float After = 1f, Cap = 12f;
         public static float SlowMs;   // PM_137: &perf=1 sets 50
-        public struct Frame { public float Ms; public string Top; public int Gc; }
+        public struct Frame { public float Ms; public string Top; public int Gc; public float Cpu, Gpu, Rt; }
         public sealed class Result
         {
             public string Flow; public int Frames; public float MaxMs; public int Over20, Over33, Gc; public string MaxTop; public float Seconds;
+            public float Cpu = -1, Gpu = -1, Rt = -1;   // PM_139 §4: the engine's own longest (FrameTimingManager, iOS), -1: none
             public string Json()
             {
                 var inv = CultureInfo.InvariantCulture;
                 return new StringBuilder(160).Append("{\"flow\":\"").Append(Flow).Append("\",\"frames\":").Append(Frames)
                     .Append(",\"max_ms\":").Append(Mathf.RoundToInt(MaxMs)).Append(",\"over20\":").Append(Over20).Append(",\"over33\":").Append(Over33)
                     .Append(",\"gc\":").Append(Gc).Append(",\"s\":").Append(Seconds.ToString("0.0", inv))
-                    .Append(",\"top\":\"").Append((MaxTop ?? "").Replace("\"", "'")).Append("\"}").ToString();
+                    .Append(",\"top\":\"").Append((MaxTop ?? "").Replace("\"", "'")).Append('"')
+                    .Append(Cpu >= 0 ? ",\"cpu\":" + Mathf.RoundToInt(Cpu) + ",\"gpu\":" + Mathf.RoundToInt(Gpu) + ",\"rt\":" + Mathf.RoundToInt(Rt) : "")
+                    .Append('}').ToString();
             }
         }
 
@@ -77,6 +84,7 @@ namespace ReverseSolver.Presentation
         readonly List<float> _ms = new List<float>(256);
         int _gcLast = System.GC.CollectionCount(0);
         bool _skipFirst;
+        static readonly FrameTiming[] _timing = new FrameTiming[1];
         public bool Open => _flow != null;
         public string Flow => _flow;
         public System.Action<Result> Finished;
@@ -136,18 +144,39 @@ namespace ReverseSolver.Presentation
             }
             if (_skipFirst) { _skipFirst = false; return; }
             string top = null;
+            // PM_139 §4: the engine's own times (iOS with frame timing stats on: the CPU's main and render threads, the
+            // GPU), a frame or two behind; the transition keeps their longest
+            float cpu = -1, gpu = -1, rt = -1;
+            if (FrameTimingManager.IsFeatureEnabled())
+            {
+                FrameTimingManager.CaptureFrameTimings();
+                if (FrameTimingManager.GetLatestTimings(1, _timing) > 0)
+                { cpu = (float)_timing[0].cpuMainThreadFrameTime; gpu = (float)_timing[0].gpuFrameTime; rt = (float)_timing[0].cpuRenderThreadFrameTime; }
+            }
             if (ms > 20 || gcNew > 0)
             {
                 var sb = new StringBuilder(96);
                 var list = new List<KeyValuePair<string, double>>(parts);
                 list.Sort((a, b) => b.Value.CompareTo(a.Value));
+                int named = 0;
                 for (int i = 0; i < list.Count && i < (SlowMs > 0 ? 10 : 5); i++)   // PM_138: the parts of a part with &perf=1
                 {
                     if (list[i].Value < .5) break;
                     if (sb.Length > 0) sb.Append(", ");
                     sb.Append(list[i].Key).Append(' ').Append(list[i].Value.ToString("0.0", CultureInfo.InvariantCulture));
                     if (calls.TryGetValue(list[i].Key, out int n) && n > 1) sb.Append('×').Append(n);
+                    named++;
                 }
+                // PM_139 §4 (14's perf rows: every "top" empty): no part of the game's own took half a millisecond in this
+                // frame: say so with its code's whole time ("kod 0.4 ms": the frame went to the engine, the GPU or the page)
+                if (named == 0)
+                {
+                    double code = (parts.TryGetValue("update", out var u) ? u : 0) + (parts.TryGetValue("late", out var lt) ? lt : 0);
+                    sb.Append("kod ").Append(code.ToString("0.0", CultureInfo.InvariantCulture)).Append(" ms");
+                }
+                // and what happened in it (a page's first draw, a warm-up)
+                foreach (var kv in parts) if (kv.Key.Length > 1 && kv.Key[0] == '!') sb.Append(", ").Append(kv.Key, 1, kv.Key.Length - 1);
+                if (cpu >= 0) sb.Append(", cpu ").Append(cpu.ToString("0", CultureInfo.InvariantCulture)).Append(" gpu ").Append(gpu.ToString("0", CultureInfo.InvariantCulture));
                 if (gcNew > 0) sb.Append(sb.Length > 0 ? ", " : "").Append("GC×").Append(gcNew);
                 string inner = null;   // the innermost part the collection ran in (the shortest of them)
                 foreach (var kv in list)
@@ -155,7 +184,7 @@ namespace ReverseSolver.Presentation
                 if (inner != null) sb.Append(" in ").Append(inner);
                 top = sb.ToString();
             }
-            _frames.Add(new Frame { Ms = ms, Top = top, Gc = gcNew });
+            _frames.Add(new Frame { Ms = ms, Top = top, Gc = gcNew, Cpu = cpu, Gpu = gpu, Rt = rt });
             if (_doneAt >= 0 && now >= _doneAt + After || now - _start >= Cap) Finish(now);
         }
 
@@ -173,6 +202,7 @@ namespace ReverseSolver.Presentation
                 if (f.Ms > 33) r.Over33++;
                 r.Gc += f.Gc;
                 if (f.Ms > r.MaxMs) { r.MaxMs = f.Ms; r.MaxTop = f.Top; }
+                if (f.Cpu >= 0) { r.Cpu = Mathf.Max(r.Cpu, f.Cpu); r.Gpu = Mathf.Max(r.Gpu, f.Gpu); r.Rt = Mathf.Max(r.Rt, f.Rt); }
             }
             _flow = null; _doneAt = -1;
             Recent.Add(r); if (Recent.Count > 40) Recent.RemoveAt(0);

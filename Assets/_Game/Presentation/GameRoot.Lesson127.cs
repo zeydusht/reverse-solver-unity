@@ -186,6 +186,12 @@ namespace ReverseSolver.Presentation
             plan.TinyText = string.IsNullOrEmpty(tiny138) ? null : tiny138;
             if (plan.ShortText != null && plan.ShortText.Contains("{dir}")) plan.ShortText = plan.ShortText.Replace("{dir}", Texts.Toward131(_tutorialMove.Dir));
             if (plan.TinyText != null && plan.TinyText.Contains("{dir}")) plan.TinyText = plan.TinyText.Replace("{dir}", Texts.Toward131(_tutorialMove.Dir));
+            if (plan.ShortText == null)
+            {
+                // PM_139 §5 (5): every other step has its line too, only where the box has no room over the board (664)
+                plan.ShortText = Line139(step.metinAnahtari, text);
+                plan.LineNeedsRoom139 = true;
+            }
             plan.Button = TapStep130(step);   // PM_130 §2.1: no button, the tap cue's spot under the box
             plan.Top = Hud54.TopBottom(_screen, _safe.y) + 6;
             if (_bombMini130 != null) plan.Top = _bombMini130.Frame.yMax + 10;   // PM_130 §2.4: under the bomb's scene

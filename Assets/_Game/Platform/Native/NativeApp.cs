@@ -17,6 +17,7 @@ namespace ReverseSolver.Platform
         [DllImport("__Internal")] static extern int RS_Thermal();
         [DllImport("__Internal")] static extern int RS_AudioAmbient();
         [DllImport("__Internal")] static extern int RS_OtherAudio();
+        [DllImport("__Internal")] static extern int RS_BuildNumber();   // PM_139 §3
 
         static int _sandbox = -1;
         public static bool Sandbox { get { if (_sandbox < 0) _sandbox = RS_IsSandbox(); return _sandbox == 1; } }
@@ -28,6 +29,10 @@ namespace ReverseSolver.Platform
             DeviceInfo.Thermal = RS_Thermal;
             DeviceInfo.OtherAudio = () => RS_OtherAudio() == 1;
             DeviceInfo.AudioAmbient = () => RS_AudioAmbient();
+            // PM_139 §3: the build iOS itself says (CFBundleVersion: the CI's build_no too), else ads.json's
+            int native = RS_BuildNumber();
+            if (native > 0) buildNo = native.ToString();
+            DeviceInfo.Build139 = string.IsNullOrEmpty(buildNo) ? null : buildNo;
             DeviceInfo.VersionLabel = string.IsNullOrEmpty(buildNo) ? Application.version : $"{Application.version} ({buildNo})";
             Debug.Log($"[app] ses oturumu Ambient: {(RS_AudioAmbient() == 1 ? "tamam" : "olmadı")}; TestFlight {Sandbox}; sürüm {DeviceInfo.VersionLabel}");
         }
