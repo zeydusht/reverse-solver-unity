@@ -2881,7 +2881,7 @@ namespace ReverseSolver.Presentation
                 {
                     // PM_140 §1b.3: the stuck line goes at once on a press on a piece, which the next step takes if it may
                     if (_tutorialSteps[_tutorialAt].tur == "hata" && _jamAt130 < 1e8f && PressThrough140(pt)) return;
-                    if (_tutorialSteps[_tutorialAt].tur == "hata" && PressAfterJam130()) NextScriptedTutorial();
+                    if ((_tutorialSteps[_tutorialAt].tur == "hata" || _tutorialSteps[_tutorialAt].tur == "booster_ret" && _jamAt130 >= 0 && _jamAt130 < 1e8f) && PressAfterJam130()) NextScriptedTutorial();
                     return;
                 }
                 var step = _tutorialSteps[_tutorialAt];

@@ -19,7 +19,7 @@ namespace ReverseSolver.Presentation
         /* A jam's bounce (the slide into the neighbour and back, .18 + .18 s): the stuck line right after it. */
         public const float JamSeconds140 = .35f, StuckAfter140 = .3f;
         /* The lock breaking (its burst .35 s). */
-        public const float LockOpenSeconds140 = .5f;
+        public const float LockOpenSeconds140 = .35f;
         int _praisePiece140 = -1;
 
         /* The deal's own length on this board (BoardView.Deal: .34 s, the far corner .022 s a step later). */
@@ -28,7 +28,7 @@ namespace ReverseSolver.Presentation
             get
             {
                 var l = _session?.Level;
-                return l == null ? .5f : .34f + (l.Width - 1 + l.Height - 1) * .022f + .05f;
+                return l == null ? .3f : Mathf.Min(.3f, .34f + (l.Width - 1 + l.Height - 1) * .022f);   // the box shows as the deal lands
             }
         }
 

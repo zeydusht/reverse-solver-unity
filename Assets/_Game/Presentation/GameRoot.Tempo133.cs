@@ -116,6 +116,7 @@ namespace ReverseSolver.Presentation
                 {
                     _spotlight.Stuck();
                     _tutorialUntil = now + RefuseShow133;
+                    _jamAt130 = now;   // PM_140 §1b.3: a tap goes on 0.3 s after the line
                     Text133("refuse");
                 }
             }
@@ -202,7 +203,7 @@ namespace ReverseSolver.Presentation
             _stuckDue133 = true;
             _jamAt133 = Time.unscaledTime;
             _tutorialUntil = 1e9f;
-            Result133("refuse", .7f);
+            Result133("refuse", .35f);   // PM_140: the clang (.3 s), then the line (was .7 s)
         }
         public const float RefuseShow133 = 1.6f;
 

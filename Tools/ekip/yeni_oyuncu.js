@@ -588,16 +588,18 @@ function summary(lv, runs, lvDir) {
 
 function tempo140(all) {
   const L = ['', '## Ders temposu (PM_140, oyunun ölçeri, &qa=1)', '',
-    '| Bölüm | Tarz | Ölü sn | Neden (sn) | Zorunlu sn | Dokun sn | Serbest sn | En uzun aralık sn | Başka parça: çıktı / olmadı | Gösterim sn | Kalan süre | Uygulamada ipucu |',
-    '|---|---|---|---|---|---|---|---|---|---|---|---|'];
+    '| Bölüm | Tarz | Ölü sn | Neden (sn) | Tepki sn | Ölü + tepki | Zorunlu sn | Dokun sn | Serbest sn | En uzun aralık sn | Başka parça: çıktı / olmadı | Gösterim sn | Kalan süre | Uygulamada ipucu |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
   for (const r of all) {
-    const d = r.dead; let zor = 0, tap = 0, open = 0, gap = 0;
-    if (d) for (const st of d.steps) { zor += st.zorunlu || 0; tap += st.tap || 0; open += st.open || 0; if (st.gap != null) gap = Math.max(gap, st.gap); }
-    const by = d ? Object.entries(d.by).filter(([, v]) => v >= .05).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ') : '–';
+    const d = r.dead; let zor = 0, tap = 0, open = 0, gap = 0, res = 0;
+    if (d) for (const st of d.steps) { zor += st.zorunlu || 0; tap += (st.tap || 0) + (st.kapi_tahta || 0); open += st.open || 0; res += st.sonuc || 0; if (st.gap != null) gap = Math.max(gap, st.gap); }
+    const deadOnly = d ? d.t - (d.by.sonuc || 0) : 0, resAll = res;   // (a build before PM_140's meter counted "sonuc" as dead)
+    const by = d ? Object.entries(d.by).filter(([k, v]) => v >= .05 && k !== 'sonuc').map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ') : '–';
     const tries = r.tries || []; const ok = tries.filter(x => x.left).length;
-    L.push(`| ${r.lv} | ${styleName(r.style)} | ${d ? d.t.toFixed(2) : '–'} | ${by || '–'} | ${zor.toFixed(1)} | ${tap.toFixed(1)} | ${open.toFixed(1)} | ${d ? gap.toFixed(2) : '–'} | ${tries.length ? `${ok} / ${tries.length - ok}` : '–'} | ${r.showSec ?? '–'} | ${r.timeLeft ?? '–'} | ${r.practiceHint ? 'evet' : 'yok'} |`);
+    L.push(`| ${r.lv} | ${styleName(r.style)} | ${d ? deadOnly.toFixed(2) : '–'} | ${by || '–'} | ${d ? resAll.toFixed(2) : '–'} | ${d ? (deadOnly + resAll).toFixed(2) : '–'} | ${zor.toFixed(1)} | ${tap.toFixed(1)} | ${open.toFixed(1)} | ${d ? gap.toFixed(2) : '–'} | ${tries.length ? `${ok} / ${tries.length - ok}` : '–'} | ${r.showSec ?? '–'} | ${r.timeLeft ?? '–'} | ${r.practiceHint ? 'evet' : 'yok'} |`);
   }
   L.push('', '- **Ölü:** dokunuşların hiçbiri işe yaramıyor ve oyuncunun hamlesi oynamıyor.',
+    '- **Tepki:** engelin hamleye cevabı (kilidin kırılması, çıkıntının erimesi, patlama, reddin sarsılması). Hamle animasyonunun parçası sayılır (plan, Codex 2), ölüye katılmaz; "Ölü + tepki" ikisinin toplamı.',
     '- **Zorunlu:** yalnız adımın parçası.',
     '- **Dokun:** dokunuş geçiriyor.',
     '- **Aralık:** hamlenin animasyonu bittikten sonra yeni yazıya kadar.',

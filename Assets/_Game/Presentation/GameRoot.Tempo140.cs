@@ -83,6 +83,7 @@ namespace ReverseSolver.Presentation
             {
                 // the stuck line up: a press on a piece goes through at once (PressThrough140), a tap after 0.3 s
                 if (step.tur == "hata") return _jamAt130 < 1e8f ? (PressAfterJam130() ? "tap" : "kapi_tahta") : "takildi";
+                if (step.tur == "booster_ret" && _jamAt130 >= 0 && _jamAt130 < 1e8f) return PressAfterJam130() ? "tap" : "kapi";
                 return Busy133 ? "sonuc" : "bekle";
             }
             if (step.tur == "serbest" || step.oneri) return "open";
@@ -96,8 +97,9 @@ namespace ReverseSolver.Presentation
         {
             if (!_qa130) return;
             string state = LockNow140(out string key);
-            bool anim = state == "anim";
+            bool anim = state == "anim" || state == "sonuc";   // the gap counts from the end of the move and its answer
             if (_animWas140 && !anim) _animEnd140 = Time.unscaledTime;
+            if (state != null && !anim && !Dead140(state)) _animEnd140 = -1;   // the player could act: no waiting gap
             _animWas140 = anim;
             Lock140 = state ?? "";
             if (state == null) return;
@@ -123,7 +125,9 @@ namespace ReverseSolver.Presentation
             Debug.Log($"[qa-ev] gap140 {key} {gap.ToString("0.00", CultureInfo.InvariantCulture)}");
         }
 
-        static bool Dead140(string state) => state != "open" && state != "zorunlu" && state != "tap" && state != "anim" && state != "kapi_tahta";
+        /* "sonuc": the obstacle's own answer to the move (a lock breaking, a tab melting, a blast, the clang of a refusal):
+           part of the move's animation (plan, Codex #2), counted in its own column, not as dead. */
+        static bool Dead140(string state) => state != "open" && state != "zorunlu" && state != "tap" && state != "anim" && state != "kapi_tahta" && state != "sonuc";
 
         void QaDead140(StringBuilder sb)
         {
