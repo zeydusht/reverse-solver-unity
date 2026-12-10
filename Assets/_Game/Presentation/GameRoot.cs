@@ -996,18 +996,23 @@ namespace ReverseSolver.Presentation
                 .Fill(Vector4.zero).Stroke(Draw.Rgba(255, 220, 110, 1), 5);
             glow.transform.localPosition = Draw.W(at);
             var label = TextView.Create(root, "line", text, 26, Palette.Cream, order: CardOrder - 19).Instruction().FitWidth(_screen.x - 40, 14);
-            label.transform.localPosition = Draw.W(at + new Vector2(0, -_board.Cell * .8f));
-            var home = label.transform.localPosition;
+            // PM_140 tur 1: never on a box (was always 0.8 cell above); PlacePraise140 keeps it so every frame
+            if (_praiseLabel140 != null) _praiseLabel140.Alpha = 0;   // one praise at a time
+            label.Alpha = 0;
+            _praiseLabel140 = label; _praiseAt140 = at; _praiseRise140 = 0; _praiseFade140 = 0; _praiseRoom140 = false;
+            PlacePraise140();
             Tweens.Run(root, 1.3f, t =>
             {
                 if (root == null) return;
                 float k = Mathf.Clamp01(t / .25f);
                 glow.transform.localScale = Vector3.one * Mathf.Lerp(.6f, 1.4f, t);
                 glow.Alpha(1 - t);
-                label.Alpha = t < .75f ? Mathf.Min(1, k * 2) : 1 - (t - .75f) / .25f;
                 label.transform.localScale = Vector3.one * Mathf.Lerp(.7f, 1, BoosterFx74.OutCubic(k));
-                label.transform.localPosition = home + Draw.W(0, -24 * t) - Draw.W(0, 0);
-            }, () => { if (root != null) Destroy(root.gameObject); });
+                if (_praiseLabel140 != label) { label.Alpha = 0; return; }
+                _praiseRise140 = 24 * t;
+                _praiseFade140 = t < .75f ? Mathf.Min(1, k * 2) : 1 - (t - .75f) / .25f;
+                PlacePraise140();
+            }, () => { if (root != null) Destroy(root.gameObject); if (_praiseLabel140 == label) _praiseLabel140 = null; });
         }
 
         void NextScriptedTutorial()
@@ -2340,6 +2345,7 @@ namespace ReverseSolver.Presentation
                 AudioListener.pause = panel;
             }
             using (Cost136.Of("late.sound")) foreach (var kind in UiSounds.Take()) PlayUi(kind);
+            PlacePraise140();   // PM_140 tur 1: a box made after the tweens ran this frame still moves the praise before the draw
             PlayerPrefsStore.EndOfFrame(Busy136, Time.unscaledTime);   // PM_136 §1.3
             SendsAfter136();
             TickTrash136();
@@ -2468,6 +2474,7 @@ namespace ReverseSolver.Presentation
             }
             if (_debug != null) UpdateDebug();
             if (_fpsLabel != null) UpdateFpsLabel();
+            PlacePraise140();   // PM_140 tur 1: after this frame's new boxes, before the tester reads the screen
             using (Cost136.Of("u.qa")) TickQa130();
         }
         bool _debugCorridor;

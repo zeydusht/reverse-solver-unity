@@ -1,0 +1,11 @@
+Build doğrulama: yerel Builds/publish/br  (GÖNDERİM AÇIK, oyuncu TEST_P140K)  görüntüler: C:\Users\zeydt\AppData\Local\Temp\rs-verify-UHvDzs
+yerel kopya C:\Users\zeydt\AppData\Local\Temp\rs-build-mKXoNb → http://127.0.0.1:56567
+GEÇTİ  boot: açılış kontrolü "40 seviye okundu, 40 çözülebilir; oturum 40/40 web'le aynı (37 kazandı, 3 bomba) (76 ms)", istisna 0
+GEÇTİ  k1: 12/12 tek seferde çıktı (debug satırları: C:\Users\zeydt\AppData\Local\Temp\rs-verify-UHvDzs\k1_*.png)
+GEÇTİ  fps: L40 medyan 59.9 / p95 59.5 / en düşük 58.5; D02 medyan 59.9 / p95 59.5 / en düşük 58.8 (PC, gerçek GPU; iPhone değil)
+GEÇTİ  card: kart altı 593 pt (≤ 667), ana düğme 128.5 pt (≥ 44), başlık–çerçeve 9 pt (≥ 8), istisna 0
+GEÇTİ  zeydsend: Z03 win, zorluk_puani null, moves: exit 35/35, touch 1 (hold_ms 1368), start 1, hide 1, show 1
+GEÇTİ  a6b: kapı true, yeni satır 1, S42 win deneme 1, dur 22 sn / isimden sonra 24 sn (kapıdaki 20 sn sayılmamalı), keyif yok
+GEÇTİ  m5: yenilemede isim kaldı, bırakma satırı 1 (S42 quit), debug kazancı 0 satır, row_id tekil true
+
+Özet: 7/7 geçti

@@ -87,7 +87,7 @@ async function newPage(port = PORT) {
           p.state = JSON.parse(line.slice(5)); p.stateT = t;
           // PM_131 §1: the zero-tolerance layout audit, as the game measures it (each overlap once per step)
           const st = p.state.lesson ? p.state.lesson.key : p.state.part === 'practice' ? 'uygulama' : p.state.guide ? 'rehber' : null;
-          for (const a of [...(p.state.aud || []), ...(p.state.taud || [])]) { const k = (st || '-') + ' · ' + a.replace(/ \d+x\d+$| \d+$/, ''); if (!p.audits.has(k)) p.audits.set(k, { step: st, item: a }); }
+          for (const a of [...(p.state.aud || []), ...(p.state.taud || []), ...(p.state.paud || []), ...(p.state.baud || [])]) { const k = (st || '-') + ' · ' + a.replace(/ \d+x\d+$| \d+$/, ''); if (!p.audits.has(k)) p.audits.set(k, { step: st, item: a }); }
           if (st && p.state.mine) p.layout[st] = { where: p.state.where, mine: p.state.mine };   // the step's own rectangles (last seen)
           // YO_LAYOUT=1: every state's placement (where, rectangles, audit), not only the last per step
           if (process.env.YO_LAYOUT && st && p.state.mine) (p.layoutAll ||= []).push({ t: Math.round(t), st, where: p.state.where, mine: p.state.mine, aud: p.state.aud });
@@ -497,10 +497,13 @@ async function playRun(base, lv, style, dir, port = PORT) {
   run.evTap = evs.filter(e => /^(tapq|tapgo|res\+|txt)/.test(e.ev)).map(e => [Math.round(e.t), e.ev]);
   // PM_137 §3: seconds from a move's result ending to its "Great!" (the game logs it; >= 0 = after the piece stopped)
   run.praiseGap = evs.filter(e => e.ev.startsWith('praise gap=')).map(e => +e.ev.slice(11));
-  for (const g of run.gestures) {
+  for (const [gi, g] of run.gestures.entries()) {
     if (!g.lesson || /:baska$/.test(g.lesson)) continue;   // PM_140: the impatient player's other piece is its own column (tries)
-    const d = p.dokun.find(x => x.t >= g.down - 30 && x.t <= g.down + 400);
-    const grab = p.grabs.find(x => x.t >= g.down - 30 && x.t <= g.down + 400);
+    // PM_140: the game's log may come late under load (once 13 düz: no line in 400 ms, the piece still left): until 1 s
+    // or the next press, whichever first
+    const end = Math.min(g.down + 1000, run.gestures[gi + 1] ? run.gestures[gi + 1].down - 30 : Infinity);
+    const d = p.dokun.find(x => x.t >= g.down - 30 && x.t <= end);
+    const grab = p.grabs.find(x => x.t >= g.down - 30 && x.t <= end);
     // PM_133 tur 2: a tap step's card over the piece (level 1's stuck card) takes the touch as its tap (now, or kept
     // until its scene has played): the touch did the step's job, not swallowed
     const took = evs.find(e => (e.ev.startsWith('tapq') || e.ev.startsWith('tapgo')) && e.t >= g.down - 30 && e.t <= g.up + 400);
@@ -588,17 +591,21 @@ function summary(lv, runs, lvDir) {
 
 function tempo140(all) {
   const L = ['', '## Ders temposu (PM_140, oyunun ölçeri, &qa=1)', '',
-    '| Bölüm | Tarz | Ölü sn | Neden (sn) | Tepki sn | Ölü + tepki | Zorunlu sn | Dokun sn | Serbest sn | En uzun aralık sn | Başka parça: çıktı / olmadı | Gösterim sn | Kalan süre | Uygulamada ipucu |',
-    '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
+    '| Bölüm | Tarz | Ölü sn | Neden (sn) | Tepki sn | Ölü + tepki | Açılış donması sn | Zorunlu sn | Dokun sn | Serbest sn | En uzun aralık sn | Başka parça: çıktı / olmadı | Gösterim sn | Kalan süre | Uygulamada ipucu |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
   for (const r of all) {
     const d = r.dead; let zor = 0, tap = 0, open = 0, gap = 0, res = 0;
     if (d) for (const st of d.steps) { zor += st.zorunlu || 0; tap += (st.tap || 0) + (st.kapi_tahta || 0); open += st.open || 0; res += st.sonuc || 0; if (st.gap != null) gap = Math.max(gap, st.gap); }
-    const deadOnly = d ? d.t - (d.by.sonuc || 0) : 0, resAll = res;   // (a build before PM_140's meter counted "sonuc" as dead)
-    const by = d ? Object.entries(d.by).filter(([k, v]) => v >= .05 && k !== 'sonuc').map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ') : '–';
+    // (a build before PM_140's meter counted "sonuc" as dead; the last one counts a frame over 0.25 s as "donma": all of it
+    // in the first step, the fresh page's first draw, the same with the lessons off: shown apart)
+    const frozen = d ? (d.by.donma || 0) : 0;
+    const deadOnly = d ? d.t - (d.by.sonuc || 0) - frozen : 0, resAll = res;
+    const by = d ? Object.entries(d.by).filter(([k, v]) => v >= .05 && k !== 'sonuc' && k !== 'donma').map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ') : '–';
     const tries = r.tries || []; const ok = tries.filter(x => x.left).length;
-    L.push(`| ${r.lv} | ${styleName(r.style)} | ${d ? deadOnly.toFixed(2) : '–'} | ${by || '–'} | ${d ? resAll.toFixed(2) : '–'} | ${d ? (deadOnly + resAll).toFixed(2) : '–'} | ${zor.toFixed(1)} | ${tap.toFixed(1)} | ${open.toFixed(1)} | ${d ? gap.toFixed(2) : '–'} | ${tries.length ? `${ok} / ${tries.length - ok}` : '–'} | ${r.showSec ?? '–'} | ${r.timeLeft ?? '–'} | ${r.practiceHint ? 'evet' : 'yok'} |`);
+    L.push(`| ${r.lv} | ${styleName(r.style)} | ${d ? deadOnly.toFixed(2) : '–'} | ${by || '–'} | ${d ? resAll.toFixed(2) : '–'} | ${d ? (deadOnly + resAll).toFixed(2) : '–'} | ${d ? frozen.toFixed(2) : '–'} | ${zor.toFixed(1)} | ${tap.toFixed(1)} | ${open.toFixed(1)} | ${d ? gap.toFixed(2) : '–'} | ${tries.length ? `${ok} / ${tries.length - ok}` : '–'} | ${r.showSec ?? '–'} | ${r.timeLeft ?? '–'} | ${r.practiceHint ? 'evet' : 'yok'} |`);
   }
   L.push('', '- **Ölü:** dokunuşların hiçbiri işe yaramıyor ve oyuncunun hamlesi oynamıyor.',
+    '- **Açılış donması:** 0,25 sn’den uzun kareler. Hepsi ilk adımda, sayfa yeni açılmışken: taze sayfada doğrudan bağlantıyla açılan bölümün ilk çizimi (ders kapalıyken de aynı, oyunun kendi işi 15 ms) ve testçinin ilk ekran görüntüleri. Ders ölüsüne katılmaz.',
     '- **Tepki:** engelin hamleye cevabı (kilidin kırılması, çıkıntının erimesi, patlama, reddin sarsılması). Hamle animasyonunun parçası sayılır (plan, Codex 2), ölüye katılmaz; "Ölü + tepki" ikisinin toplamı.',
     '- **Zorunlu:** yalnız adımın parçası.',
     '- **Dokun:** dokunuş geçiriyor.',
@@ -616,7 +623,7 @@ function table(all) {
     const shown = g.filter(x => x.strip);
     const avg = a => a.length ? Math.round(a.reduce((s, v) => s + v, 0) / a.length) : '–';
     const after = shown.filter(x => x.afterMs != null).map(x => x.afterMs);
-    L.push(`| ${r.lv} | ${styleName(r.style)} | ${r.outcome} | ${r.showSec ?? '–'} | ${r.levelSec ?? r.seconds} | ${r.steps.length} | ${r.earlyAdvance ?? 0} | ${r.rewinds ?? 0} | ${r.gestures.length} | ${shown.length}/${g.length} | ${g.length - shown.length} (%${g.length ? Math.round(100 * (g.length - shown.length) / g.length) : 0}) | ${avg(shown.map(x => x.bornMs))} | ${avg(after)} / ${after.length ? Math.min(...after) : '–'} | ${(h => h.length ? Math.min(...h) : '–')(g.filter(x => x.holdMs != null).map(x => x.holdMs))} | ${r.gestures.length ? (Math.max(...r.gestures.map(x => x.up - x.down)) / 1000).toFixed(1) : '–'} | ${r.exceptions.length} | ${(r.touch || []).filter(x => x.swallowed).length}/${(r.touch || []).length} | ${(r.audit || []).length} | ${(r.fonts || []).length} | ${r.board0 ? (r.boardShift ? `**${r.boardShift}** (${r.boardShiftAt})` : '0') : '–'} | ${r.ownUse ? `${r.ownUse.b} @${r.ownUse.t} sn` : '–'} | ${r.hammerNo ?? 0} | ${(t => t.length ? Math.min(...t).toFixed(2) : '–')((r.tempo || []).filter(x => x.gap != null && x.gap >= 0).map(x => x.gap))} | ${(r.tempo || []).filter(x => x.crit).length} | ${r.t133 ? r.t133.soft : '–'} | ${(r.reds || []).map(x => x.toFixed(1)).join(' ') || '–'} | ${r.stock ? Object.entries(r.stock).map(([k, v]) => k[0] + v).join(' ') : '–'} |`);
+    L.push(`| ${r.lv} | ${styleName(r.style)} | ${r.outcome} | ${r.showSec ?? '–'} | ${r.levelSec ?? r.seconds} | ${r.steps.length} | ${r.earlyAdvance ?? 0} | ${r.rewinds ?? 0} | ${r.gestures.length} | ${shown.length}/${g.length} | ${g.length - shown.length} (%${g.length ? Math.round(100 * (g.length - shown.length) / g.length) : 0}) | ${avg(shown.map(x => x.bornMs))} | ${avg(after)} / ${after.length ? Math.min(...after) : '–'} | ${(h => h.length ? Math.min(...h) : '–')(g.filter(x => x.holdMs != null).map(x => x.holdMs))} | ${r.gestures.length ? (Math.max(...r.gestures.map(x => x.up - x.down)) / 1000).toFixed(1) : '–'} | ${r.exceptions.length} | ${(r.touch || []).filter(x => x.swallowed).length}/${(r.touch || []).length} | ${(r.audit || []).length} | ${(r.fonts || []).length} | ${r.board0 ? (r.boardShift ? `**${r.boardShift}** (${r.boardShiftAt})` : '0') : '–'} | ${r.ownUse ? `${r.ownUse.b} @${r.ownUse.t} sn` : '–'} | ${r.hammerNo ?? 0} | ${(t => t.length ? Math.min(...t).toFixed(2) : '–')((r.tempo || []).filter(x => x.gap != null && x.gap >= 0).map(x => x.gap))} | ${((r.dead && r.dead.steps) || []).filter(x => x.gap != null && x.gap > .3 + 1e-6).length + (r.tempo || []).filter(x => x.gap != null && x.gap < 0).length} | ${r.t133 ? r.t133.soft : '–'} | ${(r.reds || []).map(x => x.toFixed(1)).join(' ') || '–'} | ${r.stock ? Object.entries(r.stock).map(([k, v]) => k[0] + v).join(' ') : '–'} |`);
   }
   L.push('', '"Şerit çıkan": önceden çizili şerit olmayan hareketlerde, parmak inip kalktıktan 250 ms sonrasına kadar ekranda bir şerit (opaklık > %2) çizildi mi. Çizilmesi gözle görüldüğü anlamına gelmez (kısa, soluk olabilir); "HİÇ çıkmayan" o hareketlerde hiç şerit yok demek.',
     'Kalma: parmak kalktıktan ekrandaki son şerit kaybolana kadar; sıradaki hareket 1 sn içinde başlarsa onun şeridiyle birleşir (üst sınır, şeridin kendi süresi değil).',
@@ -639,7 +646,7 @@ function table(all) {
   for (const r of all) for (const a of (r.audit || [])) {
     const k = r.lv + '|' + a.step + '|' + a.item.replace(/ \d+x\d+$| \d+$/, '');
     if (seen.has(k)) continue; seen.add(k); any = true;
-    const crit = /x(lit|path|hand|box)\d*\b|^hand/.test(a.item);
+    const crit = /x(lit|path|hand|box|task|bomb)\d*\b|^hand/.test(a.item);   // PM_140: the praise over a box or the task box, the bomb scene over a bomb
     L.push(`- ${crit ? 'KRİTİK' : 'ÖNEMLİ'} yerleşim: ${r.lv}. bölüm, adım ${a.step || '–'}: ${a.item}`);
   }
   if (!any) L.push('- Bulgu yok (yutulan dokunuş 0, yerleşim çakışması 0, eksik harf 0).');
@@ -652,6 +659,9 @@ function table(all) {
   for (const r of all) for (const st of ((r.dead && r.dead.steps) || []).filter(x => x.gap != null && x.gap > .3 + 1e-6)) { anyT = true; L.push(`- KRİTİK tempo: ${r.lv}. bölüm ${styleName(r.style)}: "${st.k}" hamleden ${st.gap.toFixed(2)} sn sonra (ölçer)`); }
   for (const r of all) for (const t of (r.tempo || []).filter(x => x.gap != null && x.gap < 0)) { anyT = true; L.push(`- KRİTİK tempo: ${r.lv}. bölüm ${styleName(r.style)}, ${t.t} sn: "${t.key}" sonuçtan (${t.after}) ${t.gap < 0 ? 'bitmeden' : t.gap.toFixed(2) + ' sn sonra'} çıktı`); }
   if (!anyT) L.push('- Bulgu yok: her yeni metin sonuç bittikten sonra, ≤ 0,3 sn içinde.');
+  // PM_140 tur 1 (Codex 3 read 18's "0.33" as a late line): the list's number counts from the last result, also for a
+  // line no move brought (the clock lesson's freeze ending, the wand's refusal after a tap); the check is the meter's
+  L.push('- Listedeki sayı son sonucun bitişinden bu yana. Hamlenin getirmediği yazılarda (saat dersinde donmanın bitişi, değneğin reddi) yalnız bilgi; ölçüt oyunun ölçerindeki aralık (Ders temposu tablosu).');
   for (const r of all) if (r.style === 'duz' && (r.tempo || []).length) L.push(`- ${r.lv}. bölüm (düz): ` + r.tempo.map(t => `${t.t} ${t.key}${t.gap == null ? '' : ' (' + (t.gap < 0 ? 'sonuç sırasında' : t.gap.toFixed(2) + ' sn') + ')'}`).join(' · '));
   for (const r of all) for (const g of r.gestures.filter(x => !x.guide && x.holdMs != null && (r.style === 'hizli' || r.style === 'duz') && x.holdMs < 300))
     L.push(`- ÖNEMLİ şerit: ${r.lv}. bölüm ${styleName(r.style)}: bırakınca ${g.holdMs} ms tam opak (≥ 300 olmalı)`);

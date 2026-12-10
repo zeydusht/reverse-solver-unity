@@ -214,5 +214,41 @@ namespace ReverseSolver.Core.Tests
             StringAssert.Contains("_meltEndsAt140 = BoardView.MeltLinger130 > 0", l130);
             StringAssert.Contains("_handHidden140 = null; }", l130);
         }
+
+        /* Tur 1 (blind viewer on 25): the wand's freed step says what it did, and the praise never lands on a box
+           (the tester's audit sees it as "paud"). */
+        [Test]
+        public void TheWandSaysWhatItDidAndThePraiseKeepsOffTheBoxes()
+        {
+            var freed = TutorialScript.Load().ForSlot(9, true).First(s => s.tur == "surukle");
+            Assert.AreEqual("lesson_wand_freed", freed.metinAnahtari);
+            bool was = Lang.Tr;
+            try
+            {
+                Lang.Tr = true;
+                StringAssert.Contains("düzelt", Texts.TutorialCopy("lesson_wand_freed"));
+                StringAssert.Contains("düzel", Texts.TutorialCopy("lesson_wand_freed_short"));
+            }
+            finally { Lang.Tr = was; }
+            string root = "Assets/_Game/Presentation/";
+            StringAssert.Contains("PlacePraise140();   // PM_140 tur 1: after this frame's new boxes", File.ReadAllText(root + "GameRoot.cs"));
+            StringAssert.Contains("QaPraise140(sb);", File.ReadAllText(root + "GameRoot.Lesson131.cs"));
+            StringAssert.Contains("p.state.paud", File.ReadAllText("Tools/ekip/yeni_oyuncu.js"));
+        }
+
+        /* Tur 1 (Codex 8, blind viewer on 11): the bomb scene keeps off every bomb's whole ball (inside the frame, or
+           lower down to the bar), and the tester audits it ("baud"). */
+        [Test]
+        public void TheBombSceneKeepsOffTheBombs()
+        {
+            string root = "Assets/_Game/Presentation/";
+            StringAssert.Contains("keep140.AddRange(BombBalls140());", File.ReadAllText(root + "GameRoot.Lesson130.cs"));
+            StringAssert.Contains("out var frame, out _, 0, true);", File.ReadAllText(root + "GameRoot.Lesson130.cs"));
+            StringAssert.Contains("if (down140)", File.ReadAllText(root + "Board/Layout131.cs"));
+            StringAssert.Contains("QaBombScene140(sb);", File.ReadAllText(root + "GameRoot.Lesson131.cs"));
+            string yo = File.ReadAllText("Tools/ekip/yeni_oyuncu.js");
+            StringAssert.Contains("p.state.baud", yo);
+            StringAssert.Contains("x(lit|path|hand|box|task|bomb)", yo);
+        }
     }
 }

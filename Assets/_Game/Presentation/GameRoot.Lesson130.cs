@@ -96,7 +96,8 @@ namespace ReverseSolver.Presentation
                     if (b1 >= 0)
                     {
                         // PM_131 §2: in band 1 (or 3), never on the board
-                        Layout131.PlaceScene(Bands131(), BombMini130.Size(_screen), ChainMini127.MinHeight, Important127(), out var frame, out _);
+                        var keep140 = Important127(); keep140.AddRange(BombBalls140());   // PM_140 tur 1: the whole ball, not its middle
+                        Layout131.PlaceScene(Bands131(), BombMini130.Size(_screen), ChainMini127.MinHeight, keep140, out var frame, out _, 0, true);
                         _bombMini130 = BombMini130.Show(_world, frame, _board, b1); _bombMiniNew130 = true;
                     }
                 }

@@ -27,7 +27,7 @@
   { "slot": 9, "adim": 1, "tur": "hata", "secim": "degnek_dene", "booster": "wand", "birlestir": true, "metinAnahtari": "lesson_wand_try" },
   { "slot": 9, "adim": 2, "tur": "booster", "booster": "wand", "metinAnahtari": "lesson_wand_jam" },
   { "slot": 9, "adim": 3, "tur": "booster_hedef", "booster": "wand", "metinAnahtari": "lesson_wand_target" },
-  { "slot": 9, "adim": 4, "tur": "surukle", "secim": "acilan", "isik": "hedef", "ovgu": true, "oneri": true, "acik": true, "metinAnahtari": "lesson_freed" },
+  { "slot": 9, "adim": 4, "tur": "surukle", "secim": "acilan", "isik": "hedef", "ovgu": true, "oneri": true, "acik": true, "metinAnahtari": "lesson_wand_freed" },
   { "slot": 9, "adim": 5, "tur": "kural", "booster": "wand", "isik": "slot", "uygulamada": true, "metinAnahtari": "lesson_wand_when" },
   { "slot": 15, "adim": 1, "tur": "kural", "booster": "clock", "isik": "saat_kirmizi", "metinAnahtari": "lesson_clock_intro" },
   { "slot": 15, "adim": 2, "tur": "booster", "booster": "clock", "metinAnahtari": "lesson_clock" },

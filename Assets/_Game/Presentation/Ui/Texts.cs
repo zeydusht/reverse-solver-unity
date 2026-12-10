@@ -147,6 +147,10 @@ namespace ReverseSolver.Presentation
             "lesson_scissors" => Lang.T("Tap the **SCISSORS**!", "**MAKASI** seç!"),
             "lesson_scissors_target" => Lang.T("Cut **this** link!", "**Bu** bağı kes!"),   // PM_133 §3.2
             "lesson_freed" => Lang.T("Now slide **this** one!", "Şimdi **bunu** kaydır!"),   // PM_133 §3.4
+            // PM_140 tur 1 (blind viewer on 25 twice: "the wand takes pieces away"; PM_138 §5: it must say the wand
+            // straightens the region's tabs): the wand's freed step says what the gold edges show
+            "lesson_wand_freed" => Lang.T("The wand **flattened** the tabs!\nNow slide **this**.", "Değnek çıkıntıları **düzeltti**!\nŞimdi **bunu** kaydır."),
+            "lesson_wand_freed_short" => Lang.T("Tabs **flattened**! Slide **this**.", "Çıkıntılar **düzeldi**! **Bunu** kaydır."),   // 390 x 664's one line
             "lesson_hammer_bomb_stuck" => Lang.T("The hammer can't break **bombs**.", "Çekiç **bombayı** kıramaz."),   // PM_133 §3
             "lesson_scissors_what" => Lang.T("The scissors **cut the link**\nbetween two pieces.", "Makas iki parçanın\n**bağlantısını keser**."),
             "lesson_scissors_when" => Lang.T("Use the **scissors** to free\npieces that are caught.", "Takılan parçaları açmak\niçin **makası** kullan."),   // PM_133 §3.5

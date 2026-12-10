@@ -143,7 +143,7 @@ namespace ReverseSolver.Presentation
         }
 
         /* A little scene: band 1 (as high as the band lets it be, at most maxH, at least 110), else band 3. */
-        public static bool PlaceScene(Bands131 b, Vector2 size, float minH, List<Rect> protect, out Rect frame, out int where, float reserve = 0)
+        public static bool PlaceScene(Bands131 b, Vector2 size, float minH, List<Rect> protect, out Rect frame, out int where, float reserve = 0, bool down140 = false)
         {
             var screen = b.Screen;
             if (b.Frame.width > 0)
@@ -176,6 +176,24 @@ namespace ReverseSolver.Presentation
                         if (d < near) { near = d; clean = r; }
                     }
                     if (near < float.MaxValue) { frame = clean; where = 2; return true; }
+                }
+                // PM_140 tur 1 (Codex 8, blind viewer on 11: the bomb scene cut the lit 7 bomb's ball): no clean place
+                // inside the frame, so one lower, over the frame's foot and down to the bar, the nearest the board's middle
+                if (down140)
+                {
+                    float lo = b.BarTop - BarGap;
+                    for (float hh = hMax; hh >= minH - .01f; hh -= 8)
+                    {
+                        Rect clean = default; float near = float.MaxValue;
+                        for (float y = f0.yMin + 6; y <= lo - hh + .01f; y += 4)
+                        {
+                            var r = new Rect(x0, y, w, hh);
+                            if (Hits(r, protect)) continue;
+                            float d = Mathf.Abs(r.center.y - f0.center.y);
+                            if (d < near) { near = d; clean = r; }
+                        }
+                        if (near < float.MaxValue) { frame = clean; where = 2; return true; }
+                    }
                 }
                 float h = minH;
                 Rect best = default; float least = float.MaxValue;

@@ -247,6 +247,8 @@ namespace ReverseSolver.Presentation
                 theirs.Add(new Layout131.Item("bar", Rect.MinMaxRect(0, b.BarTop, _screen.x, _screen.y)));
                 sb.Append(",\"taud\":").Append(Layout131.Json(Layout131.Audit(mine, theirs, _screen, _safe))).Append(",\"trect\":").Append(Layout131.R(_task130.Rect));
             }
+            QaPraise140(sb);   // PM_140 tur 1
+            QaBombScene140(sb);
         }
 
         // ---- PM_131 §1: the touch test's log (&qa=1) ----
