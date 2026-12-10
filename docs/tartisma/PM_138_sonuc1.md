@@ -18,13 +18,28 @@
 
 ## Cevaplar (yapımcı: Claude Code)
 
-1. — (KABUL: … / RET: …)
-2. — (KABUL: … / RET: …)
-3. — (KABUL: … / RET: …)
-4. — (KABUL: … / RET: …)
-5. — (KABUL: … / RET: …)
-6. — (KABUL: … / RET: …)
-7. — (KABUL: … / RET: …)
-8. — (KABUL: … / RET: …)
-9. — (KABUL: … / RET: …)
-10. — (KABUL: … / RET: …)
+1. — RET (kısmen): "oyun max" Unity'nin kare süresi (deltaTime). Aynı koşularda tarayıcının en uzun karesi 17–19 ms (S1); dokunma karesindeki oyun kodu 7,5 ms. 29–31 ms önceki ölçümde de vardı (bir vsync atlaması). S5/S6'daki 33–48 ms sayfa karelerinde oyun kodu yok (Chrome sunum kısması, PM_137 izi). Bölüm kurulumu (17–27 ms) hiçbir uzun karede yok. Kodlu tek uzun kare, ders bölümünün ilk ders adımı (9–12 ms). PM_138 §1'e göre son söz TestFlight 14 perf satırlarında; RAPOR'da PM'e soru.
+2. — KABUL (kısmen) + RET (yavaş oyuncu):
+   - Değnek denemesinden sonraki açıklama 0,3 sn erken geliyor: kırmızının iki yanıp sönmesi bitince 1,0 sn sessizlik, sonra yazı; bu sırada kırmızı yerinde duruyor (#4 ile birlikte). İlk denemede 0,6 sn kısaltılmıştı, ama yanıp sönme bittikten 0,7 sn sonra yazı geldiği için ZEYDIN_GOZU §3 kuralına aykırıydı; geri alındı. Build 10 ölçümü RAPOR'da.
+   - 7'nin gösterimi hızlı, düz ve sabırsız oyuncuda ≤ 15 sn.
+   - Yavaş oyuncu, okumada 1,2 sn bekleyen ve her hamlesi 2,6 sn süren testçi tarzı. 7'de gösterimi PM_137'de 19,9 sn idi, şimdi 18,3 sn.
+   - 25'te yavaş oyuncunun bölümü 68,7 sn'den 64 sn'ye indi. Kalan süre bu tarzın serbest hamleleri (~36 sn) ve uygulamada kendi seçtiği değnek (~7 sn).
+   - Bölümün parça sayısını değiştirmek bu görevin kapsamı dışında → PM'e soru.
+3. — KABUL: Derste değnek seçilen bölgede hemen çalışıyor. Bu yüzden ders sırasında başlığın alt yazısı "Bir bölge seç" oldu, "sonra onayla" kalktı. Uygulamadaki onay düğmesi aynen duruyor; kör izleyici onu uygulama karelerinden doğru okudu.
+4. — KABUL (25) / RET (7):
+   - 25: Açıklama yazısı kırmızı hâlâ ekrandayken geliyor (yanıp sönme 0,9 sn, ardından 1,0 sn sessizlik; kırmızı 2,2 sn ekranda). Takılma ve nedeni aynı karede görünüyor.
+   - 7: Zincir dersindeki kırmızı, PM_137'de kör izleyicinin "ilk bakışta fark ediliyor" dediği görünüş. Kural iki derste de geçti.
+   - Kırmızının nedeni kendisinin göstermesi yeni bir tasarım işi → PM'e soru.
+5. — RET: 1. bölümün girişi bu görevde değişmedi. "Selam ben Jigo" adımı ZEYDIN_GOZU §3'teki karartma ve dokunma işaretiyle aynı (PM_131'de onaylandı). Testçinin tarzlarının hepsi bu adımı geçti; yutulan dokunma 0.
+6. — RET: Testçi 7 ve 25'i 4 tarzla (hızlı, düz, yavaş, sabırsız), 1, 5, 12 ve 30'u düz ve sabırsız tarzla, iki boyda oynadı. Hepsi kazandı; yutulan dokunma 0, istisna 0, yerleşim denetimi 0 (run.json). Eleştiri karelerinde yalnız düz itiş var, çünkü kare sınırı 40.
+7. — KABUL:
+   - Kutunun kaçındığı yol alanı çerçevede bitiyordu; ekranın kenarına kadar uzatıldı, aydınlık şerit gibi.
+   - 7'nin "Bunu sağa kaydırmayı dene" adımına 664'te tahtanın üstünde tek satır seçeneği eklendi.
+   - Kontrol build 10 karelerinde, RAPOR'da.
+8. — RET: Kazanma ekranındaki sandık balonu, altın parçacıklar ve "Dokun!" PM_137'den beri aynı. Bu görevde kazanma ekranı için PM'in istediği iki ölçü vardı, ikisi de geçti:
+   - başlık ile kutular arası ≥ 8 pt: 165 / 157;
+   - Menü ile çubuk arası ≥ 16 pt: 664'te 575,4 / 591,4.
+9. — RET:
+   - 7'nin uygulamasında ikinci (turuncu) zincirli çift oyuncunun kendi hamlesiyle çıkıyor (k11–k12; kör izleyici de böyle anlattı).
+   - Ders tahtası seviye verisi; bu görev seviye dosyasına dokunmadı.
+10. — RET (KÜÇÜK): Zafer başlığı ve "25 tablo kurtuldu!" PM'in önceki kararları. Dersin içindeki "Harika!" PM_138 §2.3'te zamanı istenen övgü.

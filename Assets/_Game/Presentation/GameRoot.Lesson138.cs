@@ -21,7 +21,9 @@ namespace ReverseSolver.Presentation
         bool _practiceQuiet138;
         float _taskUntil138 = -1;
         public const float PracticeLineSeconds138 = 3f;
-        public const float HeldRedResult138 = .6f;   // a held red (25 try, 7 try): its line 0.6 s + 1.0 s quiet after the push
+        // a held red (25 try, 7 try): its blinks end at 0.9 s (Contact131.Flash: u = .75 of 1.2 s), then it holds still while
+        // the line reads; the line comes 1.0 s after the blinks (ZEYDIN_GOZU §3: the result played, then 1.0 s quiet)
+        public const float HeldRedResult138 = .9f;
 
         static float Query138(string key, float fallback)
         {

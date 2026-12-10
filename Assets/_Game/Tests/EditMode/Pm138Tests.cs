@@ -123,7 +123,7 @@ namespace ReverseSolver.Core.Tests
                 foreach (bool tr in new[] { true, false })
                 {
                     Lang.Tr = tr;
-                    foreach (var (key, cue) in new[] { ("chain_intro_short", true), ("lesson_wand_try_short", false) })
+                    foreach (var (key, cue) in new[] { ("chain_intro_short", true), ("lesson_wand_try_short", false), ("lesson_wand_jam_short", false) })
                     {
                         string text = Texts.TutorialCopy(key);
                         Assert.IsNotEmpty(text, key);
@@ -262,6 +262,7 @@ namespace ReverseSolver.Core.Tests
             // #4 and 25's show: a held red's line comes while the red still shows
             StringAssert.Contains("Result133(\"red\", hold136 > 0 ? HeldRedResult138 :", lesson);
             Assert.Less(GameRoot.HeldRedResult138, GameRoot.RedSeconds133);
+            Assert.AreEqual(GameRoot.RedSeconds133 * .75f, GameRoot.HeldRedResult138, 1e-4, "the two blinks end (Contact131.Flash with a hold)");
             // #3: the lesson's wand (it works on the area at once) does not say "then confirm"
             Assert.IsFalse(Texts.WandPickHint138.Contains(","));
             StringAssert.Contains("P21BoosterView.WandAutoHint138 = WandAuto138 && TutorialActive && _trainingUse == Booster.Wand;",

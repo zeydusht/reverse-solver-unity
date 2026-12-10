@@ -176,6 +176,7 @@ namespace ReverseSolver.Presentation
             "lesson_wand_try_tiny" => Lang.T("Slide **this**.", "**Bunu** kaydır."),   // PM_138 §2.1 (664: short enough to sit beside its way)
             // PM_138 §2.5: the jam's line and the wand's choice in one box (no stuck line and 2.4 s wait before it)
             "lesson_wand_jam" => Lang.T("This area is **jammed**!\nTap the **WAND**!", "Bu bölge **sıkışık**!\n**DEĞNEĞİ** seç!"),
+            "lesson_wand_jam_short" => Lang.T("**Jammed**! Tap the **WAND**!", "**Sıkışık**! **DEĞNEĞİ** seç!"),   // PM_138 §2.1: 664, over the board
             "lesson_wand_out" => Lang.T("Now it **got out**!", "Şimdi **çıktı**!"),
             "lesson_wand_target" => Lang.T("Pick **this** area.", "**Bu** bölgeyi seç."),
             "lesson_wand_confirm" => Lang.T("Now **confirm**.", "Şimdi **onayla**."),
