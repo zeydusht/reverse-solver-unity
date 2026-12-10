@@ -334,6 +334,10 @@ namespace ReverseSolver.Presentation
         bool DragStripsOn => !StripsOff && (PathStrip127.Strips == PathStrip127.Mode.All ||
                                             PathStrip127.Strips == PathStrip127.Mode.LessonOnly && _litOwner127 != null);
 
+        /* PM_140 §1a: the piece the player let go of still springs, slides or is lifted (its move's own animation). */
+        public bool Settling140(int piece) => _pieces.TryGetValue(piece, out var pv) && pv != null && pv.gameObject.activeInHierarchy &&
+            (pv.Offset.sqrMagnitude > .25f || pv.Lifted > .01f);
+
         /* The lanes a move of `piece` shows (per lane its front cell). */
         public List<KeyValuePair<Cell, Dir>> StripLanes127(int piece, Dir dir)
         {

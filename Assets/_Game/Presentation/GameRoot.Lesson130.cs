@@ -21,7 +21,7 @@ namespace ReverseSolver.Presentation
        (BombMini130), "both dropped" (BoardView.ShakeBombs130). */
     public sealed partial class GameRoot
     {
-        public const float TapGate130 = .6f, SceneGate130 = 2.4f, LockGate130 = 1.6f;
+        public const float TapGate130 = Gate140, SceneGate130 = 2.4f, LockGate130 = 1.6f;   // PM_140 §1b.3: every gate 0.3 s
         float _stepShownAt130 = -1, _stepGate130 = TapGate130, _jamAt130 = -1, _lockShakeAt130 = -1;
         TapCue130 _cue130;
         BombMini130 _bombMini130;
@@ -120,6 +120,7 @@ namespace ReverseSolver.Presentation
             if (_bombMiniNew130) _stepGate130 = BombMini130.Loop;   // one whole loop of the scene (PM_131: 3.0 s)
             else if (step.mini > 0 && newMini) _stepGate130 = step.mini == 3 ? (ChainGate138 > 0 ? ChainGate138 : ChainMini127.Loop3) : SceneGate130;   // PM_138 §2.3
             if (step.sahne == "kilit") { _stepGate130 = LockGate130; _lockShakeAt130 = now + .35f; }
+            _stepGate130 = Gate140;   // PM_140 §1b.3: a scene plays on, a tap goes on after 0.3 s (the lock's shake keeps its 1.6 s round)
             if (step.sahne == "titre" && _board != null) _board.ShakeBombs130();
             if (Host.Debug) Debug.Log($"[ders] adim {step.slot}.{step.adim} {step.tur} {step.metinAnahtari} kapi {_stepGate130:0.0}");
         }
@@ -151,7 +152,10 @@ namespace ReverseSolver.Presentation
                 var step = _tutorialSteps[_tutorialAt];
                 // the tap cue, once a tap goes on
                 if (TapStep130(step) && step.sure <= 0 && _cue130 == null && TapOpen130 && _spotlight.ButtonRect.width > 0)
+                {
                     _cue130 = TapCue130.Show(_spotlight.transform, _spotlight.CueAt, Lesson127.BoxOrder + 6);   // PM_138: the slim line's cue in its end
+                    if (_spotlight.Line138) _cue130.Solid140();   // PM_140 §2.4: 70 % in the line
+                }
                 // the lock tries to slide and rattles, again and again
                 if (step.sahne == "kilit" && _lockShakeAt130 >= 0 && now >= _lockShakeAt130)
                 {

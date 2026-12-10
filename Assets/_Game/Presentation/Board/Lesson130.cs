@@ -12,6 +12,9 @@ namespace ReverseSolver.Presentation
         SpriteRenderer _r;
         float _born;
         Vector2 _at;
+        float _base = .42f, _swing = .16f;
+        /* PM_140 §2.4: the slim line's cue (390 x 664) at 70 %. */
+        public void Solid140() { _base = .70f; _swing = 0; Tick(); }
 
         public static TapCue130 Show(Transform parent, Vector2 at, int order)
         {
@@ -41,7 +44,7 @@ namespace ReverseSolver.Presentation
             float press = beat < .25f ? Mathf.SmoothStep(0, 1, beat / .25f) : beat < .45f ? 1 - Mathf.SmoothStep(0, 1, (beat - .25f) / .2f) : 0;
             transform.localPosition = Draw.W(_at + new Vector2(0, 3 * press));
             transform.localScale = Vector3.one * (1 - .1f * press);
-            if (_r != null) _r.color = new Color(1, 1, 1, fadeIn * (.42f + .16f * press));
+            if (_r != null) _r.color = new Color(1, 1, 1, fadeIn * (_base + _swing * press));
         }
     }
 

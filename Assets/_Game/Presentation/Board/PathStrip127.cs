@@ -83,10 +83,19 @@ namespace ReverseSolver.Presentation
             return new List<Cell>(best.Values);
         }
 
+        /* PM_140 §2.5: the lane's way out is a wall: the piece stops there, so does its strip (no part past the edge). */
+        public static bool Walled(LevelData level, Cell c, Dir dir)
+        {
+            if (level?.Sealed == null || !level.Sealed.TryGetValue(dir, out var lanes) || lanes == null) return false;
+            return System.Array.IndexOf(lanes, dir == Dir.L || dir == Dir.R ? c.Y : c.X) >= 0;
+        }
+
+        static float OverhangAt(LevelData level, Cell c, Dir dir) => Walled(level, c, dir) ? 0 : Overhang;
+
         /* The strip's full rectangle (board layout): from the cell's edge towards dir to the board's edge. */
         public static Rect Band(LevelData level, float cell, Cell c, Dir dir)
         {
-            float W = level.Width * cell, H = level.Height * cell, o = Overhang * cell;
+            float W = level.Width * cell, H = level.Height * cell, o = OverhangAt(level, c, dir) * cell;
             return dir switch
             {
                 Dir.R => Rect.MinMaxRect((c.X + 1) * cell, c.Y * cell, W + o, (c.Y + 1) * cell),
@@ -100,7 +109,8 @@ namespace ReverseSolver.Presentation
         {
             var band = Band(level, cell, c, dir);
             // its far end half a point inside the frame's inner line: the soft edge stays on the board too
-            float length = (dir == Dir.L || dir == Dir.R ? band.width : band.height) - (Overhang > 0 ? 0 : EdgeInset);
+            float over = OverhangAt(level, c, dir);   // PM_140 §2.5
+            float length = (dir == Dir.L || dir == Dir.R ? band.width : band.height) - (over > 0 ? 0 : EdgeInset);
             if (length < 1) return null;   // the piece is on that edge already
             var s = new GameObject("PM127 path strip").AddComponent<PathStrip127>();
             s.transform.SetParent(board, false);
@@ -114,12 +124,12 @@ namespace ReverseSolver.Presentation
                 _ => new Vector2(band.center.x, band.yMax),
             };
             s._length = length; s._width = cell;
-            s._inside = Overhang > 0 ? Mathf.Max(0, length - Overhang * cell) : length;
+            s._inside = over > 0 ? Mathf.Max(0, length - over * cell) : length;
             s._born = Time.unscaledTime - (instant ? GrowSeconds : 0);
             s._pulse = pulse;
-            s._shape = ShapeView.Create(s.transform, "band", Vector2.one, 1, order).Radius(Overhang > 0 ? 0 : Radius).Fill(White);
+            s._shape = ShapeView.Create(s.transform, "band", Vector2.one, 1, order).Radius(over > 0 ? 0 : Radius).Fill(White);
             if (Strong) s._shape.Stroke(Draw.Rgba(0, 0, 0, EdgeAlpha / StrongAlpha), 1);
-            if (Overhang > 0)
+            if (over > 0)
             {
                 // the part past the edge: top (towards the board) white, bottom clear, turned to the way out
                 s._tail = ShapeView.Create(s.transform, "tail", Vector2.one, 1, order).Radius(0).Gradient(White, Draw.Rgba(255, 255, 255, 0));

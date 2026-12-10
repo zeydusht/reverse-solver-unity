@@ -12,7 +12,9 @@ namespace ReverseSolver.Presentation
        ("[qa-ev] res+ kind", "[qa-ev] res- s", "[qa-ev] txt key gap=s") for the tester's timeline. */
     public sealed partial class GameRoot
     {
-        public const float Quiet133 = 1.0f, RedSeconds133 = 1.2f;
+        public const float RedSeconds133 = 1.2f;
+        /* PM_140 §1b.1: the next line comes as the move's animation ends (no 1.0 s with no words, PM_133's rule is gone). */
+        public const float Quiet133 = 0f;
         public const int RedBlinks133 = 2;
         float _resEnd133 = -1, _busySince133 = -1, _lastResEnd133 = -1, _lastText133 = -1, _tempoReadyAt133 = -1;
         string _resKind133 = "";
@@ -59,6 +61,7 @@ namespace ReverseSolver.Presentation
             string gap = Busy133 ? "-1" : _lastResEnd133 > _lastText133 ? (now - _lastResEnd133).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "n";
             _lastText133 = now;
             Debug.Log($"[qa-ev] txt {key} gap={gap}");
+            LineShown140(key);   // PM_140 §1a
         }
 
         /* Called every frame while playing (before the steps): the gate, the stuck line, the tester's marks. */
@@ -93,7 +96,7 @@ namespace ReverseSolver.Presentation
                 Flash(Draw.Hex("#e8674c"), .45f); Haptics.Play(Haptics.Kind.Heavy);
             }
             // the stuck line: the red over, then 1.0 s
-            if (_stuckDue133 && !busy && now >= _jamAt133 + .6f && now >= _tempoReadyAt133)
+            if (_stuckDue133 && !busy && now >= _jamAt133 + StuckAfter140 && now >= _tempoReadyAt133)
             {
                 _stuckDue133 = false;
                 if (TutorialActive && _tutorialSteps[_tutorialAt].tur == "hata" && _spotlight != null)
@@ -116,7 +119,7 @@ namespace ReverseSolver.Presentation
                     Text133("refuse");
                 }
             }
-            if (_guideStuckDue133 && !busy && now >= _jamAt133 + .6f && now >= _tempoReadyAt133)
+            if (_guideStuckDue133 && !busy && now >= _jamAt133 + StuckAfter140 && now >= _tempoReadyAt133)
             {
                 _guideStuckDue133 = _guideRepushing133 = false;
                 if (Guide82 && !_session.IsOver)
@@ -126,7 +129,7 @@ namespace ReverseSolver.Presentation
                     Text133("stuck");
                 }
             }
-            if (_guideStuck131 && _guideStuckTap133 && now >= _guideStuckAt131 + StuckMini131.Loop) GoOnStuck133();
+            if (_guideStuck131 && _guideStuckTap133 && now >= _guideStuckAt131 + Gate140) GoOnStuck133();   // PM_140 §1b.3
         }
 
         /* Level 1's stuck card goes on (a tap once its scene has played, or a tap kept from before). */
@@ -159,7 +162,7 @@ namespace ReverseSolver.Presentation
             _jamAt133 = Time.unscaledTime;
             _jamAt130 = 1e9f;              // no tap goes on before the line
             _tutorialUntil = 1e9f;         // done (no drag), the step goes on after the line
-            Result133("jam", .6f);
+            Result133("jam", JamSeconds140);
         }
 
         /* Level 1's stuck step: the same (its box goes, the hand rests). */
@@ -170,7 +173,7 @@ namespace ReverseSolver.Presentation
             RemoveGuideHand82();
             _guideStuckDue133 = true;
             _jamAt133 = Time.unscaledTime;
-            Result133("jam", .6f);
+            Result133("jam", JamSeconds140);
         }
 
         /* PM_133 §3.4: who could leave before the booster; the step after it moves one it freed. */
@@ -251,7 +254,7 @@ namespace ReverseSolver.Presentation
         public TutorialSpotlight Soft133 => _soft133;
 
         /* The levels where the cue speaks (others keep PM_84's hint as it was). */
-        bool SoftScope133 => _slSet && !_gen1Set && !LessonsOff132 && (_index < 3 || LessonLevel130);
+        bool SoftScope133 => _slSet && !_gen1Set && !LessonsOff132 && _index < 3;   // PM_140 §1b.5: no cue on the lesson levels after 3 (6's "Bak, bunu çıkarabilirsin.")
 
         static string SoftFirstLine133(bool level1) => level1
             ? Lang.T("Save the rest yourself.\nFor example, slide **this**.", "Kalanları sen kurtar.\nMesela **bunu** kaydır.")
@@ -261,7 +264,7 @@ namespace ReverseSolver.Presentation
         /* Free play begins now (level 1's guide over, a booster lesson's steps over): the first support at once. */
         void SoftFirst133()
         {
-            if (!SoftScope133) return;
+            if (!SoftScope133 || !Guide82Level) return;   // PM_140 §1b.5: the unasked first support on level 1 only
             _softFirst133 = true;
             _hint84At = Time.unscaledTime;
         }

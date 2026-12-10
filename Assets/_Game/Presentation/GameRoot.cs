@@ -1026,7 +1026,7 @@ namespace ReverseSolver.Presentation
         // Run before DragModel.Move: even probing a wrong direction must not record a jam.
         bool RejectTutorialDirection(Vector2 pt)
         {
-            if (!TutorialActive || _tutorialUntil >= 0 ||
+            if (!TutorialActive || _tutorialUntil >= 0 || _tutorialSteps[_tutorialAt].oneri ||   // PM_140: a suggestion takes any way
                 (_tutorialSteps[_tutorialAt].tur != "surukle" && _tutorialSteps[_tutorialAt].tur != "hata") || !_drag.Active) return false;
             var delta = pt - _tutorialPress;
             if (!TutorialScript.WrongDirection(_tutorialMove.Dir, _drag.Direction, delta.x, delta.y, out var dir)) return false;
@@ -1477,6 +1477,7 @@ namespace ReverseSolver.Presentation
             // PM_126 §18: the clock's tick (every second) left the board as it was; it re-ran the wand's whole test
             // (WandCanHelp: board copies and tries, hundreds of KB of garbage) once a second on every wand level
             if (e.Kind != EventKind.TimeTick) _wandIdleDirty = true;
+            if (e.Kind == EventKind.PieceRemoved) _praisePiece140 = e.Piece;   // PM_140 §1b.2
             OnP21TutorialEvent(e);
             OnP21LockedAttempt(e);
             OnChainBroken132(e);
@@ -1517,15 +1518,18 @@ namespace ReverseSolver.Presentation
             switch (e.Kind)
             {
                 case EventKind.PieceRemoved: Result133(e.ByHammer ? "break" : "exit", e.ByHammer ? .9f : .5f); break;
-                case EventKind.NailFreed: case EventKind.ValveReleased: Result133("lock", 1.0f); break;
-                case EventKind.JointCut: Result133("cut", BoardView.MeltSeconds + BoardView.MeltLinger130); break;
-                case EventKind.JointsReshuffled: Result133("wand", BoardView.MeltSeconds + BoardView.MeltLinger130); break;
+                case EventKind.NailFreed: case EventKind.ValveReleased: Result133("lock", LockOpenSeconds140); break;   // PM_140: the lock's break (was 1.0 s)
+                case EventKind.JointCut: Result133("cut", BoardView.MeltSeconds); break;   // PM_140: the linger shows, nothing waits for it
+                case EventKind.JointsReshuffled: Result133("wand", BoardView.MeltSeconds); break;
                 case EventKind.Finished when e.Outcome == Outcome.Bomb: Result133("blast", BombMotion.BlastSeconds133); break;
             }
             if (e.Kind == EventKind.ValveReleased) _bar?.Notice(Texts.NailReleased, 1.6f);   // web says "söktü"; PM: grammar fix
             if (e.Kind == EventKind.PieceRemoved)
             {
-                if (TutorialActive && _tutorialSteps[_tutorialAt].tur == "surukle" && e.Piece == _tutorialMove.Piece)
+                _praisePiece140 = e.Piece;   // PM_140 §1b.2: "Great!" where it was
+                if (TutorialActive && _tutorialSteps[_tutorialAt].tur == "surukle" && (_tutorialSteps[_tutorialAt].oneri
+                        ? _tutorialUntil < 0 && OneriDone140(_tutorialSteps[_tutorialAt])   // PM_140 §1b.4: any piece (or once open)
+                        : e.Piece == _tutorialMove.Piece))
                 {
                     _tutorialUntil = Time.unscaledTime + .3f;
                     LessonDone127(_tutorialSteps[_tutorialAt]);
@@ -2439,6 +2443,7 @@ namespace ReverseSolver.Presentation
                 using (MTutorial126.Auto()) using (Cost136.Of("p.tutorial")) TickP21Tutorial();
                 if (TutorialActive && _tutorialUntil >= 0 && Time.unscaledTime >= _tutorialUntil && !BoosterBusy21) using (Cost136.Of("p.next")) NextScriptedTutorial();
                 using (Cost136.Of("p.lesson")) TickLesson127();
+                TickDead140();   // PM_140 §1a: the lesson's dead time (&qa=1)
                 using (MExits126.Auto()) using (Cost136.Of("p.exits")) FlushExits();
                 if (_endAt > 0 && Time.unscaledTime >= _endAt && (_board == null || Time.unscaledTime >= _board.FlyingUntil) && !GuideLastHolds82)
                 {
@@ -2667,6 +2672,7 @@ namespace ReverseSolver.Presentation
         void BeginGesture(Vector2 point)
         {
             QaGrab131(_drag != null ? _drag.Piece : -1);
+            Moved140(_drag != null ? _drag.Piece : -1);   // PM_140 §1a
             _moveInput = "drag";
             _flick = new FlickGesture();
             _gestureStart = _gestureLast = point;
@@ -2873,6 +2879,8 @@ namespace ReverseSolver.Presentation
                 if (_lessonWaiting127 || _spotlight == null && !_introOpen) return;   // PM_127: the lesson is about to start
                 if (_tutorialUntil >= 0)
                 {
+                    // PM_140 §1b.3: the stuck line goes at once on a press on a piece, which the next step takes if it may
+                    if (_tutorialSteps[_tutorialAt].tur == "hata" && _jamAt130 < 1e8f && PressThrough140(pt)) return;
                     if (_tutorialSteps[_tutorialAt].tur == "hata" && PressAfterJam130()) NextScriptedTutorial();
                     return;
                 }
@@ -2882,16 +2890,13 @@ namespace ReverseSolver.Presentation
                 if (step.tur == "serbest") { PressFree130(pt); return; }   // PM_130: the player's own move
                 if (step.tur != "surukle" && step.tur != "hata")
                 {
+                    // PM_140 §1b.3: a press on a piece closes an explanation at once (the next step takes it if it may)
+                    if (TapStep130(step) && PressThrough140(pt)) return;
                     // PM_130 §2.1: no button; a tap anywhere goes on once the box has been read (a short word also goes by itself)
                     PressTapStep130();
                     return;
                 }
-                int target = _board.GrabAt(pt, out bool tutorialOutside);
-                if (target != _tutorialMove.Piece) { _spotlight?.Restart(); return; }
-                if (step.tur == "hata") PressLocked130(target);   // PM_130 §2.2: the lock's rattle as it refuses
-                _tutorialPress = pt;
-                if (_drag.Press(target, pt.x, pt.y, Time.unscaledTimeAsDouble, tutorialOutside))
-                { BeginGesture(pt); }
+                PressStep140(pt, step);
                 return;
             }
 

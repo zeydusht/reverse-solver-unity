@@ -151,8 +151,7 @@ namespace ReverseSolver.Core.Tests
         [Test]
         public void ALessonStepGoesOnFromATapNotAButton()
         {
-            Assert.AreEqual(.6f, GameRoot.TapGate130, 1e-4f);
-            Assert.AreEqual(2.4f, GameRoot.SceneGate130, 1e-4f, "a step with a scene: one whole loop");
+            Assert.AreEqual(.3f, GameRoot.TapGate130, 1e-4f, "PM_140 §1b.3: 0.3 s (was 0.6 s; a scene's step too, it was one loop)");
             Assert.IsTrue(LessonBox127.TapCue, "the box has no Got-it button");
             var script = TutorialScript.Load();
             foreach (int slot in new[] { 1, 3, 6, 10, 14, 5, 9, 15, 23 })

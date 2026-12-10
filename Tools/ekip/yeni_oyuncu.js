@@ -237,6 +237,9 @@ async function playRun(base, lv, style, dir, port = PORT) {
   while (Date.now() - t0 < MAXRUN) {
     const s = p.state; guard++;
     if (!s) { await sleep(100); continue; }
+    if (s.dead) run.dead = s.dead;   // PM_140 §1a: the game's own meter (the last snapshot is the whole show)
+    if (s.mode === 'play' && typeof s.time === 'number') run.timeLeft = s.time;
+    if (s.part === 'practice' && s.hint != null) run.practiceHint = (run.practiceHint || 0) + 1;
     // PM_133 tur 2: a result in a lesson (a booster's effect, an exit, the red) gets its own frame 1.5 s in, so the
     // blind viewer sees what happened (tur 2: the wand's result had none, the viewer could not say its rule)
     if (!['win', 'loss', 'over', 'continue', 'menu'].includes(s.mode)) {
@@ -366,6 +369,25 @@ async function playRun(base, lv, style, dir, port = PORT) {
             // now the game's gate: both taps (~0.21 s) fell before it opened and the step still went on)
             if (now && (now.at !== L.at || now.done) && L.tur !== 'surukle' && L.tur !== 'hata' && gateAtTap > .25) run.earlyAdvance++;
             await key('Kutu çıkar çıkmaz iki kez ekrana dokundum.');
+            // PM_140 §3: then another piece (not the one the step shows): taken or refused, and how long until one was taken
+            const sNow = p.state, Lnow = sNow && sNow.lesson;
+            if (Lnow && !Lnow.done && sNow.pc) {
+              const own = L.move ? L.move[0] : -1;
+              const other = sNow.pc.find(q => q.e && q.e.length && !q.n && q.i !== own);
+              if (other) {
+                const lockAt = sNow.dead ? sNow.dead.lock : '';
+                const at2 = grabPoint(sNow, other.i);
+                if (at2) {
+                  const tTry = Date.now() - t0;
+                  const g2 = await gesture(p, 'duz', at2, other.e[0], {});
+                  g2.piece = other.i; g2.lesson = L.key + ':baska'; g2.guide = 0; run.gestures.push(g2);
+                  await sleep(500);
+                  const gone = !(p.state.pc || []).find(q => q.i === other.i);
+                  (run.tries = run.tries || []).push({ t: +(tTry / 1000).toFixed(2), key: L.key, tur: L.tur, piece: other.i, lock: lockAt, left: gone, since: +((tTry - (stepSince - t0)) / 1000).toFixed(2) });
+                  await key(gone ? 'Başka bir parçayı ittim; çıktı.' : 'Başka bir parçayı ittim; olmadı.');
+                }
+              }
+            }
           } else { await sleep(650); await key('Yeni bir şey çıktı; okudum, bekledim.'); }
           continue;
         }
@@ -564,6 +586,26 @@ function summary(lv, runs, lvDir) {
   fs.writeFileSync(path.join(oz, 'KARELER.md'), lines.join('\n') + '\n');
 }
 
+function tempo140(all) {
+  const L = ['', '## Ders temposu (PM_140, oyunun ölçeri, &qa=1)', '',
+    '| Bölüm | Tarz | Ölü sn | Neden (sn) | Zorunlu sn | Dokun sn | Serbest sn | En uzun aralık sn | Başka parça: çıktı / olmadı | Gösterim sn | Kalan süre | Uygulamada ipucu |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|'];
+  for (const r of all) {
+    const d = r.dead; let zor = 0, tap = 0, open = 0, gap = 0;
+    if (d) for (const st of d.steps) { zor += st.zorunlu || 0; tap += st.tap || 0; open += st.open || 0; if (st.gap != null) gap = Math.max(gap, st.gap); }
+    const by = d ? Object.entries(d.by).filter(([, v]) => v >= .05).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(', ') : '–';
+    const tries = r.tries || []; const ok = tries.filter(x => x.left).length;
+    L.push(`| ${r.lv} | ${styleName(r.style)} | ${d ? d.t.toFixed(2) : '–'} | ${by || '–'} | ${zor.toFixed(1)} | ${tap.toFixed(1)} | ${open.toFixed(1)} | ${d ? gap.toFixed(2) : '–'} | ${tries.length ? `${ok} / ${tries.length - ok}` : '–'} | ${r.showSec ?? '–'} | ${r.timeLeft ?? '–'} | ${r.practiceHint ? 'evet' : 'yok'} |`);
+  }
+  L.push('', '- **Ölü:** dokunuşların hiçbiri işe yaramıyor ve oyuncunun hamlesi oynamıyor.',
+    '- **Zorunlu:** yalnız adımın parçası.',
+    '- **Dokun:** dokunuş geçiriyor.',
+    '- **Aralık:** hamlenin animasyonu bittikten sonra yeni yazıya kadar.',
+    '- **Başka parça:** sabırsız tarz her ders adımında önce başka bir parçayı itti.');
+  for (const r of all) for (const x of (r.tries || [])) if (!x.left) L.push(`  - ${r.lv} ${styleName(r.style)}: ${x.key} (${x.tur}), adımın ${x.since} sn'sinde, durum ${x.lock || '?'}: olmadı`);
+  return L;
+}
+
 function table(all) {
   const L = ['# Yeni oyuncu testi: ölçümler', '', `Build: ${opt('site', opt('local', 'Builds/publish/br'))} ${opt('path', '')} · ${new Date().toISOString().slice(0, 16)} · 390×844, 3x, dokunmatik, iPhone ajanı`, '',
     '| Bölüm | Tarz | Sonuç | Gösterme sn | Bölüm sn | Ders adımı | Erken geçen | Tekrar dene | Hareket | Şerit çıkan | Şerit HİÇ çıkmayan | Şerit doğuş ms (ort.) | Bırakınca kalma ms (ort. / en az) | Bırakınca tam opak ms (en az) | En uzun hareket sn | Hata | Yutulan dokunuş | Yerleşim çakışması | Font | Tahta kayması pt (ders=0 ile) | Kendi booster | Çekiç reddi | Metin aralığı en az sn | Tempo KRİTİK | İpucu | Kırmızı sn | Stok |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
@@ -614,6 +656,7 @@ function table(all) {
   L.push('');
   L.push('## Kazanma ekranı (Jigo\'nun sözü)', '');
   for (const r of all) if (r.style === 'duz') L.push(`- ${r.lv}. bölüm: ${r.win ? (r.win.say ? `"${r.win.say}" (kural ${r.win.rule})` : 'balon yok') : r.outcome}`);
+  L.push(...tempo140(all));   // PM_140
   return L.join('\n') + '\n';
 }
 

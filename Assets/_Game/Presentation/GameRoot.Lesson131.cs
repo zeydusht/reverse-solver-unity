@@ -188,7 +188,7 @@ namespace ReverseSolver.Presentation
             _contactRed137 = Contact131.Flash(_world, shapes, _board.Cell, slow ? RedSeconds133 : .5f, slow ? RedBlinks133 : 1, hold: hold136);
             // PM_138 (25's show ≤ 15 s; Codex sonuc1 #4: the red alone did not say why): a held red's line comes while the
             // red still shows (the tempo's result is its blinks, 0.9 s; the red stays 2.2 s)
-            if (shapes.Count > 0) Result133("red", hold136 > 0 ? HeldRedResult138 : slow ? RedSeconds133 : .5f);
+            // PM_140 §1b.1: the red blinks on, the line does not wait for it (no "red" result any more)
             QaContact131 = shapes.Count;
         }
 

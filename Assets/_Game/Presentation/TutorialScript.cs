@@ -34,6 +34,11 @@ namespace ReverseSolver.Presentation
         /* PM_138 §2.5: a "hata" step with no stuck line (the next step's box says it, at once: birlestir); a step whose
            line is the practice's first, not a lesson step (uygulamada) */
         public bool birlestir, uygulamada;
+        /* PM_140 §1b.4: a "surukle" step whose piece is only a suggestion (the hand and its strip show it, no dark):
+           any piece plays and the step ends on any piece out (oneri); or only once the lesson's thing is open (bitis:
+           "zincir_acik", the chained pair can leave). */
+        public bool oneri;
+        public string bitis;
     }
 
     [Serializable]

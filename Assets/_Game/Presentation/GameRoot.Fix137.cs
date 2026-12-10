@@ -34,24 +34,24 @@ namespace ReverseSolver.Presentation
         /* Each frame while playing (after TickTempo133): the praise once nothing plays. */
         void TickPraise137()
         {
-            if (_guidePraiseDue137.HasValue && !Busy133 && PraiseQuiet138 && Time.frameCount > _guidePraiseFrame137)
+            if (_guidePraiseDue137.HasValue && !Busy133 && Time.frameCount > _guidePraiseFrame137)
             {
                 bool lastG = _guidePraiseDue137.Value;
                 _guidePraiseDue137 = null;
                 float nowG = Time.unscaledTime;
-                _guideLesson131?.Success(lastG, true);
-                if (lastG) _guideFreeAt131 = nowG + TutorialSpotlight.PraiseSeconds131; else _p21AdvanceAt = nowG + TutorialSpotlight.PraiseSeconds131;
+                // PM_140 §1b.2: "Great!" as a short word where the piece was; the next step (free play) at once
+                _guideLesson131?.Success(lastG);
+                PraiseToast140(null);
+                if (lastG) _guideFreeAt131 = nowG; else _p21AdvanceAt = nowG;
                 if (_qa130) Debug.Log($"[qa-ev] praise gap={(nowG - _lastResEnd133).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}");
             }
-            if (_praiseDue137 == null || Busy133 || !PraiseQuiet138) return;
+            if (_praiseDue137 == null || Busy133) return;
             var (last, text) = _praiseDue137.Value;
             _praiseDue137 = null;
-            if (_spotlight == null || _session == null) return;
+            if (_session == null || _session.IsOver) return;
             float now = Time.unscaledTime;
-            if (_session.IsOver) { _spotlight.Success(last); return; }
-            _spotlight.Success(last, true, text);
+            PraiseToast140(text);   // PM_140 §1b.2: stops nothing; the next step is already on its way
             _praiseAt137 = now;
-            if (_tutorialUntil >= 0) _tutorialUntil = now + TutorialSpotlight.PraiseSeconds131;
             if (_qa130) Debug.Log($"[qa-ev] praise gap={(now - _lastResEnd133).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)}");
         }
     }

@@ -217,14 +217,16 @@ namespace ReverseSolver.Presentation
         {
             if (!Guide82Level) return false;
             _guideIdleAt82 = Time.unscaledTime;
+            // PM_140 §1b.3: a press on a piece closes the line at once; the step then takes it (its piece moves)
+            bool onPiece = _board != null && _board.GrabAt(pt, out _) >= 0;
             if (_guideIntro82)
             {
-                if (!GuideTapOpen130) return true;   // PM_130 §2.7: read first
+                if (!GuideTapOpen130 && !onPiece) return true;   // PM_130 §2.7: read first
                 Haptics.Button(); UiSounds.Request(UiSounds.Kind.Tick);
                 _guideIntro82 = false;
                 _p21View?.Remove();
                 BuildGuide82();
-                return true;
+                return !onPiece;
             }
             if (_guideFreeAt131 >= 0) return true;   // "Great!" in the box, then free play
             // PM_133 §1: the red plays, the line comes; a push again on the piece meanwhile is a push (tur 1: swallowed,
@@ -239,13 +241,15 @@ namespace ReverseSolver.Presentation
             {
                 // PM_131 §4.1: the stuck step goes on with a tap once its scene has played once
                 // PM_133 tur 2: a touch before that is kept, not lost (KRİTİK): the step goes on when the scene has played
-                if (Time.unscaledTime < _guideStuckAt131 + StuckMini131.Loop)
+                if (Time.unscaledTime < _guideStuckAt131 + Gate140 && !onPiece)   // PM_140 §1b.3 (was the scene's loop)
                 {
                     if (!_guideStuckTap133) { _guideStuckTap133 = true; if (_qa130) Debug.Log("[qa-ev] tapq"); }
                     return true;
                 }
                 GoOnStuck133();
-                return true;
+                if (!onPiece) return true;
+                TickP21Tutorial();               // the next step now, so this press is its drag
+                return _p21AdvanceAt >= 0;
             }
             RemoveGuideHand82();
             if (!Guide82) return false;
@@ -260,16 +264,19 @@ namespace ReverseSolver.Presentation
 
         bool GuideTapOpen130 => _guideIntroAt130 >= 0 && Time.unscaledTime >= _guideIntroAt130 + TapGate130;
         public float GuideGateLeft130 => _guideIntro82 && _guideIntroAt130 >= 0 ? Mathf.Max(0, _guideIntroAt130 + TapGate130 - Time.unscaledTime)
-            : _guideStuck131 ? Mathf.Max(0, _guideStuckAt131 + StuckMini131.Loop - Time.unscaledTime) : 0;
+            : _guideStuck131 ? Mathf.Max(0, _guideStuckAt131 + Gate140 - Time.unscaledTime) : 0;
 
         void TickGuide82()
         {
             TickGuideLast82();
             if (!Guide82Level || _session == null || _session.IsOver || _board == null) return;
             // PM_130 §2.7, PM_131 §4.1: once a tap goes on (the intro, the stuck step), the beating finger under the box
-            bool tapStep = _guideIntro82 && GuideTapOpen130 || _guideStuck131 && Time.unscaledTime >= _guideStuckAt131 + StuckMini131.Loop;
+            bool tapStep = _guideIntro82 && GuideTapOpen130 || _guideStuck131 && Time.unscaledTime >= _guideStuckAt131 + Gate140;
             if (tapStep && _guideCue130 == null && _guideLesson131 != null && _guideLesson131.ButtonRect.width > 0)
+            {
                 _guideCue130 = TapCue130.Show(_guideLesson131.transform, _guideLesson131.ButtonRect.center + new Vector2(0, -12), Lesson127.BoxOrder + 6);
+                if (_guideLesson131.Line138) _guideCue130.Solid140();   // PM_140 §2.4: 70 % in the slim line
+            }
             if (_guideHintAt82 >= 0 && Time.unscaledTime >= _guideHintAt82 && Guide82 && !_guideIntro82)
             {
                 _guideHintAt82 = -1;

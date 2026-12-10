@@ -136,6 +136,7 @@ namespace ReverseSolver.Presentation
                     sb.Append('}');
                 }
                 QaPractice130(sb);
+                QaDead140(sb);   // PM_140 §1a
                 QaLayout131(sb);   // PM_131 §1: the zero-tolerance audit
                 if (_selected21.HasValue)
                 {

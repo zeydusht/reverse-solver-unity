@@ -260,7 +260,8 @@ namespace ReverseSolver.Core.Tests
             StringAssert.Contains("Dir.U => Rect.MinMaxRect(r.xMin, Mathf.Min(b.yMin, 0), r.xMax, r.yMax),", lesson);
             StringAssert.Contains("_ => Rect.MinMaxRect(r.xMin, r.yMin, r.xMax, Mathf.Max(b.yMax, _screen.y))", lesson);
             // #4 and 25's show: a held red's line comes while the red still shows
-            StringAssert.Contains("Result133(\"red\", hold136 > 0 ? HeldRedResult138 :", lesson);
+            // PM_140 §1b.1: the red holds no line at all now (it was HeldRedResult138 for the held red)
+            StringAssert.DoesNotContain("Result133(\"red\"", lesson);
             Assert.Less(GameRoot.HeldRedResult138, GameRoot.RedSeconds133);
             Assert.AreEqual(GameRoot.RedSeconds133 * .75f, GameRoot.HeldRedResult138, 1e-4, "the two blinks end (Contact131.Flash with a hold)");
             // #3: the lesson's wand (it works on the area at once) does not say "then confirm"

@@ -33,7 +33,7 @@ namespace ReverseSolver.Presentation
         void ResetLesson127()
         {
             _lessonOpener126 = _lessonPiece126 = -1;
-            _lessonReadyAt127 = Time.unscaledTime + .8f;   // the deal (~0.5 s), then 0.3 s
+            _lessonReadyAt127 = Time.unscaledTime + DealSeconds140;   // PM_140: as the deal ends (it was 0.3 s more)
             _lessonAutoAt127 = -1;
             _lessonWaiting127 = false;
             if (_keepMini127 != null) Destroy(_keepMini127.gameObject);
@@ -41,13 +41,14 @@ namespace ReverseSolver.Presentation
             ResetLesson130();
             ResetTempo133();
             ResetEk133();
+            ResetDead140();   // PM_140 §1a
         }
 
         /* Called every frame while playing. */
         void TickLesson127()
         {
             TickContact131();
-            if (_diving) _lessonReadyAt127 = Time.unscaledTime + .3f;
+            if (_diving) _lessonReadyAt127 = Time.unscaledTime + .1f;   // PM_140 (was 0.3 s)
             if (_lessonWaiting127 && !_diving && Time.unscaledTime >= _lessonReadyAt127)
             {
                 _lessonWaiting127 = false;
@@ -78,15 +79,10 @@ namespace ReverseSolver.Presentation
             // PM_131 §2: "Great!" in the step's own box for 0.8 s, then the next step (a booster's: at its effect, EffectStarts130)
             bool praise = step.ovgu && step.tur != "booster" && step.tur != "booster_hedef";
             // PM_137 §3: the praise after the piece's way out (TickPraise137); the hand and the arrow go now
-            if (praise && _spotlight != null && Busy133 && Praise137On)
-            {
-                _spotlight.HideGuide137();
-                _praiseDue137 = (last, PraiseText133(step));
-                if (_tutorialUntil >= 0) _tutorialUntil = 1e9f;   // the next step after the praise
-                return;
-            }
-            _spotlight?.Success(last, praise, praise ? PraiseText133(step) : null);
-            if (praise && _tutorialUntil >= 0) _tutorialUntil = Mathf.Max(_tutorialUntil, Time.unscaledTime + TutorialSpotlight.PraiseSeconds131);
+            // PM_140 §1b.2: "Great!" stops nothing: a short word where the piece was, as the move's animation ends, while
+            // the next step comes (TickPraise137)
+            if (praise) _praiseDue137 = (last, PraiseText133(step));
+            _spotlight?.Success(last);   // the hand and the ring go; the last step's box fades
         }
 
         /* The lesson's counter: the lock's moves left, or the bomb's. */
