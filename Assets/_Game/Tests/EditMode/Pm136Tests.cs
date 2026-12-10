@@ -108,7 +108,7 @@ namespace ReverseSolver.Core.Tests
         public void TheAppBuildReadsItsOwnLevels()
         {
             Assert.IsTrue(ReverseSolver.EditorTools.IosBuild.OwnLevels136);
-            Assert.AreEqual("13", ReverseSolver.EditorTools.IosBuild.BuildNumber);
+            Assert.AreEqual("14", ReverseSolver.EditorTools.IosBuild.BuildNumber);
             StringAssert.Contains("else if (Live.Active && !AdKeys.OwnLevels) json = Live.Content?.LevelsJson;",
                 System.IO.File.ReadAllText("Assets/_Game/Presentation/GameRoot.Live81.cs"));
             Assert.IsFalse(AdKeys.OwnLevels, "no Resources/ads.json outside the iOS build: the web reads its own copy anyway");

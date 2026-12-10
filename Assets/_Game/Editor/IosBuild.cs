@@ -137,7 +137,7 @@ namespace ReverseSolver.EditorTools
             if (strays.Count > 0) throw new BuildFailedException("seçilmemiş aday build'de: " + string.Join(", ", strays.Take(5)));
         }
 
-        public const string BundleId = "com.zeydtekin.reversesolver", Version = "1.0.0", BuildNumber = "13", Out = "Builds/iOS";
+        public const string BundleId = "com.zeydtekin.reversesolver", Version = "1.0.0", BuildNumber = "14", Out = "Builds/iOS";
         /* PM_136 §4.1: live/ (sl100-20261201) is 1.0.0 (12)'s: the lesson levels of PM_127-135 have new ids its code does
            not know. This build reads its own levels (paintings and settings still from live/); false again once live/
            carries this app's levels and no tester is left on (12). */
