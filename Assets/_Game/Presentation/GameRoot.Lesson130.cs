@@ -195,7 +195,7 @@ namespace ReverseSolver.Presentation
             _tutorialSteps[_tutorialAt].metinAnahtari == "lesson_clock_again" && _board.GrabAt(pt, out _) >= 0;
 
         /* A press anywhere on a level: the practice's box goes. */
-        void PressLesson130() => DismissTask130();
+        void PressLesson130() { DismissTask130(); _handHidden140 = null; }   // PM_140: a press: the hidden hand stays hidden
 
         /* A tap step: early taps do nothing. */
         bool PressTapStep130()
@@ -484,6 +484,8 @@ namespace ReverseSolver.Presentation
         {
             // PM_138 §2.5: the wand's changed tabs 0.3 s after their grow (was 4 s); the scissors' as they were
             BoardView.MeltLinger130 = LessonLevel130 && TutorialActive && (b == Booster.Scissors || b == Booster.Wand) ? (b == Booster.Wand ? WandLinger138 : 4f) : 0f;
+            // PM_140: the next line comes at once, its hand only once the changed tabs have shown (HandAfterMelt140)
+            _meltEndsAt140 = BoardView.MeltLinger130 > 0 ? Time.unscaledTime + BoardView.MeltSeconds + Mathf.Min(BoardView.MeltLinger130, WandLinger138) : -1f;
             _freeBefore130 = new HashSet<int>(TravelRule.FreePieces(_session.Board));
             if (_trainingUse == b && _spotlight != null) { _spotlight.EffectPraise131(); _spotlight = null; }   // PM_131 §2: "Great!" in its box
             // the clock lesson: the freeze takes over from the lesson's pause, and the timer runs when it ends (it

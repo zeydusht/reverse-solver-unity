@@ -93,6 +93,37 @@ namespace ReverseSolver.Core.Tests
             return m;
         }
 
+        /* PM_140: live/ still held the 1 December levels while the app carried the 6 December ones (the lesson boards,
+           PM_140's times): the store build took the older remote copy. The device's copy is used only when it is not
+           older than the app's own; versions without a time keep the old rule. */
+        [Test]
+        public void AnOlderRemoteCopyNeverReplacesTheAppsOwn()
+        {
+            Assert.AreEqual(202612061115L, ContentManifest.Stamp("sl100-20261206-1115-abdbb4"));
+            Assert.AreEqual(-1L, ContentManifest.Stamp("v1"));
+            Assert.IsTrue(ContentManifest.Older("sl100-20261201-2006-7946c0", "sl100-20261210-2100-aaaaaa"));
+            Assert.IsFalse(ContentManifest.Older("sl100-20261210-2100-aaaaaa", "sl100-20261201-2006-7946c0"));
+            Assert.IsFalse(ContentManifest.Older("v1", "sl100-20261210-2100-aaaaaa"));
+
+            var files = new Files();
+            var embedded = new Dictionary<string, byte[]> { ["levels.json"] = B("{\"v\":\"new\"}"), ["config.json"] = B("{}") };
+            foreach (var kv in embedded) files.Embedded[kv.Key] = kv.Value;
+            files.Embedded["manifest.json"] = B(Manifest("sl100-20261210-2100-aaaaaa", embedded).ToJson());
+            var loader = new ContentLoader(files);
+            var old = new Dictionary<string, byte[]> { ["levels.json"] = B("{\"v\":\"old\"}"), ["config.json"] = B("{}") };
+            var remote = Manifest("sl100-20261201-2006-7946c0", old);
+            Assert.IsTrue(loader.Commit(remote, old));
+            var start = loader.LoadLocal();
+            Assert.AreEqual(ContentOrigin.Embedded, start.Origin, "the older device copy is not taken");
+            Assert.AreEqual("{\"v\":\"new\"}", start.LevelsJson);
+
+            // a newer remote copy is still taken (live/ can update the levels without an app update)
+            var newer = new Dictionary<string, byte[]> { ["levels.json"] = B("{\"v\":\"newer\"}"), ["config.json"] = B("{}") };
+            Assert.IsTrue(loader.Commit(Manifest("sl100-20261215-0900-bbbbbb", newer), newer));
+            Assert.AreEqual(ContentOrigin.Cache, loader.LoadLocal().Origin);
+            Assert.AreEqual("{\"v\":\"newer\"}", loader.LoadLocal().LevelsJson);
+        }
+
         [Test]
         public void OfflineFirstThenOnlineThenOfflineAgain()
         {

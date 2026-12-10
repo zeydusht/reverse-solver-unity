@@ -65,6 +65,25 @@ namespace ReverseSolver.Presentation
             if (_drag.Press(target, pt.x, pt.y, Time.unscaledTimeAsDouble, outside)) BeginGesture(pt);
         }
 
+        /* PM_140 (blind viewer on 25: "değneğin tam etkisini göremedim"): the line after the wand (or the scissors)
+           comes at once, but its hand sat on the gold edges the wand had just flattened and hid them. The hand waits
+           until those have shown (the board is free meanwhile: no one waits for it). */
+        float _meltEndsAt140 = -1f;
+        TutorialSpotlight _handHidden140;
+        void HandAfterMelt140()
+        {
+            _handHidden140 = null;
+            if (_spotlight == null || _spotlight.Hand == null || Time.unscaledTime >= _meltEndsAt140) return;
+            _spotlight.ShowHand(false);
+            _handHidden140 = _spotlight;
+        }
+        void TickHand140()
+        {
+            if (_handHidden140 == null || Time.unscaledTime < _meltEndsAt140) return;
+            if (_spotlight == _handHidden140) _spotlight.ShowHand(true);
+            _handHidden140 = null;
+        }
+
         /* "Great!" (or the step's own praise) rising where the piece was. */
         void PraiseToast140(string text)
         {

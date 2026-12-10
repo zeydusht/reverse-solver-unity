@@ -110,8 +110,10 @@ namespace ReverseSolver.Presentation
                 _steps140.Add(new Step140 { Key = key });
             }
             var st = _steps140[_steps140.Count - 1];
-            st.By.TryGetValue(state, out float s);
-            st.By[state] = s + Time.unscaledDeltaTime;
+            // a frame over 0.25 s: the game stood still whatever the step allowed ("donma", dead)
+            string as140 = Time.unscaledDeltaTime > .25f && state != "anim" ? "donma" : state;
+            st.By.TryGetValue(as140, out float s);
+            st.By[as140] = s + Time.unscaledDeltaTime;
         }
 
         /* A new line showed (Text133): the gap from the end of the player's last move to it. */

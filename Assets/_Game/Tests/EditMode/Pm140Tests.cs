@@ -200,5 +200,19 @@ namespace ReverseSolver.Core.Tests
             }
             finally { PathStrip127.Overhang = was; }
         }
+
+        // ---- PM_140 tur 1: the wand's hand hid its work -----------------------------------------------------------
+
+        [Test]
+        public void TheWandsHandWaitsForItsWork()
+        {
+            string root = "Assets/_Game/Presentation/";
+            string main = File.ReadAllText(root + "GameRoot.cs");
+            StringAssert.Contains("HandAfterMelt140();", main);
+            StringAssert.Contains("TickHand140();", main);
+            string l130 = File.ReadAllText(root + "GameRoot.Lesson130.cs");
+            StringAssert.Contains("_meltEndsAt140 = BoardView.MeltLinger130 > 0", l130);
+            StringAssert.Contains("_handHidden140 = null; }", l130);
+        }
     }
 }

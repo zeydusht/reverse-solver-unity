@@ -53,7 +53,7 @@ namespace ReverseSolver.Presentation
                 if (fresh.Origin == ContentOrigin.Cache && fresh.Version != Content.Version || _files.MemoryOnly && _files.Has(ContentLoader.ManifestFile))
                 {
                     Content = fresh;
-                    Manifest = _loader.CachedManifest();
+                    Manifest = fresh.Origin == ContentOrigin.Cache ? _loader.CachedManifest() : _loader.EmbeddedManifest();   // PM_140
                     Config = LiveConfig.Parse(Content.ConfigJson, "remote");
                 }
             }

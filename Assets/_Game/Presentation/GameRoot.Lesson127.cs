@@ -42,6 +42,7 @@ namespace ReverseSolver.Presentation
             ResetTempo133();
             ResetEk133();
             ResetDead140();   // PM_140 §1a
+            _meltEndsAt140 = -1f; _handHidden140 = null;
         }
 
         /* Called every frame while playing. */

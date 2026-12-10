@@ -874,6 +874,7 @@ namespace ReverseSolver.Presentation
                     using (Cost136.Of("les.plan")) _plan127 = Plan127(step, booster);
                     using (Cost136.Of("les.spot")) _spotlight = TutorialSpotlight.Lesson(_world, _screen, _board, _plan127, keep);
                     using (Cost136.Of("les.after")) SceneAfter130(step, keep == null);   // PM_130 §2.1: the tap's wait, the scene's start
+                    HandAfterMelt140();
                     if (_tutorialUntil >= 0)
                     {
                         if (step.tur == "hata") { if (_stuckDue133) _spotlight.HideBox133(); else _spotlight.Stuck(); }
@@ -2439,7 +2440,8 @@ namespace ReverseSolver.Presentation
                 using (MClock126.Auto()) using (Cost136.Of("p.clock")) TickPlayingClock();
                 using (MBoosters126.Auto()) using (Cost136.Of("p.boosters")) TickBoosters21();
                 using (Cost136.Of("p.tempo")) TickTempo133();   // PM_133 §1
-                using (Cost136.Of("p.praise")) TickPraise137();   // PM_137 §3: "Great!" after the move's result
+                using (Cost136.Of("p.praise")) TickPraise137();
+                TickHand140();   // PM_137 §3: "Great!" after the move's result
                 using (MTutorial126.Auto()) using (Cost136.Of("p.tutorial")) TickP21Tutorial();
                 if (TutorialActive && _tutorialUntil >= 0 && Time.unscaledTime >= _tutorialUntil && !BoosterBusy21) using (Cost136.Of("p.next")) NextScriptedTutorial();
                 using (Cost136.Of("p.lesson")) TickLesson127();

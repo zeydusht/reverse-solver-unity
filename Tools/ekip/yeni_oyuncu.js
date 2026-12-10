@@ -498,7 +498,7 @@ async function playRun(base, lv, style, dir, port = PORT) {
   // PM_137 §3: seconds from a move's result ending to its "Great!" (the game logs it; >= 0 = after the piece stopped)
   run.praiseGap = evs.filter(e => e.ev.startsWith('praise gap=')).map(e => +e.ev.slice(11));
   for (const g of run.gestures) {
-    if (!g.lesson) continue;
+    if (!g.lesson || /:baska$/.test(g.lesson)) continue;   // PM_140: the impatient player's other piece is its own column (tries)
     const d = p.dokun.find(x => x.t >= g.down - 30 && x.t <= g.down + 400);
     const grab = p.grabs.find(x => x.t >= g.down - 30 && x.t <= g.down + 400);
     // PM_133 tur 2: a tap step's card over the piece (level 1's stuck card) takes the touch as its tap (now, or kept
@@ -518,7 +518,7 @@ async function playRun(base, lv, style, dir, port = PORT) {
     else if (e.ev.startsWith('txt ')) {
       const m = e.ev.match(/^txt (\S+) gap=(\S+)/); if (!m) continue;
       const gap = m[2] === 'n' ? null : +m[2];
-      run.tempo.push({ t: at, key: m[1], gap, after: gap == null ? '' : lastRes, crit: gap != null && gap < 1.0 });
+      run.tempo.push({ t: at, key: m[1], gap, after: gap == null ? '' : lastRes, crit: gap != null && (gap < 0 || gap > .3 + 1e-6) });   // PM_140 §1b.1: <= 0.3 s after the result (PM_133's >= 1.0 s is gone)
     }
     else if (e.ev.startsWith('boxres ')) run.tempo.push({ t: at, key: 'kutu sonuç sırasında', gap: -1, after: e.ev.slice(7), crit: true });
   }
@@ -632,7 +632,7 @@ function table(all) {
   L.push('## PM_131 sıfır tolerans: dokunma, yerleşim, font', '');
   let any = false;
   for (const r of all) {
-    for (const t of (r.touch || []).filter(x => x.swallowed)) { any = true; L.push(`- KRİTİK dokunma: ${r.lv}. bölüm ${styleName(r.style)}, adım ${t.step}: parça ${t.piece} basıldı, sürükleme başlamadı (üstte: ${(t.over || []).join(', ') || '–'}; tutulan ${t.grab ?? 'yok'})`); }
+    for (const t of (r.touch || []).filter(x => x.swallowed && !/:baska$/.test(x.step))) { any = true; L.push(`- KRİTİK dokunma: ${r.lv}. bölüm ${styleName(r.style)}, adım ${t.step}: parça ${t.piece} basıldı, sürükleme başlamadı (üstte: ${(t.over || []).join(', ') || '–'}; tutulan ${t.grab ?? 'yok'})`); }
     for (const f of (r.fonts || [])) { any = true; L.push(`- KRİTİK font: ${r.lv}. bölüm ${styleName(r.style)}: ${f}`); }
   }
   const seen = new Set();
@@ -645,10 +645,13 @@ function table(all) {
   if (!any) L.push('- Bulgu yok (yutulan dokunuş 0, yerleşim çakışması 0, eksik harf 0).');
   L.push('');
   // PM_133 §1: the tempo, every text in order with its gap after the last result
-  L.push('## PM_133 tempo: sonuç bitti → yeni metin (≥ 1,0 sn; altı KRİTİK)', '');
+  L.push('## PM_140 tempo: sonuç bitti → yeni metin (≤ 0,3 sn; üstü ya da sonuç sırasında KRİTİK)', '');
   let anyT = false;
-  for (const r of all) for (const t of (r.tempo || []).filter(x => x.crit)) { anyT = true; L.push(`- KRİTİK tempo: ${r.lv}. bölüm ${styleName(r.style)}, ${t.t} sn: "${t.key}" sonuçtan (${t.after}) ${t.gap < 0 ? 'bitmeden' : t.gap.toFixed(2) + ' sn sonra'} çıktı`); }
-  if (!anyT) L.push('- Bulgu yok: her yeni metin sonuç bittikten ≥ 1,0 sn sonra.');
+  // a line during a result (the game's own log), and the meter's gap: from the end of the move and its answer to the
+  // next line, only while the player could do nothing (a free board in between is no wait: the clock lesson's freeze)
+  for (const r of all) for (const st of ((r.dead && r.dead.steps) || []).filter(x => x.gap != null && x.gap > .3 + 1e-6)) { anyT = true; L.push(`- KRİTİK tempo: ${r.lv}. bölüm ${styleName(r.style)}: "${st.k}" hamleden ${st.gap.toFixed(2)} sn sonra (ölçer)`); }
+  for (const r of all) for (const t of (r.tempo || []).filter(x => x.gap != null && x.gap < 0)) { anyT = true; L.push(`- KRİTİK tempo: ${r.lv}. bölüm ${styleName(r.style)}, ${t.t} sn: "${t.key}" sonuçtan (${t.after}) ${t.gap < 0 ? 'bitmeden' : t.gap.toFixed(2) + ' sn sonra'} çıktı`); }
+  if (!anyT) L.push('- Bulgu yok: her yeni metin sonuç bittikten sonra, ≤ 0,3 sn içinde.');
   for (const r of all) if (r.style === 'duz' && (r.tempo || []).length) L.push(`- ${r.lv}. bölüm (düz): ` + r.tempo.map(t => `${t.t} ${t.key}${t.gap == null ? '' : ' (' + (t.gap < 0 ? 'sonuç sırasında' : t.gap.toFixed(2) + ' sn') + ')'}`).join(' · '));
   for (const r of all) for (const g of r.gestures.filter(x => !x.guide && x.holdMs != null && (r.style === 'hizli' || r.style === 'duz') && x.holdMs < 300))
     L.push(`- ÖNEMLİ şerit: ${r.lv}. bölüm ${styleName(r.style)}: bırakınca ${g.holdMs} ms tam opak (≥ 300 olmalı)`);

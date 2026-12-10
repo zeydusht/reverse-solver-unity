@@ -26,6 +26,21 @@ namespace ReverseSolver.Core
 
         public Entry Find(string path) => Files.Find(f => f.Path == path);
 
+        /* PM_140: the time in a version ("sl100-20261206-1115-abdbb4" -> 202612061115), or -1 when it has none. */
+        public static long Stamp(string version)
+        {
+            if (string.IsNullOrEmpty(version)) return -1;
+            var parts = version.Split('-');
+            for (int i = 0; i + 1 < parts.Length; i++)
+                if (parts[i].Length == 8 && parts[i + 1].Length == 4
+                    && long.TryParse(parts[i], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out long day)
+                    && long.TryParse(parts[i + 1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out long time))
+                    return day * 10000 + time;
+            return -1;
+        }
+        /* PM_140: true only when both carry a time and `a`'s is earlier. */
+        public static bool Older(string a, string b) { long x = Stamp(a), y = Stamp(b); return x >= 0 && y >= 0 && x < y; }
+
         public static ContentManifest Parse(string json)
         {
             if (string.IsNullOrEmpty(json)) return null;
@@ -94,7 +109,10 @@ namespace ReverseSolver.Core
         public LocalContent LoadLocal()
         {
             var cached = CachedManifest();
-            if (cached != null)
+            var em = EmbeddedManifest();
+            // PM_140: the app's own copy when it is newer than the device's (an app update brings new levels; live/ may
+            // still hold an older version: the store build took live/'s 1 December copy over its own 6 December one)
+            if (cached != null && !ContentManifest.Older(cached.Version, em?.Version))
             {
                 var data = new Dictionary<string, byte[]>();
                 bool ok = true;
@@ -107,7 +125,6 @@ namespace ReverseSolver.Core
                 if (ok)
                     return new LocalContent { LevelsJson = Text(data[LevelsFile]), ConfigJson = Text(data[ConfigFile]), Version = cached.Version, Origin = ContentOrigin.Cache };
             }
-            var em = EmbeddedManifest();
             return new LocalContent
             {
                 LevelsJson = Text(_files.ReadEmbedded(LevelsFile)), ConfigJson = Text(_files.ReadEmbedded(ConfigFile)),
