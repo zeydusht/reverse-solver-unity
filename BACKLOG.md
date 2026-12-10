@@ -1,6 +1,6 @@
 # Reverse Solver — BACKLOG
 
-Son güncelleme: 10 Aralık 2026 (Claude Code, PM_138; önceki: PM_137, PM_136, PM_133_EK + PM_135, PM_133, PM_132, PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
+Son güncelleme: 10 Aralık 2026 (Claude Code, PM_139; önceki: PM_138, PM_137, PM_136, PM_133_EK + PM_135, PM_133, PM_132, PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
 
 Kurallar:
 - PM yalnız "PM" bölümünü, Claude Code yalnız "Mühendislik" bölümünü günceller.
@@ -66,6 +66,8 @@ Kurallar:
 
 | İş | Durum | Tahmini süre |
 |---|---|---|
+| PM_139: zincir bir uçtan öbür uca tek parça (sıra her parçanın üstünde, işaretlerin altında; kayarken, takılırken ve uçarken sabit). Pano 73 bölüm; test 6646 ölçüm, kapsam en az %98,5, işaret üstüne binen halka 0. app_version `ios-1.0.0(15)` / `web-p139`. İlk sekme ısınması: 2 sn'de 18/18 ≤ 19,3 ms. 664 ders satırları. Yerel 4/4, gönderimli 7/7. **p139 gh-pages commit'i hazır (yerel `gh-pages` c7b64c68) ama gönderilmedi: önce bağlantı yoktu, sonra izin sistemi durdurdu; Zeyd gönderecek.** | ⛔ 1 KRİTİK açık (ilk 1 sn dokunuşu), PM'de | – |
+| PM_139 PM'e sorular (`docs/art/pm139/RAPOR.md`): menü açılır açılmaz sekme 17–85 ms (ayrı "menü açılışı" işi önerisi), menüde ara sıra 180–350 ms kare, duvar kaldırılan parçanın üstünde, 664 satır eli soluk, 21'in şeridi duvarı geçiyor, 10 yavaş oyuncuya süre yetmiyor, kısa ekran eşiği 1,95 | ⛔ PM | – |
 | PM_138: `p138/` önizleme (build 13, canlı 4/4). TestFlight 1.0.0 (14) iç grup Ekip, 10 Aralık 05:23, koşu 48453734594. Geçişler: bölüm dalışta adım adım, prefs geçişte yazılmıyor, ilk dalış ısıtılıyor. 664'te tek satır ders kutuları; yabancı tokmak üstünde zincir gizli; "Harika!" +0,3 sn; kazanma ekranı 8/16 pt; değnek dersi 15,2–15,7 sn (PM bandı ≤ 16). Rapor `docs/art/pm138/RAPOR.md` | ✅ | |
 | PM_138 PM'e sorular (`docs/art/pm138/RAPOR.md`): zincirli parçaların kendi tokmakları, 664'te diğer ders adımları ve 25'in uygulama kutusu tek satır mı, verify `--send` 12 karakter adı, ilk ders adımı 9–12 ms (14 perf verisiyle) | 🔜 | |
 | PM_137: `p137/` önizleme (build 12, canlı 4/4); menü canlı, ilk kazanma/sandık ısınması, Koleksiyon 61→19 ms; 664 Durdur + ders kutusu, zincir 7 kırmızısı, sayaç = tahtadaki parça, "Harika!" çıkıştan sonra. Sıradaki: Zeyd TestFlight 13'ü telefonda dener → iOS 1.0.0 (14) + `magaza/` (PM_137 §4) | ⛔ Zeyd onayı | ~1 sa |

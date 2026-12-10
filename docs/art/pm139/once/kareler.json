@@ -1,0 +1,38 @@
+[
+ {
+  "lv": 7,
+  "file": "docs\\art\\pm139\\once\\lv07.png",
+  "cell": 78,
+  "board": [
+   39,
+   306.6,
+   78,
+   4,
+   4
+  ]
+ },
+ {
+  "lv": 10,
+  "file": "docs\\art\\pm139\\once\\lv10.png",
+  "cell": 53,
+  "board": [
+   36,
+   303.6,
+   53,
+   6,
+   6
+  ]
+ },
+ {
+  "lv": 39,
+  "file": "docs\\art\\pm139\\once\\lv39.png",
+  "cell": 41,
+  "board": [
+   31,
+   298.6,
+   41,
+   8,
+   8
+  ]
+ }
+]

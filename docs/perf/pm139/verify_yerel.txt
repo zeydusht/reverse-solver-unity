@@ -1,0 +1,8 @@
+Build doğrulama: yerel Builds/publish/br  (gönderim yok)  görüntüler: C:\Users\zeydt\AppData\Local\Temp\rs-verify-H03gPY
+yerel kopya C:\Users\zeydt\AppData\Local\Temp\rs-build-oZDoJE → http://127.0.0.1:65408
+GEÇTİ  boot: açılış kontrolü "40 seviye okundu, 40 çözülebilir; oturum 40/40 web'le aynı (37 kazandı, 3 bomba) (91 ms)", istisna 0
+GEÇTİ  k1: 12/12 tek seferde çıktı (debug satırları: C:\Users\zeydt\AppData\Local\Temp\rs-verify-H03gPY\k1_*.png)
+GEÇTİ  fps: L40 medyan 59.9 / p95 58.8 / en düşük 29.9; D02 medyan 59.9 / p95 59.2 / en düşük 58.5 (PC, gerçek GPU; iPhone değil)
+GEÇTİ  card: kart altı 593 pt (≤ 667), ana düğme 128.5 pt (≥ 44), başlık–çerçeve 9 pt (≥ 8), istisna 0
+
+Özet: 4/4 geçti

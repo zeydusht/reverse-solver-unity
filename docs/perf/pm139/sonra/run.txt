@@ -1,0 +1,41 @@
+[gecis136] S8 opens /?c=qa&test=1&perfkayit=1&yakala=1&perf=1&intro=0&lang=tr&icerik=gomulu&sonraki=2
+[gecis136]   S8 1 menu_acilis: sayfa max 83.5 ms (>20: 4, >33: 2; rAF 33.4/2/2)
+[gecis136]   S8 1 g_sekme: oyun max 85 ms (>20: 4, >33: 2) | sayfa max 84.8 ms (>20: 6, >33: 4; rAF 66.4/6/6) | kod 0.0 ms
+[gecis136]   S8 1 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17.2/0/0) | update 2.0, u.pointer 1.7, tab.press 1.3, art.load 0.8, late.sound 0.8, late 0.8
+[gecis136]   S8 1 g_sekme: oyun max 31 ms (>20: 2, >33: 0) | sayfa max 17.2 ms (>20: 0, >33: 0; rAF 17.2/0/0) | update 1.8, u.pointer 1.7, tab.press 1.5, art.load 0.9
+[gecis136]   S8 1 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) | update 0.6, u.pointer 0.5, late.sound 0.5, late 0.5
+[gecis136] S8 opens /?c=qa&test=1&perfkayit=1&yakala=1&perf=1&intro=0&lang=tr&icerik=gomulu&sonraki=2
+[gecis136]   S8 2 menu_acilis: sayfa max 62.4 ms (>20: 6, >33: 5; rAF 33.4/4/4)
+[gecis136]   S8 2 g_sekme: oyun max 29 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) | late.sound 3.1, late 3.1, u.pointer 2.0, update 2.0, tab.press 1.4, art.load 0.8
+[gecis136]   S8 2 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 16.9/0/0) | update 1.9, u.pointer 1.7, tab.press 1.4, art.load 0.8, late.sound 0.6, late 0.6
+[gecis136]   S8 2 g_sekme: oyun max 31 ms (>20: 2, >33: 0) | sayfa max 17.2 ms (>20: 0, >33: 0; rAF 17.2/0/0) | kod 0.2 ms
+[gecis136]   S8 2 g_sekme: oyun max 29 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17.2/0/0) | update 0.7, u.pointer 0.5
+[gecis136] S8 opens /?c=qa&test=1&perfkayit=1&yakala=1&perf=1&intro=0&lang=tr&icerik=gomulu&sonraki=2
+[gecis136]   S8 3 menu_acilis: sayfa max 64.4 ms (>20: 3, >33: 2; rAF 33.2/1/1)
+[gecis136]   S8 3 g_sekme: oyun max 30 ms (>20: 1, >33: 0) | sayfa max 62.8 ms (>20: 1, >33: 1; rAF 49.9/1/1) | kod 0.2 ms
+[gecis136]   S8 3 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) | update 1.7, u.pointer 1.6, tab.press 1.3, art.load 0.8, late.sound 0.6, late 0.6
+[gecis136]   S8 3 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) | update 1.6, u.pointer 1.5, tab.press 1.3, art.load 0.7
+[gecis136]   S8 3 g_sekme: oyun max 29 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) | update 0.5
+[gecis136] S8 opens /?c=qa&test=1&perfkayit=1&yakala=1&perf=1&intro=0&lang=tr&icerik=gomulu&sonraki=2
+[gecis136]   S8 4 menu_acilis: sayfa max 60.1 ms (>20: 8, >33: 3; rAF 33.4/5/5)
+[gecis136]   S8 4 g_sekme: oyun max 29 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) | late.sound 2.7, late 2.7, u.pointer 1.7, update 1.7, tab.press 1.3, art.load 0.7
+[gecis136]   S8 4 g_sekme: oyun max 29 ms (>20: 2, >33: 0) | sayfa max 17.2 ms (>20: 0, >33: 0; rAF 17.1/0/0) | update 1.8, u.pointer 1.6, tab.press 1.4, art.load 0.9, late.sound 0.5, late 0.5
+[gecis136]   S8 4 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17.1/0/0) | u.pointer 1.4, update 1.4, tab.press 1.2, art.load 0.6
+[gecis136]   S8 4 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) | update 0.7, u.pointer 0.6
+[gecis136] S8 opens /?c=qa&test=1&perfkayit=1&yakala=1&perf=1&intro=0&lang=tr&icerik=gomulu&sonraki=2
+[gecis136]   S8 5 menu_acilis: sayfa max 66.8 ms (>20: 3, >33: 1; rAF 33.1/1/1)
+[gecis136]   S8 5 g_sekme: oyun max 29 ms (>20: 1, >33: 0) | sayfa max 37.4 ms (>20: 1, >33: 1; rAF 32.8/1/0) | kod 0.2 ms
+[gecis136]   S8 5 g_sekme: oyun max 29 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17.1/0/0) | update 1.5, u.pointer 1.4, tab.press 1.3, art.load 0.8
+[gecis136]   S8 5 g_sekme: oyun max 31 ms (>20: 2, >33: 0) | sayfa max 17.2 ms (>20: 0, >33: 0; rAF 17.2/0/0) | kod 0.1 ms
+[gecis136]   S8 5 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17.3 ms (>20: 0, >33: 0; rAF 17.2/0/0) | update 0.6, u.pointer 0.5
+[gecis136] S8 opens /?c=qa&test=1&perfkayit=1&yakala=1&perf=1&intro=0&lang=tr&icerik=gomulu&sonraki=2
+[gecis136]   S8 6 menu_acilis: sayfa max 65.2 ms (>20: 6, >33: 4; rAF 33.4/5/5)
+[gecis136]   S8 6 g_sekme: oyun max 29 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17/0/0) | late.sound 3.1, late 3.1, u.pointer 1.8, update 1.8, tab.press 1.2, art.load 0.6
+[gecis136]   S8 6 g_sekme: oyun max 31 ms (>20: 2, >33: 0) | sayfa max 17.1 ms (>20: 0, >33: 0; rAF 17.1/0/0) | update 1.7, u.pointer 1.5, tab.press 1.3, art.load 0.8, late.sound 0.6, late 0.6
+[gecis136]   S8 6 g_sekme: oyun max 30 ms (>20: 2, >33: 0) | sayfa max 17.2 ms (>20: 0, >33: 0; rAF 17.2/0/0) | kod 0.0 ms
+[gecis136]   S8 6 g_sekme: oyun max 31 ms (>20: 2, >33: 0) | sayfa max 17 ms (>20: 0, >33: 0; rAF 17/0/0) | update 0.7, u.pointer 0.5, late.sound 0.5, late 0.5
+| akış | koşu | sayfa en uzun (ms) | sayfa >20 / >33 | oyun en uzun (ms) | oyun >20 / >33 | rAF en uzun | hamleler (pencere öncesi) en uzun, >20 / >33 | en uzun karede (oyun) |
+|---|---|---|---|---|---|---|---|---|
+| g_sekme | 24/24 | 85 | 8 / 6 | 85 | 48 / 2 | 66 |  | kod 0.0 ms |
+| menu_acilis | 6/6 | 84 | 30 / 17 | 0 | 0 / 0 | 33 |  | (sayfa ölçüsü) |
+[gecis136] bitti: 30 ölçüm, 94 s, yakalanan istek 0 {}

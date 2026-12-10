@@ -1,0 +1,68 @@
+# PM_139 §2: zincir denetimi (EditMode `Pm139Tests.EveryChainIsWholeAndUnderEveryMark`, gerçek tahta ve ip)
+
+- 73 zincirli bölüm, 160 zincir, 6646 ölçüm (ilk kare, sürüklerken, takılırken, bırakınca, çıkarken, bomba sayısı değişince).
+- En düşük kapsam %98,5 (86 ilk kare), en uzun görünür boşluk 0,038 hücre (ölçüt: kapsam ≥ %95, boşluk ≤ 0,08 hücre).
+- Halkanın bir işaretin (rozet, kilit, bomba, sayı, duvar) üstünde çizildiği yer: 0. Halkanın bir duvar şeridinin altından geçtiği ölçüm: 175 (yalnız çıkarken: zincirli çiftin ipi iki şeridi arasındaki duvarlı kenarı geçer; duvar üstte).
+
+## Zincirleri birbirini kesen bölümler (13 bölüm, 14 kesişim)
+- 10: parça 0 × parça 1
+- 12: parça 1 × parça 3
+- 19: parça 0 × parça 1
+- 39: parça 0 × parça 1
+- 42: parça 0 × parça 1
+- 49: parça 0 × parça 1
+- 62: parça 0 × parça 1
+- 66: parça 0 × parça 1
+- 68: parça 1 × parça 2
+- 69: parça 0 × parça 1
+- 86: parça 0 × parça 1
+- 88: parça 0 × parça 1
+- 88: parça 2 × parça 3
+- 89: parça 0 × parça 1
+
+## Zincirin bir kilidin ya da bombanın üstünden geçtiği bölümler (29 bölüm)
+- 20: zincir (parça 0) bomba (parça 15) üstünden
+- 24: zincir (parça 0) kilit (parça 13) üstünden
+- 24: zincir (parça 0) bomba (parça 14) üstünden
+- 26: zincir (parça 0) bomba (parça 19) üstünden
+- 28: zincir (parça 0) bomba (parça 8) üstünden
+- 31: zincir (parça 1) bomba (parça 1, kendi bombası) üstünden
+- 32: zincir (parça 0) bomba (parça 13) üstünden
+- 34: zincir (parça 0) bomba (parça 31) üstünden
+- 36: zincir (parça 3) bomba (parça 32) üstünden
+- 38: zincir (parça 1) bomba (parça 32) üstünden
+- 39: zincir (parça 0) bomba (parça 24) üstünden
+- 42: zincir (parça 0) bomba (parça 0, kendi bombası) üstünden
+- 42: zincir (parça 0) bomba (parça 6) üstünden
+- 44: zincir (parça 1) bomba (parça 37) üstünden
+- 47: zincir (parça 0) bomba (parça 17) üstünden
+- 52: zincir (parça 0) bomba (parça 15) üstünden
+- 57: zincir (parça 1) bomba (parça 26) üstünden
+- 59: zincir (parça 0) bomba (parça 36) üstünden
+- 59: zincir (parça 0) bomba (parça 37) üstünden
+- 59: zincir (parça 1) bomba (parça 31) üstünden
+- 62: zincir (parça 0) kilit (parça 25) üstünden
+- 62: zincir (parça 0) kilit (parça 31) üstünden
+- 62: zincir (parça 0) bomba (parça 24) üstünden
+- 62: zincir (parça 1) bomba (parça 30) üstünden
+- 64: zincir (parça 0) bomba (parça 24) üstünden
+- 66: zincir (parça 0) kilit (parça 24) üstünden
+- 66: zincir (parça 0) bomba (parça 30) üstünden
+- 66: zincir (parça 1) kilit (parça 24) üstünden
+- 66: zincir (parça 1) bomba (parça 23) üstünden
+- 66: zincir (parça 1) bomba (parça 30) üstünden
+- 67: zincir (parça 0) bomba (parça 20) üstünden
+- 69: zincir (parça 0) kilit (parça 24) üstünden
+- 69: zincir (parça 0) kilit (parça 25) üstünden
+- 74: zincir (parça 0) kilit (parça 30) üstünden
+- 74: zincir (parça 0) kilit (parça 37) üstünden
+- 77: zincir (parça 0) bomba (parça 16) üstünden
+- 79: zincir (parça 1) bomba (parça 37) üstünden
+- 82: zincir (parça 0) kilit (parça 32) üstünden
+- 84: zincir (parça 0) kilit (parça 30) üstünden
+- 84: zincir (parça 0) kilit (parça 36) üstünden
+- 86: zincir (parça 1) kilit (parça 30) üstünden
+- 89: zincir (parça 0) bomba (parça 30) üstünden
+- 89: zincir (parça 1) bomba (parça 30) üstünden
+- 99: zincir (parça 0) bomba (parça 24) üstünden
+- 99: zincir (parça 1) bomba (parça 36) üstünden

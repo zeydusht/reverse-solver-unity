@@ -1,0 +1,341 @@
+[gecis] koridor a dalis a ting - cizgi c geri a hud a sekme a
+
+[art] game-background 7,6 ms
+
+[art] yeni/pm86/menu/pm86-tab-strip 2,4 ms
+
+[art] yeni/pm86/menu/pm86-tab-glow 1,8 ms
+
+[art] yeni/pm86/menu/pm86-tab-selected 1,5 ms
+
+[art] yeni/pm86/menu/pm86-tab-divider 0,7 ms
+
+[art] t21-tab-icon-home-normal 1,0 ms
+
+[art] t21-tab-icon-collection-normal 0,8 ms
+
+[art] t21-tab-icon-jiggles-normal 1,0 ms
+
+[art] t21-tab-icon-trophy-normal 1,2 ms
+
+[art] t21-tab-icon-home-selected-large 1,2 ms
+
+[art] yeni/pm75/menu/B_name_plate 1,2 ms
+
+[art] t21-avatar-blue-round 0,7 ms
+
+[art] yeni/pm107/altin 1,2 ms
+
+[art] yeni/pm75/menu/B_settings 1,3 ms
+
+[art] level-button 1,7 ms
+
+[art] board-tray 2,3 ms
+
+[art] loss-reason-bomb 1,1 ms
+
+[art] board-frame 4,7 ms
+
+[art] cell-slot 0,6 ms
+
+[art] kit-mask 9,3 ms
+
+[art] kit-overlay 14,7 ms
+
+[art] kit-flat 14,7 ms
+
+[art] bomb-v2 1,5 ms
+
+[art] hud/top-strip 2,4 ms
+
+[art] hud/counter-panel 0,8 ms
+
+[art] hud/portrait-window 1,1 ms
+
+[art] jigo/normal/01 1,0 ms
+
+[art] jigo/tedirgin/01 1,2 ms
+
+[art] jigo/korku/01 1,4 ms
+
+[art] jigo/mutlu/01 1,5 ms
+
+[art] jigo-clip/uzgun/01 1,3 ms
+
+[art] hud/jigo-portrait-open 8,1 ms
+
+[art] hud/jigo-portrait-closed 6,6 ms
+
+[art] hud/jigo-shield-grip 0,6 ms
+
+[art] jigo/normal/02 26,4 ms
+
+[art] jigo/normal/03 1,4 ms
+
+[art] jigo/normal/04 2,5 ms
+
+[art] jigo/normal/05 1,2 ms
+
+[art] jigo/normal/06 1,8 ms
+
+[art] jigo/tedirgin/02 1,4 ms
+
+[art] jigo/tedirgin/03 1,0 ms
+
+[art] jigo/tedirgin/04 1,1 ms
+
+[art] jigo/tedirgin/05 1,2 ms
+
+[art] jigo/tedirgin/06 1,2 ms
+
+[art] jigo/korku/02 1,4 ms
+
+[art] jigo/korku/03 1,1 ms
+
+[art] jigo/korku/04 1,0 ms
+
+[art] jigo/korku/05 0,9 ms
+
+[art] jigo/korku/06 1,2 ms
+
+[art] jigo/mutlu/02 1,3 ms
+
+[art] jigo/mutlu/03 1,1 ms
+
+[art] jigo/mutlu/04 1,1 ms
+
+[art] jigo/mutlu/05 1,1 ms
+
+[art] jigo/mutlu/06 1,1 ms
+
+[art] jigo-clip/uzgun/02 1,1 ms
+
+[art] jigo-clip/uzgun/03 1,3 ms
+
+[art] jigo-clip/uzgun/04 1,1 ms
+
+[art] jigo-clip/uzgun/05 0,9 ms
+
+[art] jigo-clip/uzgun/06 1,0 ms
+
+[art] T46/jigo/normal_loop/01 0,7 ms
+
+[art] T46/jigo/normal_loop/02 0,7 ms
+
+[art] T46/jigo/normal_loop/03 0,6 ms
+
+[art] T46/jigo/normal_loop/04 0,6 ms
+
+[art] T46/jigo/normal_loop/05 0,8 ms
+
+[art] T46/jigo/normal_loop/06 0,7 ms
+
+[art] T46/jigo/normal_loop/07 0,8 ms
+
+[art] T46/jigo/normal_loop/08 0,7 ms
+
+[art] T46/jigo/normal_loop/09 0,9 ms
+
+[art] T46/jigo/normal_loop/10 0,8 ms
+
+[art] T46/jigo/normal_loop/11 0,9 ms
+
+[art] T46/jigo/normal_loop/12 0,7 ms
+
+[art] T46/jigo/happy_loop/01 0,6 ms
+
+[art] T46/jigo/happy_loop/02 0,9 ms
+
+[art] T46/jigo/happy_loop/03 0,8 ms
+
+[art] T46/jigo/happy_loop/04 0,6 ms
+
+[art] T46/jigo/happy_loop/05 0,9 ms
+
+[art] T46/jigo/happy_loop/06 0,7 ms
+
+[art] T46/jigo/happy_loop/07 0,7 ms
+
+[art] T46/jigo/happy_loop/08 0,8 ms
+
+[art] T46/jigo/happy_loop/09 0,8 ms
+
+[art] T46/jigo/happy_loop/10 0,6 ms
+
+[art] T46/jigo/happy_loop/11 0,8 ms
+
+[art] T46/jigo/happy_loop/12 0,7 ms
+
+[art] T46/jigo/normal_to_happy/01 0,7 ms
+
+[art] T46/jigo/normal_to_happy/02 0,8 ms
+
+[art] T46/jigo/normal_to_happy/03 0,6 ms
+
+[art] T46/jigo/normal_to_happy/04 0,6 ms
+
+[art] T46/jigo/normal_to_happy/05 0,6 ms
+
+[art] T46/jigo/happy_to_normal/01 0,6 ms
+
+[art] T46/jigo/happy_to_normal/04 0,7 ms
+
+[art] T46/jigo/happy_to_normal/05 0,7 ms
+
+[art] hud/bottom-strip 1,2 ms
+
+[art] hud/scissors 0,6 ms
+
+[art] hud/wand 0,7 ms
+
+[art] hud/hammer 0,6 ms
+
+[art] hud/settings-normal 0,6 ms
+
+[perf] layout 385,3 ms (mode Menu)
+
+[perf] slow frame 105 ms: menu.layout 386.0, layout 385.2, menu.warm 255.3, art.load 184.9, menu.tabs 61.1, GC×1
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[perf] slow frame 1323 ms: update 11.1, late 1.4, prefs.set 0.8, u.qa 0.7, GC×1
+
+[warm138] dive prepared in 13,2 ms (Menu, shift 0)
+
+[art] T48/menu/bottom-strip 1,1 ms
+
+[art] T48/menu/menu_baslik_isik 0,8 ms
+
+[art] T48/menu/profile-pill 0,6 ms
+
+[sekme] page 1 built ahead: 8,9 ms
+
+[perf] image painting-02 1024x1024: decode 40 ms, tone 3 ms, upload 1 ms
+
+[perf] slow frame 61 ms: update 5.5, menu.cards 5.4, u.pages 5.4, GC×1
+
+[perf] image kucuk-painting-02 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-01 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-06 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-11 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-10 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-15 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-12 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-13 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-14 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-07 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-08 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-09 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-03 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-04 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[perf] image kucuk-painting-05 210x280: decode 1 ms, tone 0 ms, upload 0 ms
+
+[warm139] page 1 drawn out of sight
+
+[art] jiggle-counter 0,7 ms
+
+[art] yeni/pm89/jiggles/shelf 3,7 ms
+
+[art] t20-jiggle-blue-standing 1,4 ms
+
+[art] t20-jiggle-pink-standing 1,3 ms
+
+[art] t20-jiggle-red-standing 1,4 ms
+
+[art] t20-jiggle-green-standing 1,2 ms
+
+[art] t20-jiggle-purple-standing 1,2 ms
+
+[art] yeni/pm89/jiggles/avatar_ring_gold 0,9 ms
+
+[art] yeni/pm86/basari/pm86-ach-tile 0,7 ms
+
+[art] yeni/pm89/jiggles/reward_gift 0,8 ms
+
+[art] yeni/pm89/jiggles/reward_medal 0,7 ms
+
+[sekme] page 2 built ahead: 35,3 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-first-picture 1,2 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-collector 0,7 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-museum 1,0 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-bomb 0,8 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-hourglass 1,0 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-flawless 0,8 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-speed 0,9 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-chain 0,8 ms
+
+[art] yeni/pm86/basari/pm86-ach-badge-baron-hat 0,7 ms
+
+[sekme] page 3 built ahead: 25,5 ms
+
+[warm139] page 2 drawn out of sight
+
+[warm139] page 3 drawn out of sight
+
+[art] t21-tab-icon-collection-selected-large 0,6 ms
+
+[sekme] press 1: 1,3 ms on the touch's frame (sound and haptics 0,0), input 1,0 ms old, pages at 0,216
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":1}
+
+[sekme] slide to 1: input 1,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 29,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":1}
+
+[gecis] {"flow":"g_sekme","frames":82,"max_ms":29,"over20":2,"over33":0,"gc":0,"s":1.4,"top":"kod 0.2 ms"} | 28 ms: late 3.0, late.sound 2.9, update 1.8, u.pointer 1.7, tab.press 1.2, art.load 0.6 | 29 ms: kod 0.2 ms
+
+[art] t21-tab-icon-jiggles-selected-large 1,3 ms
+
+[sekme] press 2: 2,1 ms on the touch's frame (sound and haptics 0,0), input 0,0 ms old, pages at 1,216
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":2}
+
+[sekme] slide to 2: input 0,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 29,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":2}
+
+[gecis] {"flow":"g_sekme","frames":81,"max_ms":29,"over20":2,"over33":0,"gc":0,"s":1.4,"top":"update 2.5, u.pointer 2.4, tab.press 2.1, art.load 1.2, late.sound 0.8, late 0.8"} | 29 ms: update 2.5, u.pointer 2.4, tab.press 2.1, art.load 1.2, late.sound 0.8, late 0.8 | 28 ms: kod 0.1 ms
+
+[art] t21-tab-icon-trophy-selected-large 0,8 ms
+
+[sekme] press 3: 1,6 ms on the touch's frame (sound and haptics 0,0), input 1,0 ms old, pages at 2,216
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":3}
+
+[sekme] slide to 3: input 1,0 ms before its frame, moving on that frame; then 20 frames, 2 over 20 ms, longest 29,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":3}
+
+[gecis] {"flow":"g_sekme","frames":81,"max_ms":29,"over20":3,"over33":0,"gc":0,"s":1.4,"top":"u.pointer 1.9, update 1.9, tab.press 1.5, art.load 0.8"} | 29 ms: u.pointer 1.9, update 1.9, tab.press 1.5, art.load 0.8 | 29 ms: kod 0.1 ms | 21 ms: kod 0.1 ms
+
+[sekme] press 0: 0,0 ms on the touch's frame (sound and haptics 0,0), input 0,0 ms old, pages at 2,351
+
+[ui] {"mode":"menu","busy":1,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[sekme] slide to 0: input 0,0 ms before its frame, moving on that frame; then 21 frames, 1 over 20 ms, longest 25,0 ms
+
+[ui] {"mode":"menu","busy":0,"play":[81,618,228,112],"set":[326,21,54,54],"tabs":[-25,752,440,116],"tab":0}
+
+[gecis] {"flow":"g_sekme","frames":81,"max_ms":48,"over20":2,"over33":1,"gc":0,"s":1.4,"top":"kod 0.1 ms"} | 25 ms: kod 0.2 ms | 48 ms: kod 0.1 ms

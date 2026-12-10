@@ -1,0 +1,1 @@
+[elestir] docs/tartisma/PM_139_sonuc1.md | 10 madde | 170 sn | exit 0
