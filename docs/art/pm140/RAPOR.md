@@ -7,7 +7,7 @@
   - dokunma, yerleşim, font ve tempo KRİTİK/ÖNEMLİ 0.
 - Kör izleyiciler (3, 7, 11, 25, 21/844, 21/664) kuralı doğru söyledi (`docs/qa/ekip/PM_140/kor_izleyici.md`).
 - Codex sonuç turu: 1 madde kabul edilip düzeltildi, kalanlar gerekçeli RET.
-- TestFlight 15: §4'e bakın.
+- TestFlight 1.0.0 (15) iç grup Ekip'e yüklendi (11 Aralık 02:36, koşu 48665599382).
 
 ## Linkler
 - Önizleme: https://zeydusht.github.io/reverse-solver-unity/p140/?lang=tr
@@ -31,7 +31,7 @@
 | **Toplam** | 21 → **14** | **52,7 → 3,8** | | |
 
 - **Ölü süre:** oyuncunun hiçbir şey yapamadığı zaman. Bunlar okuma kapısı, yazısız bekleme, kutudaki "Harika!" ve takılma ile yazı arasındaki sessizlik. Hamle animasyonu ve engelin cevabı (kilidin kırılması, kesilme, çekicin reddi) bunun dışında; ayrı "tepki" sütununda sayıldı (`ders_denetim.md`).
-- **664 ve hızlı fiske:** aynı şekilde, ölü ≤ 0,89 sn ve en uzun aralık ≤ 0,24 sn.
+- **664 ve hızlı fiske:** aynı şekilde, ölü ≤ 0,89 sn ve en uzun aralık ≤ 0,26 sn.
 - **Sabırsız testçi:** ders sırasında başka parçaları denedi. Öneri adımlarında artık çıkıyorlar: 3'te 3/3, 6'da 1/1, 7'de 1, 13'te 1, 18'de 1, 25'te 1; önce hiçbiri çıkmıyordu. Olmayanlar yalnız zorunlu adımlarda; nedenleri `ders_denetim.md`'de.
 - **Uygulamada sorulmadan ipucu:** hiçbir koşuda yok. 6'daki işaret kalktı. İlk destek yalnız 1. bölümde, 5 sn ipucu yalnız 1–3'te.
 - **"Önce" sütunu:** o build'in ölçeri sayfa açılışındaki donmayı ayıramıyordu, ölü süreye karıştı. Adım adım tablolar ve "en uzun aralık" sütunu karşılaştırma için daha doğru.
@@ -75,7 +75,12 @@
 - TestFlight 15 bu yüzden kendi seviyelerini oynar. `live/`'u yayınlamak bu görevde yasak, Zeyd'in kararı ("PM'e sorular" 2).
 
 ## §4 TestFlight 1.0.0 (15)
-(aşağıda doldurulacak)
+- **Yüklendi:** 11 Aralık 02:36, yalnız iç grup **Ekip**. Koşu 48665599382, sürüm etiketi `ios-1.0.0-15`, dal `magaza-1.0` (`c4c72140`).
+- Apple'ın işlemesi 10–30 dk sürer; sonra TestFlight'ta görünür.
+- **İçerik:** PM_139 + PM_140. Seviyeler uygulamanın kendi kopyası (yeni süreler dahil); cihazdaki eski `live/` kopyası kullanılmaz.
+- **`app_version`:** `ios-1.0.0(15)` (Info.plist CFBundleVersion 15; test `Pm139bTests`).
+- **İlk üç deneme:** "App Store profili" adımında Apple API'sinin ilk çağrısı 60 sn'de yanıt vermedi. Adım yalnız okur, profil varsa onu kullanır. Apple'ın durum sayfasında açık arıza yoktu; 14'te aynı adım 5 sn sürmüştü. Dördüncü deneme (15 dk sonra) geçti.
+- External grup, `magaza/`, `live/`, App Store Connect: dokunulmadı.
 
 ## Ekip ne buldu?
 

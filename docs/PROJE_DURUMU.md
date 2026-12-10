@@ -1,6 +1,6 @@
 # Reverse Solver — PROJE DURUMU (PM devir dosyası)
 
-Son güncelleme: 11 Aralık 2026 (Claude Code: PM_140 bitti, p140 yayında, TestFlight 15 TF15_KISA).
+Son güncelleme: 11 Aralık 2026 (Claude Code: PM_140 bitti, p140 yayında, TestFlight 15 iç grup Ekip'e yüklendi).
 
 ## Dosya kuralı
 - Her iş bitince veya Zeyd "değişiklikleri PROJE_DURUMU'na ekle" deyince bu dosyayı güncelle (kısa tut, bitenleri sil, tarihi yenile). Güncelledikten sonra `/clear` hatırlat.
@@ -291,7 +291,7 @@ Son güncelleme: 11 Aralık 2026 (Claude Code: PM_140 bitti, p140 yayında, Test
   - **Süreler (§2.6, yavaş testçi):** 4→80, 5→65, 6→85, 8→120, 9→80, 10→110 (v2). Yavaşa her bölümde ≥ %15 kalıyor.
   - **Yan bulgu:** iOS uygulaması cihazdaki eski `live/` kopyasını (1 Aralık) kullanıyordu; 15'ten itibaren kullanmıyor. `live/` yayını Zeyd'in kararı.
   - **Kontroller:** EditMode 1014/0. Testçi ders 36/36, hızlı 9/9, yavaş 13/13, 10 × 2/2, 11 × 4/4; bulgu 0. Kör izleyici 3, 7, 11, 21 (844, 664), 25 GEÇTİ. Codex 2 çağrı (378 sn); sonuç turu: 1 KABUL (bomba sahnesi), kalanı gerekçeli RET. Yerel 4/4, gönderimli 7/7, canlı p140 4/4.
-  - **TestFlight 1.0.0 (15):** TF15_DURUM.
+  - **TestFlight 1.0.0 (15):** 11 Aralık 02:36 YALNIZ iç grup Ekip'e yüklendi, koşu 48665599382 (ilk 3 deneme Apple API zaman aşımı, 4. geçti). External yok. app_version `ios-1.0.0(15)`. İçerik PM_139 + PM_140.
   - **PM'e sorular:** gösterme ≤ 15 sn (3, 6, 13, 18'de 18–26 sn), `live/`, taze sayfada açılış donması, tepki ölüye sayılsın mı. Rapor `docs/art/pm140/RAPOR.md`.
 - **10 Aralık 18:45 → PM_140 GENİŞLEDİ (gönderilmeden, tek mesaj):** Zeyd 14'te dersleri sıkıcı buldu: her hamleden sonra 2–3 sn bekletiyor, açıklamalar oyunu kilitliyor, başka parça oynatmıyor; 6'nın başında sorulmadan 'bunu çıkartabilirsin' işareti saçma. Kararlar (PM_140 §1): önce ders denetim tablosu; sıradaki yönerge hamleden ≤0,3 sn sonra; PM_133'ün '≥1 sn yazısız' kuralı kaldırıldı; girdiyi yalnız hamle animasyonu kilitler; açıklama 0,3 sn sonra her dokunuşla ve sürüklemeyle geçer; zorunlu adım en fazla 2, sonra tahta serbest; sorulmadan 'ilk destek' yalnız bölüm 1, 5 sn ipucu yalnız 1–3; hedef ders başı ölü süre ≤1 sn; ders yine öğretmeli (kör izleyici 3/7/11/25).
 - **10 Aralık 18:35 → PM_140 YAZILDI:** PM zincir panosuna baktı (10 yakından): zincirler tek parça, onay. Zeyd 'mepialpiesup benim, analizden çıkar' dedi → excluded_devices'a D771296A-2AED-4CFF-9553-C6F38BF70FDD, excluded_players'a mepialpiesup ve ttttt eklendi (aynı cihaz). 'PM kararı 14 gider' satırını Claude Code'un product-manager alt ajanı yazmış → soru kapandı, kural PM_140'ta. PM_140: p139 gh-pages gönderimi (Claude Code'un izin penceresinde karar Zeyd'in), ilk 1 sn sekme KRİTİK'i RET (2 sn ölçütü tutuyor), menü 180–350 ms kareleri 15'in iPhone cpu/gpu verisine kaldı, duvar 1600 onay, 664 el %70, 21 şeridi her boyda duvarda biter, 1–13 yavaş testçi süre kuralı (bitiyorsa ya da kalan <%15 → yavaş süre ×1,2; yalnız süre; 10'da yavaş testçi 75 sn / süre 70), kısa ekran eşiği onay; temizse TestFlight 15 yalnız Ekip. Not (model sohbeti için): 1–13'te bölüm süreleri değişebilir, tablo `docs/art/pm140/RAPOR.md`.
