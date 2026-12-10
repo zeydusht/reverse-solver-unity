@@ -83,6 +83,7 @@
 |---|---|
 | EditMode testleri | Tam takım, son kodla: **1014 test, 0 hata** (2 atlanan, önceden de). |
 | Yerel doğrulama, son build | **4/4.** `--send --player TEST_P140K` **7/7** (A6b, M5). |
+| Canlı p140 (bayraksız) | **4/4.** gh-pages `0d20c940` (yalnız `p140/` ekli, gizli anahtar taraması 0); adres son build'i veriyor. |
 | Testçi, dersler × düz ve sabırsız × 844 ve 664 | **36/36 kazandı.** Dokunma, yerleşim (övgü ve bomba sahnesi dahil), font, tempo KRİTİK/ÖNEMLİ: 0. |
 | Testçi, dersler × hızlı fiske × 844 | **9/9 kazandı.** Bulgu 0. |
 | Testçi, 1–13 yavaş × 844 (yeni süreler) | **13/13 kazandı.** Kalan süre her bölümde ≥ %15. |

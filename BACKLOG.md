@@ -1,6 +1,6 @@
 # Reverse Solver — BACKLOG
 
-Son güncelleme: 10 Aralık 2026 (Claude Code, PM_139; önceki: PM_138, PM_137, PM_136, PM_133_EK + PM_135, PM_133, PM_132, PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
+Son güncelleme: 11 Aralık 2026 (Claude Code, PM_140; önceki: PM_139, PM_138, PM_137, PM_136, PM_133_EK + PM_135, PM_133, PM_132, PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
 
 Kurallar:
 - PM yalnız "PM" bölümünü, Claude Code yalnız "Mühendislik" bölümünü günceller.
@@ -66,8 +66,10 @@ Kurallar:
 
 | İş | Durum | Tahmini süre |
 |---|---|---|
-| PM_139: zincir bir uçtan öbür uca tek parça (sıra her parçanın üstünde, işaretlerin altında; kayarken, takılırken ve uçarken sabit). Pano 73 bölüm; test 6646 ölçüm, kapsam en az %98,5, işaret üstüne binen halka 0. app_version `ios-1.0.0(15)` / `web-p139`. İlk sekme ısınması: 2 sn'de 18/18 ≤ 19,3 ms. 664 ders satırları. Yerel 4/4, gönderimli 7/7. **p139 gh-pages commit'i hazır (yerel `gh-pages` c7b64c68) ama gönderilmedi: önce bağlantı yoktu, sonra izin sistemi durdurdu; Zeyd gönderecek.** | ⛔ 1 KRİTİK açık (ilk 1 sn dokunuşu), PM'de | – |
-| PM_139 PM'e sorular (`docs/art/pm139/RAPOR.md`): menü açılır açılmaz sekme 17–85 ms (ayrı "menü açılışı" işi önerisi), menüde ara sıra 180–350 ms kare, duvar kaldırılan parçanın üstünde, 664 satır eli soluk, 21'in şeridi duvarı geçiyor, 10 yavaş oyuncuya süre yetmiyor, kısa ekran eşiği 1,95 | ⛔ PM | – |
+| PM_139: zincir bir uçtan öbür uca tek parça (sıra her parçanın üstünde, işaretlerin altında; kayarken, takılırken ve uçarken sabit). Pano 73 bölüm; test 6646 ölçüm, kapsam en az %98,5, işaret üstüne binen halka 0. app_version `ios-1.0.0(15)` / `web-p139`. İlk sekme ısınması: 2 sn'de 18/18 ≤ 19,3 ms. 664 ders satırları. Yerel 4/4, gönderimli 7/7. p139 yayında (PM_140 §0). | ✅ (ilk 1 sn dokunuşu PM'de) | – |
+| PM_140: ders temposu. Ölü süre (9 ders) 52,7 → 3,8 sn, her derste ≤ 0,90; hamleden sonraki yazı ≤ 0,26 sn; zorunlu adım 21 → 14 (her derste ≤ 2), kalanı öneri adımı (her parça oynar); açıklama 0,3 sn sonra her dokunuşla geçer, parçaya basmak kapatıp hamleyi oynar; "Harika!" parçanın yerinde kısa yazı; ipucu yalnız 1–3. Süreler 4/5/6/8/9/10 → 80/65/85/120/80/110 (v2). Uygulama cihazdaki eski canlı kopyayı kullanmıyor. Testçi 36/36 + 9/9 + 13/13 + 2/2 + 4/4, bulgu 0; kör izleyici 3/7/11/21/25 GEÇTİ; Codex 2 çağrı. `p140/` canlı 4/4. TestFlight 1.0.0 (15): TF15_DURUM. Rapor `docs/art/pm140/RAPOR.md` | ✅ | – |
+| PM_140 PM'e sorular (`docs/art/pm140/RAPOR.md`): gösterme ≤ 15 sn (3, 6, 13, 18'de 18–26 sn), `live/` 1 Aralık'tan (TestFlight ≤ 14 eski seviyeler), taze sayfada 1–3 sn açılış donması, tepki (kilit 0,35, çekiç reddi) ölüye sayılsın mı | ⛔ PM | – |
+| PM_139 PM'e sorular: PM_140 §2'de cevaplandı (kısa ekran eşiği, 664 eli, 21 şeridi duvarda biter, 10'un süresi uygulandı); menü açılışı ve menüde ara sıra uzun kare açık | ⛔ PM | – |
 | PM_138: `p138/` önizleme (build 13, canlı 4/4). TestFlight 1.0.0 (14) iç grup Ekip, 10 Aralık 05:23, koşu 48453734594. Geçişler: bölüm dalışta adım adım, prefs geçişte yazılmıyor, ilk dalış ısıtılıyor. 664'te tek satır ders kutuları; yabancı tokmak üstünde zincir gizli; "Harika!" +0,3 sn; kazanma ekranı 8/16 pt; değnek dersi 15,2–15,7 sn (PM bandı ≤ 16). Rapor `docs/art/pm138/RAPOR.md` | ✅ | |
 | PM_138 PM'e sorular (`docs/art/pm138/RAPOR.md`): zincirli parçaların kendi tokmakları, 664'te diğer ders adımları ve 25'in uygulama kutusu tek satır mı, verify `--send` 12 karakter adı, ilk ders adımı 9–12 ms (14 perf verisiyle) | 🔜 | |
 | PM_137: `p137/` önizleme (build 12, canlı 4/4); menü canlı, ilk kazanma/sandık ısınması, Koleksiyon 61→19 ms; 664 Durdur + ders kutusu, zincir 7 kırmızısı, sayaç = tahtadaki parça, "Harika!" çıkıştan sonra. Sıradaki: Zeyd TestFlight 13'ü telefonda dener → iOS 1.0.0 (14) + `magaza/` (PM_137 §4) | ⛔ Zeyd onayı | ~1 sa |
@@ -195,6 +197,7 @@ Koridor zafer geçişi V2 süreklilik düzeltmesi (2026-10-30): dış cephe kald
 | Tüm A/B seçimlerini tek yerde göster (`docs/art/SECIM.html`) | ✅ | |
 
 ## Bitenler (son 3 gün)
+- ✅ PM_140 ders temposu (ölü 52,7 → 3,8 sn, zorunlu adım ≤ 2), PM_139 cevapları, yavaş testçi süreleri; `p140/` canlı 4/4; TestFlight 1.0.0 (15) TF15_KISA — 11 Aralık
 - ✅ PM_130 (PM_128 + PM_129): kalite ekibi (Codex eleştirmen, yeni oyuncu testçisi 4 tarz, kör izleyici; kalibrasyon 3/3) + Bölüm B ekip akışıyla 2 turda (8 ders tahtası yeni, dokunarak geçme, uygulama/geri sarma, şerit güçlü uç, Jigo 6 kural, kazanma ekranı); kör izleyici 9/10 ders geçti; `magaza/` güncel; rapor `docs/art/pm130/RAPOR.md`; açık: değnek dersi, şeridin anlamı, ders süreleri, 18'de yutulan itiş — 5 Aralık
 - ✅ PM_115 + PM_116 p23'te (pm108-onizleme → pm83), canlı verify 4/4 — 28 Kasım
 - ✅ PM_117A gen1 önizlemesi `gen1/?set=gen1&c=gen1`, canlı verify 4/4 (dal pm117a) — 28 Kasım
