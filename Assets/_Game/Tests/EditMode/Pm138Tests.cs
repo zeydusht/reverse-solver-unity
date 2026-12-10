@@ -265,7 +265,8 @@ namespace ReverseSolver.Core.Tests
             Assert.AreEqual(GameRoot.RedSeconds133 * .75f, GameRoot.HeldRedResult138, 1e-4, "the two blinks end (Contact131.Flash with a hold)");
             // #3: the lesson's wand (it works on the area at once) does not say "then confirm"
             Assert.IsFalse(Texts.WandPickHint138.Contains(","));
-            StringAssert.Contains("P21BoosterView.WandAutoHint138 = WandAuto138 && TutorialActive && _trainingUse == Booster.Wand;",
+            StringAssert.Contains("bool WandHint138() => WandAuto138 && TutorialActive && _trainingUse == Booster.Wand;", File.ReadAllText("Assets/_Game/Presentation/GameRoot.Lesson138.cs"));
+            StringAssert.Contains("P21BoosterView.WandAutoHint138 = WandHint138;",
                 File.ReadAllText("Assets/_Game/Presentation/GameRoot.Boosters21.cs"));
         }
 

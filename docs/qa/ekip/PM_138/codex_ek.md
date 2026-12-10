@@ -44,3 +44,12 @@ On 2.5:
 - EditMode: 994 run, 992 passed, 0 failed, 2 skipped (build 8 code), plus the PM_138 class 11/11 (build 9).
 - Tester, 844 and 664, levels 1, 5, 7, 12, 25, 30: all won; 0 exceptions, 0 layout audit, 0 swallowed touches, 0 font misses.
 - Blind viewer: `docs/qa/ekip/PM_138/kor_izleyici.md`. Rule passed on 7 and 25.
+
+## Round 2 (build 12): what changed after sonuc1
+- #3: in the lesson the wand's hint reads "Bir bölge seç" (no confirm; it works on the chosen area at once). Practice keeps the confirm.
+- #4/#2: after the held red's two blinks (0.9 s) the line comes after 1.0 s quiet while the red still holds (it stays 2.2 s).
+- #7: the box keeps off the lit way to the screen's edge. At 664 these steps are one line over the board, never on dark rows: 7 intro, 7 try, 25 first step, 25 "jammed".
+- Wand lesson show at build 12: 15.2–15.6 s (fast, straight, impatient), slow 17.7–17.8 s. Slow level 64.8–65.0 s.
+- PM decision of 10 Dec (`docs/PRODUCT.md`): accept band ≤ 16 s. The slow level and the §1 transitions are decided by iPhone perf rows (TestFlight 14).
+- Tester at build 12, 844 and 664, levels 1/5/7/12/25/30: all won; exceptions, layout audit, swallowed touches, fonts and tempo criticals are all 0. Local verify 4/4. EditMode 995, 0 failed.
+- Frames: `docs/qa/ekip/PM_138/elestiri2` (levels 7 and 25 only, build 12).

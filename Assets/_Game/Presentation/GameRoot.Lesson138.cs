@@ -32,6 +32,8 @@ namespace ReverseSolver.Presentation
         }
         public static float WandLinger138 => Query138("linger138", 1.3f);
         public static float ChainGate138 => Query138("zincirkapi138", 2.4f);
+        /* Codex sonuc1 #3 / sonuc2 #1: the lesson's wand (it works on the area at once) does not say "then confirm" */
+        bool WandHint138() => WandAuto138 && TutorialActive && _trainingUse == Booster.Wand;
         static bool WandAuto138 => Host.Current == null || Host.Current.Query("degnekonay138") != "1";
 
         /* The lesson's steps are read: a step "uygulamada" leaves them, its line kept for the practice. */
