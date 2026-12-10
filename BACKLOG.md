@@ -1,6 +1,6 @@
 # Reverse Solver — BACKLOG
 
-Son güncelleme: 8 Aralık 2026 (Claude Code, PM_137; önceki: PM_136, PM_133_EK + PM_135, PM_133, PM_132, PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
+Son güncelleme: 10 Aralık 2026 (Claude Code, PM_138; önceki: PM_137, PM_136, PM_133_EK + PM_135, PM_133, PM_132, PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
 
 Kurallar:
 - PM yalnız "PM" bölümünü, Claude Code yalnız "Mühendislik" bölümünü günceller.
@@ -66,6 +66,8 @@ Kurallar:
 
 | İş | Durum | Tahmini süre |
 |---|---|---|
+| PM_138: `p138/` önizleme (build 13, canlı 4/4). TestFlight 1.0.0 (14) iç grup Ekip, 10 Aralık 05:23, koşu 48453734594. Geçişler: bölüm dalışta adım adım, prefs geçişte yazılmıyor, ilk dalış ısıtılıyor. 664'te tek satır ders kutuları; yabancı tokmak üstünde zincir gizli; "Harika!" +0,3 sn; kazanma ekranı 8/16 pt; değnek dersi 15,2–15,7 sn (PM bandı ≤ 16). Rapor `docs/art/pm138/RAPOR.md` | ✅ | |
+| PM_138 PM'e sorular (`docs/art/pm138/RAPOR.md`): zincirli parçaların kendi tokmakları, 664'te diğer ders adımları ve 25'in uygulama kutusu tek satır mı, verify `--send` 12 karakter adı, ilk ders adımı 9–12 ms (14 perf verisiyle) | 🔜 | |
 | PM_137: `p137/` önizleme (build 12, canlı 4/4); menü canlı, ilk kazanma/sandık ısınması, Koleksiyon 61→19 ms; 664 Durdur + ders kutusu, zincir 7 kırmızısı, sayaç = tahtadaki parça, "Harika!" çıkıştan sonra. Sıradaki: Zeyd TestFlight 13'ü telefonda dener → iOS 1.0.0 (14) + `magaza/` (PM_137 §4) | ⛔ Zeyd onayı | ~1 sa |
 | PM_137 PM'e sorular (`docs/art/pm137/RAPOR.md`): 664'te karartılmış sıra üstündeki ders kutusu, zincir altı tokmak (tek tur yetmedi), "Harika!" öncesi 1 sn, kazanma ekranı başlığı, 25'in uzunluğu, web'de deneme kaydının son gizlenmesi, iPhone perf | 🔜 PM kararı | |
 | ~~PM_136 geçişler: `p136/` önizleme (build 5, canlı 4/4); hedef tutmadı (yeni bölümden menüye dönüş 34–41 ms, oturumun ilk menüsü 43–50, yeni bölüm kurulumu 27–30; 4× 150–330 ms) → mağaza ve TestFlight yapılmadı. Sıradaki: menüyü bölüm sırasında canlı tutmak (`docs/art/pm136/RAPOR.md`, PM'e 5 soru)~~ PM_137'de menü canlı tutuldu (RAPOR pm137) | ✅ | |

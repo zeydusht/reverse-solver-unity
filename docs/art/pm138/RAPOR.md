@@ -2,14 +2,19 @@
 
 **Durum:**
 - §1–§3 yapıldı.
-- p138 önizlemesi build 12.
+- p138 önizlemesi build 13 (yayında, canlı doğrulama 4/4).
 - TestFlight 1.0.0 (14): aşağıda "Linkler".
 - PM kararı (10 Aralık, `docs/PRODUCT.md`): 14 gider. Değnek gösterimi için kabul bandı ≤ 16 sn. Geçişlerde son söz iPhone `perf` satırlarında.
 - `magaza/` ve `live/` değişmedi. External yok, App Store Connect'e dokunulmadı.
 
 ## Linkler
-- **Önizleme:** https://zeydusht.github.io/reverse-solver-unity/p138/?lang=tr (build 12)
-- **TestFlight 1.0.0 (14):** _(yükleme satırı aşağıda güncellenir)_
+- **Önizleme:** https://zeydusht.github.io/reverse-solver-unity/p138/?lang=tr (build 13)
+- **TestFlight 1.0.0 (14):** 10 Aralık 05:23 (TSİ) yalnız iç grup Ekip için yüklendi.
+  - Koşu 48453734594 başarılı (UPLOAD SUCCEEDED; Delivery UUID 1b677b3c…).
+  - Apple'da işlenmesi 10–30 dk sürer.
+  - İçerik: PM_137 + PM_138 (web build 13 ile aynı kod).
+  - External yok, App Store Connect'e dokunulmadı.
+  - Sürüm: `ios-1.0.0-14` (ön sürüm).
 
 ## Önce / sonra: en uzun kare (1×, başsız Chrome, gerçek GPU)
 
@@ -53,13 +58,14 @@ Ayrıntı: `docs/perf/pm138/OLCUM.md`.
 ## Ekip ne buldu?
 | madde | sonuç |
 |---|---|
-| Yeni oyuncu testi, build 12 | _(aşağıda güncellenir)_ |
+| Yeni oyuncu testi, build 12–13: 1, 5, 7, 12, 25, 30 × düz + sabırsız; 7 ve 25 ayrıca hızlı + yavaş; 390×844 ve 390×664 | **Hepsi kazandı.** İstisna 0, yerleşim denetimi 0, yutulan dokunma 0, font eksiği 0, tempo kritiği 0. 7 gösterim 13,1–13,8 sn (yavaş 17,4–18). 25 gösterim 15,2–15,7 sn (yavaş 17,7–17,8), yavaş bölüm 64,8–65,0 sn. "Harika!" çıkıştan 0,30–0,32 sn sonra. 664'te kısa satırlar tahtanın üstünde (7 giriş/deneme, 25 ilk adım/sıkışık). |
 | Kör izleyici 7 | **GEÇTİ.** "Zincirle bağlı iki parça birlikte hareket eder; ikisinden biri takılırsa ikisi de kalır, bu yüzden önce takılan yolu açıp sonra çifti birlikte çıkarmak gerekir." Yabancı tokmak zincirin arasından görünüyor. |
 | Kör izleyici 25 | **GEÇTİ.** "Sihirli Değnek, birbirine kilitlenip parçayı sıkıştıran bir bölgenin kenarlarını düzleştirir." Uygulamadaki iki kutuyu yazdı → düzeltildi. |
 | Codex plan eleştirisi (10 madde) | `docs/tartisma/PM_138_plan.md` |
 | Codex sonuç eleştirisi 1 (10 madde) | 2 KRİTİK, 7 ÖNEMLİ, 1 KÜÇÜK. **Kabul:** #2 (kısmen), #3 (değnek onay yazısı), #4 (25'te kırmızı ve yazı birlikte), #7 (kutu yola biniyordu; 7 denemesi tek satır). **Ret:** #1 (son söz iPhone, PM onayladı), #2'nin yavaş oyuncu kısmı (PM onayladı), #5, #6, #8, #9 ve #10 (kapsam dışı ya da kanıt `run.json`'da). Ayrıntı: `docs/tartisma/PM_138_sonuc1.md`. |
 | EditMode testleri | 995 test: 993 geçti, 0 kaldı, 2 atlandı. |
-| verify | _(aşağıda güncellenir)_ |
+| verify yerel / gönderimli / canlı p138 | Yerel 4/4. `--send --player TEST_PM138_C` 7/7 (zeydsend, A6b, M5). Canlı p138 4/4: açılış 40/40, K1 12/12, PC FPS 59.9, kart. Not: oyuncu adı 12 karaktere kesiliyor; daha uzun TEST_ adıyla gönderim kontrolleri "satır yok" der. |
+| Codex sonuç eleştirisi 2 (10 madde, build 12) | 1 KRİTİK (derste değnek alt yazısı hâlâ "sonra onayla": düzeltme çalışmıyordu) → **KABUL, build 13'te düzeltildi**, karede "Bir bölge seç". 9 ÖNEMLİ RET: PM'in 10 Aralık kararı ya da kapsam dışı. `docs/tartisma/PM_138_sonuc2.md`. |
 
 **Kör izleyicinin 4 cevabı (25):**
 1. Değnek, sıkışan bölgenin kenarlarını düzleştiriyor.
@@ -83,7 +89,14 @@ Ayrıntı: `docs/perf/pm138/OLCUM.md`.
    - kazanma ekranındaki sandık balonu ve parçacıklar;
    - zincir kırmızısı takılmanın nedenini göstermiyor.
 5. **664'te diğer ders adımları** ("Önce bunun yolunu aç", "Şimdi ikisi birlikte" vb.) hâlâ tahtanın karartılmış boş kısmında. Kurala göre boş ve karanlık bölge serbest; bunlar da tek satıra geçsin mi?
+6. **664'te 25'in uygulama kutusu:** "Bir bölge sıkışınca değneği kullan." 3 sn duruyor, tahtanın alt satırına ve çerçeveye biniyor. Kilit rozetini kapatmıyor. Bir sonraki web/iOS build'inde tek satıra geçsin mi?
+7. **Gönderim kontrolü:** Oyun, oyuncu adını 12 karaktere kesiyor. `verify_build --send` için `TEST_` adı en çok 12 karakter olmalı. Araç uzun adı baştan reddetsin mi? (Bu bir mühendislik düzeltmesi, bir sonraki görevde yapılabilir.)
 
 ## Codex
-- Bu görevde çağrılar: plan 90 sn, sonuç 1 170 sn. Toplam 4 dk 20 sn.
+- Bu görevde 3 çağrı: plan 90 sn, sonuç 1 170 sn, sonuç 2 180 sn. Toplam 7 dk 20 sn.
 - Kayıt: `docs/tartisma/codex_cagrilar.csv`.
+
+## Ek not (build 13 panosu)
+- **664'te 25'in uygulama kutusu:** "Bir bölge sıkışınca değneği kullan." 3 sn duruyor, tahtanın alt satırına ve çerçeveye biniyor. Kilit rozetini kapatmıyor; karartma yok, serbest oyun.
+  - 844'te tahtanın üstünde.
+  - Bu kutunun da tek satıra geçmesi kolay (7 ve 25'teki kısa satır yolu). TestFlight 14 bu hâliyle yüklendiği için yapılmadı → PM'e soru 6.
