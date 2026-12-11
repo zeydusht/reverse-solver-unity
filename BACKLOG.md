@@ -1,6 +1,6 @@
 # Reverse Solver — BACKLOG
 
-Son güncelleme: 11 Aralık 2026 (Claude Code, PM_140; önceki: PM_139, PM_138, PM_137, PM_136, PM_133_EK + PM_135, PM_133, PM_132, PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
+Son güncelleme: 11 Aralık 2026 (Claude Code, PM_141; önceki: PM_140, PM_139, PM_138, PM_137, PM_136, PM_133_EK + PM_135, PM_133, PM_132, PM_131, önceki: PM_130, PM_127 v2, PM_126, PM_121, PM_115/116 yayını, PM_117A, PM_118, PM_117, PM_120)
 
 Kurallar:
 - PM yalnız "PM" bölümünü, Claude Code yalnız "Mühendislik" bölümünü günceller.
@@ -67,6 +67,8 @@ Kurallar:
 | İş | Durum | Tahmini süre |
 |---|---|---|
 | PM_139: zincir bir uçtan öbür uca tek parça (sıra her parçanın üstünde, işaretlerin altında; kayarken, takılırken ve uçarken sabit). Pano 73 bölüm; test 6646 ölçüm, kapsam en az %98,5, işaret üstüne binen halka 0. app_version `ios-1.0.0(15)` / `web-p139`. İlk sekme ısınması: 2 sn'de 18/18 ≤ 19,3 ms. 664 ders satırları. Yerel 4/4, gönderimli 7/7. p139 yayında (PM_140 §0). | ✅ (ilk 1 sn dokunuşu PM'de) | – |
+| PM_141: TestFlight 1.0.0 (15) dış grup "Arkadaslar"a eklendi, Beta App Review'a gönderildi (Waiting for Review). Herkese açık link https://testflight.apple.com/join/2Ea11xBr (sınır 100, onaydan sonra çalışır). Apple denetimi 15 için yenilendi (`docs/APPLE_KONTROL.md`): 30 maddede 25 tamam, 1 düşük risk (FPS göstergesi), 2 mağaza öncesi, 2 PM kararı. Kod ve build yok. Rapor `docs/art/pm141/RAPOR.md` | ✅ (Apple onayı bekleniyor) | – |
+| PM_141 PM'e sorular: FPS göstergesi mağaza build'inde kapansın mı, App Privacy'ye performans verisi, Zeyd'in iPhone'u AdMob test cihazı, mağaza ekran görüntüleri | ⛔ PM | – |
 | PM_140: ders temposu. Ölü süre (9 ders) 52,7 → 3,8 sn, her derste ≤ 0,90; hamleden sonraki yazı ≤ 0,26 sn; zorunlu adım 21 → 14 (her derste ≤ 2), kalanı öneri adımı (her parça oynar); açıklama 0,3 sn sonra her dokunuşla geçer, parçaya basmak kapatıp hamleyi oynar; "Harika!" parçanın yerinde kısa yazı; ipucu yalnız 1–3. Süreler 4/5/6/8/9/10 → 80/65/85/120/80/110 (v2). Uygulama cihazdaki eski canlı kopyayı kullanmıyor. Testçi 36/36 + 9/9 + 13/13 + 2/2 + 4/4, bulgu 0; kör izleyici 3/7/11/21/25 GEÇTİ; Codex 2 çağrı. `p140/` canlı 4/4. TestFlight 1.0.0 (15): iç grup Ekip, 11 Aralık 02:36, koşu 48665599382. Rapor `docs/art/pm140/RAPOR.md` | ✅ | – |
 | PM_140 PM'e sorular (`docs/art/pm140/RAPOR.md`): gösterme ≤ 15 sn (3, 6, 13, 18'de 18–26 sn), `live/` 1 Aralık'tan (TestFlight ≤ 14 eski seviyeler), taze sayfada 1–3 sn açılış donması, tepki (kilit 0,35, çekiç reddi) ölüye sayılsın mı | ⛔ PM | – |
 | PM_139 PM'e sorular: PM_140 §2'de cevaplandı (kısa ekran eşiği, 664 eli, 21 şeridi duvarda biter, 10'un süresi uygulandı); menü açılışı ve menüde ara sıra uzun kare açık | ⛔ PM | – |
@@ -197,6 +199,7 @@ Koridor zafer geçişi V2 süreklilik düzeltmesi (2026-10-30): dış cephe kald
 | Tüm A/B seçimlerini tek yerde göster (`docs/art/SECIM.html`) | ✅ | |
 
 ## Bitenler (son 3 gün)
+- ✅ PM_141 TestFlight 15 dış grup Arkadaslar + Beta App Review + herkese açık link (onay bekleniyor), Apple denetimi 15 için — 11 Aralık
 - ✅ PM_140 ders temposu (ölü 52,7 → 3,8 sn, zorunlu adım ≤ 2), PM_139 cevapları, yavaş testçi süreleri; `p140/` canlı 4/4; TestFlight 1.0.0 (15) iç grup Ekip, koşu 48665599382 — 11 Aralık
 - ✅ PM_130 (PM_128 + PM_129): kalite ekibi (Codex eleştirmen, yeni oyuncu testçisi 4 tarz, kör izleyici; kalibrasyon 3/3) + Bölüm B ekip akışıyla 2 turda (8 ders tahtası yeni, dokunarak geçme, uygulama/geri sarma, şerit güçlü uç, Jigo 6 kural, kazanma ekranı); kör izleyici 9/10 ders geçti; `magaza/` güncel; rapor `docs/art/pm130/RAPOR.md`; açık: değnek dersi, şeridin anlamı, ders süreleri, 18'de yutulan itiş — 5 Aralık
 - ✅ PM_115 + PM_116 p23'te (pm108-onizleme → pm83), canlı verify 4/4 — 28 Kasım

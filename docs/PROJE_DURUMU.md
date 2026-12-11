@@ -1,6 +1,6 @@
 # Reverse Solver — PROJE DURUMU (PM devir dosyası)
 
-Son güncelleme: 11 Aralık 2026 (Claude Code: PM_140 bitti, p140 yayında, TestFlight 15 iç grup Ekip'e yüklendi).
+Son güncelleme: 11 Aralık 2026 (Claude Code: PM_141 bitti, 15 Arkadaslar'da Beta App Review bekliyor).
 
 ## Dosya kuralı
 - Her iş bitince veya Zeyd "değişiklikleri PROJE_DURUMU'na ekle" deyince bu dosyayı güncelle (kısa tut, bitenleri sil, tarihi yenile). Güncelledikten sonra `/clear` hatırlat.
@@ -285,6 +285,14 @@ Son güncelleme: 11 Aralık 2026 (Claude Code: PM_140 bitti, p140 yayında, Test
   - **10 Aralık 09:15 → PM_139 YAZILDI (build YOK, yalnız p139):** Zeyd 14'te bölüm 10'a (büyük ihtimalle SL010) girer girmez zincirleri kopuk kopuk gördü (`docs/art/pm139/zeyd_bolum10_zincir.png`). Sebep PM hatası: PM_138 §2.2 'yabancı tokmak üstünde halka gizli' kuralı uzun çapraz zinciri parçalara bölüyor. PM_139: kural geri alındı, zincir uçtan uca kesintisiz ve her şeyin üstünde; bütün zincirli bölümlerin panosu + %95 kapsam testi; kesişen zincirler yalnız rapor; telemetriye gerçek build numarası (`app_version`); ilk sekme 43 ms + boş `top`; PM_138 soruları (3 kapandı, 5/6/7 evet). **14 external'a gitmeyecek.** Zeyd 14'ü test etmeye devam ediyor; bulgular birleşip tek TestFlight 15. Zeyd'e soru: 'PM kararı 14 gider' satırını kim yazdı; D771296A excluded_devices'a eklensin mi.
   - **10 Aralık 09:05 — 14'ün İLK iPhone VERİSİ (kısmi, 08:54–08:56, iPhone14,2, düşük güç kapalı, fps_avg 60):** menü→bölüm 20 ms (13'te 42–64) ✓; kaybetme 20, kaybet→menü 18 ✓; sekmeler 17–21 ms ama oturumun İLK sekmesi hâlâ 43 ms tek kare (13'te 41–47, düzelmedi → PM_139). Eksik: kazan→Devam→sonraki (b_kazanma, b_kazan_sonraki), çık→menü, zincir 7 → Zeyd'den istendi. Yeni bulgu: telemetride `app_version` hep 'ios-p23-2026-11-16j' (build ayırt edilemiyor) → PM_139'da build numarası eklensin. Zeyd'e yeniden soruldu: cihaz D771296A excluded_devices'a eklensin mi; 'PM kararı 14 gider' satırını kim yazdı; zincirli parçanın kendi tokmağı gizlensin mi.
   - **Sıradaki adım:** Zeyd 14'ü test edince → perf satırlarını kontrol et → sorunsuzsa external TestFlight (Arkadaslar) için Zeyd'in kendi mesajıyla izin veren kısa görev; PM_138 sorularını PM_139'da topla. Mağaza (App Store) gönderimi sonra.
+- **11 Aralık 12:40 → PM_141 YAZILDI (Zeyd onayı 12:27: '15'i oynadım, sıkıntı yok, external açabiliriz'):** build 15 → Arkadaslar, Beta App Review, public link (sınır 100), AdMob kimliği gerçek mi/Zeyd cihazı test cihazı mı raporu. Kod ve build yok; `live/` şimdilik dokunma (App Store çıkışında). PM'in 15 iPhone kontrolü (12:16–12:18): app_version `ios-1.0.0(15)` ✓, fps 60, menü→bölüm 19, kazan→sonraki 19–20, sekmeler 18–20. **PM_142 için biriken (sonraki build, blok değil):** oturumun ilk bölüm→menü dönüşü 158 ms (`menu.layout 152.8 ×3`, cpu 157); 2. bölüm kazanma ekranı 63 ms (`image.decode`); menü→bölüm 2. giriş 48 ms; 3'te lock_again+lock_last tek yazı; 13'te ret yazısı kısa. PM_140 soruları: gösterme ölçütü yalnız zorunlu+açıklama; açılış donması kapandı (iPhone'da yok); tepki ölü sayılmaz.
+- **11 Aralık → PM_141 BİTTİ (Claude Code; kod ve build yok):**
+  - **TestFlight dış test:** 1.0.0 (15) "Arkadaslar"a eklendi, Beta App Review'a gönderildi, durum "Waiting for Review". What to Test: PM'in Türkçe metni (beta bilgisinde yalnız English (U.S.) dili var, oraya yazıldı).
+  - **Herkese açık link:** https://testflight.apple.com/join/2Ea11xBr (Open to Anyone, sınır 100). Apple onayına kadar katılım kapalı.
+  - **Test Information:** zorunlu bilgilerin hepsi zaten doluydu; hiçbir şey girilmedi.
+  - **Apple denetimi (15):** `docs/APPLE_KONTROL.md`, 30 madde. 25 tamam. 1 düşük risk: FPS göstergesi 15'te 5 dokunuşla açılıyor. 2 mağaza öncesi: ekran görüntüleri, App Privacy'de performans verisi. 2 PM kararı. Crash satırı 0, ATT denied ile oyun sürdü.
+  - **Reklam:** 15'te gerçek kimlikler. Zeyd'in iPhone'u test cihazı değil (`test_devices` boş).
+  - Rapor `docs/art/pm141/RAPOR.md`.
 - **11 Aralık → PM_140 BİTTİ (Claude Code, dal `magaza-1.0`):**
   - **p139:** gönderildi, canlı doğrulandı (§0).
   - **Ders temposu:** ölü süre (9 ders) 52,7 → 3,8 sn, her derste ≤ 0,90 sn. Hamleden sonraki yazı ≤ 0,26 sn. Zorunlu adım 21 → 14 (her derste ≤ 2); kalanlar öneri adımı, her parça oynar. Açıklama 0,3 sn sonra her dokunuşla geçer. "Harika!" parçanın yerinde kısa yazı. İpucu yalnız 1–3. Denetim `docs/art/pm140/ders_denetim.md`.
