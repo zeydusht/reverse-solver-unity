@@ -208,6 +208,29 @@ async function serveCopy(src) {
            close: () => { server.close(); fs.rmSync(dir, { recursive: true, force: true }); } };
 }
 
+/* PM_142 (--only oyna --oyna-eski): an old build served at one address, then (swap) the new --local build at the same
+   address: same origin and path, so the same saved game in IndexedDB and localStorage. */
+async function serveFolderAt(oldSrc) {
+  if (!local) throw new Error('--oyna-eski needs --local (the new build must be served at the same address)');
+  const copy = src => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-build-')); fs.cpSync(src, d, { recursive: true }); return d; };
+  const dirs = [copy(oldSrc)]; let dir = dirs[0];
+  const types = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json',
+    '.mp4': 'video/mp4', '.mp3': 'audio/mpeg', '.png': 'image/png', '.jpg': 'image/jpeg', '.wasm': 'application/wasm' };
+  const server = require('http').createServer((req, res) => {
+    let f = path.join(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    if (!f.startsWith(dir)) { res.writeHead(403); return res.end(); }
+    if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+    if (!fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+    const ext = path.extname(f).toLowerCase();
+    res.writeHead(200, { 'Content-Type': ext === '.br' || ext === '.gz' ? 'application/octet-stream' : types[ext] || 'application/octet-stream', 'Content-Length': fs.statSync(f).size });
+    fs.createReadStream(f).pipe(res);
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const at = `http://127.0.0.1:${server.address().port}`;
+  return { base: at, swap: () => { dirs.push(copy(local)); dir = dirs[1]; return at; },
+           close: () => { server.close(); for (const d of dirs) fs.rmSync(d, { recursive: true, force: true }); } };
+}
+
 // PM_122: --query "&kaynak=&c=" is added to every check's link: a folder whose page sets its own defaults (magaza/:
 // window.rsDefaults = live/ + cohort qa) is checked with the check's own sets (the link wins over the defaults)
 const EXTRA = opt('query', '');
@@ -621,6 +644,101 @@ async function davet() {
   const res = `(a) kart ${na}, (b) kart ${nb}; ${out.join('; ')}; istisna ${exc}`;
   fs.writeFileSync(path.join(dir, 'test_sonuc.txt'), `oyuncu ${name}\n${res}\n`);
   check('davet', ok.every(Boolean) && exc === 0, `${res} → ${dir}`);
+}
+
+/* --only oyna (PM_142): oyna/, the iOS store app on the web (Tools/oyna_yayin.js). Point it at the oyna/ folder
+   (--local Builds/publish/oyna, or https://…/oyna). On a clean iPhone-sized page (390 x 664 Turkish, then 390 x 844
+   English) a link full of flags (debug, lv, test, intro, set, unlock, lang, c) must change nothing: no film, the name,
+   then level 1 with its guided lesson; cohort sl1w, the app's live/ path, app_version web-oyna-*, the phone's language,
+   no debug panel. The tester's read-only &qa=1 comes from window.rsTest (set before the page loads), never the link.
+   --oyna-eski <old build folder>: first the old build is opened at the same address (same storage), level 1 begun and
+   left, then the new one must still open (a browser that played an earlier web build at this address). */
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+async function oynaPage(h, acceptLanguage) {
+  W = 390; H = h;
+  const p = await newPage();
+  await p.cdp('Network.setUserAgentOverride', { userAgent: IPHONE_UA, acceptLanguage, platform: 'iPhone' });
+  await p.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "window.rsTest = { qa: '1' };" });
+  await p.cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
+  return p;
+}
+async function oynaRun(p, tag, flags) {
+  const t0 = Date.now(); let film = false, gate = false;
+  await p.cdp('Page.navigate', { url: `${base}/${flags}` });
+  for (let i = 0; i < 240 && !gate; i++) {
+    await sleep(500);
+    if (await p.ev("!!document.querySelector('#rsIntro')")) film = true;
+    gate = await p.ev("(function(){var g=document.getElementById('rs-name'); return !!g && getComputedStyle(g).display!=='none' && g.offsetHeight>0;})()");
+  }
+  const gateS = ((Date.now() - t0) / 1000).toFixed(1);
+  fs.writeFileSync(path.join(out, `oyna_${tag}_isim.png`), await p.png());
+  const lines = () => p.logs.filter(l => typeof l === 'string');
+  const lineOf = re => lines().find(l => re.test(l)) || '';
+  const oynaLine = lineOf(/^\[oyna\]/), liveLine = lineOf(/^\[live\] set/);
+  return { film, gate, gateS, oynaLine, liveLine, lines };
+}
+async function oynaLevel1(p, tag, name) {
+  await p.name(name);
+  let qa = null;
+  for (let i = 0; i < 60; i++) {
+    await sleep(500);
+    const last = p.logs.filter(l => typeof l === 'string' && l.startsWith('[qa] ')).pop();
+    if (last) { try { const j = JSON.parse(last.slice(5)); if (j.lv !== undefined) { qa = j; if (j.guide) break; } } catch { } }
+  }
+  await sleep(1500);
+  fs.writeFileSync(path.join(out, `oyna_${tag}_bolum1.png`), await p.png());
+  const debugPanel = await p.ev("(function(){var b=document.getElementById('timing'); return !!b && getComputedStyle(b).display!=='none' && b.textContent.length>0;})()");
+  return { qa, debugPanel };
+}
+async function oyna() {
+  const flags = '?debug=1&lv=5&test=1&intro=1&set=classic&unlock=1&c=pt1&reklam=sahte&kaynak=&icerik=gomulu';
+  const eski = opt('oyna-eski', null);
+  for (const [h, al, want] of [[664, 'tr-TR,tr', 'tr'], [844, 'en-US,en', 'en']]) {
+    const tag = `${h}_${want}`;
+    const p = await oynaPage(h, al);
+    const r = await oynaRun(p, tag, flags + `&lang=${want === 'tr' ? 'en' : 'tr'}`);
+    const name = send ? player : 'TEST_OYNA';
+    const l1 = r.gate ? await oynaLevel1(p, tag, name) : { qa: null, debugPanel: null };
+    const ver = (r.oynaLine.match(/sürüm (\S+)/) || [])[1] || '?';
+    const lang = (r.oynaLine.match(/dil (\w+)/) || [])[1] || '?';
+    const ok = !r.film && r.gate && /kohort sl1w/.test(r.oynaLine) && /cohort sl1w/.test(r.liveLine) && /^web-oyna-/.test(ver) && lang === want &&
+               l1.qa && l1.qa.lv === 1 && !!l1.qa.guide && !l1.debugPanel;
+    check(`oyna ${h} (${al.split(',')[0]})`, ok, `film ${r.film ? 'VAR' : 'yok'}, isim kapısı ${r.gate ? r.gateS + ' s' : 'YOK'}, ` +
+      `${r.liveLine.replace(/^\[live\] /, '') || 'live satırı yok'}, sürüm ${ver}, dil ${lang} (beklenen ${want}), ` +
+      `bölüm ${l1.qa ? l1.qa.lv + ' ' + l1.qa.id : '?'}, rehber ${l1.qa && l1.qa.guide ? 'var' : 'YOK'}, debug paneli ${l1.debugPanel ? 'VAR' : 'yok'}, ` +
+      `hata ${p.exceptions.length}`);
+    p.close();
+  }
+  if (eski) {
+    // the old build at the same address (same origin, same path: the same saved game), then the new one
+    const oldServer = await serveFolderAt(eski), newBase = base;
+    const p = await oynaPage(844, 'tr-TR,tr');
+    const oldUrl = `${oldServer.base}/?lang=tr&intro=0`;
+    await p.cdp('Page.navigate', { url: oldUrl });
+    let gate = false;
+    for (let i = 0; i < 240 && !gate; i++) { await sleep(500); gate = await p.ev("(function(){var g=document.getElementById('rs-name'); return !!g && getComputedStyle(g).display!=='none' && g.offsetHeight>0;})()"); }
+    if (gate) await p.name('TEST_ESKI');
+    await sleep(8000);
+    const oldLines = p.logs.filter(l => typeof l === 'string' && /^\[live\] set|^\[p21\]/.test(l)).join(' | ');
+    fs.writeFileSync(path.join(out, 'oyna_eski_once.png'), await p.png());
+    base = oldServer.swap();   // the same address now serves the new build
+    p.logs.length = 0; p.exceptions.length = 0;
+    await p.cdp('Page.navigate', { url: `${base}/` });
+    let qa = null;
+    for (let i = 0; i < 120 && !qa; i++) {
+      await sleep(500);
+      const last = p.logs.filter(l => typeof l === 'string' && l.startsWith('[qa] ')).pop();
+      if (last) try { qa = JSON.parse(last.slice(5)); } catch { }
+    }
+    await sleep(3000);
+    fs.writeFileSync(path.join(out, 'oyna_eski_sonra.png'), await p.png());
+    const live = p.logs.find(l => typeof l === 'string' && /^\[live\] set/.test(l)) || '';
+    const name = await p.ev("(function(){var g=document.getElementById('rs-name'); return !!g && getComputedStyle(g).display!=='none' && g.offsetHeight>0;})()");
+    check('oyna eski kayıt', !!qa && /cohort sl1w/.test(live) && p.exceptions.length === 0,
+      `eski build: ${oldLines || 'satır yok'}; yeni build aynı adreste: ${qa ? 'açıldı, ekran ' + qa.mode + (qa.lv ? ' bölüm ' + qa.lv : '') : 'AÇILMADI'}, ` +
+      `${live.replace(/^\[live\] /, '') || 'live satırı yok'}, isim kapısı ${name ? 'yeniden soruyor' : 'yok (isim kaldı)'}, hata ${p.exceptions.length}`);
+    p.close(); base = newBase; oldServer.close();
+  }
 }
 
 /* --only bolum1 (PM_MESAJ_38): level 1 with c=ic&unlock=1 at 375x667 and 390x844, a shot every 3 s (cards, hand). */
@@ -1650,6 +1768,7 @@ async function intro() {
     if (only.includes('baron')) await baron();
     if (only.includes('evbar')) await evbar();
     if (only.includes('harita')) await harita();
+    if (only.includes('oyna')) await oyna();
     if (only.includes('bolum1')) await bolum1();
     if (send && only.includes('rating')) await rating();
     if (send && only.includes('booster')) await booster();

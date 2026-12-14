@@ -20,13 +20,16 @@
 <link rel="icon" href="TemplateData/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
+  /* PM_142: the page's own link flags (limiter, sestest, set, debug) are read from window.rsQuery: oyna/ (the app on
+     the web, window.rsApp from Tools/oyna_yayin.js) reads none of them, as the game itself reads none (WebHost). */
+  window.rsQuery = window.rsApp && window.rsApp.mode === 'oyna' ? '' : location.search;
   /* PM_107 §C4: a limiter on every audio context's output (Unity's effects, the music, the opening story): whatever
      plays at once never clips the speaker. Every connection to a context's speakers goes through that context's
      DynamicsCompressor (threshold -4 dBFS, ratio 20, attack 2 ms, release 150 ms; the node's own makeup gain is taken
      back by a trim), so a burst of flicks or a bang over the fanfare is held at the ceiling instead of cracking.
      ?limiter=0 leaves it out (the before/after recordings). */
   (function () {
-    if (/[?&]limiter=0/.test(location.search) || !window.AudioNode) return;
+    if (/[?&]limiter=0/.test(window.rsQuery) || !window.AudioNode) return;
     var connect = AudioNode.prototype.connect;
     function limiter(c) {
       if (c.__rsLimiter) return c.__rsLimiter;
@@ -57,7 +60,7 @@
      config's errorHandler (below) drops it too. ?sestest=bozuk makes every decode fail (the test). */
   (function () {
     var fails = window.rsAudioFails = [];
-    var broken = /[?&]sestest=bozuk\b/.test(location.search);
+    var broken = /[?&]sestest=bozuk\b/.test(window.rsQuery);
     window.rsAudioError = function (x) {
       var s = x && typeof x === 'object' ? (x.name || '') + ' ' + (x.message || '') : String(x || '');
       return /EncodingError|Decoding failed|decodeAudioData|Unable to decode audio|audio data/i.test(s);
@@ -105,7 +108,7 @@
 </script>
 <script>
   // SET40 v3 preview (?set=redesign): the approved blue icon; the live page keeps the old one until Build 5
-  if (!/[?&]set=(classic|zeydbot|designs|levels)\b/.test(location.search)) {   // Build 5: the new look everywhere but the old sets
+  if (!/[?&]set=(classic|zeydbot|designs|levels)\b/.test(window.rsQuery)) {   // Build 5: the new look everywhere but the old sets
     document.querySelector('link[rel="apple-touch-icon"]').href = 'TemplateData/icon-v3-180.png';
     document.querySelector('link[rel="icon"]').href = 'TemplateData/icon-v3-32.png';
     // #24 / #25 (Codex MissingScreens): loading and name screens in the new look
@@ -222,7 +225,7 @@
      - engine init: from the later of wasm ready / last decompression until
        createUnityInstance resolves
    =========================================================================== */
-var LT = { dec: [], wasm: [], end: 0, shown: /[?&]debug=1/.test(location.search) };
+var LT = { dec: [], wasm: [], end: 0, shown: /[?&]debug=1/.test(window.rsQuery) };
 (function () {
   var NativeWorker = window.Worker;
   if (NativeWorker) {
@@ -347,7 +350,9 @@ window.ltBoot = function (msg) {
   <div class="jigo"></div>
   <div class="msg" id="msg"></div>
   <div class="track"><div class="fill" id="fill"></div></div>
-  <script>(function () { var tr = /[?&]lang=tr/.test(location.search); if (!/[?&]lang=(tr|en)/.test(location.search)) { try { tr = localStorage.getItem('rs_lang') === 'tr'; } catch (_) {} }
+  <script>(function () { var tr = /[?&]lang=tr\b/.test(location.search); if (!/[?&]lang=(tr|en)\b/.test(location.search)) { try { tr = localStorage.getItem('rs_lang') === 'tr'; } catch (_) {} }
+    // PM_142: oyna/ (the app on the web) reads no link: the language last used, else the phone's (as the app)
+    if (window.rsApp && window.rsApp.mode === 'oyna') { var saved = null; try { saved = localStorage.getItem('rs_lang'); } catch (_) {} tr = saved !== null ? saved === 'tr' : /^tr\b/i.test(navigator.language || ''); }
     if (document.documentElement.classList.contains('v3')) document.getElementById('msg').textContent = tr ? 'Yükleniyor…' : 'Loading…'; })();</script>
 </div>
 

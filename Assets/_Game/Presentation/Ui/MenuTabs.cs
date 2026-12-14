@@ -71,8 +71,8 @@ namespace ReverseSolver.Presentation
             Action<Sprite> show = source =>
             {
                 if (root == null || fallback == null) return;
-                var rect = source.rect;
-                var crop = new Rect(rect.x, rect.y + rect.height * (1 - to / screen.y), rect.width, rect.height * (to - from) / screen.y);
+                var crop = SliceCrop(source.rect, from, to, screen.y);
+                if (!fade && crop.height < 1) { fallback.GetComponent<MeshRenderer>().enabled = false; return; }   // under a pixel
                 var sprite = fade ? source : UnityEngine.Sprite.Create(source.texture, crop, new Vector2(.5f, .5f), 1);
                 var r = new GameObject(fade ? "scene-" + key : "viewport-cover").AddComponent<SpriteRenderer>();
                 r.transform.SetParent(fallback.transform, false); r.sprite = sprite; r.sortingOrder = order + (fade ? 1 : 0);
@@ -89,6 +89,17 @@ namespace ReverseSolver.Presentation
             };
             var ready = MenuArt.Instance.Get("t20-scene-" + key + ".jpg", show);
             if (ready != null) { late = false; show(ready); }
+        }
+
+        /* PM_142: the picture's rows for the screen's band [from, to] (points from the top), in whole pixels inside the
+           picture. Before, y + height came out a hair past the picture's top edge at about one screen height in ten
+           (float rounding: 664 x 390, Zeyd's 676 …): Sprite.Create threw, the top slice kept its dark colour
+           (MenuArt.Background) and, when the picture was already in memory, the rest of the screen was not built. */
+        public static Rect SliceCrop(Rect rect, float from, float to, float screenH)
+        {
+            float y0 = Mathf.Clamp(Mathf.Round(rect.y + rect.height * (1 - to / screenH)), rect.y, rect.yMax);
+            float y1 = Mathf.Clamp(Mathf.Round(rect.y + rect.height * (1 - from / screenH)), y0, rect.yMax);
+            return new Rect(rect.x, y0, rect.width, y1 - y0);
         }
 
         /* PM_67: TASK48 menu (old money blue strips, ribbonless 3D tab titles). */

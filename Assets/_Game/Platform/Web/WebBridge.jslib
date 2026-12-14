@@ -32,6 +32,32 @@ mergeInto(LibraryManager.library, {
     return buf;
   },
 
+  // PM_142: the folder's app mode (oyna/: window.rsApp = { mode: 'oyna', surum: 'p142' }, Tools/oyna_yayin.js writes it);
+  // field 'mode' or 'surum', "" when the page has none
+  RS_App: function (fieldPtr) {
+    var field = UTF8ToString(fieldPtr), app = window.rsApp, value = '';
+    if (app && typeof app === 'object' && Object.prototype.hasOwnProperty.call(app, field)) value = String(app[field]);
+    var size = lengthBytesUTF8(value) + 1, buf = _malloc(size);
+    stringToUTF8(value, buf, size);
+    return buf;
+  },
+
+  // PM_142: in oyna/ a value only a test tool sets before the page loads (window.rsTest, via the DevTools protocol);
+  // the link is never read there. null when absent.
+  RS_TestQuery: function (namePtr) {
+    var name = UTF8ToString(namePtr), t = window.rsTest;
+    if (!t || typeof t !== 'object' || !Object.prototype.hasOwnProperty.call(t, name)) return 0;
+    var value = String(t[name]), size = lengthBytesUTF8(value) + 1, buf = _malloc(size);
+    stringToUTF8(value, buf, size);
+    return buf;
+  },
+
+  // PM_142: the phone's language as iOS gives it to the app: 1 Turkish, 0 anything else
+  RS_DeviceTurkish: function () {
+    var langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+    return /^tr\b/i.test(String(langs[0] || '')) ? 1 : 0;
+  },
+
   // Device pixels per CSS px the canvas renders at; the template caps it at 2.
   RS_PixelRatio: function () {
     return Math.min(window.devicePixelRatio || 1, 2);

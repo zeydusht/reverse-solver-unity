@@ -13,6 +13,7 @@
    - times on window.rsFilm (performance.now(), ms from the link): first (the first frame), engine (the game
      loaded), ready (the game asked for the story), skip, gone (the film faded out); and a [film] console line. */
 (function () {
+  if (window.rsApp && window.rsApp.mode === 'oyna') return;   // PM_142: oyna/ is the app on the web: no film, as the app
   var q = new URLSearchParams(location.search), param = q.get('intro');
   var seen = false;
   try { seen = localStorage.getItem('rs_lang') !== null; } catch (_) {}

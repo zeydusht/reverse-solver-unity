@@ -82,6 +82,7 @@ namespace ReverseSolver.Presentation
             get
             {
                 if (_ownLevels.HasValue) return _ownLevels.Value;
+                if (WebStore142.On) return (_ownLevels = true).Value;   // PM_142: oyna/ plays the app's own levels
                 var t = UnityEngine.Resources.Load<UnityEngine.TextAsset>("ads");
                 _ownLevels = false;
                 if (t != null) try { _ownLevels = Str(JsonReader.Parse(t.text), "levels") == "app"; } catch (JsonException) { }
@@ -96,6 +97,7 @@ namespace ReverseSolver.Presentation
             get
             {
                 if (_build != null) return _build;
+                if (WebStore142.On) return _build = "store";   // PM_142: oyna/ is the store app (no hidden test menu)
                 var t = UnityEngine.Resources.Load<UnityEngine.TextAsset>("ads");
                 _build = "";
                 if (t != null) try { var o = JsonReader.Parse(t.text); _build = Str(o, "build"); } catch (JsonException) { }

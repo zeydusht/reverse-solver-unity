@@ -38,6 +38,8 @@ namespace ReverseSolver.EditorTools
            shipped Brotli build and the gzip backup with the same settings as
            the menu, then exits non-zero if either failed.
            Optional: -rsLabel "<text>" for the size log. */
+        static bool NoLto;   // this batch run only (a static set by BuildFromCommandLine; batch mode exits after)
+
         public static void BuildFromCommandLine()
         {
             var args = Environment.GetCommandLineArgs();
@@ -45,6 +47,10 @@ namespace ReverseSolver.EditorTools
             for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-rsLabel") label = args[i + 1];
             // PM_74: -rsBrotliOnly skips the gzip backup (previews like p23 ship the Brotli build only)
             bool brotliOnly = Array.IndexOf(args, "-rsBrotliOnly") >= 0;
+            // PM_142: -rsNoLto links the wasm without LTO (DiskSize): a little bigger download, but wasm-ld's whole-program
+            // pass is what ran out of memory on this machine (7.8 GB RAM, a full disk: no room for the page file)
+            NoLto = Array.IndexOf(args, "-rsNoLto") >= 0;
+            if (NoLto) label += " nolto";
             bool ok = Build(label + " Brotli", OutputDir, ShippedCompression)
                     & (brotliOnly || Build(label + " gzip", GzipOutputDir, WebGLCompressionFormat.Gzip));
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
@@ -122,7 +128,7 @@ namespace ReverseSolver.EditorTools
             // The wasm-side counterpart of OptimizeSize. Unity's default is
             // BuildTimes, which barely optimizes; DiskSizeLTO is the smallest
             // download at the cost of a slower build.
-            EditorUserBuildSettings.SetPlatformSettings("WebGL", "CodeOptimization", "DiskSizeLTO");
+            EditorUserBuildSettings.SetPlatformSettings("WebGL", "CodeOptimization", NoLto ? "DiskSize" : "DiskSizeLTO");
             PlayerSettings.stripEngineCode = true;
             PlayerSettings.runInBackground = false;
             // The look is the web game's CSS, which blends translucent colours in

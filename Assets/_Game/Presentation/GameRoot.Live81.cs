@@ -25,7 +25,8 @@ namespace ReverseSolver.Presentation
         {
             bool ios = Application.platform == RuntimePlatform.IPhonePlayer;
             // PM_130 §5: &icerik=gomulu: the app's own copy instead of live/ (magaza/ shows new boards before they go live)
-            if ((ios || Host.Current.Query("kaynak") == "live") && !Embedded130) yield return Live.Open(this, ios, ios ? 2.5f : 8f);
+            // PM_142: oyna/ (the app on the web) reads live/ as the app does: its settings and paintings, its own levels
+            if ((ios || WebStore142.On || Host.Current.Query("kaynak") == "live") && !Embedded130) yield return Live.Open(this, ios, ios ? 2.5f : 8f);
             else Live.UseEmbeddedConfig();
             ContinueRules.DefaultStartCoins = Live.Config.StartCoins;
             StartGame();
@@ -50,7 +51,7 @@ namespace ReverseSolver.Presentation
                 else { if (_continuePanel != null || _continuePreview) ShowContinue(); _win21?.Layout(_screen, WinTargets21()); }
             }
             if (_testMode && Host.Current.Query("bitis") == "1") ShowFinale81();   // the test link: the finale at once
-            if (Cohort == "sl1")
+            if (TelemetryMeta.SoftLaunch(Cohort))   // PM_142: sl1 (the app) and sl1w (oyna/)
             {
                 bool send = Host.Current.SendEnabled && !Host.Debug && !Application.isEditor;
                 SlTelemetry.Start(Host.Current, send, _save.Player, () => System.Guid.NewGuid().ToString("N"));

@@ -35,5 +35,28 @@ namespace ReverseSolver.Presentation
             foreach (char c in last) if (char.IsLetterOrDigit(c) && c < 128 || c == '-' || c == '_' || c == '.') sb.Append(c);
             return sb.Length == 0 ? null : sb.Length > 40 ? sb.ToString(0, 40) : sb.ToString();
         }
+
+        /* PM_142: oyna/ (the app on the web, WebStore142) is one fixed folder whose build changes: its rows say which build
+           ("web-oyna-p142"; the page's window.rsApp.surum), letters, digits, '-', '_' and '.' only, at most 24. */
+        public static string OynaVersion(string surum) => "web-oyna-" + (Clean142(surum) ?? Value);
+        /* The settings' version line in oyna/ ("web p142"), where the app shows "1.0.0 (15)". */
+        public static string OynaLabel(string surum) => "web " + (Clean142(surum) ?? Value);
+
+        static string Clean142(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return null;
+            var sb = new System.Text.StringBuilder();
+            foreach (char c in s) if (char.IsLetterOrDigit(c) && c < 128 || c == '-' || c == '_' || c == '.') sb.Append(c);
+            return sb.Length == 0 ? null : sb.Length > 24 ? sb.ToString(0, 24) : sb.ToString();
+        }
+    }
+
+    /* PM_142: the page is oyna/, the iOS store app on the web (Platform.WebHost sets it before the first scene): the
+       store build's rules (AdKeys "store": no hidden test menu; the app's own levels), live/'s settings and paintings
+       read as on iOS (GameRoot.Start), app_version web-oyna-<Surum>. */
+    public static class WebStore142
+    {
+        public static bool On;
+        public static string Surum = "";
     }
 }

@@ -405,7 +405,7 @@ namespace ReverseSolver.Presentation
             : Application.platform == RuntimePlatform.Android ? "android"
             : Application.platform == RuntimePlatform.WebGLPlayer && Application.isMobilePlatform ? "mobile-web" : "desktop";
 
-        static string AppVersion() => BuildStamp.AppVersion139(Application.platform == RuntimePlatform.IPhonePlayer, Application.version, DeviceInfo.Build139, Application.absoluteURL);
+        static string AppVersion() => WebStore142.On ? BuildStamp.OynaVersion(WebStore142.Surum) : BuildStamp.AppVersion139(Application.platform == RuntimePlatform.IPhonePlayer, Application.version, DeviceInfo.Build139, Application.absoluteURL);
 
         string Cohort => TelemetryMeta.Current?.Cohort;
         string ProfileKey => "rs_profile_" + Cohort;
@@ -1721,7 +1721,7 @@ namespace ReverseSolver.Presentation
             // PM_81: continue_type (gold / ad) only in the soft launch's rows (docs/sql/019 adds the column)
             _continueQueue.Add(id, ContinueRow.Json(id, _rowId, _save.Player, _deferredLoss,
                 _deferredLoss.Continues + 1, offer.Kind == ContinueKind.Time ? "time" : "bomb",
-                type == "ad" ? 0 : offer.Price, offer.Seconds, coinsBefore, decision, Cohort == "sl1" ? type : null));
+                type == "ad" ? 0 : offer.Price, offer.Seconds, coinsBefore, decision, TelemetryMeta.SoftLaunch(Cohort) ? type : null));
             if (!_pageHidden) SendSoon136(_continueSender);
         }
 

@@ -75,8 +75,9 @@ namespace ReverseSolver.Core.Tests
             Assert.IsTrue(TelemetryMeta.P21Line("sl1"));
             Assert.AreEqual("qa", TelemetryMeta.CleanCohort("qa"));
             StringAssert.Contains("window.rsDefaults", File.ReadAllText("Assets/_Game/Platform/Web/WebBridge.jslib"));
-            // the soft launch's own events stay the store's (qa sends no sl_events)
-            StringAssert.Contains("if (Cohort == \"sl1\")", File.ReadAllText("Assets/_Game/Presentation/GameRoot.Live81.cs"));
+            // the soft launch's own events stay the store's (qa sends no sl_events); PM_142: the app's sl1 and oyna/'s sl1w
+            StringAssert.Contains("if (TelemetryMeta.SoftLaunch(Cohort))", File.ReadAllText("Assets/_Game/Presentation/GameRoot.Live81.cs"));
+            Assert.IsFalse(TelemetryMeta.SoftLaunch("qa"));
         }
 
         [Test]

@@ -1,0 +1,18 @@
+{
+ "base": "https://zeydusht.github.io/reverse-solver-unity/oyna",
+ "send": false,
+ "player": null,
+ "at": "2026-12-14T21:27:57.314Z",
+ "report": [
+  {
+   "name": "oyna 664 (tr-TR)",
+   "pass": true,
+   "detail": "film yok, isim kapısı 17.0 s, set 100 levels, config remote, ads none, cohort sl1w\n, sürüm web-oyna-p142, dil tr (beklenen tr), bölüm 1 S41, rehber var, debug paneli yok, hata 0"
+  },
+  {
+   "name": "oyna 844 (en-US)",
+   "pass": true,
+   "detail": "film yok, isim kapısı 5.8 s, set 100 levels, config remote, ads none, cohort sl1w\n, sürüm web-oyna-p142, dil en (beklenen en), bölüm 1 S41, rehber var, debug paneli yok, hata 0"
+  }
+ ]
+}

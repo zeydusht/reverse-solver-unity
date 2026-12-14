@@ -26,9 +26,14 @@ const LEVELS = opt('lv', '2').split(',').map(Number);
 const STYLES = opt('tarz', 'hizli,duz,yavas,sabirsiz').split(',');
 // PM_131 §1: --boy 664 plays on Safari's real height (390 x 664 with its bars)
 const W = 390, H = +opt('boy', 844), DPR = 3, PORT = +opt('port', 9391);
+const NAME = String(opt('isim', 'Test')).replace(/[^\w ]/g, '');   // PM_142: --isim TEST_… for a run that sends (--gonder)
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
 const QUERY = opt('query', '&lang=tr');
+// PM_142 --akis: one clean page through the levels the way a new player goes (--lv 1,2,3 in order, one --tarz): the
+// link has no flags (oyna/ reads none: --site Builds/publish --path oyna/), the name, level 1, its win screen's Next,
+// level 2 … The read-only qa=1 comes from window.rsTest (set before the page loads); Supabase is blocked (nothing sent).
+const AKIS = args.includes('--akis'), AK = { page: null };
 const MAXRUN = +opt('sure', 150) * 1000;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // (tur1, blind watcher on 1: "yarım kalmış cümle") level 1's boxes are typed at 40 letters a second: a two-line box
@@ -128,8 +133,19 @@ async function newPage(port = PORT) {
       if (p.offline) { if (/attempt_logs/.test(r.url)) refusedRow = true; p.post('Fetch.failRequest', { requestId: m.params.requestId, errorReason: 'InternetDisconnected' }); }
       else p.post('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 201, responseHeaders: cors, body: '' });
     });
-  } else
-  await p.cdp('Network.setBlockedURLs', { urls: ['*supabase.co*', '*googlesyndication*', '*doubleclick*'] });
+  } else   // PM_142 --gonder: Supabase gets the rows (a live check, with --isim TEST_…); the ad hosts stay blocked
+  await p.cdp('Network.setBlockedURLs', { urls: opt('gonder') ? ['*googlesyndication*', '*doubleclick*'] : ['*supabase.co*', '*googlesyndication*', '*doubleclick*'] });
+  // PM_142 --sahnegec N: the menu's scene pictures (StreamingAssets/MenuArt/t20-scene-*) answer N s late, as on a slow
+  // phone line: the tabs are built before their picture is in memory (the late path of MenuUi.SceneRegion)
+  if (opt('sahnegec') && !opt('yakala')) {
+    const late = 1000 * +opt('sahnegec');
+    await p.cdp('Fetch.enable', { patterns: [{ urlPattern: '*t20-scene-*' }] });
+    ws.addEventListener('message', e => {
+      const m = JSON.parse(e.data); if (m.method !== 'Fetch.requestPaused') return;
+      p.slowScenes = (p.slowScenes || 0) + 1;
+      setTimeout(() => p.post('Fetch.continueRequest', { requestId: m.params.requestId }), late);
+    });
+  }
   await p.cdp('Emulation.setUserAgentOverride', { userAgent: UA, platform: 'iPhone' });
   await p.cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: DPR, mobile: true });
   await p.cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
@@ -143,6 +159,65 @@ async function newPage(port = PORT) {
   };
   p.close = async () => { try { await Promise.race([p.cdp('Page.close'), sleep(2000)]); } catch { } try { ws.close(); } catch { } };
   return p;
+}
+
+/* PM_142 --akis --menu: after the last level, the menu as a player reaches it (Next, the next level, pause, Quit, Evet)
+   and its four tabs, each 0.7 s after the tap (what shows at once) and 6 s after (the pictures in): <out>/menu/. */
+async function menuShots(p, dir) {
+  fs.mkdirSync(dir, { recursive: true });
+  const wait = async (ok, ms) => { for (let t = 0; t < ms; t += 250) { if (p.state && ok(p.state)) return true; await sleep(250); } return false; };
+  const mid = r => [r[0] + r[2] / 2, r[1] + r[3] / 2];
+  const got = { steps: [] };
+  const n = p.state.win && p.state.win.next;
+  if (n) await p.tap(...mid(n));
+  for (let i = 0; i < 12 && !(p.state.mode === 'play' && p.state.pause); i++) {
+    await sleep(1500);
+    if (p.state.mode === 'win' && p.state.win && p.state.win.next) await p.tap(...mid(p.state.win.next));
+    const ok = p.state.mode === 'card' && (p.state.cbtn || []).find(b => b[0] === 'ok');   // a card before the level: OK
+    if (ok) await p.tap(ok[1] + ok[3] / 2, ok[2] + ok[4] / 2);
+  }
+  got.steps.push('sonraki bölüm ' + (p.state.lv || '?'));
+  await sleep(2500);
+  if (p.state.pause) {
+    await p.tap(...mid(p.state.pause)); await wait(st => st.card === 'pause', 6000); await sleep(500);
+    const quit = (p.state.cbtn || []).find(b => b[0] === 'menu');
+    if (quit) { await p.tap(quit[1] + quit[3] / 2, quit[2] + quit[4] / 2); await wait(st => st.card === 'quit126', 6000); await sleep(500); }
+    const yes = (p.state.cbtn || []).find(b => b[0] === 'quit');
+    if (yes) await p.tap(yes[1] + yes[3] / 2, yes[2] + yes[4] / 2);
+  }
+  got.menu = await wait(st => st.mode === 'menu' && st.strip, 20000);
+  if (!got.menu) {
+    got.steps.push('menü açılmadı: ' + JSON.stringify(p.state).slice(0, 200));
+    console.log('[yeni] menü: ' + JSON.stringify(got)); fs.writeFileSync(path.join(dir, 'menu.json'), JSON.stringify(got, null, 1));
+    return got;
+  }
+  const late = +opt('sahnegec', 0);
+  await sleep(late ? 300 : 3500); await p.shot(path.join(dir, '0_ev.jpg'));
+  const strip = p.state.strip, y = strip[1] + strip[3] * .62;
+  // --sahnegec: Jiggles first, at once (its picture not yet in), and a frame once the picture has come
+  const tabs = late ? [[2, 'jiggles'], [1, 'koleksiyon'], [3, 'basarilar']] : [[1, 'koleksiyon'], [2, 'jiggles'], [3, 'basarilar']];
+  // the middle of tab i while tab sel is chosen, as MenuTabs.Arrange lays them out (the chosen one 1.45 quarters wide,
+  // on its own quarter's middle, kept on the screen; the others share the rest): a fixed x missed Koleksiyon from Ev
+  const tabMid = (sel, i) => {
+    const q = .25, fw = 1.45 * q, c = Math.min(Math.max(q * (sel + .5), fw / 2), 1 - fw / 2), L = c - fw / 2, R = c + fw / 2;
+    const e = [0, 0, 0, 0, 1];
+    for (let k = 1; k <= sel; k++) e[k] = L * k / sel;
+    for (let k = sel + 1; k < 4; k++) e[k] = R + (1 - R) * (k - sel - 1) / (3 - sel);
+    e[sel] = L; e[sel + 1] = R;
+    return (e[i] + e[i + 1]) / 2;
+  };
+  let sel = 0;
+  for (const [i, name] of tabs) {
+    await p.tap(2 * (strip[0] + strip[2] / 2) * tabMid(sel, i), y); sel = i;   // the strip is centred and bleeds past the screen
+    await sleep(700); await p.shot(path.join(dir, `${i}_${name}_erken.jpg`));
+    await sleep(5300); await p.shot(path.join(dir, `${i}_${name}.jpg`));
+    if (late) { await sleep(1000 * late + 2000); await p.shot(path.join(dir, `${i}_${name}_gec.jpg`)); }
+    got.steps.push(name);
+  }
+  got.slowScenes = p.slowScenes || 0;
+  console.log('[yeni] menü: ' + JSON.stringify(got));
+  fs.writeFileSync(path.join(dir, 'menu.json'), JSON.stringify(got, null, 1));
+  return got;
 }
 
 const centreOf = (s, piece) => {
@@ -198,35 +273,54 @@ async function playRun(base, lv, style, dir, port = PORT) {
   const framesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rs-yeni-f-'));
   // PM_132 §1: the same level with no lesson (&ders=0): where its board stands. Measured first, in its own
   // page, closed before the lesson page opens (a second tab left the lesson page in the background: tur1 stalled)
-  const url = `${base}?c=qa&test=1&intro=0&qa=1&set=sl100&lv=${lv}${QUERY}${opt('yakala') ? '&yakala=1' : ''}`;
+  const url = AKIS ? base : `${base}?c=qa&test=1&intro=0&qa=1&set=sl100&lv=${lv}${QUERY}${opt('yakala') ? '&yakala=1' : ''}`;
   let base0 = null;
-  if (opt('kiyas', '1') !== '0') {
+  if (!AKIS && opt('kiyas', '1') !== '0') {
     const q = await newPage(port);
     await q.cdp('Page.navigate', { url: url + '&ders=0' });
     for (let i = 0; i < 240; i++) {
       await sleep(500);
-      if (await q.ev(`!!document.getElementById('rs-name')`)) await q.ev(`(function(){var i=document.getElementById('rs-name-in');i.value='Test';document.getElementById('rs-name-go').click();return 1})()`);
+      if (await q.ev(`!!document.getElementById('rs-name')`)) await q.ev(`(function(){var i=document.getElementById('rs-name-in');i.value='${NAME}';document.getElementById('rs-name-go').click();return 1})()`);
       if (q.state && q.state.mode === 'play' && q.state.board) { await sleep(900); base0 = q.state.board.slice(0, 3); break; }
     }
     await q.close();
   }
-  const p = await newPage(port);
+  const fresh = !(AKIS && AK.page);
+  const p = fresh ? await newPage(port) : AK.page;
+  if (AKIS && fresh) {
+    await p.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "window.rsTest = { qa: '1' };" });
+    if (!opt('yakala') && !opt('gonder')) await p.cdp('Network.setBlockedURLs', { urls: ['*supabase.co*'] });   // --yakala catches them, --gonder sends
+  }
+  if (!fresh) { p.audits = new Map(); p.layout = {}; p.fonts = []; p.logs.length = 0; }   // this level's own
   const run = { lv, style, steps: [], gestures: [], taps: [], outcome: null, notes: [], seconds: 0, exceptions: p.exceptions, earlyAdvance: 0, rewinds: 0, showSec: null, levelSec: null, h: H };
   let kn = 0, fn = 0; const ftimes = [];
   const key = async (note, file) => { const name = `k${String(++kn).padStart(2, '0')}.jpg`; const ok = await p.shot(path.join(dir, name)); run.notes.push({ k: name, t: +((Date.now() - t0) / 1000).toFixed(1), note, step: p.state?.lesson ? p.state.lesson.key : null, ...(ok ? {} : { noShot: true }) }); return name; };
   // (tur1: was one global; with --paralel the other run's pushes took frames of this page under this label)
   p.midShot = async () => key(style === 'yavas' ? 'Parçayı parmağımla yavaşça çektim ve basılı tutuyorum.' : 'Parçayı itiyorum.');
   p.frameSink = (data, t) => { if (!fs.existsSync(framesDir)) return; fs.writeFileSync(path.join(framesDir, `f${String(fn++).padStart(5, '0')}.jpg`), Buffer.from(data, 'base64')); ftimes.push(t / 1000); };
-  await p.cdp('Page.navigate', { url });
-  let t0 = Date.now();
+  if (fresh) await p.cdp('Page.navigate', { url });
+  let t0 = Date.now(), nameAt = Date.now();   // --akis: the menu's play button only 4 s after the name (not during the dive)
   // the page up and the level on screen
   for (let i = 0; i < 240; i++) {
     await sleep(500);
-    if (await p.ev(`!!document.getElementById('rs-name')`)) await p.ev(`(function(){var i=document.getElementById('rs-name-in');i.value='Test';document.getElementById('rs-name-go').click();return 1})()`);
-    if (p.state && p.state.mode === 'play' && p.state.board) break;
+    if (await p.ev(`!!document.getElementById('rs-name')`)) { await p.ev(`(function(){var i=document.getElementById('rs-name-in');i.value='${NAME}';document.getElementById('rs-name-go').click();return 1})()`); nameAt = Date.now(); }
+    if (p.state && p.state.mode === 'play' && p.state.board && (!AKIS || p.state.lv === lv)) break;
+    // --akis: the menu (p140's flagless path: the name, then the menu) and no level after 4 s: its play button, above
+    // the tab strip; noted, since the app's path (oyna/) goes on to level 1 by itself
+    if (AKIS && i % 8 === 7 && Date.now() - nameAt > 4000 && p.state && p.state.mode === 'menu' && p.state.strip) { run.menuTaps = (run.menuTaps || 0) + 1; await p.tap(W / 2, p.state.strip[1] - 80); }
+    // --akis: the win screen still up (its Next not yet taking taps): Next again every 3 s
+    if (!fresh && i % 6 === 5 && p.state && p.state.mode === 'win' && p.state.win && p.state.win.next) { const n = p.state.win.next; await p.tap(n[0] + n[2] / 2, n[1] + n[3] / 2); }
+    // --akis: a card before the level (p140's S43 opens with an intro card): its OK, as a player would, every 3 s
+    const ok = AKIS && i % 6 === 5 && p.state && p.state.mode === 'card' && (p.state.cbtn || []).find(b => b[0] === 'ok');
+    if (ok) { run.cardTaps = (run.cardTaps || 0) + 1; await p.tap(ok[1] + ok[3] / 2, ok[2] + ok[4] / 2); }
   }
+  if (AKIS) run.akisLv = p.state ? p.state.lv + ' ' + p.state.id : null;   // the level the game itself opened
   await p.ev(`(function(){var s=document.createElement('style');s.textContent='#timing{display:none!important}';document.head.appendChild(s);return 1})()`);
-  if (!p.state || p.state.mode !== 'play') { run.outcome = 'acilmadi'; await p.close(); return run; }
+  if (!p.state || p.state.mode !== 'play' || AKIS && p.state.lv !== lv) {
+    run.outcome = 'acilmadi'; await p.shot(path.join(dir, 'acilmadi.jpg'));
+    fs.writeFileSync(path.join(dir, 'acilmadi.json'), JSON.stringify({ url, state: p.state, logs: p.logs.slice(-20), exceptions: p.exceptions }, null, 1));
+    AK.page = null; await p.close(); return run;
+  }
   run.board0 = base0;
   await p.cdp('Page.startScreencast', { format: 'jpeg', quality: 70, maxWidth: W, maxHeight: H, everyNthFrame: 1 });
   t0 = Date.now();
@@ -542,7 +636,13 @@ async function playRun(base, lv, style, dir, port = PORT) {
   try { fs.rmSync(framesDir, { recursive: true, force: true }); } catch { }
   fs.writeFileSync(path.join(dir, 'run.json'), JSON.stringify(run, null, 1));
   fs.writeFileSync(path.join(dir, 'KARELER.md'), `# ${lv}. bölüm, ${styleName(style)}\n\n` + run.notes.map(n => `- ${n.k} (${n.t} sn): ${n.note}`).join('\n') + '\n');
-  await p.close();
+  // PM_142 --akis: a won level goes on with its win screen's Next (the next level in the same page)
+  const nx = AKIS && run.outcome === 'kazandi' && lv !== LEVELS[LEVELS.length - 1] && p.state && p.state.win && p.state.win.next;
+  if (nx) { await sleep(600); await p.tap(nx[0] + nx[2] / 2, nx[1] + nx[3] / 2); AK.page = p; }
+  else {
+    if (AKIS && run.outcome === 'kazandi' && args.includes('--menu')) run.menu = await menuShots(p, path.join(OUT, 'menu'));
+    AK.page = null; await p.close();
+  }
   return run;
 }
 const styleName = s => ({ hizli: 'hızlı fiske', duz: 'düz itiş', yavas: 'yavaş çekme', sabirsiz: 'sabırsız' })[s] || s;
@@ -616,7 +716,7 @@ function tempo140(all) {
 }
 
 function table(all) {
-  const L = ['# Yeni oyuncu testi: ölçümler', '', `Build: ${opt('site', opt('local', 'Builds/publish/br'))} ${opt('path', '')} · ${new Date().toISOString().slice(0, 16)} · 390×844, 3x, dokunmatik, iPhone ajanı`, '',
+  const L = ['# Yeni oyuncu testi: ölçümler', '', `Build: ${opt('site', opt('local', 'Builds/publish/br'))} ${opt('path', '')} · ${new Date().toISOString().slice(0, 16)} · ${W}×${H}, 3x, dokunmatik, iPhone ajanı`, '',
     '| Bölüm | Tarz | Sonuç | Gösterme sn | Bölüm sn | Ders adımı | Erken geçen | Tekrar dene | Hareket | Şerit çıkan | Şerit HİÇ çıkmayan | Şerit doğuş ms (ort.) | Bırakınca kalma ms (ort. / en az) | Bırakınca tam opak ms (en az) | En uzun hareket sn | Hata | Yutulan dokunuş | Yerleşim çakışması | Font | Tahta kayması pt (ders=0 ile) | Kendi booster | Çekiç reddi | Metin aralığı en az sn | Tempo KRİTİK | İpucu | Kırmızı sn | Stok |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
   for (const r of all) {
     const g = r.gestures.filter(x => !x.guide);
@@ -691,8 +791,9 @@ function table(all) {
     return;
   }
   const site = path.resolve(ROOT, opt('site', opt('local', 'Builds/publish/br')));
-  const server = await serve(site);
-  const base = `http://127.0.0.1:${server.address().port}/${opt('path', '')}`;
+  // PM_142 --canli <https://…/oyna/>: the published page itself (no local server)
+  const server = opt('canli') ? { close: () => { } } : await serve(site);
+  const base = opt('canli') || `http://127.0.0.1:${server.address().port}/${opt('path', '')}`;
   // --paralel N: the levels split over N headless Chromes (ports PORT, PORT+1 …), each playing its own in turn
   const groups = Array.from({ length: Math.max(1, Math.min(+opt('paralel', 1), LEVELS.length)) }, () => []);
   LEVELS.forEach((lv, i) => groups[i % groups.length].push(lv));

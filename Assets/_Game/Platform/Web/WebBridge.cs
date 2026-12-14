@@ -19,6 +19,9 @@ namespace ReverseSolver.Platform
         [DllImport("__Internal")] static extern void RS_PlayIntro(string parts, string wake, string skip, string ending, int sound, string obj, string method);
         [DllImport("__Internal")] static extern void RS_WatchVisibility(string obj, string method);
         [DllImport("__Internal")] static extern void RS_SetLang(string code);
+        [DllImport("__Internal")] static extern string RS_App(string field);
+        [DllImport("__Internal")] static extern string RS_TestQuery(string name);
+        [DllImport("__Internal")] static extern int RS_DeviceTurkish();
         public const bool InBrowser = true;
 #else
         static void RS_BootReport(string message) => Debug.Log("[boot] " + message);
@@ -29,6 +32,9 @@ namespace ReverseSolver.Platform
         static void RS_PlayIntro(string parts, string wake, string skip, string ending, int sound, string obj, string method) { }
         static void RS_WatchVisibility(string obj, string method) { }
         static void RS_SetLang(string code) { }
+        static string RS_App(string field) => "";
+        static string RS_TestQuery(string name) => null;
+        static int RS_DeviceTurkish() => 0;
         public const bool InBrowser = false;
 #endif
 
@@ -41,16 +47,29 @@ namespace ReverseSolver.Platform
             RS_PlayIntro(parts, wake, skip, ending, sound ? 1 : 0, obj, method);
         public static void WatchVisibility(string obj, string method) => RS_WatchVisibility(obj, method);
         public static void SetLang(string code) => RS_SetLang(code);
+        /* PM_142: the page's window.rsApp field ("mode", "surum"), "" when none. */
+        public static string App(string field) => RS_App(field) ?? "";
+        /* PM_142: window.rsTest's value (a test tool's, never the link's), or null. */
+        public static string TestQuery(string name) => RS_TestQuery(name);
+        public static bool DeviceTurkish => RS_DeviceTurkish() == 1;
     }
 
-    /* The page as Presentation sees it, installed before the first scene loads. */
+    /* The page as Presentation sees it, installed before the first scene loads.
+       PM_142: oyna/ (window.rsApp.mode "oyna", Tools/oyna_yayin.js) is the iOS store app on the web (NativeHost's
+       twin): cohort sl1w and no link flags (the link is never read; only a test tool's window.rsTest), no story film,
+       the phone's language until the player picks one, the app's own levels with live/'s settings and paintings,
+       app_version web-oyna-<surum>. Every other folder is the web build as before. */
     public sealed class WebHost : IHost
     {
         readonly IKeyValueStore _store = new PlayerPrefsStore();
         Action<string> _nameDone;
         Action<string> _introEvents;
+        public const string OynaCohort = "sl1w";
+        readonly bool _oyna;
 
-        public string Query(string name) => WebBridge.Query(name);
+        WebHost(bool oyna) { _oyna = oyna; }
+
+        public string Query(string name) => !_oyna ? WebBridge.Query(name) : name == "c" ? OynaCohort : WebBridge.TestQuery(name);
         public float PixelRatio => WebBridge.PixelRatio;
         public Vector4 SafeInsets => new Vector4(WebBridge.SafeInset(0), WebBridge.SafeInset(1),
                                                  WebBridge.SafeInset(2), WebBridge.SafeInset(3));
@@ -76,7 +95,7 @@ namespace ReverseSolver.Platform
 
         public void PlayIntro(string parts, string wake, string skip, string ending, bool sound, Action<string> events)
         {
-            if (!WebBridge.InBrowser) { events("done"); return; }
+            if (!WebBridge.InBrowser || _oyna) { events("done"); return; }   // PM_142: oyna/ has no film, as the app
             _introEvents = events;
             WebBridge.PlayIntro(parts, wake, skip, ending, sound, Receiver.Name, nameof(Receiver.OnIntroEvent));
         }
@@ -103,10 +122,24 @@ namespace ReverseSolver.Platform
         static void Install()
         {
             if (!WebBridge.InBrowser) return;
-            var host = new WebHost();
+            bool oyna = WebBridge.App("mode") == "oyna";
+            if (oyna) InstallOyna();
+            var host = new WebHost(oyna);
             Host.Current = host;
             Receiver.Create(host);
             WebBridge.WatchVisibility(Receiver.Name, nameof(Receiver.OnVisibility));
+        }
+
+        /* PM_142: what NativeHost.Install does for the app, on the web: the phone's language until the player picks one,
+           no story button, the store build's rules (WebStore142: AdKeys "store", the app's own levels, live/), the version. */
+        static void InstallOyna()
+        {
+            if (!PlayerPrefs.HasKey("rs_lang")) { PlayerPrefs.SetString("rs_lang", WebBridge.DeviceTurkish ? "tr" : "en"); PlayerPrefs.Save(); }
+            MenuSettings.ShowStory = false;
+            WebStore142.On = true;
+            WebStore142.Surum = WebBridge.App("surum");
+            DeviceInfo.VersionLabel = BuildStamp.OynaLabel(WebStore142.Surum);
+            Debug.Log($"[oyna] iOS yolu: kohort {OynaCohort}, dil {PlayerPrefs.GetString("rs_lang", "")}, sürüm {BuildStamp.OynaVersion(WebStore142.Surum)}");
         }
 
         /* Target of the page's SendMessage calls. */

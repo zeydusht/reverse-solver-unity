@@ -54,6 +54,7 @@ Bağımlılık tek yönlü: **Core ← Presentation ← Platform**.
 - Gerçek editör günlüğü `Logs/Editor.log` (proje içinde); `%LOCALAPPDATA%` altındaki Editor.log bu kurulumda güncellenmiyor.
 - **Yayın sırası (PM 2026-10-13):** Unity'de tüm EditMode testleri yeşil → build → `verify_build.js --local Builds/publish/br` (4/4) → `--send --player TEST_…` ile A6b ve M5 → gh-pages → canlı adreste bayraksız koşu (4/4). Yerel koşulardan biri KALDI ise yayın yok, PM'e git.
 - Yayın: `gh-pages` dalı. `/br/` Brotli (varsayılan), `/gz/` gzip (yedek); kök `index.html` `/br/`'ye yönlendirir (playtest linki). Her yeni build ikisine de konur. Büyük push'ta `git -c http.postBuffer=524288000 push` gerekir.
+- **Kalıcı paylaşım linki `oyna/` (PM_142):** iOS uygulamasının web hali (kohort `sl1w`, bayrak yok, film yok, telefonun dili). PM'in onayladığı her sürümde `node Tools/oyna_yayin.js --surum pNNN` → `Builds/publish/oyna` → gh-pages `oyna/`. Kontrol `node Tools/verify_build.js --local Builds/publish/oyna --only oyna` (yayından sonra canlı adresle). Kök, `br/`, `demo/` (CV, `?demo=1`), `live/`, `magaza/` bununla değişmez.
 
 ## Kurallar
 
