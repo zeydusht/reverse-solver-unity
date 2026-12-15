@@ -135,3 +135,6 @@ Testçide bulunan ve düzeltilen araç hataları:
 1. **İsim kapısı:** iOS 15 de bölüm 1'den önce isim soruyor. Web bunu aynen yapıyor. İki platformda da kaldırılsın mı?
 2. **Jiggles ödül kartı:** 664 ve daha kısa ekranda kartın altı ilk görünümde kesik (kaydırınca tam). Kısa ekrana sığdıralım mı? iOS'u da değiştirir.
 3. **Koyu bant düzeltmesi** iOS'a bir sonraki iOS build'iyle girer. Ne zaman?
+
+## Yayın sonrası düzeltme: ikon (Zeyd, 15 Aralık)
+Zeyd linkte eski görseli gördü. Sayfanın sabit etiketleri, manifest ve dört ikon dosyası eski gri parçaydı; yeni ikonu yalnız sayfanın betiği takıyordu, mesaj önizlemesi betik çalıştırmaz. `Tools/oyna_yayin.js` artık uygulamanın ikonunu sabit etiketlere, manifeste ve `og:image`'a (`paylasim.jpg`, 600×600) yazıyor. PM_142 karşılaştırması ikonu ve önizlemeyi kapsamıyordu. Yalnız `oyna/` değişti.

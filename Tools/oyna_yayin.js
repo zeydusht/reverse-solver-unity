@@ -15,6 +15,7 @@ const SURUM = opt('surum', '');
 if (!/^[A-Za-z0-9._-]{1,24}$/.test(SURUM)) { console.error('[oyna] --surum gerekli (harf, rakam, . _ -; en çok 24), ör. p142'); process.exit(2); }
 if (!fs.existsSync(path.join(SRC, 'index.html'))) { console.error('[oyna] kaynakta index.html yok: ' + SRC); process.exit(2); }
 
+const URL_OYNA = 'https://zeydusht.github.io/reverse-solver-unity/oyna/';
 const SKIP = new Set(['intro']);
 function copy(from, to) {
   fs.mkdirSync(to, { recursive: true });
@@ -34,6 +35,24 @@ const mark = `<script>window.rsApp = { mode: 'oyna', surum: '${SURUM}' };</scrip
 const at = html.indexOf('<script');
 if (at < 0 || html.includes('window.rsApp =')) { console.error('[oyna] index.html beklenmedik biçimde (script yok ya da işaret zaten var)'); process.exit(1); }
 html = html.slice(0, at) + mark + '\n' + html.slice(at);
+// The app's icon in the page itself: a message's link preview (iMessage, WhatsApp) runs no script, so it took the old
+// grey piece from the static tags (the page swaps in the blue icon by script). og:image needs a full address.
+const swap = (from, to) => { if (html.split(from).length !== 2) { console.error('[oyna] index.html: bulunamadı: ' + from); process.exit(1); } html = html.replace(from, to); };
+swap('<link rel="apple-touch-icon" href="TemplateData/icon-180.png">', '<link rel="apple-touch-icon" href="TemplateData/icon-v3-180.png">');
+swap('<link rel="icon" href="TemplateData/icon-192.png">', `<link rel="icon" href="TemplateData/icon-v3-192.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Reverse Solver">
+<meta property="og:url" content="${URL_OYNA}">
+<meta property="og:image" content="${URL_OYNA}TemplateData/paylasim.jpg">
+<meta property="og:image:width" content="600">
+<meta property="og:image:height" content="600">
+<meta name="twitter:card" content="summary">`);
+fs.copyFileSync(path.join(__dirname, 'oyna_paylasim.jpg'), path.join(DST, 'TemplateData/paylasim.jpg'));
+const mf = path.join(DST, 'manifest.webmanifest'), man = JSON.parse(fs.readFileSync(mf, 'utf8'));
+man.icons = [192, 512].map(n => ({ src: `TemplateData/icon-v3-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any' }));
+fs.writeFileSync(mf, JSON.stringify(man, null, 2) + '\n');
+for (const f of ['icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'])   // nothing old left to be picked up
+  fs.copyFileSync(path.join(DST, 'TemplateData', f === 'icon-180.png' ? 'icon-v3-180.png' : f === 'icon-192.png' ? 'icon-v3-192.png' : 'icon-v3-512.png'), path.join(DST, 'TemplateData', f));
 fs.writeFileSync(file, html);
 const size = d => fs.readdirSync(d, { withFileTypes: true }).reduce((s, e) => s + (e.isDirectory() ? size(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size), 0);
 console.log(`[oyna] ${path.relative(ROOT, DST)} hazır: sürüm ${SURUM}, ${(size(DST) / 1048576).toFixed(1)} MB (intro/ yok)`);
